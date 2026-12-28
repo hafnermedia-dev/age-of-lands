@@ -1,0 +1,24 @@
+// Macht aus Aufnahmen der Spielwelt Gemälde: node tools/gemaelde.mjs <Ordner mit PNG> [Breite] [Name …]   Ausgabe: public/ui/bild/*.webp
+// Verfahren: Kuwahara-Filter mit acht Sektoren (Pinselflächen), Kantenzug, warme Lasur, Leinwand, Firnisrand.
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { fb, vn, cl, sm } from './ui/relief.mjs';
+const OUT = fileURLToPath(new URL('../public/ui/bild/', import.meta.url));
+function malen(src, w, h) {
+  const n = w * h, C = [0, 1, 2].map((c) => Float32Array.from({ length: n }, (_, i) => src[i * 3 + c] / 255)), Y = Float32Array.from({ length: n }, (_, i) => 0.3 * C[0][i] + 0.59 * C[1][i] + 0.11 * C[2][i]);
+  const kuw = (I, L, R, q) => { const K = []; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, y); if (d > R + 0.3) continue; const g = Math.exp((-d * d) / (R * R * 0.6)); if (!d) { for (let s = 0; s < 8; s++) K.push([0, 0, s, g]); continue; } const a = (Math.atan2(y, x) / (Math.PI / 4) + 8) % 8, s = Math.floor(a), f = a - s; K.push([x, y, s % 8, g * (1 - f)], [x, y, (s + 1) % 8, g * f]); }
+    const O = [0, 1, 2].map(() => new Float32Array(n)), S = new Float64Array(8 * 5); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { S.fill(0); for (let k = 0; k < K.length; k++) { const e = K[k], X = x + e[0], Z = y + e[1], i = (Z < 0 ? 0 : Z >= h ? h - 1 : Z) * w + (X < 0 ? 0 : X >= w ? w - 1 : X), s = e[2] * 5, g = e[3], l = L[i]; S[s] += g; S[s + 1] += g * I[0][i]; S[s + 2] += g * I[1][i]; S[s + 3] += g * I[2][i]; S[s + 4] += g * l * l; } let W = 0, r = 0, g = 0, b = 0; for (let s = 0; s < 40; s += 5) { const q0 = 1 / S[s], R0 = S[s + 1] * q0, G = S[s + 2] * q0, B = S[s + 3] * q0, m = 0.3 * R0 + 0.59 * G + 0.11 * B, v = Math.max(0, S[s + 4] * q0 - m * m), t = 1 / (1 + (v * 2600) ** q); W += t; r += R0 * t; g += G * t; b += B * t; } const i = y * w + x; O[0][i] = r / W; O[1][i] = g / W; O[2][i] = b / W; } return O; };
+  let I = kuw(C, Y, 5, 2.4); const lum = (J) => Float32Array.from({ length: n }, (_, i) => 0.3 * J[0][i] + 0.59 * J[1][i] + 0.11 * J[2][i]); I = kuw(I, lum(I), 3, 3); const L = lum(I), out = Buffer.alloc(n * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, a = (X, Z) => L[cl(Z, 0, h - 1) * w + cl(X, 0, w - 1)], gx = a(x + 1, y) - a(x - 1, y), gy = a(x, y + 1) - a(x, y - 1), e = Math.hypot(gx, gy); 
+    // Farbauftrag: Licht aus Helligkeitsstufen und Pinselrichtung, dazu Leinwandkorn
+    const str = fb(x * 0.05 + y * 0.02, y * 0.32, 5, 3) - 0.5, korn = (vn(x * 0.9, y * 0.9, 3) - 0.5) * 0.025 + (Math.sin(x * 2.1) + Math.sin(y * 2.1)) * 0.006, auf = (gx + gy) * 0.28 + str * 0.07 + korn, k = 1 - sm(0.07, 0.34, e) * 0.34, d = Math.hypot((x / w - 0.5) * 1.1, (y / h - 0.5) * 1.15), f = 1 - sm(0.4, 0.85, d) * 0.42;
+    for (let c = 0; c < 3; c++) { let v = I[c][i]; v = v + (v - L[i]) * 0.12; v = v * v * (3 - 2 * v) * 0.5 + v * 0.5; v = v * [1.08, 1.0, 0.84][c] + [0.035, 0.02, 0.0][c]; out[i * 3 + c] = Math.round(cl((v * k + auf) * f) * 255); } } return out;
+}
+if (!isMainThread) { const { raw, w, h } = workerData; parentPort.postMessage(malen(new Uint8Array(raw), w, h)); }
+else {
+  const [dir, br = 1120, ...nur] = process.argv.slice(2), t0 = Date.now(), tmp = path.join(dir, 'tmp'); fs.mkdirSync(tmp, { recursive: true }); fs.mkdirSync(OUT, { recursive: true });
+  const L = fs.readdirSync(dir).filter((f) => f.endsWith('.png') && (!nur.length || nur.includes(f.slice(0, -4)))).map((f) => f.slice(0, -4)), W = +br, H = Math.round((W * 9) / 16), py = (c, ...a) => execFileSync('python', ['-c', c, ...a]);
+  py(`import sys\nfrom PIL import Image\nd,t,w,h=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4])\nfor n in sys.argv[5:]: open(t+'/'+n+'.raw','wb').write(Image.open(d+'/'+n+'.png').convert('RGB').resize((w,h),Image.LANCZOS).tobytes())`, dir, tmp, W, H, ...L);
+  const q = [...L]; await Promise.all(Array.from({ length: 6 }, async () => { while (q.length) { const n = q.shift(), raw = fs.readFileSync(path.join(tmp, n + '.raw')), r = await new Promise((ok, no) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: { raw, w: W, h: H } }); w.on('message', ok); w.on('error', no); }); fs.writeFileSync(path.join(tmp, n + '.out'), Buffer.from(r)); } }));
+  py(`import sys\nfrom PIL import Image\nt,o,w,h=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4])\nfor n in sys.argv[5:]: Image.frombytes('RGB',(w,h),open(t+'/'+n+'.out','rb').read()).save(o+n+'.webp',quality=78,method=5)`, tmp, OUT, W, H, ...L); fs.rmSync(tmp, { recursive: true });
+  console.log(L.length, 'Bilder', Math.round(L.reduce((s, n) => s + fs.statSync(OUT + n + '.webp').size, 0) / 1024), 'kB', Date.now() - t0, 'ms');
+}

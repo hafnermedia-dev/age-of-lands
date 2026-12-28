@@ -1,0 +1,1310 @@
+Deutsch|English|Español|Italiano|Русский
+Nahrung|Food|Comida|Cibo|Еда
+Holz|Wood|Madera|Legno|Дерево
+Münzen|Coin|Monedas|Monete|Монеты
+Erfahrung|Experience|Experiencia|Esperienza|Опыт
+Entdeckerzeit|Age of Discovery|Era de los Descubrimientos|Età delle Scoperte|Эпоха открытий
+Handelszeit|Age of Trade|Era del Comercio|Età del Commercio|Эпоха торговли
+Festungszeit|Age of Fortresses|Era de las Fortalezas|Età delle Fortezze|Эпоха крепостей
+Industriezeit|Age of Industry|Era Industrial|Età Industriale|Эпоха промышленности
+Kaiserzeit|Age of Empire|Era Imperial|Età Imperiale|Эпоха империй
+Der Gouverneur|The Governor|El gobernador|Il governatore|Губернатор
+400 Holz|400 wood|400 de madera|400 di legno|400 дерева
+Die Quartiermeisterin|The Quartermaster|La intendente|L'intendente|Интендант
+4 Siedler|4 settlers|4 colonos|4 coloni|4 поселенца
+Der Oberst|The Colonel|El coronel|Il colonnello|Полковник
+7 Musketiere|7 musketeers|7 mosqueteros|7 moschettieri|7 мушкетёров
+Die Bankierin|The Banker|La banquera|La banchiera|Банкирша
+900 Münzen|900 coin|900 monedas|900 monete|900 монет
+Der Marschall|The Marshal|El mariscal|Il maresciallo|Маршал
+6 Husaren|6 hussars|6 húsares|6 ussari|6 гусар
+Die Ingenieurin|The Engineer|La ingeniera|L'ingegnera|Инженер
+2 Feldgeschütze|2 field guns|2 cañones de campaña|2 cannoni da campo|2 полевые пушки
+Die Kanzlerin|The Chancellor|La canciller|La cancelliera|Канцлер
+Alle Sammelraten +25 %|All gather rates +25%|Toda la recolección +25 %|Tutta la raccolta +25%|Весь сбор +25 %
+Der General|The General|El general|Il generale|Генерал
+Militär: +15 % Schaden|Military: +15% damage|Ejército: +15 % de daño|Esercito: +15% di danni|Войска: +15 % урона
+Albion|Albion|Albión|Albione|Альбион
+Königin Maud|Queen Maud|Reina Maud|Regina Maud|Королева Мод
+Seefahrer und Forstleute. Holz wird 15 % schneller geschlagen, Häuser kosten 20 % weniger.|Seafarers and foresters. Wood is gathered 15% faster, houses cost 20% less.|Navegantes y leñadores. La madera se tala un 15 % más rápido y las casas cuestan un 20 % menos.|Navigatori e boscaioli. Il legno si raccoglie il 15% più in fretta, le case costano il 20% in meno.|Мореходы и лесорубы. Дерево добывается на 15 % быстрее, дома стоят на 20 % дешевле.
+Nordmark|Nordmark|Nordmark|Nordmark|Нордмарк
+Kurfürst Albrecht|Elector Albrecht|Elector Albrecht|Elettore Albrecht|Курфюрст Альбрехт
+Gedrillte Linien. Infanterie hat 12 % mehr Trefferpunkte und wird 10 % schneller ausgebildet.|Drilled lines. Infantry has 12% more hit points and trains 10% faster.|Líneas disciplinadas. La infantería tiene un 12 % más de vida y se entrena un 10 % más rápido.|Linee addestrate. La fanteria ha il 12% di punti vita in più e si addestra il 10% più in fretta.|Вымуштрованные линии. У пехоты на 12 % больше здоровья, обучается на 10 % быстрее.
+Sahran|Sahran|Sahran|Sahran|Сахран
+Sultanin Yasemin|Sultana Yasemin|Sultana Yasemin|Sultana Yasemin|Султанша Ясемин
+Meister der Geschütze. Artillerie kostet 20 % weniger, Siedler werden 15 % schneller ausgebildet.|Masters of artillery. Artillery costs 20% less, settlers train 15% faster.|Maestros de la artillería. La artillería cuesta un 20 % menos y los colonos se entrenan un 15 % más rápido.|Maestri dell'artiglieria. L'artiglieria costa il 20% in meno, i coloni si addestrano il 15% più in fretta.|Мастера артиллерии. Артиллерия стоит на 20 % дешевле, поселенцы обучаются на 15 % быстрее.
+Siedler|Settler|Colono|Colono|Поселенец
+Sammelt Rohstoffe und errichtet Gebäude.|Gathers resources and constructs buildings.|Recolecta recursos y construye edificios.|Raccoglie risorse e costruisce edifici.|Собирает ресурсы и возводит здания.
+Kundschafter|Explorer|Explorador|Esploratore|Разведчик
+Held. Erkundet die Karte und birgt Schätze. Kehrt nach einer Niederlage zurück.|Hero. Explores the map and claims treasures. Returns after a defeat.|Héroe. Explora el mapa y recoge tesoros. Regresa tras ser derrotado.|Eroe. Esplora la mappa e recupera tesori. Ritorna dopo una sconfitta.|Герой. Разведывает карту и собирает сокровища. Возвращается после поражения.
+Musketier|Musketeer|Mosquetero|Moschettiere|Мушкетёр
+Vielseitige Linieninfanterie. Das Bajonett ist stark gegen Reiterei.|Versatile line infantry. The bayonet is strong against cavalry.|Infantería de línea versátil. La bayoneta es fuerte contra la caballería.|Fanteria di linea versatile. La baionetta è forte contro la cavalleria.|Универсальная линейная пехота. Штык силён против кавалерии.
+Pikenier|Pikeman|Piquero|Picchiere|Пикинёр
+Günstiger Nahkämpfer. Sehr stark gegen Reiterei und Gebäude.|Cheap melee fighter. Very strong against cavalry and buildings.|Luchador cuerpo a cuerpo barato. Muy fuerte contra caballería y edificios.|Combattente economico in mischia. Molto forte contro cavalleria ed edifici.|Дешёвый боец ближнего боя. Очень силён против кавалерии и зданий.
+Plänkler|Skirmisher|Hostigador|Schermagliatore|Застрельщик
+Leichte Infanterie mit großer Reichweite. Stark gegen schwere Infanterie.|Light infantry with long range. Strong against heavy infantry.|Infantería ligera de largo alcance. Fuerte contra infantería pesada.|Fanteria leggera a lungo raggio. Forte contro la fanteria pesante.|Лёгкая пехота с большой дальностью. Сильна против тяжёлой пехоты.
+Armbrustschütze|Crossbowman|Ballestero|Balestriere|Арбалетчик
+Günstiger, leiser Schütze ohne Münzbedarf. Früher Konter gegen schwere Infanterie, schwach gegen Reiterei.|Cheap, quiet marksman that needs no coin. Early counter to heavy infantry, weak against cavalry.|Tirador barato y silencioso que no necesita monedas. Contrarresta pronto a la infantería pesada, débil contra la caballería.|Tiratore economico e silenzioso che non richiede monete. Contrasta presto la fanteria pesante, debole contro la cavalleria.|Дешёвый и тихий стрелок, не требует монет. Ранний ответ тяжёлой пехоте, слаб против кавалерии.
+Grenadier|Grenadier|Granadero|Granatiere|Гренадер
+Wirft Granaten mit Flächenschaden. Stark gegen dichte Infanterie und Gebäude, kurze Reichweite.|Throws grenades with area damage. Strong against dense infantry and buildings, short range.|Lanza granadas con daño en área. Fuerte contra infantería agrupada y edificios, corto alcance.|Lancia granate con danni ad area. Forte contro fanteria compatta ed edifici, corto raggio.|Бросает гранаты с уроном по области. Силён против плотной пехоты и зданий, малая дальность.
+Feldscher|Field surgeon|Cirujano de campaña|Chirurgo da campo|Полевой лекарь
+Heilt verwundete Truppen und Siedler in der Nähe, besonders schnell außerhalb des Gefechts. Kämpft nicht.|Heals wounded troops and settlers nearby, especially fast outside combat. Does not fight.|Cura a las tropas y colonos heridos cercanos, más rápido fuera de combate. No lucha.|Cura truppe e coloni feriti nelle vicinanze, più in fretta fuori dal combattimento. Non combatte.|Лечит раненых солдат и поселенцев поблизости, вне боя особенно быстро. Не сражается.
+Husar|Hussar|Húsar|Ussaro|Гусар
+Schnelle schwere Reiterei. Überrennt Plänkler und Geschütze.|Fast heavy cavalry. Overruns skirmishers and guns.|Caballería pesada rápida. Arrolla a hostigadores y cañones.|Cavalleria pesante veloce. Travolge schermagliatori e cannoni.|Быстрая тяжёлая кавалерия. Сметает застрельщиков и орудия.
+Dragoner|Dragoon|Dragón|Dragone|Драгун
+Berittene Schützen. Stark gegen schwere Reiterei.|Mounted marksmen. Strong against heavy cavalry.|Tiradores a caballo. Fuertes contra la caballería pesada.|Tiratori a cavallo. Forti contro la cavalleria pesante.|Конные стрелки. Сильны против тяжёлой кавалерии.
+Feldgeschütz|Field gun|Cañón de campaña|Cannone da campo|Полевая пушка
+Leichte Kanone mit Flächenschaden. Verheerend gegen Infanterie, hilflos gegen Reiterei.|Light cannon with area damage. Devastating against infantry, helpless against cavalry.|Cañón ligero con daño en área. Devastador contra infantería, indefenso ante la caballería.|Cannone leggero con danni ad area. Devastante contro la fanteria, indifeso contro la cavalleria.|Лёгкая пушка с уроном по области. Губительна для пехоты, беспомощна против кавалерии.
+Mörser|Mortar|Mortero|Mortaio|Мортира
+Belagerungsgeschütz mit steiler Flugbahn. Trifft nur Gebäude.|Siege gun with a steep trajectory. Hits only buildings.|Pieza de asedio de tiro curvo. Solo alcanza edificios.|Pezzo d'assedio a tiro curvo. Colpisce solo gli edifici.|Осадное орудие с навесным огнём. Поражает только здания.
+Regent|Regent|Regente|Reggente|Регент
+Oberhaupt der Kolonie. Kämpft nicht. Fällt der Regent, ist die Partie verloren. Im Stadtzentrum ist er am sichersten.|Head of the colony. Does not fight. If the regent falls, the game is lost. Safest inside the town center.|Líder de la colonia. No lucha. Si cae el regente, se pierde la partida. Está más seguro en el centro urbano.|Capo della colonia. Non combatte. Se il reggente cade, la partita è persa. È più al sicuro nel centro cittadino.|Глава колонии. Не сражается. Если регент погибнет, партия проиграна. Безопаснее всего ему в ратуше.
+Bauwagen|Construction wagon|Carro de construcción|Carro da costruzione|Строительный обоз
+Errichtet einmalig ein Gebäude ohne Kosten und ohne Siedler.|Constructs one building without cost and without settlers.|Construye un único edificio sin coste ni colonos.|Costruisce un solo edificio senza costi né coloni.|Один раз возводит здание бесплатно и без поселенцев.
+Wolf|Wolf|Lobo|Lupo|Волк
+Bewacht einen Schatz.|Guards a treasure.|Custodia un tesoro.|Sorveglia un tesoro.|Охраняет сокровище.
+Räuber|Bandit|Bandido|Brigante|Разбойник
+Stadtzentrum|Town center|Centro urbano|Centro cittadino|Ратуша
+Bildet Siedler aus und ermöglicht den Aufstieg in das nächste Zeitalter.|Trains settlers and allows advancing to the next age.|Entrena colonos y permite avanzar a la siguiente era.|Addestra coloni e permette di passare all'età successiva.|Обучает поселенцев и позволяет перейти в следующую эпоху.
+Wohnhaus|House|Casa|Casa|Дом
+Bietet Platz für 10 weitere Bewohner.|Provides room for 10 more inhabitants.|Da cabida a 10 habitantes más.|Offre posto ad altri 10 abitanti.|Даёт место ещё для 10 жителей.
+Markt|Market|Mercado|Mercato|Рынок
+Erforscht Wirtschaftstechniken und tauscht Rohstoffe.|Researches economic technologies and trades resources.|Investiga tecnologías económicas e intercambia recursos.|Ricerca tecnologie economiche e scambia risorse.|Изучает хозяйственные технологии и обменивает ресурсы.
+Kaserne|Barracks|Cuartel|Caserma|Казарма
+Bildet Infanterie aus.|Trains infantry.|Entrena infantería.|Addestra la fanteria.|Обучает пехоту.
+Reiterhof|Stable|Establo|Scuderia|Конюшня
+Bildet Reiterei aus.|Trains cavalry.|Entrena caballería.|Addestra la cavalleria.|Обучает кавалерию.
+Wachturm|Watchtower|Torre de vigilancia|Torre di guardia|Сторожевая башня
+Beschießt Feinde in der Umgebung.|Fires at nearby enemies.|Dispara a los enemigos cercanos.|Spara ai nemici vicini.|Обстреливает врагов поблизости.
+Mühle|Mill|Molino|Mulino|Мельница
+Unerschöpfliche Nahrung für bis zu 10 Siedler.|Inexhaustible food for up to 10 settlers.|Comida inagotable para hasta 10 colonos.|Cibo inesauribile per un massimo di 10 coloni.|Неиссякаемая еда для 10 поселенцев.
+Geschützgießerei|Gun foundry|Fundición de cañones|Fonderia di cannoni|Пушечный двор
+Fertigt Artillerie.|Produces artillery.|Fabrica artillería.|Produce artiglieria.|Производит артиллерию.
+Handelsposten|Trading post|Puesto comercial|Stazione commerciale|Торговый пост
+Nur auf Handelsplätzen. Liefert laufend Erfahrung oder Rohstoffe. Drei von vier Plätzen ermöglichen ab der Festungszeit das Handelsmonopol.|Only on trade sites. Steadily delivers experience or resources. From the Age of Fortresses, three of four sites enable the trade monopoly.|Solo en enclaves comerciales. Proporciona experiencia o recursos de forma continua. Desde la Era de las Fortalezas, tres de los cuatro enclaves permiten el monopolio comercial.|Solo sui siti commerciali. Fornisce di continuo esperienza o risorse. Dall'Età delle Fortezze, tre siti su quattro consentono il monopolio commerciale.|Только на торговых местах. Постоянно приносит опыт или ресурсы. С эпохи крепостей три места из четырёх дают торговую монополию.
+Mauer|Wall|Muralla|Muro|Стена
+Hält Feinde auf. Mit gedrückter Maustaste als Linie ziehen.|Holds enemies back. Hold the mouse button and drag to draw a line.|Detiene a los enemigos. Mantén pulsado el botón del ratón y arrastra para trazar la línea.|Trattiene i nemici. Tieni premuto il pulsante del mouse e trascina per tracciare la linea.|Сдерживает врагов. Тяните линию с зажатой кнопкой мыши.
+Tor|Gate|Puerta|Porta|Ворота
+Öffnet sich für eigene Einheiten und bleibt Feinden verschlossen.|Opens for your own units and stays closed to enemies.|Se abre para tus unidades y permanece cerrada a los enemigos.|Si apre per le tue unità e resta chiusa ai nemici.|Открываются для своих и закрыты для врагов.
+Plantage|Plantation|Plantación|Piantagione|Плантация
+Unerschöpfliche Münzen für bis zu 10 Siedler.|Inexhaustible coin for up to 10 settlers.|Monedas inagotables para hasta 10 colonos.|Monete inesauribili per un massimo di 10 coloni.|Неиссякаемые монеты для 10 поселенцев.
+Baum|Tree|Árbol|Albero|Дерево
+Beerenstrauch|Berry bush|Arbusto de bayas|Cespuglio di bacche|Ягодный куст
+Hirsch|Deer|Ciervo|Cervo|Олень
+Silbermine|Silver mine|Mina de plata|Miniera d'argento|Серебряный рудник
+Vorratskiste|Supply crate|Caja de suministros|Cassa di provviste|Ящик с припасами
+Jagdhunde|Hunting dogs|Perros de caza|Cani da caccia|Охотничьи псы
+Nahrung wird 12 % schneller gesammelt.|Food is gathered 12% faster.|La comida se recolecta un 12 % más rápido.|Il cibo si raccoglie il 12% più in fretta.|Еда собирается на 12 % быстрее.
+Stahläxte|Steel axes|Hachas de acero|Asce d'acciaio|Стальные топоры
+Holz wird 12 % schneller geschlagen.|Wood is gathered 12% faster.|La madera se tala un 12 % más rápido.|Il legno si raccoglie il 12% più in fretta.|Дерево добывается на 12 % быстрее.
+Schürfpfannen|Prospecting pans|Bateas de prospección|Setacci da cercatore|Промывочные лотки
+Münzen werden 12 % schneller gewonnen.|Coin is gathered 12% faster.|Las monedas se obtienen un 12 % más rápido.|Le monete si raccolgono il 12% più in fretta.|Монеты добываются на 12 % быстрее.
+Räderpflug|Wheeled plow|Arado de ruedas|Aratro a ruote|Колёсный плуг
+Nahrung wird 20 % schneller gesammelt.|Food is gathered 20% faster.|La comida se recolecta un 20 % más rápido.|Il cibo si raccoglie il 20% più in fretta.|Еда собирается на 20 % быстрее.
+Sägewerk|Sawmill|Aserradero|Segheria|Лесопилка
+Holz wird 20 % schneller geschlagen.|Wood is gathered 20% faster.|La madera se tala un 20 % más rápido.|Il legno si raccoglie il 20% più in fretta.|Дерево добывается на 20 % быстрее.
+Amalgamverfahren|Amalgamation|Amalgamación|Amalgamazione|Амальгамация
+Münzen werden 20 % schneller gewonnen.|Coin is gathered 20% faster.|Las monedas se obtienen un 20 % más rápido.|Le monete si raccolgono il 20% più in fretta.|Монеты добываются на 20 % быстрее.
+Veteranen|Veterans|Veteranos|Veterani|Ветераны
+Militär: +20 % Trefferpunkte und Schaden.|Military: +20% hit points and damage.|Ejército: +20 % de vida y daño.|Esercito: +20% di punti vita e danni.|Войска: +20 % здоровья и урона.
+Garderegimenter|Guard regiments|Regimientos de la guardia|Reggimenti della guardia|Гвардейские полки
+Militär: +25 % Trefferpunkte und Schaden.|Military: +25% hit points and damage.|Ejército: +25 % de vida y daño.|Esercito: +25% di punti vita e danni.|Войска: +25 % здоровья и урона.
+Kaiserliche Truppen|Imperial troops|Tropas imperiales|Truppe imperiali|Императорские войска
+Militär: +30 % Trefferpunkte und Schaden.|Military: +30% hit points and damage.|Ejército: +30 % de vida y daño.|Esercito: +30% di punti vita e danni.|Войска: +30 % здоровья и урона.
+3 Siedler|3 settlers|3 colonos|3 coloni|3 поселенца
+300 Holz|300 wood|300 de madera|300 di legno|300 дерева
+300 Nahrung|300 food|300 de comida|300 di cibo|300 еды
+300 Münzen|300 coin|300 monedas|300 monete|300 монет
+2 Feldscher|2 field surgeons|2 cirujanos|2 chirurghi|2 лекаря
+5 Siedler|5 settlers|5 colonos|5 coloni|5 поселенцев
+700 Holz|700 wood|700 de madera|700 di legno|700 дерева
+700 Münzen|700 coin|700 monedas|700 monete|700 монет
+6 Musketiere|6 musketeers|6 mosqueteros|6 moschettieri|6 мушкетёров
+4 Husaren|4 hussars|4 húsares|4 ussari|4 гусара
+Exerzierplatz|Drill ground|Campo de instrucción|Piazza d'armi|Учебный плац
+Militär wird 25 % schneller ausgebildet|Military trains 25% faster|El ejército se entrena un 25 % más rápido|L'esercito si addestra il 25% più in fretta|Войска обучаются на 25 % быстрее
+8 Plänkler|8 skirmishers|8 hostigadores|8 schermagliatori|8 застрельщиков
+1000 Nahrung|1000 food|1000 de comida|1000 di cibo|1000 еды
+5 Grenadiere|5 grenadiers|5 granaderos|5 granatieri|5 гренадеров
+Festungsbau|Fortification|Fortificación|Fortificazione|Фортификация
+Gebäude: +35 % Trefferpunkte|Buildings: +35% hit points|Edificios: +35 % de vida|Edifici: +35% di punti vita|Здания: +35 % прочности
+5 Dragoner|5 dragoons|5 dragones|5 dragoni|5 драгун
+10 Musketiere|10 musketeers|10 mosqueteros|10 moschettieri|10 мушкетёров
+die Händlerin|the Trader|la mercader|la mercante|торговка
+Der Handel dieses Landes gehört mir.|The trade of this land belongs to me.|El comercio de esta tierra me pertenece.|Il commercio di questa terra appartiene a me.|Торговля этой земли принадлежит мне.
+Genug verhandelt. Meine Regimenter marschieren!|Enough talk. My regiments are marching!|Basta de negociar. ¡Mis regimientos marchan!|Basta trattative. I miei reggimenti marciano!|Довольно переговоров. Мои полки выступают!
+Drei Handelsplätze! Bald gehört mir das Monopol.|Three trade sites! Soon the monopoly is mine.|¡Tres enclaves comerciales! Pronto el monopolio será mío.|Tre siti commerciali! Presto il monopolio sarà mio.|Три торговых места! Скоро монополия будет моей.
+der Feldherr|the Warlord|el caudillo|il condottiero|полководец
+Ich verhandle nicht. Rüstet Euch!|I do not negotiate. Prepare yourself!|Yo no negocio. ¡Prepárate!|Io non tratto. Preparati!|Я не веду переговоров. Готовьтесь!
+Vorwärts! Kein Schritt zurück!|Forward! Not one step back!|¡Adelante! ¡Ni un paso atrás!|Avanti! Non un passo indietro!|Вперёд! Ни шагу назад!
+Eure Kaufleute zahlen nun Zoll an mich.|Your merchants now pay tolls to me.|Tus mercaderes ahora me pagan peaje a mí.|I tuoi mercanti ora pagano il dazio a me.|Ваши купцы теперь платят пошлину мне.
+die Belagerin|the Besieger|la sitiadora|l'assediatrice|осаждающая
+Mauern sind nur Steine, die noch fallen müssen.|Walls are only stones that have yet to fall.|Las murallas son solo piedras que aún no han caído.|Le mura sono solo pietre che devono ancora cadere.|Стены — это лишь камни, которым ещё предстоит пасть.
+Bringt die Geschütze nach vorn!|Bring the guns forward!|¡Traed los cañones al frente!|Portate avanti i cannoni!|Орудия вперёд!
+Die Handelswege gehorchen nun mir.|The trade routes now obey me.|Las rutas comerciales ahora me obedecen.|Le vie commerciali ora obbediscono a me.|Торговые пути теперь подчиняются мне.
+Leicht|Easy|Fácil|Facile|Лёгкая
+Mittel|Medium|Medio|Medio|Средняя
+Schwer|Hard|Difícil|Difficile|Высокая
+Standard|Standard|Estándar|Standard|Стандартные
+Erhöht|Increased|Aumentadas|Aumentate|Увеличенные
+Reichlich|Plentiful|Abundantes|Abbondanti|Обильные
+Gewaltig|Enormous|Enormes|Enormi|Огромные
+Vorherrschaft|Supremacy|Supremacía|Supremazia|Господство
+Der klassische Modus: Kolonie aufbauen, Zeitalter durchlaufen, siegen durch Eroberung oder Handelsmonopol.|The classic mode: build a colony, advance through the ages, win by conquest or trade monopoly.|El modo clásico: levanta una colonia, avanza por las eras y vence por conquista o monopolio comercial.|La modalità classica: costruisci una colonia, attraversa le età, vinci con la conquista o il monopolio commerciale.|Классический режим: стройте колонию, проходите эпохи, побеждайте завоеванием или торговой монополией.
+Deathmatch|Deathmatch|Combate a muerte|Deathmatch|Битва насмерть
+Gewaltige Vorräte, volle Bevölkerungsgrenze, doppeltes Bautempo. Erst die völlige Vernichtung entscheidet.|Enormous stockpiles, full population limit, double construction speed. Only total annihilation decides.|Reservas enormes, límite de población completo, construcción al doble de velocidad. Solo decide la aniquilación total.|Scorte enormi, limite di popolazione pieno, costruzione a velocità doppia. Decide solo l'annientamento totale.|Огромные запасы, полный предел населения, двойная скорость стройки. Исход решает лишь полное уничтожение.
+Vertrag|Treaty|Tratado|Trattato|Договор
+Zu Beginn herrscht Waffenstillstand. Niemand kann angreifen oder fremdes Gebiet betreten, bis der Vertrag abläuft.|The game begins with a truce. Nobody can attack or enter foreign territory until the treaty expires.|La partida empieza con una tregua. Nadie puede atacar ni entrar en territorio ajeno hasta que expire el tratado.|La partita inizia con una tregua. Nessuno può attaccare o entrare in territorio altrui finché il trattato non scade.|В начале действует перемирие. До истечения договора никто не может нападать или входить на чужую землю.
+Imperiumskrieg|Empire War|Guerra imperial|Guerra imperiale|Имперская война
+Beginn in der Handelszeit mit Bauwagen, mehr Vorräten und schnellen Lieferungen. Die ersten Gefechte folgen bald.|Starts in the Age of Trade with construction wagons, more supplies and fast shipments. The first battles soon follow.|Comienza en la Era del Comercio con carros de construcción, más reservas y envíos rápidos. Los primeros combates llegan pronto.|Inizia nell'Età del Commercio con carri da costruzione, più scorte e spedizioni rapide. I primi scontri arrivano presto.|Начало в эпоху торговли: строительные обозы, больше запасов и быстрые поставки. Первые бои не заставят ждать.
+Wirtschaftsmogul|Tycoon|Magnate|Magnate|Магнат
+Wer zuerst die nötige Wirtschaftspunktzahl erreicht, gewinnt. Truppen sind teuer und schwach, dafür gibt es Handelspakete am Markt.|The first to reach the required economy score wins. Troops are expensive and weak, but the market offers trade packages.|Gana quien alcance primero la puntuación económica exigida. Las tropas son caras y débiles, pero el mercado ofrece paquetes comerciales.|Vince chi raggiunge per primo il punteggio economico richiesto. Le truppe sono care e deboli, ma il mercato offre pacchetti commerciali.|Побеждает тот, кто первым наберёт нужные очки хозяйства. Войска дороги и слабы, зато на рынке есть торговые пакеты.
+König des Hügels|King of the Hill|Rey de la colina|Re della collina|Царь горы
+In der Kartenmitte steht eine Festung. Nehmt sie ein und haltet sie, bis Eure Uhr abgelaufen ist.|A fortress stands in the middle of the map. Capture it and hold it until your clock runs out.|En el centro del mapa hay una fortaleza. Tómala y mantenla hasta que se agote tu reloj.|Al centro della mappa sorge una fortezza. Conquistala e tienila finché il tuo orologio non si esaurisce.|В центре карты стоит крепость. Захватите её и удерживайте, пока не истечёт ваше время.
+Königsmord|Regicide|Regicidio|Regicidio|Цареубийство
+Jede Seite hat einen Regenten. Fällt er, ist die Partie für sie verloren. Verlorene Stadtzentren allein entscheiden nichts.|Each side has a regent. If the regent falls, that side has lost. Losing town centers alone decides nothing.|Cada bando tiene un regente. Si cae, ese bando pierde la partida. Perder centros urbanos no decide nada por sí solo.|Ogni fazione ha un reggente. Se cade, la partita è persa. La sola perdita dei centri cittadini non decide nulla.|У каждой стороны есть регент. Если он погибнет, сторона проиграла. Потеря ратуш сама по себе ничего не решает.
+Unabhängigkeit|Independence|Independencia|Indipendenza|Независимость
+Keine Heimatstadt, keine Lieferungen, keine Erfahrung. Dafür sammeln alle Siedler 20 % schneller.|No home city, no shipments, no experience. Instead, all settlers gather 20% faster.|Sin metrópoli, sin envíos, sin experiencia. A cambio, todos los colonos recolectan un 20 % más rápido.|Nessuna madrepatria, nessuna spedizione, nessuna esperienza. In cambio tutti i coloni raccolgono il 20% più in fretta.|Нет метрополии, поставок и опыта. Зато все поселенцы собирают на 20 % быстрее.
+Diplomatie|Diplomacy|Diplomacia|Diplomazia|Дипломатия
+Bündnisse entstehen und zerbrechen im Spiel. Schickt Tribut, schließt Pakte, begeht Verrat. Jeder darf höchstens einen Verbündeten haben.|Alliances form and break during play. Send tribute, make pacts, commit treason. Each side may have at most one ally.|Las alianzas nacen y se rompen durante la partida. Envía tributos, sella pactos, traiciona. Cada uno puede tener como máximo un aliado.|Le alleanze nascono e si spezzano in gioco. Invia tributi, stringi patti, tradisci. Ognuno può avere al massimo un alleato.|Союзы возникают и рушатся по ходу игры. Шлите дань, заключайте пакты, предавайте. У каждого может быть не более одного союзника.
+Sandbox|Sandbox|Sandbox|Sandbox|Песочница
+Offene Welt ohne Sieg und Niederlage.|Open world without victory or defeat.|Mundo abierto sin victoria ni derrota.|Mondo aperto senza vittoria né sconfitta.|Открытый мир без побед и поражений.
+Landwirtschaftspaket|Farming package|Paquete agrícola|Pacchetto agricolo|Земледельческий пакет
+Nahrung wird 10 % schneller gesammelt.|Food is gathered 10% faster.|La comida se recolecta un 10 % más rápido.|Il cibo si raccoglie il 10% più in fretta.|Еда собирается на 10 % быстрее.
+Forstpaket|Forestry package|Paquete forestal|Pacchetto forestale|Лесной пакет
+Holz wird 10 % schneller geschlagen.|Wood is gathered 10% faster.|La madera se tala un 10 % más rápido.|Il legno si raccoglie il 10% più in fretta.|Дерево добывается на 10 % быстрее.
+Bergbaupaket|Mining package|Paquete minero|Pacchetto minerario|Горный пакет
+Münzen werden 10 % schneller gewonnen.|Coin is gathered 10% faster.|Las monedas se obtienen un 10 % más rápido.|Le monete si raccolgono il 10% più in fretta.|Монеты добываются на 10 % быстрее.
+Kapitänin Falk|Captain Falk|Capitana Falk|Capitana Falk|Капитан Фальк
+Verwalter Reuter|Steward Reuter|Administrador Reuter|Amministratore Reuter|Управляющий Ройтер
+Baron von Rabenau|Baron von Rabenau|Barón von Rabenau|Barone von Rabenau|Барон фон Рабенау
+1. Die Landung|1. The Landing|1. El desembarco|1. Lo sbarco|1. Высадка
+Nach neun Wochen auf See erreicht Kapitänin Ines Falk die Küste. Es gibt frisches Wasser, Wild und dunklen Wald, aber auch Rauch über den Hügeln, den niemand von ihren Leuten entzündet hat.|After nine weeks at sea, Captain Ines Falk reaches the coast. There is fresh water, game and dark forest, but also smoke above the hills that none of her people lit.|Tras nueve semanas en el mar, la capitana Ines Falk llega a la costa. Hay agua dulce, caza y bosques oscuros, pero también humo sobre las colinas que nadie de su gente ha encendido.|Dopo nove settimane in mare, la capitana Ines Falk raggiunge la costa. Ci sono acqua dolce, selvaggina e fitti boschi, ma anche fumo sopra le colline che nessuno dei suoi ha acceso.|После девяти недель в море капитан Инес Фальк достигает берега. Здесь есть пресная вода, дичь и тёмный лес, но над холмами вьётся дым, которого никто из её людей не разводил.
+Kolonie Falkenruh|Falkenruh colony|Colonia de Falkenruh|Colonia di Falkenruh|Колония Фалькенру
+Errichtet 2 Wohnhäuser|Build 2 houses|Construye 2 casas|Costruisci 2 case|Постройте 2 дома
+Steigt in die Handelszeit auf|Advance to the Age of Trade|Avanza a la Era del Comercio|Passa all'Età del Commercio|Перейдите в эпоху торговли
+Wehrt die Räuber ab|Repel the bandits|Rechaza a los bandidos|Respingi i briganti|Отбейте разбойников
+Bergt 2 Schätze|Claim 2 treasures|Recoge 2 tesoros|Recupera 2 tesori|Соберите 2 сокровища
+Hier bleiben wir. Schickt die Siedler zu den Beeren und in den Wald, die Nächte werden kalt.|Here we stay. Send the settlers to the berries and into the forest, the nights are getting cold.|Aquí nos quedamos. Envía a los colonos a por bayas y al bosque, las noches se enfrían.|Restiamo qui. Manda i coloni alle bacche e nel bosco, le notti si fanno fredde.|Здесь мы и останемся. Отправьте поселенцев за ягодами и в лес, ночи становятся холодными.
+Das erste Dach steht. Noch eines, dann schläft niemand mehr unter Segeltuch.|The first roof is up. One more, and nobody sleeps under canvas anymore.|El primer techo está en pie. Uno más y nadie dormirá ya bajo lona.|Il primo tetto è su. Ancora uno e nessuno dormirà più sotto la tela.|Первая крыша готова. Ещё одна, и никто больше не будет спать под парусиной.
+Reiter haben Bewaffnete am Fluss gesehen! Hier sind fünf Musketiere von den Schiffen.|Riders have seen armed men by the river! Here are five musketeers from the ships.|¡Los jinetes han visto hombres armados junto al río! Aquí tienes cinco mosqueteros de los barcos.|I cavalieri hanno visto uomini armati al fiume! Ecco cinque moschettieri dalle navi.|Всадники видели вооружённых людей у реки! Вот пять мушкетёров с кораблей.
+2. Der Wagenzug|2. The Wagon Train|2. La caravana|2. La carovana|2. Обоз
+Falkenruh wächst, doch das Hinterland gehört den Räubern. Drei Bauwagen sollen den alten Handelsplatz jenseits des Flusses erreichen und dort eine Niederlassung gründen. Der Weg führt durch dichten Wald.|Falkenruh is growing, but the hinterland belongs to the bandits. Three construction wagons are to reach the old trade site beyond the river and found a settlement there. The way leads through dense forest.|Falkenruh crece, pero el interior pertenece a los bandidos. Tres carros de construcción deben llegar al viejo enclave comercial al otro lado del río y fundar allí un asentamiento. El camino cruza un bosque espeso.|Falkenruh cresce, ma l'entroterra è dei briganti. Tre carri da costruzione devono raggiungere il vecchio sito commerciale oltre il fiume e fondarvi un insediamento. La via attraversa una fitta foresta.|Фалькенру растёт, но глубинка принадлежит разбойникам. Три строительных обоза должны добраться до старого торгового места за рекой и основать там поселение. Путь лежит через густой лес.
+Bringt mindestens 2 Bauwagen zum Handelsplatz|Bring at least 2 construction wagons to the trade site|Lleva al menos 2 carros de construcción al enclave comercial|Porta almeno 2 carri da costruzione al sito commerciale|Доставьте не менее 2 обозов к торговому месту
+{#} angekommen|{} arrived|{} han llegado|{} arrivati|прибыло: {}
+Verliert keinen Wagen|Do not lose any wagon|No pierdas ningún carro|Non perdere nessun carro|Не потеряйте ни одного обоза
+Die Soldaten voraus, die Wagen dahinter. Und haltet sie zusammen!|Soldiers in front, wagons behind. And keep them together!|Los soldados delante, los carros detrás. ¡Y mantenlos juntos!|I soldati davanti, i carri dietro. E teneteli uniti!|Солдаты впереди, обозы за ними. И держите их вместе!
+Ein Hinterhalt! Schützt die Wagen!|An ambush! Protect the wagons!|¡Una emboscada! ¡Proteged los carros!|Un'imboscata! Proteggete i carri!|Засада! Защищайте обозы!
+Da sind noch mehr, und sie haben Wölfe dabei!|There are more of them, and they have wolves!|¡Hay más, y traen lobos!|Ce ne sono altri, e hanno i lupi!|Их там ещё больше, и с ними волки!
+Das letzte Stück. Lasst Euch nicht aufhalten!|The last stretch. Do not let them stop you!|El último tramo. ¡Que nada os detenga!|L'ultimo tratto. Non fatevi fermare!|Последний отрезок. Не дайте себя остановить!
+Wagen Nummer {} ist am Ziel.|Wagon number {} has arrived.|El carro número {} ha llegado.|Il carro numero {} è arrivato.|Обоз номер {} у цели.
+3. Die Belagerung|3. The Siege|3. El asedio|3. L'assedio|3. Осада
+Der Handel hat Neider geweckt. Baron von Rabenau beansprucht das ganze Tal und schickt sein Heer. Verstärkung ist unterwegs, aber sie braucht Zeit. Falkenruh muss zehn Minuten standhalten.|Trade has stirred envy. Baron von Rabenau claims the whole valley and sends his army. Reinforcements are on their way, but they need time. Falkenruh must hold out for ten minutes.|El comercio ha despertado envidias. El barón von Rabenau reclama todo el valle y envía su ejército. Los refuerzos están en camino, pero necesitan tiempo. Falkenruh debe resistir diez minutos.|Il commercio ha destato invidie. Il barone von Rabenau rivendica l'intera valle e manda il suo esercito. I rinforzi sono in viaggio, ma serve tempo. Falkenruh deve resistere dieci minuti.|Торговля разбудила зависть. Барон фон Рабенау притязает на всю долину и шлёт войско. Подкрепление в пути, но ему нужно время. Фалькенру должен продержаться десять минут.
+Haltet Falkenruh 10 Minuten|Hold Falkenruh for 10 minutes|Defiende Falkenruh 10 minutos|Difendi Falkenruh per 10 minuti|Удерживайте Фалькенру 10 минут
+Verliert keinen der beiden Wachtürme|Do not lose either of the two watchtowers|No pierdas ninguna de las dos torres de vigilancia|Non perdere nessuna delle due torri di guardia|Не потеряйте ни одной из двух башен
+Dieses Tal gehört meinem Haus. Öffnet die Tore, und ich lasse Euch ziehen.|This valley belongs to my house. Open the gates and I will let you leave.|Este valle pertenece a mi casa. Abrid las puertas y os dejaré marchar.|Questa valle appartiene al mio casato. Aprite le porte e vi lascerò andare.|Эта долина принадлежит моему дому. Откройте ворота, и я дам вам уйти.
+Die Tore bleiben zu. Siedler in die Türme, sobald die Glocke läutet!|The gates stay shut. Settlers into the towers as soon as the bell rings!|Las puertas siguen cerradas. ¡Colonos a las torres en cuanto suene la campana!|Le porte restano chiuse. Coloni nelle torri appena suona la campana!|Ворота останутся закрытыми. Поселенцы — в башни, как только зазвонит колокол!
+Husaren und ein Geschütz von der Küste! Es sind weniger als versprochen, aber sie kämpfen gut.|Hussars and a gun from the coast! Fewer than promised, but they fight well.|¡Húsares y un cañón desde la costa! Son menos de los prometidos, pero luchan bien.|Ussari e un cannone dalla costa! Meno di quanti promessi, ma combattono bene.|Гусары и орудие с побережья! Меньше, чем обещали, но дерутся хорошо.
+Angriffswelle {} von 6 überquert den Fluss!|Attack wave {} of 6 is crossing the river!|¡La oleada {} de 6 cruza el río!|L'ondata {} di 6 attraversa il fiume!|Волна {} из 6 переправляется через реку!
+4. Rabenaus Feste|4. Rabenau's Keep|4. La fortaleza de Rabenau|4. La roccaforte di Rabenau|4. Крепость Рабенау
+Der Baron ist geschlagen, aber nicht besiegt. Hinter den Mauern seiner Feste sammelt er ein neues Heer. Kapitänin Falk will nicht warten, bis es marschiert.|The baron is beaten but not defeated. Behind the walls of his keep he gathers a new army. Captain Falk will not wait until it marches.|El barón ha sido batido, pero no vencido. Tras los muros de su fortaleza reúne un nuevo ejército. La capitana Falk no piensa esperar a que marche.|Il barone è battuto ma non vinto. Dietro le mura della sua roccaforte raduna un nuovo esercito. La capitana Falk non vuole aspettare che si metta in marcia.|Барон разбит, но не побеждён. За стенами своей крепости он собирает новое войско. Капитан Фальк не намерена ждать, пока оно выступит.
+Zerstört Rabenaus Stadtzentrum|Destroy Rabenau's town center|Destruye el centro urbano de Rabenau|Distruggi il centro cittadino di Rabenau|Разрушьте ратушу Рабенау
+Siegt innerhalb von 20 Minuten|Win within 20 minutes|Vence en menos de 20 minutos|Vinci entro 20 minuti|Победите за 20 минут
+Seine Mauern halten Musketen stand, aber keinen Kanonen. Bringt die Geschütze nach vorn und schützt sie vor Reitern.|His walls withstand muskets, but not cannons. Bring the guns forward and protect them from cavalry.|Sus muros resisten a los mosquetes, pero no a los cañones. Lleva la artillería al frente y protégela de la caballería.|Le sue mura resistono ai moschetti, ma non ai cannoni. Porta avanti i pezzi e proteggili dalla cavalleria.|Его стены выдержат мушкеты, но не пушки. Выдвигайте орудия и прикрывайте их от конницы.
+Haltet stand! Haltet stand, Ihr Feiglinge!|Stand fast! Stand fast, you cowards!|¡Resistid! ¡Resistid, cobardes!|Resistete! Resistete, codardi!|Держаться! Держаться, трусы!
+Breitenfeld 1631|Breitenfeld 1631|Breitenfeld 1631|Breitenfeld 1631|Брейтенфельд 1631
+17. September 1631|17 September 1631|17 de septiembre de 1631|17 settembre 1631|17 сентября 1631 года
+Dreißigjähriger Krieg. Nördlich von Leipzig stellt sich König Gustav II. Adolf von Schweden mit seinen sächsischen Verbündeten dem kaiserlich-ligistischen Heer unter Tilly. Die unerfahrenen Sachsen stehen auf dem linken Flügel. Damals flohen sie früh, und die Schweden mussten ihre Flanke in Eile neu ordnen.|Thirty Years' War. North of Leipzig, King Gustavus Adolphus of Sweden and his Saxon allies face the army of the Emperor and the League under Tilly. The inexperienced Saxons stand on the left wing. They fled early that day, and the Swedes had to reform their flank in haste.|Guerra de los Treinta Años. Al norte de Leipzig, el rey Gustavo II Adolfo de Suecia y sus aliados sajones se enfrentan al ejército imperial y de la Liga al mando de Tilly. Los inexpertos sajones ocupan el ala izquierda. Aquel día huyeron pronto, y los suecos tuvieron que recomponer su flanco a toda prisa.|Guerra dei Trent'anni. A nord di Lipsia, re Gustavo II Adolfo di Svezia e gli alleati sassoni affrontano l'esercito imperiale e della Lega guidato da Tilly. Gli inesperti sassoni stanno all'ala sinistra. Quel giorno fuggirono presto e gli svedesi dovettero riordinare in fretta il fianco.|Тридцатилетняя война. К северу от Лейпцига король Швеции Густав II Адольф с саксонскими союзниками встречает войско императора и Лиги под началом Тилли. Неопытные саксонцы стоят на левом крыле. В тот день они рано бежали, и шведам пришлось спешно перестраивать фланг.
+Aufstellung und Zahlen sind stark vereinfacht.|Deployment and numbers are greatly simplified.|El despliegue y las cifras están muy simplificados.|Schieramento e numeri sono molto semplificati.|Расстановка и численность сильно упрощены.
+Schweden|Sweden|Suecia|Svezia|Швеция
+Tillys Heer|Tilly's army|Ejército de Tilly|Esercito di Tilly|Войско Тилли
+Sachsen|Saxony|Sajonia|Sassonia|Саксония
+Schlagt Tillys Heer: höchstens ein Viertel darf bleiben|Defeat Tilly's army: at most a quarter may remain|Derrota al ejército de Tilly: puede quedar como máximo una cuarta parte|Sconfiggi l'esercito di Tilly: può restarne al massimo un quarto|Разбейте войско Тилли: может остаться не более четверти
+{#} übrig|{} left|quedan {}|{} rimasti|осталось: {}
+Schaltet alle feindlichen Geschütze aus|Eliminate all enemy guns|Elimina toda la artillería enemiga|Elimina tutti i cannoni nemici|Уничтожьте все вражеские орудия
+Das schwedische Heer ist zerschlagen.|The Swedish army has been shattered.|El ejército sueco ha sido aniquilado.|L'esercito svedese è stato annientato.|Шведское войско разгромлено.
+Gustav Adolf|Gustavus Adolphus|Gustavo Adolfo|Gustavo Adolfo|Густав Адольф
+Die Geschütze eröffnen. Musketiere, haltet die Linie!|The guns open fire. Musketeers, hold the line!|Los cañones abren fuego. ¡Mosqueteros, mantened la línea!|I cannoni aprono il fuoco. Moschettieri, tenete la linea!|Орудия открывают огонь. Мушкетёры, держать строй!
+Meldung|Report|Informe|Rapporto|Донесение
+Tillys rechter Flügel greift die Sachsen an!|Tilly's right wing is attacking the Saxons!|¡El ala derecha de Tilly ataca a los sajones!|L'ala destra di Tilly attacca i sassoni!|Правое крыло Тилли атакует саксонцев!
+Die Sachsen fliehen! Unsere linke Flanke liegt offen!|The Saxons are fleeing! Our left flank is exposed!|¡Los sajones huyen! ¡Nuestro flanco izquierdo está al descubierto!|I sassoni fuggono! Il nostro fianco sinistro è scoperto!|Саксонцы бегут! Наш левый фланг открыт!
+Die zweite Linie schwenkt nach links. Jetzt!|The second line wheels left. Now!|La segunda línea gira a la izquierda. ¡Ahora!|La seconda linea converge a sinistra. Ora!|Вторая линия — поворот налево. Сейчас!
+Entsatz von Wien 1683|Relief of Vienna 1683|Liberación de Viena 1683|Liberazione di Vienna 1683|Освобождение Вены 1683
+12. September 1683|12 September 1683|12 de septiembre de 1683|12 settembre 1683|12 сентября 1683 года
+Seit Mitte Juli belagert das Heer Kara Mustafas die Stadt. Die Mauern sind unterminiert, die Verteidiger unter Starhemberg erschöpft. Vom Kahlenberg her naht das Entsatzheer unter König Jan III. Sobieski. Seine Reiterei entschied an diesem Tag die Schlacht.|Kara Mustafa's army has besieged the city since mid-July. The walls are undermined, the defenders under Starhemberg exhausted. From the Kahlenberg comes the relief army under King John III Sobieski. His cavalry decided the battle that day.|El ejército de Kara Mustafá asedia la ciudad desde mediados de julio. Los muros están minados y los defensores de Starhemberg, exhaustos. Desde el Kahlenberg se acerca el ejército de socorro del rey Juan III Sobieski. Su caballería decidió la batalla aquel día.|Dalla metà di luglio l'esercito di Kara Mustafa assedia la città. Le mura sono minate, i difensori di Starhemberg esausti. Dal Kahlenberg si avvicina l'esercito di soccorso di re Giovanni III Sobieski. Quel giorno la sua cavalleria decise la battaglia.|С середины июля войско Кара-Мустафы осаждает город. Под стены подведены мины, защитники Штаремберга измотаны. Со стороны Каленберга подходит войско короля Яна III Собеского. В тот день его конница решила исход битвы.
+Entsatzheer|Relief army|Ejército de socorro|Esercito di soccorso|Войско освободителей
+Belagerungsheer|Siege army|Ejército sitiador|Esercito assediante|Осадное войско
+Wien|Vienna|Viena|Vienna|Вена
+Zerstört das Lager der Belagerer|Destroy the besiegers' camp|Destruye el campamento de los sitiadores|Distruggi il campo degli assedianti|Разрушьте лагерь осаждающих
+Wien darf nicht fallen|Vienna must not fall|Viena no debe caer|Vienna non deve cadere|Вена не должна пасть
+Schaltet beide Mörser aus|Eliminate both mortars|Elimina ambos morteros|Elimina entrambi i mortai|Уничтожьте обе мортиры
+Das Entsatzheer ist zerschlagen.|The relief army has been shattered.|El ejército de socorro ha sido aniquilado.|L'esercito di soccorso è stato annientato.|Войско освободителей разгромлено.
+Starhemberg|Starhemberg|Starhemberg|Starhemberg|Штаремберг
+Wir halten uns kaum noch. Kommt schnell!|We can barely hold on. Come quickly!|Apenas resistimos. ¡Venid pronto!|Resistiamo a stento. Venite presto!|Мы едва держимся. Спешите!
+Jan Sobieski|John Sobieski|Juan Sobieski|Giovanni Sobieski|Ян Собеский
+Die Husaren sind heran. Reitet sie nieder!|The hussars are here. Ride them down!|Los húsares han llegado. ¡Arrolladlos!|Gli ussari sono arrivati. Travolgeteli!|Гусары здесь. Сомните их!
+Yorktown 1781|Yorktown 1781|Yorktown 1781|Yorktown 1781|Йорктаун 1781
+14. Oktober 1781|14 October 1781|14 de octubre de 1781|14 ottobre 1781|14 октября 1781 года
+Unabhängigkeitskrieg. Washington und Rochambeau haben Cornwallis in Yorktown eingeschlossen. Zwei vorgeschobene Schanzen, Nummer 9 und 10, versperren den letzten Abschnitt der Belagerungsgräben. In der Nacht zum 15. Oktober nahmen französische und amerikanische Sturmtruppen beide ein, wenige Tage später kapitulierte die Stadt.|War of Independence. Washington and Rochambeau have trapped Cornwallis in Yorktown. Two outlying redoubts, numbers 9 and 10, block the final stretch of the siege trenches. In the night before 15 October, French and American assault troops took both; a few days later the town surrendered.|Guerra de Independencia. Washington y Rochambeau han cercado a Cornwallis en Yorktown. Dos reductos avanzados, los números 9 y 10, bloquean el último tramo de las trincheras. En la noche del 14 al 15 de octubre, tropas de asalto francesas y estadounidenses tomaron ambos; pocos días después la ciudad capituló.|Guerra d'indipendenza. Washington e Rochambeau hanno accerchiato Cornwallis a Yorktown. Due ridotte avanzate, i numeri 9 e 10, sbarrano l'ultimo tratto delle trincee d'assedio. Nella notte sul 15 ottobre truppe d'assalto francesi e americane le presero entrambe; pochi giorni dopo la città capitolò.|Война за независимость. Вашингтон и Рошамбо заперли Корнуоллиса в Йорктауне. Два выдвинутых редута, номер 9 и 10, преграждают последний участок осадных траншей. В ночь на 15 октября французские и американские штурмовые отряды взяли оба, а через несколько дней город капитулировал.
+Kontinentalarmee|Continental Army|Ejército Continental|Esercito continentale|Континентальная армия
+Cornwallis|Cornwallis|Cornwallis|Cornwallis|Корнуоллис
+Frankreich|France|Francia|Francia|Франция
+Nehmt die Schanzen 9 und 10|Take redoubts 9 and 10|Toma los reductos 9 y 10|Prendi le ridotte 9 e 10|Возьмите редуты 9 и 10
+Zwingt Yorktown zur Aufgabe|Force Yorktown to surrender|Obliga a Yorktown a rendirse|Costringi Yorktown alla resa|Принудите Йорктаун к сдаче
+Behaltet mindestens 20 Mann Eurer Truppen|Keep at least 20 of your men|Conserva al menos 20 de tus hombres|Conserva almeno 20 dei tuoi uomini|Сохраните не менее 20 бойцов
+Der Sturm ist gescheitert.|The assault has failed.|El asalto ha fracasado.|L'assalto è fallito.|Штурм провалился.
+Washington|Washington|Washington|Washington|Вашингтон
+Erst die Schanzen, dann die Stadt. Lasst die Mörser vorarbeiten.|First the redoubts, then the town. Let the mortars prepare the way.|Primero los reductos, luego la ciudad. Dejad que los morteros preparen el terreno.|Prima le ridotte, poi la città. Lasciate che i mortai preparino la strada.|Сначала редуты, затем город. Пусть мортиры расчистят путь.
+Rochambeau|Rochambeau|Rochambeau|Rochambeau|Рошамбо
+Meine Grenadiere nehmen die Schanze zu Eurer Rechten.|My grenadiers will take the redoubt on your right.|Mis granaderos tomarán el reducto de vuestra derecha.|I miei granatieri prenderanno la ridotta alla vostra destra.|Мои гренадеры возьмут редут справа от вас.
+Beide Schanzen sind unser. Alle Geschütze auf die Stadt!|Both redoubts are ours. All guns on the town!|Ambos reductos son nuestros. ¡Todos los cañones contra la ciudad!|Entrambe le ridotte sono nostre. Tutti i cannoni sulla città!|Оба редута наши. Все орудия — по городу!
+Eiliger Aufstieg|Swift Advance|Ascenso veloz|Rapida ascesa|Стремительный подъём
+Erreicht die Handelszeit, so schnell Ihr könnt.|Reach the Age of Trade as fast as you can.|Alcanza la Era del Comercio lo más rápido posible.|Raggiungi l'Età del Commercio il più in fretta possibile.|Достигните эпохи торговли как можно быстрее.
+Bildet ununterbrochen Siedler aus und schickt fast alle zu Beeren und Wild. Ein Wohnhaus vor dem elften Bewohner verhindert Stillstand.|Train settlers without pause and send almost all of them to berries and game. A house before the eleventh inhabitant prevents a standstill.|Entrena colonos sin parar y envía a casi todos a por bayas y caza. Una casa antes del undécimo habitante evita el parón.|Addestra coloni senza sosta e mandali quasi tutti a bacche e selvaggina. Una casa prima dell'undicesimo abitante evita lo stallo.|Обучайте поселенцев без перерыва и шлите почти всех к ягодам и дичи. Дом до одиннадцатого жителя убережёт от простоя.
+Erreicht die Handelszeit|Reach the Age of Trade|Alcanza la Era del Comercio|Raggiungi l'Età del Commercio|Достигните эпохи торговли
+Volle Speicher|Full Storehouses|Almacenes llenos|Magazzini pieni|Полные амбары
+Sammelt insgesamt 4.000 Rohstoffe in möglichst kurzer Zeit.|Gather 4,000 resources in total in the shortest possible time.|Reúne 4000 recursos en total en el menor tiempo posible.|Raccogli 4.000 risorse in totale nel minor tempo possibile.|Соберите всего 4000 ресурсов за кратчайшее время.
+Jeder Siedler zahlt sich nach etwa zwei Minuten aus. Techniken am Markt lohnen sich früh, untätige Siedler nie.|Each settler pays off after about two minutes. Market technologies are worth it early, idle settlers never are.|Cada colono se amortiza en unos dos minutos. Las tecnologías del mercado compensan pronto; los colonos inactivos, nunca.|Ogni colono si ripaga dopo circa due minuti. Le tecnologie del mercato convengono presto, i coloni inattivi mai.|Каждый поселенец окупается примерно за две минуты. Технологии рынка выгодны рано, праздные поселенцы — никогда.
+Sammelt 4.000 Rohstoffe|Gather 4,000 resources|Reúne 4000 recursos|Raccogli 4.000 risorse|Соберите 4000 ресурсов
+Schere, Stein, Pike|Rock, Paper, Pike|Piedra, papel o pica|Sasso, carta, picca|Камень, ножницы, пика
+Drei Wellen greifen an, jede mit einer anderen Waffengattung. Setzt gegen jede den passenden Konter ein und bewahrt möglichst viele Truppen.|Three waves attack, each with a different arm of service. Use the right counter against each and preserve as many troops as possible.|Atacan tres oleadas, cada una con un arma distinta. Usa la respuesta adecuada contra cada una y conserva todas las tropas posibles.|Attaccano tre ondate, ognuna con un'arma diversa. Usa contro ciascuna la contromossa giusta e salva più truppe possibile.|Атакуют три волны, каждая своим родом войск. Против каждой ставьте верный ответ и сберегите как можно больше солдат.
+Pikeniere schlagen Reiterei, Plänkler schlagen schwere Infanterie, Husaren schlagen Plänkler und Geschütze.|Pikemen beat cavalry, skirmishers beat heavy infantry, hussars beat skirmishers and guns.|Los piqueros vencen a la caballería, los hostigadores a la infantería pesada, los húsares a hostigadores y cañones.|I picchieri battono la cavalleria, gli schermagliatori la fanteria pesante, gli ussari schermagliatori e cannoni.|Пикинёры бьют кавалерию, застрельщики — тяжёлую пехоту, гусары — застрельщиков и орудия.
+Besiegt drei Angriffswellen|Defeat three attack waves|Derrota tres oleadas|Sconfiggi tre ondate|Отбейте три волны
+Welle {#}/3|Wave {}/3|Oleada {}/3|Ondata {}/3|Волна {}/3
+Alle Truppen sind gefallen.|All troops have fallen.|Todas las tropas han caído.|Tutte le truppe sono cadute.|Все войска погибли.
+Ausbilder|Instructor|Instructor|Istruttore|Инструктор
+Husaren! Pikeniere nach vorn!|Hussars! Pikemen to the front!|¡Húsares! ¡Piqueros al frente!|Ussari! Picchieri avanti!|Гусары! Пикинёры, вперёд!
+Musketiere in Linie. Haltet Abstand und lasst die Plänkler schießen.|Musketeers in line. Keep your distance and let the skirmishers shoot.|Mosqueteros en línea. Mantén la distancia y deja disparar a los hostigadores.|Moschettieri in linea. Tieni le distanze e lascia sparare gli schermagliatori.|Мушкетёры в линии. Держите дистанцию и дайте стрелять застрельщикам.
+Plänkler und ein Geschütz. Das ist Arbeit für Eure Reiter.|Skirmishers and a gun. That is work for your cavalry.|Hostigadores y un cañón. Es trabajo para tu caballería.|Schermagliatori e un cannone. È lavoro per la tua cavalleria.|Застрельщики и орудие. Это работа для вашей конницы.
+Die Bresche|The Breach|La brecha|La breccia|Пролом
+Zerstört das Stadtzentrum hinter den Mauern so schnell wie möglich.|Destroy the town center behind the walls as quickly as possible.|Destruye el centro urbano tras las murallas lo más rápido posible.|Distruggi il centro cittadino dietro le mura il più in fretta possibile.|Как можно быстрее разрушьте ратушу за стенами.
+Mörser treffen weiter als jeder Turm. Schlagt eine Bresche, bevor die Infanterie vorgeht.|Mortars outrange every tower. Open a breach before the infantry advances.|Los morteros llegan más lejos que cualquier torre. Abre una brecha antes de que avance la infantería.|I mortai colpiscono più lontano di ogni torre. Apri una breccia prima che avanzi la fanteria.|Мортиры бьют дальше любой башни. Пробейте брешь, прежде чем пойдёт пехота.
+Zerstört das Stadtzentrum|Destroy the town center|Destruye el centro urbano|Distruggi il centro cittadino|Разрушьте ратушу
+Frühe Abwehr|Early Defense|Defensa temprana|Difesa precoce|Ранняя оборона
+Überfälle nach drei, fünf und sieben Minuten. Überlebt acht Minuten und verliert dabei so wenige Siedler wie möglich.|Raids after three, five and seven minutes. Survive eight minutes and lose as few settlers as possible.|Incursiones a los tres, cinco y siete minutos. Sobrevive ocho minutos perdiendo los menos colonos posibles.|Incursioni dopo tre, cinque e sette minuti. Sopravvivi otto minuti perdendo meno coloni possibile.|Набеги через три, пять и семь минут. Продержитесь восемь минут и потеряйте как можно меньше поселенцев.
+Die Alarmglocke (N) bringt Siedler in das Stadtzentrum. Jeder von ihnen verstärkt dort den Beschuss.|The alarm bell (N) brings settlers into the town center. Each of them strengthens its fire.|La campana de alarma (N) lleva a los colonos al centro urbano. Cada uno refuerza sus disparos.|La campana d'allarme (N) porta i coloni nel centro cittadino. Ognuno ne rafforza il tiro.|Набат (N) собирает поселенцев в ратуше. Каждый из них усиливает её огонь.
+Überlebt 8 Minuten|Survive 8 minutes|Sobrevive 8 minutos|Sopravvivi 8 minuti|Продержитесь 8 минут
+Feinde im Anmarsch! Bringt die Siedler in Sicherheit.|Enemies approaching! Get the settlers to safety.|¡Enemigos a la vista! Pon a salvo a los colonos.|Nemici in arrivo! Metti al sicuro i coloni.|Враги на подходе! Уведите поселенцев в укрытие.
+Kampagne|Campaign|Campaña|Campagna|Кампания
+Die Kolonie am Strom|The Colony on the River|La colonia del río|La colonia sul fiume|Колония у реки
+Vier Missionen mit Kapitänin Ines Falk. Jede schaltet die nächste frei.|Four missions with Captain Ines Falk. Each unlocks the next.|Cuatro misiones con la capitana Ines Falk. Cada una desbloquea la siguiente.|Quattro missioni con la capitana Ines Falk. Ognuna sblocca la successiva.|Четыре миссии с капитаном Инес Фальк. Каждая открывает следующую.
+Schlachten|Battles|Batallas|Battaglie|Сражения
+Historische Schlachten|Historical battles|Batallas históricas|Battaglie storiche|Исторические сражения
+Feste Heere, bekannte Lagen, eigene Entscheidungen.|Fixed armies, known situations, your own decisions.|Ejércitos fijos, situaciones conocidas, decisiones propias.|Eserciti fissi, situazioni note, decisioni tue.|Заданные армии, известная обстановка, ваши решения.
+Übungen|Exercises|Ejercicios|Esercitazioni|Учения
+Die Kunst des Krieges|The Art of War|El arte de la guerra|L'arte della guerra|Искусство войны
+Kurze Aufgaben mit Medaillen und Bestwerten.|Short tasks with medals and best results.|Tareas breves con medallas y récords.|Brevi prove con medaglie e record.|Короткие задания с медалями и рекордами.
+{#} Truppen|{} troops|{} soldados|{} truppe|{} солдат
+{} Siedler verloren|{} settlers lost|{} colonos perdidos|{} coloni persi|потеряно поселенцев: {}
+Euer Stadtzentrum ist gefallen.|Your town center has fallen.|Tu centro urbano ha caído.|Il tuo centro cittadino è caduto.|Ваша ратуша пала.
+Ziel verfehlt: {}|Objective failed: {}|Objetivo fallido: {}|Obiettivo fallito: {}|Цель провалена: {}
+Es herrscht Waffenstillstand.|There is a truce.|Hay una tregua.|C'è una tregua.|Действует перемирие.
+Während des Waffenstillstands ist fremdes Gebiet gesperrt.|During the truce, foreign territory is off limits.|Durante la tregua, el territorio ajeno está vedado.|Durante la tregua il territorio altrui è precluso.|Во время перемирия чужая земля закрыта.
+Ihr habt bereits einen Verbündeten.|You already have an ally.|Ya tienes un aliado.|Hai già un alleato.|У вас уже есть союзник.
+Diese Seite ist bereits verbündet.|This side is already allied.|Este bando ya tiene aliado.|Questa fazione è già alleata.|Эта сторона уже в союзе.
+Dieser Spielstand stammt aus einer anderen Fassung des Spiels.|This save comes from a different version of the game.|Esta partida guardada es de otra versión del juego.|Questo salvataggio proviene da un'altra versione del gioco.|Это сохранение из другой версии игры.
+Dieser Modus braucht mindestens drei Spieler.|This mode needs at least three players.|Este modo necesita al menos tres jugadores.|Questa modalità richiede almeno tre giocatori.|Для этого режима нужно не менее трёх игроков.
+Es fehlt noch ein Mitspieler oder eine KI.|Another player or an AI is still missing.|Falta otro jugador o una IA.|Manca ancora un giocatore o una IA.|Не хватает ещё одного игрока или ИИ.
+In diesem Modus beginnt jeder in einem eigenen Team.|In this mode everyone starts on their own team.|En este modo cada uno empieza en su propio equipo.|In questa modalità ognuno inizia in una squadra propria.|В этом режиме каждый начинает в своей команде.
+Es braucht mindestens zwei verschiedene Teams.|At least two different teams are needed.|Se necesitan al menos dos equipos distintos.|Servono almeno due squadre diverse.|Нужны как минимум две разные команды.
+Ihr spielt in einem anderen Fenster weiter.|You are continuing in another window.|Sigues jugando en otra ventana.|Stai continuando in un'altra finestra.|Вы продолжаете игру в другом окне.
+Diese Partie läuft schon und hat keinen freien Platz.|This game is already running and has no free slot.|Esta partida ya ha empezado y no tiene plazas libres.|Questa partita è già in corso e non ha posti liberi.|Эта партия уже идёт, свободных мест нет.
+Dieser Raum ist voll.|This room is full.|Esta sala está llena.|Questa stanza è piena.|Эта комната заполнена.
+Gast|Guest|Invitado|Ospite|Гость
+{} ist wieder da.|{} is back.|{} ha vuelto.|{} è tornato in gioco.|{} снова в игре.
+{} hat die Partie verlassen.|{} has left the game.|{} ha abandonado la partida.|{} ha lasciato la partita.|{} выходит из партии.
+Verbindung zu {} unterbrochen. Der Platz bleibt frei.|Connection to {} lost. The slot stays reserved.|Se ha perdido la conexión con {}. Su plaza queda reservada.|Connessione con {} interrotta. Il posto resta riservato.|Связь потеряна: {}. Место сохраняется.
+Der Server ist voll.|The server is full.|El servidor está lleno.|Il server è pieno.|Сервер заполнен.
+Diesen Raum gibt es nicht (mehr).|This room does not exist (any more).|Esta sala (ya) no existe.|Questa stanza non esiste (più).|Такой комнаты нет (или уже нет).
+Der Gastgeber hat Euch aus dem Raum genommen.|The host removed you from the room.|El anfitrión te ha sacado de la sala.|L'host ti ha rimosso dalla stanza.|Хозяин удалил вас из комнаты.
+Der Server antwortet nicht.|The server is not responding.|El servidor no responde.|Il server non risponde.|Сервер не отвечает.
+Die Karten werden ausgerollt …|Unrolling the maps …|Desplegando los mapas …|Si srotolano le mappe …|Разворачиваем карты …
+Das Land wird vermessen …|Surveying the land …|Midiendo el terreno …|Si misura il territorio …|Измеряем землю …
+Die Fahnen werden gehisst …|Raising the flags …|Izando las banderas …|Si issano le bandiere …|Поднимаем флаги …
+Verbindung unterbrochen. Neuer Versuch …|Connection lost. Trying again …|Conexión perdida. Nuevo intento …|Connessione interrotta. Nuovo tentativo …|Связь прервана. Новая попытка …
+Warten auf {} …|Waiting for {} …|Esperando a {} …|In attesa di {} …|Ожидаем: {} …
+Die Verbindung steht wieder.|The connection is restored.|Conexión restablecida.|La connessione è ristabilita.|Связь восстановлена.
+Der Gastgeber ist zurück im Raum.|The host is back in the room.|El anfitrión ha vuelto a la sala.|L'host è tornato nella stanza.|Хозяин вернулся в комнату.
+Die Schiffe legen an …|The ships are landing …|Los barcos atracan …|Le navi approdano …|Корабли причаливают …
+Die Truppen treten an …|The troops are assembling …|Las tropas se forman …|Le truppe si schierano …|Войска строятся …
+Die Segel werden gerefft …|Furling the sails …|Recogiendo las velas …|Si ammainano le vele …|Убираем паруса …
+Der Spielstand wurde mit den anderen abgeglichen.|The game state was synchronized with the others.|La partida se ha sincronizado con los demás.|La partita è stata sincronizzata con gli altri.|Состояние игры сверено с остальными.
+Verpasste Züge werden nachgeholt, noch {} Sekunden Spielzeit …|Catching up on missed turns, {} seconds of game time left …|Recuperando turnos perdidos, quedan {} segundos de juego …|Recupero dei turni persi, ancora {} secondi di gioco …|Навёрстываем пропущенное, осталось {} секунд игры …
+Duell, 1 gegen 1|Duel, 1 vs 1|Duelo, 1 contra 1|Duello, 1 contro 1|Дуэль, 1 на 1
+Mit Verbündetem, 2 gegen 1|With an ally, 2 vs 1|Con aliado, 2 contra 1|Con alleato, 2 contro 1|С союзником, 2 на 1
+Teamgefecht, 2 gegen 2|Team battle, 2 vs 2|Combate por equipos, 2 contra 2|Battaglia a squadre, 2 contro 2|Командный бой, 2 на 2
+Jeder gegen jeden, 3 Spieler|Free for all, 3 players|Todos contra todos, 3 jugadores|Tutti contro tutti, 3 giocatori|Каждый за себя, 3 игрока
+Jeder gegen jeden, 4 Spieler|Free for all, 4 players|Todos contra todos, 4 jugadores|Tutti contro tutti, 4 giocatori|Каждый за себя, 4 игрока
+Allein gegen 2|Alone against 2|Solo contra 2|Da solo contro 2|Один против 2
+Allein gegen 3|Alone against 3|Solo contra 3|Da solo contro 3|Один против 3
+Neue Nummer würfeln|Roll a new number|Sacar otro número|Estrai un nuovo numero|Выбрать новый номер
+Kartennummer|Map number|Número de mapa|Numero mappa|Номер карты
+Würfeln|Random|Al azar|A caso|Случайно
+{#} Minuten|{} minutes|{} minutos|{} minuti|{} минут
+Keine|None|Ninguno|Nessuno|Нет
+Euer Volk|Your people|Tu pueblo|Il tuo popolo|Ваш народ
+Spielmodus|Game mode|Modo de juego|Modalità|Режим игры
+Aufstellung|Lineup|Formación|Schieramento|Расстановка
+Ihr|You|Tú|Tu|Вы
+Regeln der Partie|Rules of the game|Reglas de la partida|Regole della partita|Правила партии
+Seiten|Sides|Bandos|Fazioni|Стороны
+Volk von Spieler {}|People of player {}|Pueblo del jugador {}|Popolo del giocatore {}|Народ игрока {}
+Zufall|Random|Al azar|Casuale|Случайно
+Verbündeter|Ally|Aliado|Alleato|Союзник
+Gegner{}|Opponent{}|Rival{}|Avversario{}|Противник{}
+Stärke der KI|AI strength|Nivel de la IA|Livello IA|Сила ИИ
+Dauer des Vertrags|Treaty duration|Duración del tratado|Durata del trattato|Срок договора
+Haltezeit der Festung|Fortress hold time|Tiempo de control de la fortaleza|Tempo di controllo della fortezza|Время удержания крепости
+Punktziel|Score goal|Meta de puntos|Obiettivo punti|Цель по очкам
+Vorräte|Supplies|Reservas|Scorte|Запасы
+Beginn|Start|Inicio|Inizio|Начало
+Letztes Zeitalter|Final age|Última era|Ultima età|Последняя эпоха
+Zeitgrenze (meiste Punkte)|Time limit (most points)|Límite de tiempo (más puntos)|Limite di tempo (più punti)|Лимит времени (по очкам)
+Sieg durch Handelsmonopol|Trade monopoly victory|Victoria por monopolio comercial|Vittoria per monopolio commerciale|Победа торговой монополией
+Möglich|Possible|Posible|Possibile|Возможна
+Aus|Off|No|No|Выкл.
+Eure Sammelrate|Your gather rate|Tu ritmo de recolección|La tua raccolta|Ваш темп сбора
+Normal|Normal|Normal|Normale|Обычный
+Spieltempo|Game speed|Velocidad|Velocità di gioco|Скорость игры
+Automatisch|Automatic|Automático|Automatico|Авто
+Spielart|Variant|Variante|Variante|Вид игры
+Eure Welt|Your world|Tu mundo|Il tuo mondo|Ваш мир
+Jede Spielart ist nur ein Anfang: Alle Werkzeuge stehen immer bereit.|Each variant is only a beginning: all tools are always available.|Cada variante es solo un comienzo: todas las herramientas están siempre disponibles.|Ogni variante è solo un inizio: tutti gli strumenti sono sempre a disposizione.|Каждый вид — лишь начало: все инструменты всегда под рукой.
+Gespeicherte Welten|Saved worlds|Mundos guardados|Mondi salvati|Сохранённые миры
+Weltdatei einlesen|Import world file|Importar archivo de mundo|Importa file del mondo|Загрузить файл мира
+Völker|Peoples|Pueblos|Popoli|Народы
+Land|Land|Terreno|Territorio|Земля
+Naturlandschaft|Natural landscape|Paisaje natural|Paesaggio naturale|Природный ландшафт
+Ebene|Plain|Llanura|Pianura|Равнина
+Leeres Eiland|Empty island|Isla vacía|Isola vuota|Пустой остров
+Noch keine. Speichert Eure Welt im Spiel im Feld „Welt“.|None yet. Save your world in the game under “World”.|Ninguno todavía. Guarda tu mundo en el juego, en «Mundo».|Ancora nessuno. Salva il tuo mondo in gioco, nel riquadro «Mondo».|Пока нет. Сохраните мир в игре, в разделе «Мир».
+Verschlossen|Locked|Bloqueado|Bloccato|Закрыто
+Bestwert {}|Best {}|Récord {}|Record {}|Рекорд {}
+Noch offen|Still open|Pendiente|Ancora aperta|Не пройдено
+Gewonnen|Won|Ganada|Vinta|Победа
+Offen|Open|Abierta|Aperta|Открыто
+Nebenziel|Side objective|Objetivo secundario|Obiettivo secondario|Доп. цель
+Gold|Gold|Oro|Oro|Золото
+Silber|Silver|Plata|Argento|Серебро
+Bronze|Bronze|Bronce|Bronzo|Бронза
+Gefecht|Skirmish|Escaramuza|Schermaglia|Стычка
+Partie beginnen|Start game|Empezar partida|Inizia partita|Начать партию
+Mehrspieler|Multiplayer|Multijugador|Multigiocatore|Сетевая игра
+Mission beginnen|Start mission|Empezar misión|Inizia missione|Начать миссию
+Schlacht beginnen|Start battle|Empezar batalla|Inizia battaglia|Начать сражение
+Übung beginnen|Start exercise|Empezar ejercicio|Inizia esercitazione|Начать учение
+Welt betreten|Enter world|Entrar al mundo|Entra nel mondo|Войти в мир
+Spielstand laden|Load game|Cargar partida|Carica partita|Загрузить игру
+Einstellungen|Settings|Ajustes|Impostazioni|Настройки
+Freie Partie mit eigenen Regeln|Free game with your own rules|Partida libre con tus propias reglas|Partita libera con regole tue|Партия по своим правилам
+Breitenfeld, Wien, Yorktown|Breitenfeld, Vienna, Yorktown|Breitenfeld, Viena, Yorktown|Breitenfeld, Vienna, Yorktown|Брейтенфельд, Вена, Йорктаун
+Kurze Aufgaben mit Medaillen|Short tasks with medals|Tareas breves con medallas|Brevi prove con medaglie|Короткие задания с медалями
+Eine Welt nach Euren Gesetzen|A world under your laws|Un mundo bajo tus leyes|Un mondo secondo le tue leggi|Мир по вашим законам
+Gesicherte Partien|Saved games|Partidas guardadas|Partite salvate|Сохранённые партии
+Klang, Bild, Tasten|Sound, graphics, keys|Sonido, imagen, teclas|Audio, grafica, tasti|Звук, графика, клавиши
+Hauptmenü|Main menu|Menú principal|Menu principale|Главное меню
+Fortsetzen|Continue|Continuar|Continua|Продолжить
+Noch keine Partie gesichert|No game saved yet|Aún no hay partidas guardadas|Nessuna partita salvata|Сохранений пока нет
+Zurück|Back|Atrás|Indietro|Назад
+Das ist nur eine Karte. Betretet eine Welt und lest sie dort im Feld „Welt“ ein.|This is only a map. Enter a world and import it there under “World”.|Esto es solo un mapa. Entra en un mundo e impórtalo allí, en «Mundo».|Questa è solo una mappa. Entra in un mondo e importala lì, nel riquadro «Mondo».|Это только карта. Войдите в мир и загрузите её там, в разделе «Мир».
+Team {}|Team {}|Equipo {}|Squadra {}|Команда {}
+Mit Freunden spielen|Play with friends|Jugar con amigos|Gioca con gli amici|Играть с друзьями
+Dafür muss das Spiel über den Mitspiel-Server laufen. Er gehört dazu und startet mit einem Doppelklick:|For this, the game must run through the multiplayer server. It is included and starts with a double click:|Para ello, el juego debe ejecutarse a través del servidor multijugador. Viene incluido y se inicia con un doble clic:|Per questo il gioco deve passare dal server multigiocatore. È incluso e si avvia con un doppio clic:|Для этого игра должна идти через игровой сервер. Он входит в комплект и запускается двойным щелчком:
+Im Spielordner|In the game folder, open|En la carpeta del juego, abre|Nella cartella del gioco, apri|В папке игры откройте
+öffnen.|.|.|.|.
+Warten, bis im Fenster der Link für Eure Freunde steht.|Wait until the window shows the link for your friends.|Espera a que la ventana muestre el enlace para tus amigos.|Aspetta che la finestra mostri il link per i tuoi amici.|Дождитесь, пока в окне появится ссылка для друзей.
+Im Spiel, das sich dann öffnet, hier einen Raum eröffnen.|In the game that then opens, create a room here.|En el juego que se abre, crea aquí una sala.|Nel gioco che si apre, crea qui una stanza.|В открывшейся игре создайте здесь комнату.
+Name im Spiel|Name in the game|Nombre en el juego|Nome in gioco|Имя в игре
+Euer Name|Your name|Tu nombre|Il tuo nome|Ваше имя
+Raum|Room|Sala|Stanza|Комната
+Raum betreten|Join room|Entrar en la sala|Entra nella stanza|Войти в комнату
+Neuen Raum eröffnen|Create a new room|Crear sala nueva|Crea nuova stanza|Создать комнату
+Bis zu {} Spieler in einer Partie. Freie Plätze kann die KI übernehmen.|Up to {} players in one game. The AI can fill free slots.|Hasta {} jugadores por partida. La IA puede ocupar las plazas libres.|Fino a {} giocatori per partita. La IA può occupare i posti liberi.|До {} игроков в партии. Свободные места может занять ИИ.
+Ihr seid eingeladen|You are invited|Tienes una invitación|Sei invitato|Вас приглашают
+(Ihr)|(You)|(Tú)|(Tu)|(Вы)
+Gastgeber|Host|Anfitrión|Host|Хозяин
+Bereit|Ready|Listo|Pronto|Готов
+Nicht verbunden|Not connected|Sin conexión|Non connesso|Не подключён
+Platz {#}|Slot {}|Plaza {}|Posto {}|Место {}
+Frei|Free|Libre|Libero|Свободно
+Geschlossen|Closed|Cerrada|Chiuso|Закрыто
+Volk|People|Pueblo|Popolo|Народ
+Team|Team|Equipo|Squadra|Команда
+Entfernen|Remove|Quitar|Rimuovi|Удалить
+Der Cloudflare-Link ist noch nicht da. Sobald er im Serverfenster steht, erscheint er auch hier.|The Cloudflare link is not ready yet. As soon as it appears in the server window, it will show up here too.|El enlace de Cloudflare aún no está listo. En cuanto aparezca en la ventana del servidor, también se verá aquí.|Il link di Cloudflare non è ancora pronto. Appena compare nella finestra del server, apparirà anche qui.|Ссылка Cloudflare ещё не готова. Как только она появится в окне сервера, она будет и здесь.
+Einladungslink|Invitation link|Enlace de invitación|Link d'invito|Ссылка-приглашение
+Kopieren|Copy|Copiar|Copia|Копировать
+Nachricht, senden mit Enter|Message, press Enter to send|Mensaje, Intro para enviar|Messaggio, Invio per inviare|Сообщение, Enter — отправить
+Nachricht|Message|Mensaje|Messaggio|Сообщение
+Raum {}|Room {}|Sala {}|Stanza {}|Комната {}
+Gespräch|Chat|Chat|Chat|Чат
+Regeln|Rules|Reglas|Regole|Правила
+Neue Partie vorbereiten|Prepare a new game|Preparar otra partida|Prepara una nuova partita|Подготовить новую партию
+Der Gastgeber bereitet die nächste Partie vor.|The host is preparing the next game.|El anfitrión prepara la próxima partida.|L'host prepara la prossima partita.|Хозяин готовит следующую партию.
+{} beginnt die Partie.|{} starts the game.|{} inicia la partida.|{} avvia la partita.|Партию начинает {}.
+{#}fach|{}×|×{}|×{}|×{}
+Die Regeln bestimmt der Gastgeber.|The host sets the rules.|El anfitrión decide las reglas.|Le regole le decide l'host.|Правила задаёт хозяин.
+Der Mitspiel-Server wird gesucht …|Looking for the multiplayer server …|Buscando el servidor multijugador …|Ricerca del server multigiocatore …|Ищем игровой сервер …
+Kopiert|Copied|Copiado|Copiato|Скопировано
+Pikeniere halten Reiterei auf, Plänkler brechen schwere Infanterie, Reiterei überrennt Geschütze.|Pikemen stop cavalry, skirmishers break heavy infantry, cavalry overruns guns.|Los piqueros detienen a la caballería, los hostigadores quiebran a la infantería pesada, la caballería arrolla a los cañones.|I picchieri fermano la cavalleria, gli schermagliatori spezzano la fanteria pesante, la cavalleria travolge i cannoni.|Пикинёры сдерживают кавалерию, застрельщики ломают тяжёлую пехоту, кавалерия сметает орудия.
+Mit Strg und einer Ziffer merkt Ihr Euch eine Gruppe. Die Ziffer allein ruft sie zurück.|Ctrl and a digit store a group. The digit alone recalls it.|Ctrl y un número guardan un grupo. El número solo lo recupera.|Ctrl e una cifra memorizzano un gruppo. La sola cifra lo richiama.|Ctrl и цифра запоминают отряд. Одна цифра вызывает его снова.
+Ab der Festungszeit läuten {} Handelsposten in Eurer Hand das Handelsmonopol ein.|From the Age of Fortresses, {} trading posts in your hands start the trade monopoly.|Desde la Era de las Fortalezas, {} puestos comerciales en tus manos inician el monopolio comercial.|Dall'Età delle Fortezze, {} stazioni commerciali nelle tue mani avviano il monopolio commerciale.|С эпохи крепостей {} торговых поста в ваших руках начинают торговую монополию.
+Läutet mit N die Alarmglocke, dann suchen alle Siedler Schutz.|Ring the alarm bell with N, and all settlers seek shelter.|Toca la campana de alarma con N y todos los colonos buscarán refugio.|Suona la campana d'allarme con N e tutti i coloni cercheranno riparo.|Ударьте в набат клавишей N, и все поселенцы укроются.
+Der Kundschafter birgt Schätze, sobald ihre Wächter besiegt sind.|The explorer claims treasures once their guardians are defeated.|El explorador recoge los tesoros una vez vencidos sus guardianes.|L'esploratore recupera i tesori una volta sconfitti i guardiani.|Разведчик забирает сокровища, когда их стражи побеждены.
+Haltet beim Befehl die Umschalttaste gedrückt, um weitere Befehle anzureihen.|Hold Shift while giving an order to queue more orders.|Mantén pulsada Mayús al dar una orden para encadenar más.|Tieni premuto Maiusc mentre dai un ordine per accodarne altri.|Удерживайте Shift, отдавая приказ, чтобы добавить следующие.
+Einquartierte Infanterie verstärkt den Beschuss aus Wachtürmen.|Garrisoned infantry strengthens the fire of watchtowers.|La infantería guarnecida refuerza el fuego de las torres.|La fanteria di guarnigione rafforza il tiro delle torri.|Пехота в гарнизоне усиливает огонь башен.
+Der Markt kauft und verkauft. Mit jedem Handel ändert sich der Kurs.|The market buys and sells. Every trade changes the rate.|El mercado compra y vende. Cada operación cambia el precio.|Il mercato compra e vende. Ogni scambio cambia il prezzo.|Рынок покупает и продаёт. Каждая сделка меняет курс.
+Strg und Mausrad drehen die Kamera.|Ctrl and the mouse wheel rotate the camera.|Ctrl y la rueda del ratón giran la cámara.|Ctrl e la rotella del mouse ruotano la visuale.|Ctrl и колесо мыши вращают камеру.
+Langsam|Slow|Lento|Lento|Медленно
+Schnell|Fast|Rápido|Veloce|Быстро
+Sehr schnell|Very fast|Muy rápido|Molto veloce|Очень быстро
+Klang|Sound|Sonido|Audio|Звук
+Bild und Spiel|Graphics and game|Imagen y juego|Grafica e gioco|Графика и игра
+Musik|Music|Música|Musica|Музыка
+Geräusche|Effects|Efectos|Effetti|Эффекты
+Umgebung|Ambience|Ambiente|Ambiente|Окружение
+Stimmen|Voices|Voces|Voci|Голоса
+Grafik|Graphics|Gráficos|Grafica|Графика
+Ultra|Ultra|Ultra|Ultra|Ультра
+Hoch|High|Alto|Alta|Высокая
+Niedrig|Low|Bajo|Bassa|Низкая
+Größe der Tafeln|Panel size|Tamaño de los paneles|Dimensione dei pannelli|Размер панелей
+Klein|Small|Pequeño|Piccola|Мелкий
+Größer|Larger|Mayor|Più grande|Крупнее
+Groß|Large|Grande|Grande|Крупный
+Sehr groß|Very large|Muy grande|Molto grande|Очень крупный
+Linke Maustaste|Left mouse button|Botón izquierdo|Tasto sinistro del mouse|Левая кнопка мыши
+Auswählen; ziehen für mehrere; Doppelklick für alle gleichen|Select; drag for several; double-click for all of the same kind|Seleccionar; arrastrar para varios; doble clic para todos los iguales|Selezionare; trascinare per più unità; doppio clic per tutte quelle uguali|Выбор; рамка для нескольких; двойной щелчок — все такие же
+Rechte Maustaste|Right mouse button|Botón derecho|Tasto destro del mouse|Правая кнопка мыши
+Bewegen, sammeln, angreifen; mit Umschalt anreihen|Move, gather, attack; queue with Shift|Mover, recolectar, atacar; encadenar con Mayús|Muovere, raccogliere, attaccare; accodare con Maiusc|Идти, собирать, атаковать; с Shift — в очередь
+Pfeile, Bildrand, Mausradtaste|Arrows, screen edge, middle button|Flechas, borde de pantalla, botón central|Frecce, bordo dello schermo, tasto centrale|Стрелки, край экрана, средняя кнопка
+Kamera bewegen|Move camera|Mover la cámara|Spostare la visuale|Двигать камеру
+Mausrad, Strg + Mausrad|Wheel, Ctrl + wheel|Rueda, Ctrl + rueda|Rotella, Ctrl + rotella|Колесо, Ctrl + колесо
+Zoomen, drehen|Zoom, rotate|Acercar, girar|Zoom, rotazione|Масштаб, поворот
+Strg + 1–9, dann 1–9|Ctrl + 1–9, then 1–9|Ctrl + 1–9, luego 1–9|Ctrl + 1–9, poi 1–9|Ctrl + 1–9, затем 1–9
+Gruppe zuweisen, abrufen|Assign group, recall it|Asignar grupo, recuperarlo|Assegnare gruppo, richiamarlo|Назначить отряд, вызвать
+Punkt, H, M|Period, H, M|Punto, H, M|Punto, H, M|Точка, H, M
+Untätiger Siedler, Stadtzentrum, ganze Armee|Idle settler, town center, whole army|Colono inactivo, centro urbano, todo el ejército|Colono inattivo, centro cittadino, intero esercito|Праздный поселенец, ратуша, вся армия
+Lieferungen, Mitspieler, Alarm|Shipments, players, alarm|Envíos, jugadores, alarma|Spedizioni, giocatori, allarme|Поставки, игроки, набат
+P, Leertaste|P, space bar|P, barra espaciadora|P, barra spaziatrice|P, пробел
+Pause, Auswahl zentrieren|Pause, center on selection|Pausa, centrar la selección|Pausa, centrare la selezione|Пауза, показать выбранное
+Befehle im Feld rechts unten|Commands in the lower right panel|Órdenes del panel inferior derecho|Comandi nel riquadro in basso a destra|Приказы на панели справа внизу
+Entf, Esc|Del, Esc|Supr, Esc|Canc, Esc|Del, Esc
+Entlassen oder abreißen, zurück|Dismiss or demolish, back|Licenciar o demoler, atrás|Congedare o demolire, indietro|Распустить или снести, назад
+Speichern fehlgeschlagen|Saving failed|No se pudo guardar|Salvataggio non riuscito|Не удалось сохранить
+Sandbox: {}|Sandbox: {}|Sandbox: {}|Sandbox: {}|Песочница: {}
+{}:{} gespielt, Karte {}, {}|{}:{} played, map {}, {}|{}:{} jugados, mapa {}, {}|{}:{} giocati, mappa {}, {}|{}:{} сыграно, карта {}, {}
+Automatische Sicherung|Autosave|Guardado automático|Salvataggio automatico|Автосохранение
+Sandbox, letzte Sicherung|Sandbox, last autosave|Sandbox, último guardado|Sandbox, ultimo salvataggio|Песочница, последнее сохранение
+Leer|Empty|Vacío|Vuoto|Пусто
+Die Datei ist zu groß.|The file is too large.|El archivo es demasiado grande.|Il file è troppo grande.|Файл слишком большой.
+Das ist keine gültige Weltdatei.|This is not a valid world file.|No es un archivo de mundo válido.|Non è un file di mondo valido.|Это не файл мира.
+Das ist keine Welt aus Age of Lands.|This is not a world from Age of Lands.|No es un mundo de Age of Lands.|Non è un mondo di Age of Lands.|Это не мир из Age of Lands.
+Die Weltdatei ist beschädigt.|The world file is damaged.|El archivo de mundo está dañado.|Il file del mondo è danneggiato.|Файл мира повреждён.
+Blau|Blue|Azul|Blu|синие
+Rot|Red|Rojo|Rosso|красные
+Grün|Green|Verde|Verde|зелёные
+Gelb|Yellow|Amarillo|Giallo|жёлтые
+Violett|Purple|Violeta|Viola|фиолетовые
+Türkis|Turquoise|Turquesa|Turchese|бирюзовые
+Orange|Orange|Naranja|Arancione|оранжевые
+Weiß|White|Blanco|Bianco|белые
+Infanterie|Infantry|Infantería|Fanteria|Пехота
+schwere Infanterie|heavy infantry|infantería pesada|fanteria pesante|тяжёлая пехота
+leichte Infanterie|light infantry|infantería ligera|fanteria leggera|лёгкая пехота
+schwere Reiterei|heavy cavalry|caballería pesada|cavalleria pesante|тяжёлая кавалерия
+leichte Reiterei|light cavalry|caballería ligera|cavalleria leggera|лёгкая кавалерия
+Artillerie|Artillery|Artillería|Artiglieria|Артиллерия
+Wächter|Guardians|Guardianes|Guardiani|Стражи
+Goldmedaille|Gold medal|Medalla de oro|Medaglia d'oro|Золотая медаль
+Silbermedaille|Silver medal|Medalla de plata|Medaglia d'argento|Серебряная медаль
+Bronzemedaille|Bronze medal|Medalla de bronce|Medaglia di bronzo|Бронзовая медаль
+Keine Medaille|No medal|Sin medalla|Nessuna medaglia|Без медали
+Mauer mit gedrückter Maustaste ziehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Hold the mouse button to draw a wall. Shift: several. Right-click: cancel.|Mantén pulsado para trazar la muralla. Mayús: varias. Clic derecho: cancelar.|Tieni premuto per tracciare il muro. Maiusc: più muri. Clic destro: annulla.|Тяните стену с зажатой кнопкой мыши. Shift: несколько. Правая кнопка: отмена.
+Veteran:|Veteran:|Veterano:|Veterano:|Ветеран:
+Garde:|Guard:|Guardia:|Guardia:|Гвардия:
+Kaiserlich:|Imperial:|Imperial:|Imperiale:|Императорский:
+Lieferungen|Shipments|Envíos|Spedizioni|Поставки
+Mitspieler|Players|Jugadores|Giocatori|Игроки
+Menü|Menu|Menú|Menu|Меню
+Übersichtskarte|Minimap|Minimapa|Minimappa|Мини-карта
+Spielstand geladen.|Game loaded.|Partida cargada.|Partita caricata.|Игра загружена.
+{} entsendet Euch. {}|{} sends you forth. {}|Te envía: {}. {}|Ti invia: {}. {}|Вас отправляет {}. {}
+Sammelt Nahrung für den Aufstieg in die Handelszeit.|Gather food to advance to the Age of Trade.|Reúne comida para avanzar a la Era del Comercio.|Raccogli cibo per passare all'Età del Commercio.|Собирайте еду, чтобы перейти в эпоху торговли.
+Der Vertrag gilt {} Minuten.|The treaty lasts {} minutes.|El tratado dura {} minutos.|Il trattato dura {} minuti.|Договор действует {} минут.
+Nehmt die Festung in der Kartenmitte ein.|Capture the fortress in the middle of the map.|Toma la fortaleza del centro del mapa.|Conquista la fortezza al centro della mappa.|Захватите крепость в центре карты.
+Bringt Euren Regenten in Sicherheit.|Get your regent to safety.|Pon a salvo a tu regente.|Metti al sicuro il tuo reggente.|Укройте своего регента.
+Eure Bauwagen errichten je ein Gebäude ohne Kosten.|Your construction wagons each construct one building for free.|Cada carro de construcción levanta un edificio gratis.|Ogni carro da costruzione erige un edificio gratis.|Каждый строительный обоз бесплатно возводит одно здание.
+Erreicht als Erste {} Punkte.|Be the first to reach {} points.|Alcanza primero {} puntos.|Raggiungi per primo {} punti.|Первым наберите {} очков.
+Sucht Euch einen Verbündeten.|Find yourself an ally.|Búscate un aliado.|Cercati un alleato.|Найдите себе союзника.
+Partie speichern|Save game|Guardar partida|Salva partita|Сохранить игру
+Partie laden|Load game|Cargar partida|Carica partita|Загрузить игру
+Belegte Plätze werden überschrieben.|Occupied slots will be overwritten.|Las ranuras ocupadas se sobrescribirán.|Gli slot occupati verranno sovrascritti.|Занятые ячейки будут перезаписаны.
+Die laufende Partie wird vorher automatisch gesichert.|The current game is saved automatically first.|Antes se guarda automáticamente la partida actual.|La partita in corso viene prima salvata automaticamente.|Текущая партия сначала сохранится автоматически.
+Gespeichert auf Platz {}.|Saved in slot {}.|Guardado en la ranura {}.|Salvato nello slot {}.|Сохранено в ячейке {}.
+Speichern fehlgeschlagen. Der Speicher des Browsers ist voll oder gesperrt.|Saving failed. The browser storage is full or blocked.|No se pudo guardar. El almacenamiento del navegador está lleno o bloqueado.|Salvataggio non riuscito. La memoria del browser è piena o bloccata.|Не удалось сохранить. Хранилище браузера заполнено или заблокировано.
+Gruppe {#} zugewiesen|Group {} assigned|Grupo {} asignado|Gruppo {} assegnato|Отряд {} назначен
+Die Festung nimmt ein, wer hier allein mit Truppen steht.|The fortress falls to whoever stands here alone with troops.|La fortaleza es de quien esté aquí solo con sus tropas.|La fortezza va a chi resta qui da solo con le truppe.|Крепость займёт тот, чьи войска останутся здесь одни.
+Hier lässt sich keine Mauer bauen.|No wall can be built here.|Aquí no se puede construir muralla.|Qui non si può costruire un muro.|Здесь нельзя построить стену.
+{} platzieren. Umschalt: mehrere. Rechtsklick: abbrechen.|Place: {}. Shift: several. Right-click: cancel.|Colocar: {}. Mayús: varios. Clic derecho: cancelar.|Posiziona: {}. Maiusc: più edifici. Clic destro: annulla.|Разместить: {}. Shift: несколько. Правая кнопка: отмена.
+Eigenes Stadtzentrum oder eigenen Wachturm wählen|Choose your own town center or watchtower|Elige un centro urbano o una torre propios|Scegli un tuo centro cittadino o una tua torre|Выберите свою ратушу или башню
+Ziel für den Angriffsmarsch wählen|Choose the target of the attack march|Elige el destino de la marcha de ataque|Scegli la meta della marcia d'attacco|Выберите цель наступления
+Wendepunkt der Patrouille wählen|Choose the turning point of the patrol|Elige el punto de giro de la patrulla|Scegli il punto di svolta della pattuglia|Выберите точку поворота патруля
+Handelsposten stehen nur auf Handelsplätzen (goldene Rauten auf der Übersichtskarte).|Trading posts can only stand on trade sites (golden diamonds on the minimap).|Los puestos comerciales solo van en enclaves comerciales (rombos dorados del minimapa).|Le stazioni commerciali sorgono solo sui siti commerciali (rombi dorati sulla minimappa).|Торговые посты ставят только на торговых местах (золотые ромбы на мини-карте).
+Hier ist kein Platz für dieses Gebäude.|There is no room for this building here.|Aquí no hay sitio para este edificio.|Qui non c'è posto per questo edificio.|Здесь нет места для этого здания.
+Nur Stadtzentrum und Wachturm nehmen Einheiten auf.|Only town centers and watchtowers take in units.|Solo el centro urbano y la torre acogen unidades.|Solo centro cittadino e torre accolgono unità.|Только ратуша и башня принимают отряды.
+Dieses Gebäude ist voll besetzt.|This building is fully garrisoned.|Este edificio está lleno.|Questo edificio è al completo.|Это здание заполнено.
+Alarm! Die Siedler suchen Schutz.|Alarm! The settlers seek shelter.|¡Alarma! Los colonos buscan refugio.|Allarme! I coloni cercano riparo.|Тревога! Поселенцы ищут укрытие.
+Entwarnung. Die Siedler kehren zur Arbeit zurück.|All clear. The settlers return to work.|Fin de la alarma. Los colonos vuelven al trabajo.|Cessato allarme. I coloni tornano al lavoro.|Отбой. Поселенцы возвращаются к работе.
+Kein Siedler findet einen freien Schutzplatz.|No settler can find a free shelter.|Ningún colono encuentra refugio libre.|Nessun colono trova un riparo libero.|Поселенцам негде укрыться.
+Das Stadtzentrum lässt sich nicht aufgeben.|The town center cannot be abandoned.|El centro urbano no se puede abandonar.|Il centro cittadino non si può abbandonare.|Ратушу нельзя покинуть.
+Pause. Weiter mit P. Befehle sind weiterhin möglich.|Paused. Press P to continue. Orders are still possible.|Pausa. Pulsa P para continuar. Aún puedes dar órdenes.|Pausa. Premi P per continuare. Puoi ancora dare ordini.|Пауза. Продолжить — P. Приказы можно отдавать.
+Es fehlt: {}|Missing: {}|Falta: {}|Manca: {}|Не хватает: {}
+Kann ein Bauwagen nicht errichten|A construction wagon cannot construct this|Un carro de construcción no puede construir esto|Un carro da costruzione non può costruirlo|Строительный обоз не может это возвести
+Benötigt: {}|Required: {}|Requiere: {}|Richiede: {}|Требуется: {}
+Alle Handelsplätze sind belegt|All trade sites are taken|Todos los enclaves comerciales están ocupados|Tutti i siti commerciali sono occupati|Все торговые места заняты
+Diese Karte hat keine Handelsplätze|This map has no trade sites|Este mapa no tiene enclaves comerciales|Questa mappa non ha siti commerciali|На этой карте нет торговых мест
+Höchstens {} erlaubt|At most {} allowed|Máximo {}|Massimo {}|Не более {}
+Bauen|Build|Construir|Costruisci|Строить
+Öffnet die Gebäudeauswahl.|Opens the building selection.|Abre la lista de edificios.|Apre la scelta degli edifici.|Открывает выбор зданий.
+Angriffsmarsch|Attack march|Marcha de ataque|Marcia d'attacco|Наступление
+Marschiert zum Ziel und greift unterwegs alle Feinde an.|Marches to the target and attacks all enemies on the way.|Marcha al objetivo y ataca a todo enemigo en el camino.|Marcia verso la meta e attacca ogni nemico lungo la via.|Идут к цели, атакуя всех врагов на пути.
+Halt|Halt|Alto|Alt|Стой
+Bricht alle Befehle ab.|Cancels all orders.|Cancela todas las órdenes.|Annulla tutti gli ordini.|Отменяет все приказы.
+Patrouille|Patrol|Patrullar|Pattuglia|Патруль
+Pendelt zwischen Standort und Ziel.|Moves back and forth between position and target.|Va y viene entre su posición y el destino.|Fa la spola tra la posizione e la meta.|Ходят между текущим местом и целью.
+Einquartieren|Garrison|Guarnecer|Presidia|В гарнизон
+Schickt Siedler und Infanterie in ein Stadtzentrum oder einen Wachturm. Sie heilen dort und verstärken den Beschuss.|Sends settlers and infantry into a town center or watchtower. They heal there and strengthen its fire.|Envía colonos e infantería a un centro urbano o una torre. Allí se curan y refuerzan sus disparos.|Manda coloni e fanteria in un centro cittadino o in una torre. Lì guariscono e rafforzano il tiro.|Отправляет поселенцев и пехоту в ратушу или башню. Там они лечатся и усиливают огонь.
+Angriffslustig|Aggressive|Agresivo|Aggressivo|Агрессивно
+Greift Feinde in Sichtweite an und verfolgt sie bis zur Leine ihres Postens.|Attacks enemies in sight and pursues them within reach of its post.|Ataca a los enemigos a la vista y los persigue sin alejarse demasiado de su puesto.|Attacca i nemici in vista e li insegue senza allontanarsi troppo dalla posizione.|Атакуют врагов в поле зрения и преследуют, не уходя далеко от поста.
+Defensiv|Defensive|Defensivo|Difensivo|Оборона
+Bekämpft nur nahe Feinde.|Fights only nearby enemies.|Solo combate a enemigos cercanos.|Combatte solo i nemici vicini.|Сражаются только с ближними врагами.
+Stellung halten|Hold position|Mantener posición|Mantieni la posizione|Держать позицию
+Bewegt sich nicht vom Fleck.|Does not move from the spot.|No se mueve del sitio.|Non si muove dal posto.|Не сходят с места.
+Entlassen|Dismiss|Licenciar|Congeda|Распустить
+Entfernt die erste gewählte Einheit.|Removes the first selected unit.|Elimina la primera unidad seleccionada.|Rimuove la prima unità selezionata.|Удаляет первый выбранный отряд.
+Bau abbrechen|Cancel construction|Cancelar construcción|Annulla costruzione|Отменить стройку
+Erstattet 75 % der Kosten.|Refunds 75% of the cost.|Devuelve el 75 % del coste.|Rimborsa il 75% del costo.|Возвращает 75 % стоимости.
+Entwarnung (N)|All clear (N)|Fin de la alarma (N)|Cessato allarme (N)|Отбой (N)
+Alarm läuten (N)|Ring the alarm (N)|Tocar la alarma (N)|Suona l'allarme (N)|Бить в набат (N)
+Alle Siedler kehren an ihre Arbeit zurück.|All settlers return to their work.|Todos los colonos vuelven a su trabajo.|Tutti i coloni tornano al loro lavoro.|Все поселенцы возвращаются к работе.
+Alle Siedler suchen Schutz in Stadtzentrum und Wachtürmen.|All settlers seek shelter in the town center and watchtowers.|Todos los colonos se refugian en el centro urbano y las torres.|Tutti i coloni si riparano nel centro cittadino e nelle torri.|Все поселенцы укрываются в ратуше и башнях.
+Ertrag: {}|Yield: {}|Producción: {}|Resa: {}|Доход: {}
+Liefert {} {} pro Minute.|Delivers {} {} per minute.|Aporta {} {} por minuto.|Fornisce {} {} al minuto.|Приносит в минуту: {2} ({1}).
+Besatzung entlassen|Release garrison|Sacar la guarnición|Fai uscire la guarnigione|Вывести гарнизон
+Siedler nehmen ihre frühere Arbeit wieder auf.|Settlers resume their former work.|Los colonos retoman su trabajo anterior.|I coloni riprendono il lavoro di prima.|Поселенцы возвращаются к прежней работе.
+Niemand ist einquartiert|Nobody is garrisoned|No hay nadie dentro|Nessuno è di guarnigione|Гарнизон пуст
+Tor entriegeln|Unlock gate|Desbloquear puerta|Sblocca porta|Отпереть ворота
+Tor verriegeln|Lock gate|Bloquear puerta|Blocca porta|Запереть ворота
+Eigene Einheiten können wieder hindurch.|Your own units can pass again.|Tus unidades pueden volver a pasar.|Le tue unità possono di nuovo passare.|Свои отряды снова могут пройти.
+Das Tor bleibt auch für eigene Einheiten geschlossen.|The gate stays closed even for your own units.|La puerta queda cerrada incluso para tus unidades.|La porta resta chiusa anche per le tue unità.|Ворота закрыты даже для своих.
+Tor verriegelt.|Gate locked.|Puerta bloqueada.|Porta bloccata.|Ворота заперты.
+Tor entriegelt.|Gate unlocked.|Puerta desbloqueada.|Porta sbloccata.|Ворота отперты.
+In Tor umwandeln|Convert to gate|Convertir en puerta|Trasforma in porta|Превратить в ворота
+Das gewählte Stück wird zur Mitte eines Tores über drei Felder.|The selected piece becomes the middle of a gate three tiles wide.|El tramo elegido será el centro de una puerta de tres casillas.|Il tratto scelto diventa il centro di una porta larga tre caselle.|Выбранный участок станет серединой ворот шириной в три клетки.
+Braucht drei fertige Mauerstücke in gerader Linie|Needs three finished wall pieces in a straight line|Necesita tres tramos de muralla terminados en línea recta|Servono tre tratti di muro finiti in linea retta|Нужны три готовых участка стены подряд
+Umschalt: fünf auf einmal|Shift: five at once|Mayús: cinco a la vez|Maiusc: cinque alla volta|Shift: сразу пять
+Aufstieg: {}|Advance: {}|Avance: {}|Avanzamento: {}|Переход: {}
+Schaltet Gebäude, Einheiten und Lieferungen frei. Ein Ratgeber gewährt einen Vorteil.|Unlocks buildings, units and shipments. An advisor grants a benefit.|Desbloquea edificios, unidades y envíos. Un consejero concede una ventaja.|Sblocca edifici, unità e spedizioni. Un consigliere concede un vantaggio.|Открывает здания, отряды и поставки. Советник даёт преимущество.
+Aufstieg läuft bereits|Already advancing|El avance ya está en curso|Avanzamento già in corso|Переход уже идёт
+Wird erforscht|Being researched|En investigación|In fase di ricerca|Изучается
+{} Der Preis steigt mit jedem Kauf.|{} The price rises with each purchase.|{} El precio sube con cada compra.|{} Il prezzo sale a ogni acquisto.|{} Цена растёт с каждой покупкой.
+100 {} kaufen|Buy 100 {}|Comprar 100 {}|Compra 100 {}|Купить 100 {}
+Der Kurs steigt mit jedem Kauf.|The rate rises with each purchase.|El precio sube con cada compra.|Il prezzo sale a ogni acquisto.|Курс растёт с каждой покупкой.
+100 {} verkaufen|Sell 100 {}|Vender 100 {}|Vendi 100 {}|Продать 100 {}
+Bringt {} Münzen. Der Kurs fällt mit jedem Verkauf.|Brings {} coin. The rate falls with each sale.|Da {} monedas. El precio baja con cada venta.|Rende {} monete. Il prezzo scende a ogni vendita.|Приносит {} монет. Курс падает с каждой продажей.
+Abreißen|Demolish|Demoler|Demolisci|Снести
+Zerstört das eigene Gebäude ohne Erstattung.|Destroys your own building without a refund.|Destruye tu edificio sin reembolso.|Distrugge il tuo edificio senza rimborso.|Сносит ваше здание без возмещения.
+Wählt einen Ratgeber für den Aufstieg.|Choose an advisor for the advance.|Elige un consejero para el avance.|Scegli un consigliere per l'avanzamento.|Выберите советника для перехода.
+Heimatstadt|Home city|Metrópoli|Madrepatria|Метрополия
+{} Ankunft am Stadtzentrum nach {} Sekunden.|{} Arrival at the town center after {} seconds.|{} Llega al centro urbano en {} segundos.|{} Arrivo al centro cittadino dopo {} secondi.|{} Прибытие к ратуше через {} секунд.
+{} {} verfügbar.|{} {} available.|{} {} disponibles.|{} {} disponibili.|{} {} доступно.
+Lieferung|Shipment|Envío|Spedizione|поставка
+Noch {} Erfahrung bis zur nächsten Lieferung.|{} more experience until the next shipment.|Faltan {} de experiencia para el próximo envío.|Ancora {} di esperienza alla prossima spedizione.|До следующей поставки: {} опыта.
+Verschickt|Sent|Enviado|Spedito|Отправлено
+Unbegrenzt|Unlimited|Ilimitado|Illimitato|Без ограничений
+Unterwegs: {}|On the way: {}|En camino: {}|In viaggio: {}|В пути: {}
+Weiterspielen|Resume|Seguir jugando|Riprendi|Продолжить
+Partie fortsetzen|Resume game|Reanudar partida|Riprendi partita|Возобновить партию
+Partie anhalten|Pause game|Pausar partida|Metti in pausa|Остановить партию
+Speichern|Save|Guardar|Salva|Сохранить
+Laden|Load|Cargar|Carica|Загрузить
+Tastenübersicht|Key overview|Lista de teclas|Elenco dei tasti|Список клавиш
+Aufgeben|Surrender|Rendirse|Arrenditi|Сдаться
+Partie verlassen|Leave game|Abandonar partida|Lascia la partita|Покинуть партию
+Pause|Pause|Pausa|Pausa|Пауза
+Wirklich aufgeben?|Really surrender?|¿Rendirse de verdad?|Arrendersi davvero?|Действительно сдаться?
+Die Partie zählt als Niederlage.|The game counts as a defeat.|La partida cuenta como derrota.|La partita conta come sconfitta.|Партия засчитается как поражение.
+Märkte öffnen, die ersten Regimenter treten an.|Markets open, the first regiments fall in.|Abren los mercados, forman los primeros regimientos.|Aprono i mercati, si schierano i primi reggimenti.|Открываются рынки, строятся первые полки.
+Mauern wachsen, Geschütze rollen aus der Gießerei.|Walls grow, guns roll out of the foundry.|Crecen las murallas, los cañones salen de la fundición.|Crescono le mura, i cannoni escono dalla fonderia.|Растут стены, из литейной выкатывают орудия.
+Schlote rauchen, die Werkstätten arbeiten Tag und Nacht.|Chimneys smoke, the workshops toil day and night.|Humean las chimeneas, los talleres trabajan día y noche.|Fumano i camini, le officine lavorano giorno e notte.|Дымят трубы, мастерские работают день и ночь.
+Euer Name wird an fernen Höfen mit Achtung genannt.|Your name is spoken with respect at distant courts.|Tu nombre se pronuncia con respeto en cortes lejanas.|Il tuo nome è pronunciato con rispetto in corti lontane.|Ваше имя с уважением произносят при далёких дворах.
+Gesammelte Rohstoffe|Resources gathered|Recursos recolectados|Risorse raccolte|Собрано ресурсов
+Ausgebildete Einheiten|Units trained|Unidades entrenadas|Unità addestrate|Обучено отрядов
+Besiegte Einheiten|Units defeated|Unidades derrotadas|Unità sconfitte|Побеждено отрядов
+Verlorene Einheiten|Units lost|Unidades perdidas|Unità perse|Потеряно отрядов
+Zerstörte Gebäude|Buildings destroyed|Edificios destruidos|Edifici distrutti|Разрушено зданий
+Euer Handelsmonopol beherrscht das Land.|Your trade monopoly rules the land.|Tu monopolio comercial domina el país.|Il tuo monopolio commerciale domina il paese.|Ваша торговая монополия властвует над страной.
+{} beherrscht den Handel des Landes.|{} controls the trade of the land.|{} domina el comercio del país.|{} domina il commercio del paese.|{} властвует над торговлей страны.
+Ihr habt die Festung gehalten.|You have held the fortress.|Has mantenido la fortaleza.|Hai tenuto la fortezza.|Вы удержали крепость.
+{} hat die Festung gehalten.|{} has held the fortress.|{} ha mantenido la fortaleza.|{} ha tenuto la fortezza.|{} удерживает крепость до конца.
+Ihr habt die Punktzahl zuerst erreicht.|You reached the score first.|Has alcanzado la puntuación primero.|Hai raggiunto per primo il punteggio.|Вы первыми набрали нужные очки.
+{} hat die Punktzahl zuerst erreicht.|{} reached the score first.|{} ha alcanzado la puntuación primero.|{} ha raggiunto per primo il punteggio.|Первым набирает очки {}.
+Die Zeit ist um. Ihr habt die meisten Punkte.|Time is up. You have the most points.|Se acabó el tiempo. Tienes más puntos que nadie.|Tempo scaduto. Hai più punti di tutti.|Время вышло. У вас больше всех очков.
+Die Zeit ist um. {} hat die meisten Punkte.|Time is up. {} has the most points.|Se acabó el tiempo. {} tiene más puntos que nadie.|Tempo scaduto. {} ha più punti di tutti.|Время вышло. Больше всех очков: {}.
+Der Gegner gibt auf.|The opponent surrenders.|El rival se rinde.|L'avversario si arrende.|Противник сдаётся.
+Ihr habt aufgegeben.|You have surrendered.|Te has rendido.|Ti sei arreso.|Вы сдались.
+Alle Hauptziele sind erreicht.|All main objectives are achieved.|Se han cumplido todos los objetivos principales.|Tutti gli obiettivi principali sono raggiunti.|Все главные цели достигнуты.
+Der letzte feindliche Regent ist gefallen.|The last enemy regent has fallen.|Ha caído el último regente enemigo.|L'ultimo reggente nemico è caduto.|Последний вражеский регент пал.
+Der Gegner ist völlig vernichtet.|The opponent is completely annihilated.|El rival ha sido aniquilado por completo.|L'avversario è completamente annientato.|Противник полностью уничтожен.
+Das feindliche Stadtzentrum ist gefallen. Das Land gehört Euch.|The enemy town center has fallen. The land is yours.|El centro urbano enemigo ha caído. La tierra es tuya.|Il centro cittadino nemico è caduto. La terra è tua.|Вражеская ратуша пала. Земля ваша.
+Euer Regent ist gefallen.|Your regent has fallen.|Tu regente ha caído.|Il tuo reggente è caduto.|Ваш регент пал.
+Eure Kolonie ist völlig vernichtet.|Your colony is completely annihilated.|Tu colonia ha sido aniquilada.|La tua colonia è completamente annientata.|Ваша колония полностью уничтожена.
+Euer Stadtzentrum ist gefallen. Die Kolonie ist verloren.|Your town center has fallen. The colony is lost.|Tu centro urbano ha caído. La colonia está perdida.|Il tuo centro cittadino è caduto. La colonia è perduta.|Ваша ратуша пала. Колония потеряна.
+Ergebnis: {}. {}|Result: {}. {}|Resultado: {}. {}|Risultato: {}. {}|Итог: {}. {}
+Gold {}, Silber {}, Bronze {}|Gold {}, silver {}, bronze {}|Oro {}, plata {}, bronce {}|Oro {}, argento {}, bronzo {}|Золото {}, серебро {}, бронза {}
+Neuer Bestwert!|New best result!|¡Nuevo récord!|Nuovo record!|Новый рекорд!
+Bestwert: {}|Best result: {}|Récord: {}|Record: {}|Рекорд: {}
+Punkte|Points|Puntos|Punti|Очки
+Militärstärke aller Seiten|Military strength of all sides|Fuerza militar de todos los bandos|Forza militare di tutte le fazioni|Военная мощь всех сторон
+Militärstärke im Verlauf|Military strength over time|Evolución de la fuerza militar|Andamento della forza militare|Военная мощь во времени
+Zum Hauptmenü|Main menu|Menú principal|Menu principale|В главное меню
+Sieg|Victory|Victoria|Vittoria|Победа
+Niederlage|Defeat|Derrota|Sconfitta|Поражение
+Weiter: {}|Next: {}|Siguiente: {}|Avanti: {}|Далее: {}
+Noch einmal|Once more|Otra vez|Ancora una volta|Ещё раз
+Weiter zuschauen|Keep watching|Seguir mirando|Continua a guardare|Наблюдать дальше
+Zurück in den Raum|Back to the room|Volver a la sala|Torna nella stanza|Вернуться в комнату
+Ihr schaut zu und seht die ganze Karte.|You are watching and see the whole map.|Eres espectador y ves todo el mapa.|Sei spettatore e vedi tutta la mappa.|Вы наблюдаете и видите всю карту.
+{} errichtet ein Handelsmonopol! Zerstört einen der Handelsposten.|{} is establishing a trade monopoly! Destroy one of the trading posts.|¡{} está creando un monopolio comercial! Destruye uno de los puestos comerciales.|{} sta creando un monopolio commerciale! Distruggi una delle stazioni commerciali.|{} создаёт торговую монополию! Разрушьте один из торговых постов.
+Euer Handelsmonopol beginnt. Haltet {} Posten {} Minuten lang.|Your trade monopoly begins. Hold {} posts for {} minutes.|Comienza tu monopolio comercial. Mantén {} puestos durante {} minutos.|Inizia il tuo monopolio commerciale. Tieni {} stazioni per {} minuti.|Ваша торговая монополия началась. Удерживайте постов: {}, минут: {}.
+Das gegnerische Monopol ist gebrochen.|The enemy monopoly is broken.|El monopolio enemigo se ha roto.|Il monopolio nemico è spezzato.|Вражеская монополия сломлена.
+Euer Handelsmonopol ist gebrochen.|Your trade monopoly is broken.|Tu monopolio comercial se ha roto.|Il tuo monopolio commerciale è spezzato.|Ваша торговая монополия сломлена.
+{}: {} erreicht.|{}: {} reached.|{}: {} alcanzada.|{}: raggiunta {}.|{}: наступила {}.
+Wir werden angegriffen! Zum Ort springen|We are under attack! Jump to the location|¡Nos atacan! Ir al lugar|Siamo sotto attacco! Vai sul posto|Нас атакуют! Перейти к месту
+Willkommen in der {}!|Welcome to the {}!|¡Bienvenido a la {}!|Benvenuto nella {}!|Наступила {}!
+Erforscht: {}|Researched: {}|Investigado: {}|Ricercato: {}|Изучено: {}
+Eingetroffen: {}|Arrived: {}|Ha llegado: {}|Arrivato: {}|Прибыло: {}
+Eine Lieferung aus der Heimat steht bereit (L).|A shipment from home is ready (L).|Hay un envío de la metrópoli listo (L).|Una spedizione dalla madrepatria è pronta (L).|Поставка с родины готова (L).
+Schatz geborgen: {} {}|Treasure claimed: {} {}|Tesoro recogido: {} {}|Tesoro recuperato: {} {}|Сокровище найдено: {2} ({1})
+Der Kundschafter ist zurückgekehrt.|The explorer has returned.|El explorador ha regresado.|L'esploratore è tornato.|Разведчик вернулся.
+Der Vertrag ist abgelaufen. Es herrscht Krieg!|The treaty has expired. It is war!|El tratado ha expirado. ¡Es la guerra!|Il trattato è scaduto. È guerra!|Договор истёк. Война!
+gibt auf|surrenders|se rinde|si arrende|сдаётся
+ist besiegt|is defeated|ha sido derrotado|è sconfitto|терпит поражение
+Die Festung ist in Eurer Hand. Haltet sie!|The fortress is in your hands. Hold it!|La fortaleza está en tus manos. ¡Mantenla!|La fortezza è nelle tue mani. Tienila!|Крепость в ваших руках. Держите её!
+{} hält die Festung.|{} holds the fortress.|{} controla la fortaleza.|{} tiene la fortezza.|{} удерживает крепость.
+Meilenstein: {} Punkte. Eine Lieferung steht bereit.|Milestone: {} points. A shipment is ready.|Hito: {} puntos. Hay un envío listo.|Traguardo: {} punti. Una spedizione è pronta.|Рубеж: {} очков. Поставка готова.
+{} erworben.|{} acquired.|Adquirido: {}.|Acquistato: {}.|Приобретено: {}.
+{} bietet Euch ein Bündnis an.|{} offers you an alliance.|{} te ofrece una alianza.|{} ti offre un'alleanza.|{} предлагает вам союз.
+{} und {} sind jetzt Verbündete.|{} and {} are now allies.|{} y {} son ahora aliados.|{} e {} sono ora alleati.|{} и {} теперь союзники.
+Ihr habt das Bündnis mit {} gebrochen. Noch 30 Sekunden Schonfrist.|You have broken the alliance with {}. 30 seconds of grace remain.|Has roto la alianza con {}. Quedan 30 segundos de gracia.|Hai rotto l'alleanza con {}. Restano 30 secondi di tregua.|Вы разорвали союз. Другая сторона: {}. Отсрочка 30 секунд.
+{} bricht das Bündnis mit {}!|{} breaks the alliance with {}!|¡{} rompe la alianza con {}!|{} rompe l'alleanza con {}!|{} разрывает союз, другая сторона: {}!
+Euch|you|ti|te|вы
+{} lehnt ab. Tribut könnte helfen.|{} declines. Tribute might help.|{} rechaza la oferta. Un tributo podría ayudar.|{} rifiuta. Un tributo potrebbe aiutare.|{} отказывается. Может помочь дань.
+{} schickt Euch {} {}.|{} sends you {} {}.|{} te envía {} {}.|{} ti invia {} {}.|{1} присылает вам: {3} ({2}).
+Ziel erreicht|Objective achieved|Objetivo cumplido|Obiettivo raggiunto|Цель достигнута
+Nebenziel verfehlt|Side objective failed|Objetivo secundario fallido|Obiettivo secondario fallito|Доп. цель провалена
+Ziel verfehlt|Objective failed|Objetivo fallido|Obiettivo fallito|Цель провалена
+Nachricht an alle, senden mit Enter|Message to everyone, press Enter to send|Mensaje para todos, Intro para enviar|Messaggio a tutti, Invio per inviare|Сообщение всем, Enter — отправить
+Nachricht an alle|Message to everyone|Mensaje para todos|Messaggio a tutti|Сообщение всем
+Partie verlassen?|Leave the game?|¿Abandonar la partida?|Lasciare la partita?|Покинуть партию?
+Eure Seite gibt damit auf. Die anderen spielen weiter.|Your side surrenders. The others play on.|Tu bando se rinde. Los demás siguen jugando.|La tua fazione si arrende. Gli altri continuano.|Ваша сторона сдастся. Остальные продолжат игру.
+Verlassen|Leave|Abandonar|Lascia|Покинуть
+Verbindung unterbrochen. Sie wird wiederhergestellt …|Connection lost. Reconnecting …|Conexión perdida. Reconectando …|Connessione interrotta. Riconnessione …|Связь прервана. Восстанавливаем …
+{} hat die Partie angehalten. Weiter mit P.|{} has paused the game. Press P to continue.|{} ha pausado la partida. Pulsa P para continuar.|{} ha messo in pausa. Premi P per continuare.|{} ставит игру на паузу. Продолжить — P.
+{} Von jedem Tribut kommen 90 % an.|{} 90% of every tribute arrives.|{} Llega el 90 % de cada tributo.|{} Arriva il 90% di ogni tributo.|{} Из каждой дани доходит 90 %.
+Seite|Side|Bando|Fazione|Сторона
+Verhältnis|Relation|Relación|Rapporto|Отношения
+Tribut (100)|Tribute (100)|Tributo (100)|Tributo (100)|Дань (100)
+Schließen|Close|Cerrar|Chiudi|Закрыть
+Jeder darf einen Verbündeten haben. Nach einem Bruch gilt eine halbe Minute Schonfrist.|Each side may have one ally. After a break, half a minute of grace applies.|Cada uno puede tener un aliado. Tras una ruptura hay medio minuto de gracia.|Ognuno può avere un alleato. Dopo una rottura vale mezzo minuto di tregua.|У каждого может быть один союзник. После разрыва действует отсрочка полминуты.
+Verbündeten könnt Ihr Rohstoffe schicken.|You can send resources to allies.|Puedes enviar recursos a tus aliados.|Puoi inviare risorse agli alleati.|Союзникам можно посылать ресурсы.
+Ausgeschieden|Eliminated|Eliminado|Eliminato|Выбыл
+Verbündet|Allied|Aliado|Alleato|Союз
+Feind|Enemy|Enemigo|Nemico|Враг
+Waffenstillstand|Truce|Tregua|Tregua|Перемирие
+100 {} an {}|100 {} to {}|100 {} para {}|100 {} a {}|100 {}, кому: {}
+Bündnis brechen|Break alliance|Romper alianza|Rompi alleanza|Разорвать союз
+Angebot annehmen|Accept offer|Aceptar oferta|Accetta offerta|Принять предложение
+Bündnis anbieten|Offer alliance|Ofrecer alianza|Offri alleanza|Предложить союз
+Euer Handelsmonopol|Your trade monopoly|Tu monopolio comercial|Il tuo monopolio commerciale|Ваша торговая монополия
+Monopol: {}|Monopoly: {}|Monopolio: {}|Monopolio: {}|Монополия: {}
+Festung umkämpft|Fortress contested|Fortaleza en disputa|Fortezza contesa|За крепость идёт бой
+Eure Festung|Your fortress|Tu fortaleza|La tua fortezza|Ваша крепость
+Festung: {}|Fortress: {}|Fortaleza: {}|Fortezza: {}|Крепость: {}
+Restzeit|Time left|Tiempo restante|Tempo rimasto|Осталось
+Ziele|Objectives|Objetivos|Obiettivi|Цели
+verbündet|allied|aliado|alleato|союз
+{#} untätig|{} idle|{} inactivos|{} inattivi|{} без дела
+Siedler auswählen und mit rechts anklicken, um zu sammeln.|Select settlers and right-click to gather.|Selecciona colonos y haz clic derecho para recolectar.|Seleziona i coloni e fai clic destro per raccogliere.|Выберите поселенцев и щёлкните правой кнопкой, чтобы собирать.
+Schatz|Treasure|Tesoro|Tesoro|Сокровище
+{} Nur der Kundschafter kann ihn bergen.|{} Only the explorer can claim it.|{} Solo el explorador puede recogerlo.|{} Solo l'esploratore può recuperarlo.|{} Забрать его может только разведчик.
+Bewacht von {} {}.|Guarded by {} {}.|Custodiado por {} {}.|Sorvegliato da {} {}.|Под охраной: {2} ({1}).
+Wächtern|guardians|guardianes|guardiani|стражей
+Unbewacht.|Unguarded.|Sin vigilancia.|Incustodito.|Без охраны.
+Tempo|Speed|Velocidad|Velocità|Скорость
+×{} gegen {}|×{} vs {}|×{} contra {}|×{} contro {}|×{} против: {}
+Schaden|Damage|Daño|Danni|Урон
+Reichweite|Range|Alcance|Gittata|Дальность
+Nahkampf|Melee|Cuerpo a cuerpo|Mischia|Ближний бой
+Belagerung|Siege|Asedio|Assedio|Осада
+Fernkampfrüstung|Ranged armor|Armadura a distancia|Armatura a distanza|Броня от стрельбы
+Im Bau: {#} %|Under construction: {}%|En construcción: {} %|In costruzione: {}%|Строится: {} %
+Abbrechen|Cancel|Cancelar|Annulla|Отмена
+Mehr Wohnhäuser nötig.|More houses needed.|Hacen falta más casas.|Servono altre case.|Нужно больше домов.
+Besatzung|Garrison|Guarnición|Guarnigione|Гарнизон
+Ertrag|Yield|Producción|Resa|Доход
+pro Minute|per minute|por minuto|al minuto|в минуту
+Siedler:|Settlers:|Colonos:|Coloni:|Поселенцы:
+Rechts steht, wie viele Siedler daran arbeiten.|The number on the right shows how many settlers are working on it.|El número de la derecha indica cuántos colonos trabajan en ello.|Il numero a destra indica quanti coloni ci lavorano.|Число справа показывает, сколько поселенцев занято.
+Bevölkerung|Population|Población|Popolazione|Население
+Wohnhäuser erhöhen die Grenze um 10, höchstens auf 200.|Houses raise the limit by 10, up to 200 at most.|Las casas suben el límite en 10, hasta un máximo de 200.|Le case alzano il limite di 10, fino a un massimo di 200.|Дома повышают предел на 10, но не более 200.
+Lieferungen (L)|Shipments (L)|Envíos (L)|Spedizioni (L)|Поставки (L)
+Erfahrung durch Bauen, Ausbilden, Schätze und Siege schaltet Lieferungen aus der Heimat frei.|Experience from building, training, treasures and victories unlocks shipments from home.|La experiencia por construir, entrenar, tesoros y victorias desbloquea envíos de la metrópoli.|L'esperienza da costruzioni, addestramento, tesori e vittorie sblocca spedizioni dalla madrepatria.|Опыт за стройку, обучение, сокровища и победы открывает поставки с родины.
+Mitspieler (U)|Players (U)|Jugadores (U)|Giocatori (U)|Игроки (U)
+Bündnisse, Tribut und Punktestand.|Alliances, tribute and scores.|Alianzas, tributos y puntuación.|Alleanze, tributi e punteggi.|Союзы, дань и очки.
+Untätige Siedler (Punkt)|Idle settlers (period)|Colonos inactivos (punto)|Coloni inattivi (punto)|Праздные поселенцы (точка)
+Springt zum nächsten Siedler ohne Arbeit.|Jumps to the next settler without work.|Salta al siguiente colono sin trabajo.|Passa al prossimo colono senza lavoro.|Переходит к следующему поселенцу без дела.
+{} {}, {} Holz{}|{} {}, {} wood{}|{} {}, {} de madera{}|{} {}, {} di legno{}|{} {}, {} дерева{}
+Mauerstück|wall piece|tramo de muralla|tratto di muro|участок стены
+Mauerstücke|wall pieces|tramos de muralla|tratti di muro|участков стены
+. Für den gelben Teil fehlt Holz.|. Not enough wood for the yellow part.|. Falta madera para la parte amarilla.|. Manca legno per la parte gialla.|. На жёлтую часть не хватает дерева.
+Gelände|Terrain|Terreno|Terreno|Рельеф
+Natur|Nature|Naturaleza|Natura|Природа
+Gebäude|Buildings|Edificios|Edifici|Здания
+Truppen|Troops|Tropas|Truppe|Войска
+Auswahl bearbeiten|Edit selection|Editar selección|Modifica selezione|Править выбранное
+Göttliche Macht|Divine power|Poder divino|Potere divino|Божественная сила
+Wetter und Zeit|Weather and time|Tiempo y hora|Meteo e tempo|Погода и время
+Schlacht|Battle|Batalla|Battaglia|Битва
+Szenario|Scenario|Escenario|Scenario|Сценарий
+Beobachten|Observe|Observar|Osserva|Наблюдение
+Welt speichern und laden|Save and load world|Guardar y cargar mundo|Salva e carica mondo|Сохранить и загрузить мир
+Anheben|Raise|Elevar|Alza|Поднять
+Absenken|Lower|Rebajar|Abbassa|Опустить
+Einebnen|Level|Nivelar|Livella|Выровнять
+Glätten|Smooth|Suavizar|Smussa|Сгладить
+Gebirge|Mountains|Montañas|Montagne|Горы
+See, Fluss|Lake, river|Lago, río|Lago, fiume|Озеро, река
+Furt|Ford|Vado|Guado|Брод
+Meer|Sea|Mar|Mare|Море
+Wald|Forest|Bosque|Foresta|Лес
+Beeren|Berries|Bayas|Bacche|Ягоды
+Wild|Game|Caza|Selvaggina|Дичь
+Kiste|Crate|Caja|Cassa|Ящик
+Auswahl folgen|Follow selection|Seguir la selección|Segui la selezione|Следить за выбранным
+Dritte Person|Third person|Tercera persona|Terza persona|От третьего лица
+Erste Person|First person|Primera persona|Prima persona|От первого лица
+Filmkamera|Film camera|Cámara de cine|Cinepresa|Кинокамера
+Automatisch zum Geschehen|Automatically to the action|Automática hacia la acción|Automatica verso l'azione|Авто: к событиям
+Rundflug|Fly-over|Vuelo panorámico|Volo panoramico|Облёт
+Fußvolk|Foot soldiers|Tropas a pie|Truppe a piedi|Пешие
+Reiterei|Cavalry|Caballería|Cavalleria|Кавалерия
+Geschütze|Guns|Cañones|Cannoni|Орудия
+Zivil und Wildnis|Civilians and wildlife|Civiles y fauna|Civili e fauna|Мирные и звери
+Meine Welt|My world|Mi mundo|Il mio mondo|Мой мир
+Werkzeuge|Tools|Herramientas|Strumenti|Инструменты
+Oberfläche zeigen|Show interface|Mostrar interfaz|Mostra interfaccia|Показать интерфейс
+Für Euch|For you|Para ti|Per te|Для вас
+Für alle|For everyone|Para todos|Per tutti|Для всех
+Neutral|Neutral|Neutral|Neutrale|Нейтральные
+Gehört|Belongs to|Pertenece a|Appartiene a|Владелец
+Mit gedrückter Maustaste formen. [ und ] ändern den Pinsel.|Hold the mouse button to shape. [ and ] change the brush.|Mantén pulsado para moldear. [ y ] cambian el pincel.|Tieni premuto per modellare. [ e ] cambiano il pennello.|Формуйте с зажатой кнопкой мыши. [ и ] меняют кисть.
+Mit gedrückter Maustaste malen.|Hold the mouse button to paint.|Mantén pulsado para pintar.|Tieni premuto per dipingere.|Рисуйте с зажатой кнопкой мыши.
+Klicken oder ziehen zum Pflanzen.|Click or drag to plant.|Haz clic o arrastra para plantar.|Fai clic o trascina per piantare.|Щёлкните или тяните, чтобы сажать.
+Mit gedrückter Maustaste löschen.|Hold the mouse button to erase.|Mantén pulsado para borrar.|Tieni premuto per cancellare.|Стирайте с зажатой кнопкой мыши.
+Klicken zum Setzen, R dreht.|Click to place, R rotates.|Clic para colocar, R gira.|Clic per posizionare, R ruota.|Щелчок ставит, R поворачивает.
+Mauer mit gedrückter Maustaste ziehen.|Hold the mouse button to draw a wall.|Mantén pulsado para trazar la muralla.|Tieni premuto per tracciare il muro.|Тяните стену с зажатой кнопкой мыши.
+Brücke mit gedrückter Maustaste ziehen.|Hold the mouse button to draw a bridge.|Mantén pulsado para trazar el puente.|Tieni premuto per tracciare il ponte.|Тяните мост с зажатой кнопкой мыши.
+Straße mit gedrückter Maustaste ziehen.|Hold the mouse button to draw a road.|Mantén pulsado para trazar el camino.|Tieni premuto per tracciare la strada.|Тяните дорогу с зажатой кнопкой мыши.
+Klicken zum Aufstellen, R dreht die Formation.|Click to deploy, R rotates the formation.|Clic para desplegar, R gira la formación.|Clic per schierare, R ruota la formazione.|Щелчок расставляет, R поворачивает строй.
+Neuen Ort anklicken.|Click the new location.|Haz clic en el nuevo lugar.|Fai clic sul nuovo luogo.|Укажите новое место.
+Ort der Kopie anklicken.|Click the location of the copy.|Haz clic donde irá la copia.|Fai clic dove mettere la copia.|Укажите место копии.
+Ziel anklicken.|Click the target.|Haz clic en el objetivo.|Fai clic sul bersaglio.|Укажите цель.
+Ort des Nachschubs anklicken.|Click the location of the reinforcements.|Haz clic en el lugar de los refuerzos.|Fai clic sul luogo dei rinforzi.|Укажите место подкреплений.
+Ort der neuen Stadt anklicken.|Click the location of the new city.|Haz clic en el lugar de la nueva ciudad.|Fai clic sul luogo della nuova città.|Укажите место нового города.
+Höhe anklicken, die übernommen werden soll.|Click the height to be copied.|Haz clic en la altura que quieras copiar.|Fai clic sull'altezza da copiare.|Укажите высоту, которую нужно взять.
+Rechtsklick beendet.|Right-click to finish.|Clic derecho para terminar.|Clic destro per terminare.|Правая кнопка — закончить.
+Handelsposten stehen nur auf Handelsplätzen. „Bauplatz frei wählbar“ hebt das auf.|Trading posts can only stand on trade sites. “Free building site” lifts this rule.|Los puestos comerciales solo van en enclaves comerciales. «Emplazamiento libre» lo permite en cualquier sitio.|Le stazioni commerciali sorgono solo sui siti commerciali. «Posizione libera» toglie il vincolo.|Торговые посты ставят только на торговых местах. «Свободное место» снимает запрет.
+Hier ist kein Platz.|There is no room here.|Aquí no hay sitio.|Qui non c'è posto.|Здесь нет места.
+Hier lässt sich niemand aufstellen.|Nobody can be deployed here.|Aquí no se puede desplegar a nadie.|Qui non si può schierare nessuno.|Здесь никого не поставить.
+Nachschub eingerichtet.|Reinforcements set up.|Refuerzos configurados.|Rinforzi impostati.|Подкрепления настроены.
+Hier findet sich kein Bauland.|There is no building land here.|Aquí no hay terreno edificable.|Qui non c'è terreno edificabile.|Здесь негде строить.
+Nichts rückgängig zu machen.|Nothing to undo.|Nada que deshacer.|Niente da annullare.|Отменять нечего.
+Nichts zu wiederholen.|Nothing to redo.|Nada que rehacer.|Niente da ripetere.|Повторять нечего.
+Welt leeren?|Clear the world?|¿Vaciar el mundo?|Svuotare il mondo?|Очистить мир?
+Alle Einheiten, Gebäude und Rohstoffe verschwinden. Mit Strg + Z holt Ihr sie zurück.|All units, buildings and resources disappear. Ctrl + Z brings them back.|Desaparecen todas las unidades, edificios y recursos. Con Ctrl + Z los recuperas.|Spariscono tutte le unità, gli edifici e le risorse. Con Ctrl + Z li recuperi.|Все отряды, здания и ресурсы исчезнут. Ctrl + Z вернёт их.
+Neues Land erzeugen?|Generate new land?|¿Generar un terreno nuevo?|Generare un nuovo territorio?|Создать новую землю?
+Die jetzige Welt verschwindet. Mit Strg + Z holt Ihr sie zurück.|The current world disappears. Ctrl + Z brings it back.|El mundo actual desaparece. Con Ctrl + Z lo recuperas.|Il mondo attuale sparisce. Con Ctrl + Z lo recuperi.|Нынешний мир исчезнет. Ctrl + Z вернёт его.
+Armee {#}|Army {}|Ejército {}|Esercito {}|Армия {}
+Mehr als {} Seiten sind nicht möglich.|No more than {} sides are possible.|No puede haber más de {} bandos.|Non sono possibili più di {} fazioni.|Возможно не более {} сторон.
+Alle Forschungen gewährt.|All research granted.|Todas las investigaciones concedidas.|Tutte le ricerche concesse.|Все исследования даны.
+Ihr führt nun {}.|You now lead {}.|Ahora diriges {}.|Ora guidi {}.|Теперь вы ведёте: {}.
+Dafür ist das Volk zu klein, oder es sind keine Plätze frei.|The people is too small for that, or no sites are free.|El pueblo es demasiado pequeño o no quedan plazas libres.|Il popolo è troppo piccolo o non ci sono posti liberi.|Народ слишком мал, или нет свободных мест.
+Volk entfernen?|Remove people?|¿Quitar el pueblo?|Rimuovere il popolo?|Удалить народ?
+{} verschwindet mit allen Einheiten und Gebäuden. Das lässt sich nicht rückgängig machen.|{} disappears with all units and buildings. This cannot be undone.|{} desaparece con todas sus unidades y edificios. No se puede deshacer.|{} sparisce con tutte le unità e gli edifici. Non si può annullare.|{} исчезнет со всеми отрядами и зданиями. Это нельзя отменить.
+{}: zwei Minuten {}.|{}: two minutes of {}.|{}: dos minutos de {}.|{}: due minuti di {}.|{}: две минуты, {}.
+Fluch|Curse|Maldición|Maledizione|проклятие
+Segen|Blessing|Bendición|Benedizione|благословение
+{} Gefallene kehren zurück.|{} fallen return.|Regresan {} caídos.|Tornano {} caduti.|Вернулось павших: {}.
+Einheiten vernichten?|Destroy units?|¿Aniquilar unidades?|Annientare le unità?|Уничтожить отряды?
+Alle Einheiten von {} sterben.|All units of {} die.|Mueren todas las unidades de {}.|Muoiono tutte le unità di {}.|Погибнут все отряды стороны {}.
+Gebäude zerstören?|Destroy buildings?|¿Destruir edificios?|Distruggere gli edifici?|Разрушить здания?
+Alle Gebäude von {} stürzen ein.|All buildings of {} collapse.|Se derrumban todos los edificios de {}.|Crollano tutti gli edifici di {}.|Рухнут все здания стороны {}.
+Alles Leben auslöschen?|Extinguish all life?|¿Extinguir toda vida?|Estinguere ogni vita?|Погубить всё живое?
+Alle Einheiten aller Seiten sterben.|All units of all sides die.|Mueren todas las unidades de todos los bandos.|Muoiono tutte le unità di tutte le fazioni.|Погибнут все отряды всех сторон.
+Alle Gebäude zerstören?|Destroy all buildings?|¿Destruir todos los edificios?|Distruggere tutti gli edifici?|Разрушить все здания?
+Jedes Gebäude auf der Karte stürzt ein.|Every building on the map collapses.|Se derrumban todos los edificios del mapa.|Crolla ogni edificio della mappa.|Рухнет каждое здание на карте.
+Welt löschen?|Delete world?|¿Eliminar el mundo?|Eliminare il mondo?|Удалить мир?
+„{}“ wird endgültig gelöscht.|“{}” will be deleted permanently.|«{}» se eliminará para siempre.|«{}» verrà eliminato per sempre.|«{}» будет удалён навсегда.
+Schnell gespeichert (F9 lädt).|Quick-saved (F9 loads).|Guardado rápido (F9 carga).|Salvataggio rapido (F9 carica).|Быстро сохранено (F9 — загрузка).
+Speichern fehlgeschlagen.|Saving failed.|No se pudo guardar.|Salvataggio non riuscito.|Не удалось сохранить.
+Noch kein Schnellspeicherstand vorhanden.|No quick save yet.|Aún no hay guardado rápido.|Nessun salvataggio rapido.|Быстрого сохранения ещё нет.
+{} Karte|{} map|{} mapa|{} mappa|{} карта
+Regeln {}|Rules {}|Reglas {}|Regole {}|Правила {}
+Ja|Yes|Sí|Sì|Да
+Welt „{}“ gespeichert.|World “{}” saved.|Mundo «{}» guardado.|Mondo «{}» salvato.|Мир «{}» сохранён.
+Karte eingesetzt.|Map applied.|Mapa aplicado.|Mappa applicata.|Карта применена.
+Die Datei lässt sich nicht lesen.|The file cannot be read.|No se puede leer el archivo.|Il file non si può leggere.|Файл не читается.
+Wählt zuerst eine Einheit aus.|Select a unit first.|Elige primero una unidad.|Scegli prima un'unità.|Сначала выберите отряд.
+Szenario geschafft|Scenario completed|Escenario completado|Scenario completato|Сценарий пройден
+Alle Ziele sind erreicht. Die Welt läuft weiter, solange Ihr mögt.|All objectives are achieved. The world goes on for as long as you like.|Se han cumplido todos los objetivos. El mundo sigue mientras quieras.|Tutti gli obiettivi sono raggiunti. Il mondo prosegue finché vuoi.|Все цели достигнуты. Мир живёт дальше, сколько пожелаете.
+Ein Takt|One tick|Un paso|Un passo|Один шаг
+Rückgängig (Strg + Z)|Undo (Ctrl + Z)|Deshacer (Ctrl + Z)|Annulla (Ctrl + Z)|Отменить (Ctrl + Z)
+Rückgängig|Undo|Deshacer|Annulla|Отменить
+Wiederholen (Strg + Y)|Redo (Ctrl + Y)|Rehacer (Ctrl + Y)|Ripeti (Ctrl + Y)|Повторить (Ctrl + Y)
+Wiederholen|Redo|Rehacer|Ripeti|Повторить
+Oberfläche ausblenden (F10)|Hide interface (F10)|Ocultar interfaz (F10)|Nascondi interfaccia (F10)|Скрыть интерфейс (F10)
+Oberfläche ausblenden|Hide interface|Ocultar interfaz|Nascondi interfaccia|Скрыть интерфейс
+{#}:{#} Uhr, {#} °C|{}:{}, {} °C|{}:{} h, {} °C|Ore {}:{}, {} °C|{}:{}, {} °C
+Weiter|Continue|Continuar|Continua|Дальше
+Weiter (P)|Continue (P)|Continuar (P)|Continua (P)|Дальше (P)
+Pause (P)|Pause (P)|Pausa (P)|Pausa (P)|Пауза (P)
+Ebene auf Höhe{}|Level at height{}|Nivelar a la altura{}|Livella all'altezza{}|Выровнять на высоте{}
+Boden malen|Paint ground|Pintar suelo|Dipingi il suolo|Раскрасить землю
+Wege und Wasser|Roads and water|Caminos y agua|Strade e acqua|Дороги и вода
+Wasserstand|Water level|Nivel del agua|Livello dell'acqua|Уровень воды
+Neues Land|New land|Terreno nuevo|Nuovo territorio|Новая земля
+Pinselgröße|Brush size|Tamaño del pincel|Dimensione del pennello|Размер кисти
+Stärke|Strength|Fuerza|Forza|Сила
+des Klicks|of the click|del clic|del clic|щелчка
+Lösen|Release|Soltar|Rilascia|Отпустить
+Aufnehmen|Pick up|Tomar|Preleva|Взять
+Straße ziehen|Draw road|Trazar camino|Traccia strada|Проложить дорогу
+Brücke ziehen|Draw bridge|Trazar puente|Traccia ponte|Построить мост
+Brücke entfernen|Remove bridge|Quitar puente|Rimuovi ponte|Убрать мост
+Senken|Lower|Bajar|Abbassa|Опустить
+Heben|Raise|Subir|Alza|Поднять
+Raster ausblenden|Hide grid|Ocultar cuadrícula|Nascondi griglia|Скрыть сетку
+Raster einblenden|Show grid|Mostrar cuadrícula|Mostra griglia|Показать сетку
+Form|Shape|Forma|Forma|Форма
+Land erzeugen|Generate land|Generar terreno|Genera territorio|Создать землю
+Welt leeren|Clear world|Vaciar mundo|Svuota mondo|Очистить мир
+Pinsel|Brush|Pincel|Pennello|Кисть
+Einzeln setzen|Place singly|Colocar uno a uno|Posiziona singolarmente|Ставить по одному
+Löschpinsel|Eraser|Borrador|Gomma|Ластик
+Lebendige Natur|Living nature|Naturaleza viva|Natura viva|Живая природа
+Dichte|Density|Densidad|Densità|Густота
+Truppen, Gebäude|Troops, buildings|Tropas, edificios|Truppe, edifici|Войска, здания
+Alles|Everything|Todo|Tutto|Всё
+Wälder wachsen nach|Forests grow back|Los bosques vuelven a crecer|Le foreste ricrescono|Леса отрастают
+Wild vermehrt sich|Game multiplies|La caza se reproduce|La selvaggina si moltiplica|Дичь размножается
+Vorkommen erholen sich|Deposits recover|Los yacimientos se recuperan|I giacimenti si rigenerano|Запасы восстанавливаются
+Zuletzt|Recent|Recientes|Recenti|Недавние
+Armee|Army|Ejército|Esercito|Армия
+Gebäude suchen|Search buildings|Buscar edificios|Cerca edifici|Поиск зданий
+Unzerstörbar setzen|Place as indestructible|Colocar indestructible|Posiziona indistruttibile|Ставить неразрушимым
+Tore entstehen aus fertigen Mauerstücken: Mauer anklicken und umwandeln.|Gates are made from finished wall pieces: click a wall and convert it.|Las puertas salen de tramos de muralla terminados: haz clic en la muralla y conviértela.|Le porte nascono da tratti di muro finiti: clicca il muro e trasformalo.|Ворота делают из готовых участков стены: щёлкните стену и превратите её.
+Mauer ziehen|Draw wall|Trazar muralla|Traccia muro|Провести стену
+Zustand|State|Estado|Stato|Состояние
+Fertig|Finished|Terminado|Finito|Готово
+Baustelle|Construction site|En obras|Cantiere|Стройка
+Ausrichtung (R)|Orientation (R)|Orientación (R)|Orientamento (R)|Направление (R)
+Süden|South|Sur|Sud|Юг
+Osten|East|Este|Est|Восток
+Norden|North|Norte|Nord|Север
+Westen|West|Oeste|Ovest|Запад
+Bauplatz frei wählbar|Free building site|Emplazamiento libre|Posizione libera|Свободное место
+Gebäude dürfen auch auf Hängen, im Wasser und über Bäumen stehen|Buildings may also stand on slopes, in water and over trees|Los edificios pueden ir también en laderas, en el agua y sobre árboles|Gli edifici possono stare anche su pendii, in acqua e sopra gli alberi|Здания можно ставить на склонах, в воде и поверх деревьев
+Einheit suchen|Search units|Buscar unidades|Cerca unità|Поиск отрядов
+Name der Vorlage|Name of the template|Nombre de la plantilla|Nome del modello|Название шаблона
+Unverwundbar|Invulnerable|Invulnerable|Invulnerabile|Неуязвимый
+Eigene Armee|Custom army|Ejército propio|Esercito personalizzato|Своя армия
+Anzahl|Number|Cantidad|Numero|Количество
+Blickrichtung (R)|Facing (R)|Orientación (R)|Direzione (R)|Взгляд (R)
+Südost|Southeast|Sureste|Sud-est|Юго-восток
+Nordost|Northeast|Noreste|Nord-est|Северо-восток
+Nordwest|Northwest|Noroeste|Nord-ovest|Северо-запад
+Südwest|Southwest|Suroeste|Sud-ovest|Юго-запад
+Stufe|Tier|Nivel|Livello|Уровень
+Größe|Size|Tamaño|Dimensione|Размер
+Armee aufstellen|Deploy army|Desplegar ejército|Schiera esercito|Поставить армию
+Leeren|Clear|Vaciar|Svuota|Очистить
+Merken|Remember|Recordar|Memorizza|Запомнить
+Nehmen|Take|Usar|Prendi|Взять
+Vorlage löschen|Delete template|Eliminar plantilla|Elimina modello|Удалить шаблон
+Klickt eine Einheit, ein Gebäude oder ein Vorkommen an. Ein Rahmen mit gedrückter Maustaste wählt mehrere aus.|Click a unit, a building or a deposit. Drag a box to select several.|Haz clic en una unidad, un edificio o un yacimiento. Arrastra un marco para elegir varios.|Clicca un'unità, un edificio o un giacimento. Trascina un riquadro per sceglierne più d'uno.|Щёлкните отряд, здание или месторождение. Рамкой выбирают несколько.
+{#} ausgewählt|{} selected|{} seleccionados|{} selezionati|Выбрано: {}
+Löschen|Delete|Eliminar|Elimina|Удалить
+Vorrat ({})|Stock ({})|Reserva ({})|Scorta ({})|Запас ({})
+Leben in %|Life in %|Vida en %|Vita in %|Здоровье в %
+Werte{} (1 = üblich)|Values{} (1 = usual)|Valores{} (1 = habitual)|Valori{} (1 = normale)|Значения{} (1 = обычно)
+für alle|for all|para todos|per tutti|для всех
+Lebenspunkte|Hit points|Puntos de vida|Punti vita|Здоровье
+Angriffstempo|Attack speed|Velocidad de ataque|Velocità d'attacco|Скорость атаки
+Lauftempo|Movement speed|Velocidad de marcha|Velocità di marcia|Скорость хода
+Zusatzrüstung (0 bis 0,95)|Extra armor (0 to 0.95)|Armadura extra (0 a 0,95)|Armatura extra (da 0 a 0,95)|Доп. броня (от 0 до 0,95)
+Unzerstörbar|Indestructible|Indestructible|Indistruttibile|Неразрушимое
+Heilen|Heal|Curar|Cura|Лечить
+Reparieren|Repair|Reparar|Ripara|Чинить
+Versetzen|Move|Mover|Sposta|Переместить
+Drehen|Rotate|Girar|Ruota|Повернуть
+Alle gleichen|All of the same kind|Todos los iguales|Tutti quelli uguali|Все такие же
+Name|Name|Nombre|Nome|Имя
+Farbe|Color|Color|Colore|Цвет
+Kultur|Culture|Cultura|Cultura|Культура
+Zeitalter|Age|Era|Età|Эпоха
+Führung|Leadership|Dirección|Guida|Управление
+KI führt dieses Volk|AI leads this people|La IA dirige este pueblo|La IA guida questo popolo|Этим народом правит ИИ
+Wesen|Character|Carácter|Carattere|Характер
+KI einfrieren|Freeze AI|Congelar IA|Congela IA|Заморозить ИИ
+Boni (1 = üblich)|Bonuses (1 = usual)|Bonificaciones (1 = habitual)|Bonus (1 = normale)|Бонусы (1 = обычно)
+Neues Volk|New people|Pueblo nuevo|Nuovo popolo|Новый народ
+Alle KI-Völker|All AI peoples|Todos los pueblos de la IA|Tutti i popoli IA|Все народы ИИ
+Hinsehen|Look there|Ir a verlo|Guarda|Показать
+Stadt gründen|Found a city|Fundar ciudad|Fonda una città|Основать город
+Selbst führen|Lead it yourself|Dirigirlo tú|Guidalo tu|Править самому
+Je 5.000 dazu|Add 5,000 of each|Sumar 5000 de cada|Aggiungi 5.000 di ciascuno|Добавить по 5000
+Alles erforschen|Research everything|Investigar todo|Ricerca tutto|Изучить всё
+5 Lieferungen|5 shipments|5 envíos|5 spedizioni|5 поставок
+Sammeln|Gathering|Recolección|Raccolta|Сбор
+Ausbildung|Training|Entrenamiento|Addestramento|Обучение
+Leben|Life|Vida|Vita|Здоровье
+Bürgerkrieg|Civil war|Guerra civil|Guerra civile|Гражданская война
+Niemand|Nobody|Nadie|Nessuno|Никто
+Volk erschaffen|Create people|Crear pueblo|Crea popolo|Создать народ
+Einfrieren|Freeze|Congelar|Congela|Заморозить
+Auftauen|Unfreeze|Descongelar|Scongela|Разморозить
+KI für alle|AI for all|IA para todos|IA per tutti|ИИ для всех
+Untergegangene Völker kehren zurück|Fallen peoples return|Los pueblos caídos regresan|I popoli caduti ritornano|Павшие народы возвращаются
+Große Reiche können zerfallen|Great empires can break apart|Los grandes imperios pueden desmembrarse|I grandi imperi possono disgregarsi|Большие державы могут распасться
+Für Diplomatie braucht es mindestens zwei Völker. Neue Völker erschafft Ihr im Feld „Völker“.|Diplomacy needs at least two peoples. Create new peoples under “Peoples”.|La diplomacia requiere al menos dos pueblos. Crea pueblos nuevos en «Pueblos».|La diplomazia richiede almeno due popoli. Crea nuovi popoli in «Popoli».|Для дипломатии нужны хотя бы два народа. Новые создают в разделе «Народы».
+Alle auf einmal|All at once|Todos a la vez|Tutti insieme|Все сразу
+Abkommen|Agreement|Acuerdo|Accordo|Соглашение
+KI schließt und bricht selbst Bündnisse|AI makes and breaks alliances itself|La IA sella y rompe alianzas por sí misma|La IA stringe e rompe alleanze da sola|ИИ сам заключает и рвёт союзы
+Jeder gegen jeden|Free for all|Todos contra todos|Tutti contro tutti|Каждый за себя
+Waffenruhe|Ceasefire|Alto el fuego|Cessate il fuoco|Прекращение огня
+Weltfrieden|World peace|Paz mundial|Pace mondiale|Мир во всём мире
+Zwei Lager|Two camps|Dos bandos|Due schieramenti|Два лагеря
+Erstes Volk|First people|Primer pueblo|Primo popolo|Первый народ
+Zweites Volk|Second people|Segundo pueblo|Secondo popolo|Второй народ
+Handel beenden|End trade|Terminar el comercio|Termina il commercio|Прекратить торговлю
+Handel vereinbaren|Agree on trade|Acordar comercio|Concorda il commercio|Договориться о торговле
+Erstes wird Vasall|First becomes vassal|El primero pasa a ser vasallo|Il primo diventa vassallo|Первый станет вассалом
+Handel: {} und {}|Trade: {} and {}|Comercio: {} y {}|Commercio: {} e {}|Торговля: {} и {}
+{} zahlt 15 % an {}|{} pays 15% to {}|{} paga el 15 % a {}|{} paga il 15% a {}|{} платит 15 %, получатель: {}
+Freilassen|Set free|Liberar|Libera|Освободить
+Naturgewalten|Forces of nature|Fuerzas de la naturaleza|Forze della natura|Силы природы
+Über ein Volk|Over one people|Sobre un pueblo|Su un popolo|Над одним народом
+Über die ganze Welt|Over the whole world|Sobre todo el mundo|Su tutto il mondo|Над всем миром
+Wirkkreis|Area of effect|Radio de efecto|Raggio d'azione|Радиус действия
+Brände löschen|Extinguish fires|Apagar incendios|Spegni gli incendi|Потушить пожары
+Segnen|Bless|Bendecir|Benedici|Благословить
+Verfluchen|Curse|Maldecir|Maledici|Проклясть
+Alle heilen|Heal all|Curar a todos|Cura tutti|Исцелить всех
+Gefallene erwecken|Raise the fallen|Resucitar caídos|Risveglia i caduti|Воскресить павших
+Einheiten vernichten|Destroy units|Aniquilar unidades|Annienta le unità|Уничтожить отряды
+Gebäude zerstören|Destroy buildings|Destruir edificios|Distruggi gli edifici|Разрушить здания
+Alles ist unverwundbar|Everything is invulnerable|Todo es invulnerable|Tutto è invulnerabile|Всё неуязвимо
+Eure Seite ist unverwundbar|Your side is invulnerable|Tu bando es invulnerable|La tua fazione è invulnerabile|Ваша сторона неуязвима
+Karte aufgedeckt, kein Nebel|Map revealed, no fog|Mapa revelado, sin niebla|Mappa scoperta, senza nebbia|Карта открыта, без тумана
+Alle Einheiten|All units|Todas las unidades|Tutte le unità|Все отряды
+Alle Gebäude|All buildings|Todos los edificios|Tutti gli edifici|Все здания
+Tag und Jahr|Day and year|Día y año|Giorno e anno|День и год
+Jahreszeit|Season|Estación|Stagione|Время года
+Regen löscht Brände, Dürre nährt sie. Schnee und Gewitter bremsen Truppen, Felder tragen je nach Wetter mehr oder weniger. Bei Gewitter schlagen Blitze ein.|Rain puts out fires, drought feeds them. Snow and thunderstorms slow troops, fields yield more or less with the weather. Lightning strikes during thunderstorms.|La lluvia apaga incendios, la sequía los aviva. La nieve y las tormentas frenan a las tropas y los campos rinden según el tiempo. En las tormentas caen rayos.|La pioggia spegne gli incendi, la siccità li alimenta. Neve e temporali rallentano le truppe, i campi rendono secondo il tempo. Durante i temporali cadono fulmini.|Дождь гасит пожары, засуха их раздувает. Снег и грозы замедляют войска, урожай зависит от погоды. В грозу бьют молнии.
+Wetter wechselt von selbst|Weather changes by itself|El tiempo cambia solo|Il meteo cambia da solo|Погода меняется сама
+Zusätzlicher Nebel|Extra fog|Niebla adicional|Nebbia aggiuntiva|Дополнительный туман
+Windstärke|Wind strength|Fuerza del viento|Forza del vento|Сила ветра
+Windrichtung|Wind direction|Dirección del viento|Direzione del vento|Направление ветра
+Uhrzeit, Sonnenstand|Time of day, sun position|Hora, posición del sol|Ora, posizione del sole|Время суток, положение солнца
+Minuten je Tag (0 = steht)|Minutes per day (0 = stopped)|Minutos por día (0 = detenido)|Minuti al giorno (0 = fermo)|Минут в сутках (0 = стоит)
+Minuten je Jahr (0 = steht)|Minutes per year (0 = stopped)|Minutos por año (0 = detenido)|Minuti all'anno (0 = fermo)|Минут в году (0 = стоит)
+Name des Regelsatzes|Name of the rule set|Nombre del reglamento|Nome del regolamento|Название набора правил
+Wirtschaft|Economy|Economía|Economia|Хозяйство
+Welt|World|Mundo|Mondo|Мир
+Lieferungen aus der Heimat|Shipments from home|Envíos de la metrópoli|Spedizioni dalla madrepatria|Поставки с родины
+Regelsätze|Rule sets|Reglamentos|Regolamenti|Наборы правил
+Alles kostenlos|Everything is free|Todo gratis|Tutto gratis|Всё бесплатно
+Sofort fertig bauen|Build instantly|Construcción instantánea|Costruzione immediata|Мгновенная стройка
+Sofort ausbilden|Train instantly|Entrenamiento instantáneo|Addestramento immediato|Мгновенное обучение
+Sofort forschen|Research instantly|Investigación instantánea|Ricerca immediata|Мгновенные исследования
+Alles freigeschaltet|Everything unlocked|Todo desbloqueado|Tutto sbloccato|Всё открыто
+Vorkommen sind unerschöpflich|Deposits are inexhaustible|Los yacimientos son inagotables|I giacimenti sono inesauribili|Запасы неисчерпаемы
+Sammeltempo|Gathering speed|Velocidad de recolección|Velocità di raccolta|Скорость сбора
+Einkommen je Minute|Income per minute|Ingresos por minuto|Entrate al minuto|Доход в минуту
+Einwohner verbrauchen Nahrung|Inhabitants consume food|Los habitantes consumen comida|Gli abitanti consumano cibo|Жители потребляют еду
+Keine Grenze|No limit|Sin límite|Nessun limite|Без предела
+Obergrenze|Upper limit|Límite máximo|Limite massimo|Верхний предел
+Truppen suchen selbst den Kampf|Troops seek battle themselves|Las tropas buscan combate por sí mismas|Le truppe cercano lo scontro da sole|Войска сами ищут бой
+Anwenden|Apply|Aplicar|Applica|Применить
+Regelsatz löschen|Delete rule set|Eliminar reglamento|Elimina regolamento|Удалить набор правил
+„Zurücksetzen“ stellt die Lage vor dem letzten Kampfbeginn wieder her.|“Reset” restores the situation before the last battle started.|«Restablecer» devuelve la situación previa al último combate.|«Ripristina» riporta la situazione a prima dell'ultimo scontro.|«Сброс» возвращает положение до начала последнего боя.
+Besiegt|Defeated|Derrotados|Sconfitti|Побеждено
+Verloren|Lost|Perdidos|Persi|Потеряно
+Aufstellen|Deploy|Desplegar|Schiera|Расставить
+Nachschub und Wellen|Reinforcements and waves|Refuerzos y oleadas|Rinforzi e ondate|Подкрепления и волны
+Kampf beginnen|Start battle|Iniciar combate|Inizia lo scontro|Начать бой
+Zurücksetzen|Reset|Restablecer|Ripristina|Сброс
+Einheiten je Welle|Units per wave|Unidades por oleada|Unità per ondata|Отрядов в волне
+Sekunden dazwischen|Seconds between|Segundos entre oleadas|Secondi di intervallo|Секунд между ними
+Sammelpunkt setzen|Set rally point|Fijar punto de reunión|Imposta punto di raduno|Задать точку сбора
+{} alle {} s|{} every {} s|{} cada {} s|{} ogni {} s|{} каждые {} с
+Ereignisse|Events|Sucesos|Eventi|События
+In Spielminute|At game minute|En el minuto de juego|Al minuto di gioco|На минуте игры
+Speichern und weitergeben könnt Ihr das Szenario im Feld „Welt“. Spielminute null ist der Beginn dieser Welt.|You can save and share the scenario under “World”. Game minute zero is the beginning of this world.|Puedes guardar y compartir el escenario en «Mundo». El minuto cero es el comienzo de este mundo.|Puoi salvare e condividere lo scenario in «Mondo». Il minuto zero è l'inizio di questo mondo.|Сохранить и передать сценарий можно в разделе «Мир». Нулевая минута — начало этого мира.
+Ziel löschen|Delete objective|Eliminar objetivo|Elimina obiettivo|Удалить цель
+Noch keine. Ohne Ziele bleibt es freies Spiel.|None yet. Without objectives it stays free play.|Ninguno todavía. Sin objetivos es juego libre.|Ancora nessuno. Senza obiettivi resta gioco libero.|Пока нет. Без целей это свободная игра.
+Neues Ziel|New objective|Objetivo nuevo|Nuovo obiettivo|Новая цель
+Stufe (1 bis 5)|Level (1 to 5)|Nivel (1 a 5)|Livello (da 1 a 5)|Уровень (от 1 до 5)
+Wert|Value|Valor|Valore|Значение
+Ziel hinzufügen|Add objective|Añadir objetivo|Aggiungi obiettivo|Добавить цель
+{}Minute {}: {}{}|{}Minute {}: {}{}|{}Minuto {}: {}{}|{}Minuto {}: {}{}|{}Минута {}: {}{}
+Ereignis löschen|Delete event|Eliminar suceso|Elimina evento|Удалить событие
+Neues Ereignis|New event|Suceso nuevo|Nuovo evento|Новое событие
+Text der Nachricht|Text of the message|Texto del mensaje|Testo del messaggio|Текст сообщения
+Angreifer|Attacker|Atacante|Attaccante|Нападающий
+Art|Kind|Tipo|Tipo|Вид
+Ereignis hinzufügen|Add event|Añadir suceso|Aggiungi evento|Добавить событие
+Verlauf, Höchstwert {}|History, peak {}|Evolución, máximo {}|Andamento, massimo {}|Ход событий, максимум {}
+Kamera|Camera|Cámara|Visuale|Камера
+Einblenden|Show|Mostrar|Mostra|Показать
+Gebiete|Territories|Territorios|Territori|Территории
+Verluste|Losses|Bajas|Perdite|Потери
+Vergleich|Comparison|Comparación|Confronto|Сравнение
+Heer|Army|Ejército|Esercito|Армия
+Bauten|Buildings|Edificios|Edifici|Постройки
+Chronik|Chronicle|Crónica|Cronaca|Летопись
+Noch ist nichts geschehen.|Nothing has happened yet.|Aún no ha ocurrido nada.|Non è ancora successo nulla.|Пока ничего не произошло.
+Eure Welten|Your worlds|Tus mundos|I tuoi mondi|Ваши миры
+Zeitstrahl|Timeline|Línea de tiempo|Linea del tempo|Лента времени
+Alle zwei Spielminuten entsteht ein Haltepunkt. Er bleibt, solange diese Partie offen ist.|A checkpoint is created every two game minutes. It lasts as long as this game is open.|Cada dos minutos de juego se crea un punto de control. Dura mientras la partida esté abierta.|Ogni due minuti di gioco nasce un punto di ripristino. Resta finché la partita è aperta.|Каждые две минуты игры создаётся точка возврата. Она хранится, пока партия открыта.
+Dateien|Files|Archivos|File|Файлы
+Welt speichern|Save world|Guardar mundo|Salva mondo|Сохранить мир
+Schnell speichern (F6)|Quick save (F6)|Guardado rápido (F6)|Salvataggio rapido (F6)|Быстрое сохранение (F6)
+Schnell laden (F9)|Quick load (F9)|Carga rápida (F9)|Caricamento rapido (F9)|Быстрая загрузка (F9)
+Noch keine gespeichert.|None saved yet.|Ninguno guardado todavía.|Ancora nessuno salvato.|Пока ничего не сохранено.
++ Jetzt|+ Now|+ Ahora|+ Adesso|+ Сейчас
+Welt ausgeben|Export world|Exportar mundo|Esporta mondo|Выгрузить мир
+Nur Karte ausgeben|Export map only|Exportar solo el mapa|Esporta solo la mappa|Выгрузить только карту
+Datei einlesen|Import file|Importar archivo|Importa file|Загрузить файл
+Sand|Sand|Arena|Sabbia|Песок
+Schnee|Snow|Nieve|Neve|Снег
+Straße|Road|Camino|Strada|Дорога
+Fels|Rock|Roca|Roccia|Скала
+Klar|Clear|Despejado|Sereno|Ясно
+Regen|Rain|Lluvia|Pioggia|Дождь
+Gewitter|Thunderstorm|Tormenta|Temporale|Гроза
+Nebel|Fog|Niebla|Nebbia|Туман
+Dürre|Drought|Sequía|Siccità|Засуха
+Frühling|Spring|Primavera|Primavera|Весна
+Sommer|Summer|Verano|Estate|Лето
+Herbst|Autumn|Otoño|Autunno|Осень
+Winter|Winter|Invierno|Inverno|Зима
+Blitzschlag|Lightning strike|Rayo|Fulmine|Удар молнии
+Explosion|Explosion|Explosión|Esplosione|Взрыв
+Feuer|Fire|Fuego|Fuoco|Огонь
+Meteor|Meteor|Meteorito|Meteora|Метеор
+Meteorschauer|Meteor shower|Lluvia de meteoritos|Pioggia di meteore|Метеоритный дождь
+Erdbeben|Earthquake|Terremoto|Terremoto|Землетрясение
+Flut|Flood|Inundación|Inondazione|Потоп
+Krieg|War|Guerra|Guerra|Война
+Frieden|Peace|Paz|Pace|Мир
+Bündnis|Alliance|Alianza|Alleanza|Союз
+Block|Block|Bloque|Blocco|Каре
+Linie|Line|Línea|Linea|Линия
+Kreis|Circle|Círculo|Cerchio|Круг
+Keil|Wedge|Cuña|Cuneo|Клин
+Lose|Loose|Disperso|Sparso|Рассыпной
+Nach Anführer|By leader|Según el líder|Secondo il capo|По вождю
+Verteidiger|Defender|Defensor|Difensore|Защитник
+Wirtschafter|Economist|Economista|Economista|Хозяйственник
+Siedlungsgründer|City founder|Fundador de ciudades|Fondatore di città|Основатель городов
+Diplomat|Diplomat|Diplomático|Diplomatico|Дипломат
+Friedlich|Peaceful|Pacífico|Pacifico|Мирный
+Anpassungsfähig|Adaptable|Adaptable|Adattabile|Приспособленец
+Alle Gebäude einer Seite zerstören|Destroy all buildings of a side|Destruir todos los edificios de un bando|Distruggere tutti gli edifici di una fazione|Разрушить все здания стороны
+Minuten überstehen|Survive minutes|Resistir minutos|Resistere minuti|Продержаться минут
+Bevölkerung erreichen|Reach population|Alcanzar población|Raggiungere popolazione|Достичь населения
+Rohstoffe sammeln|Gather resources|Reunir recursos|Raccogliere risorse|Собрать ресурсы
+Zeitalter erreichen|Reach age|Alcanzar era|Raggiungere età|Достичь эпохи
+Einheiten besiegen|Defeat units|Derrotar unidades|Sconfiggere unità|Победить отряды
+Angriffswelle|Attack wave|Oleada de ataque|Ondata d'attacco|Волна атаки
+Geschenk (je 500)|Gift (500 each)|Regalo (500 de cada)|Dono (500 ciascuno)|Подарок (по 500)
+Katastrophe|Disaster|Catástrofe|Catastrofe|Бедствие
+Wetter|Weather|Tiempo|Meteo|Погода
+Zerstört alle Gebäude: {}|Destroy all buildings: {}|Destruye todos los edificios: {}|Distruggi tutti gli edifici: {}|Разрушьте все здания: {}
+Haltet {} Minuten durch|Hold out for {} minutes|Resiste {} minutos|Resisti {} minuti|Продержитесь {} минут
+Erreicht {} Einwohner|Reach {} inhabitants|Alcanza {} habitantes|Raggiungi {} abitanti|Достигните {} жителей
+Sammelt {} Rohstoffe|Gather {} resources|Reúne {} recursos|Raccogli {} risorse|Соберите {} ресурсов
+Erreicht: {}|Reach: {}|Alcanza: {}|Raggiungi: {}|Достигните: {}
+Besiegt {} Einheiten|Defeat {} units|Derrota {} unidades|Sconfiggi {} unità|Победите {} отрядов
+Freies Bauen|Free building|Construcción libre|Costruzione libera|Свободная стройка
+Unbegrenzt bauen und erschaffen. Alles ist kostenlos, sofort fertig und freigeschaltet.|Build and create without limits. Everything is free, instantly finished and unlocked.|Construye y crea sin límites. Todo es gratis, inmediato y está desbloqueado.|Costruisci e crea senza limiti. Tutto è gratis, immediato e sbloccato.|Стройте и создавайте без ограничений. Всё бесплатно, сразу готово и открыто.
+Überleben|Survival|Supervivencia|Sopravvivenza|Выживание
+Freies Spiel mit knappen Vorräten, Jahreszeiten, Wetter und nachwachsender Natur. Räuber kommen in Wellen.|Free play with scarce supplies, seasons, weather and regrowing nature. Bandits come in waves.|Juego libre con reservas escasas, estaciones, clima y naturaleza que se regenera. Los bandidos llegan en oleadas.|Gioco libero con scorte scarse, stagioni, meteo e natura che ricresce. I briganti arrivano a ondate.|Свободная игра: скудные запасы, времена года, погода и живая природа. Разбойники приходят волнами.
+Gottsimulator|God simulator|Simulador de dios|Simulatore divino|Симулятор бога
+Vollständige Macht über die Welt: segnen, verfluchen, Land formen und Katastrophen schicken.|Complete power over the world: bless, curse, shape the land and send disasters.|Poder total sobre el mundo: bendice, maldice, moldea la tierra y envía catástrofes.|Potere totale sul mondo: benedici, maledici, plasma la terra e manda catastrofi.|Полная власть над миром: благословляйте, проклинайте, меняйте землю и насылайте бедствия.
+Zivilisationen|Civilizations|Civilizaciones|Civiltà|Цивилизации
+Völker siedeln, wachsen, verbünden sich und zerfallen von selbst. Greift ein oder seht zu.|Peoples settle, grow, ally and fall apart by themselves. Intervene or watch.|Los pueblos se asientan, crecen, se alían y se desmoronan solos. Intervén u observa.|I popoli si insediano, crescono, si alleano e si disgregano da soli. Intervieni o osserva.|Народы сами селятся, растут, заключают союзы и распадаются. Вмешивайтесь или наблюдайте.
+Schlachtsimulator|Battle simulator|Simulador de batallas|Simulatore di battaglie|Симулятор сражений
+Stellt Armeen auf, startet den Kampf und wiederholt ihn. Die Zeit steht, bis Ihr das Zeichen gebt.|Deploy armies, start the battle and repeat it. Time stands still until you give the signal.|Despliega ejércitos, inicia el combate y repítelo. El tiempo se detiene hasta que des la señal.|Schiera eserciti, avvia lo scontro e ripetilo. Il tempo è fermo finché non dai il segnale.|Расставьте армии, начните бой и повторите его. Время стоит, пока вы не дадите знак.
+Weltenbauer|World builder|Creador de mundos|Costruttore di mondi|Создатель миров
+Ein leeres Eiland. Formt Berge, Flüsse, Wälder und Straßen und speichert die Karte.|An empty island. Shape mountains, rivers, forests and roads and save the map.|Una isla vacía. Moldea montañas, ríos, bosques y caminos y guarda el mapa.|Un'isola vuota. Modella monti, fiumi, foreste e strade e salva la mappa.|Пустой остров. Создавайте горы, реки, леса и дороги и сохраните карту.
+Städtebau|City building|Construcción de ciudades|Costruzione di città|Градостроительство
+Friedlicher Aufbau ohne Gegner, mit Straßen, Jahreszeiten und wachsender Natur.|Peaceful building without opponents, with roads, seasons and growing nature.|Construcción pacífica sin rivales, con caminos, estaciones y naturaleza creciente.|Costruzione pacifica senza avversari, con strade, stagioni e natura che cresce.|Мирное строительство без противников: дороги, времена года и растущая природа.
+Friedliche Völker im Wettstreit um Handel und Produktion. Abkommen bringen beiden Seiten Münzen.|Peaceful peoples compete in trade and production. Agreements bring coin to both sides.|Pueblos pacíficos compiten en comercio y producción. Los acuerdos dan monedas a ambas partes.|Popoli pacifici gareggiano in commercio e produzione. Gli accordi portano monete a entrambe le parti.|Мирные народы соревнуются в торговле и производстве. Соглашения приносят монеты обеим сторонам.
+Autonome Kriege zwischen Völkern. Ihr seid nur Beobachter.|Autonomous wars between peoples. You are only an observer.|Guerras autónomas entre pueblos. Tú solo observas.|Guerre autonome tra popoli. Tu osservi soltanto.|Самостоятельные войны народов. Вы лишь наблюдатель.
+Zuschauer|Spectator|Espectador|Spettatore|Зритель
+Eine Welt entwickelt sich, die Kamera sucht selbst die spannendsten Orte.|A world develops, the camera finds the most exciting places itself.|Un mundo evoluciona y la cámara busca sola los lugares más emocionantes.|Un mondo si sviluppa e la visuale cerca da sola i luoghi più avvincenti.|Мир развивается, камера сама находит самые интересные места.
+Katastrophen|Disasters|Catástrofes|Catastrofi|Бедствия
+Eine fertige Stadt wartet auf Meteore, Beben, Feuer und Flut.|A finished city awaits meteors, quakes, fire and flood.|Una ciudad terminada aguarda meteoritos, temblores, fuego e inundaciones.|Una città completa attende meteore, scosse, fuoco e inondazioni.|Готовый город ждёт метеоров, толчков, огня и потопа.
+Ewiger Krieg|Eternal war|Guerra eterna|Guerra eterna|Вечная война
+Endloser Kampf mit automatischem Nachschub für alle Seiten.|Endless battle with automatic reinforcements for all sides.|Combate sin fin con refuerzos automáticos para todos los bandos.|Battaglia senza fine con rinforzi automatici per tutte le fazioni.|Бесконечный бой с автоматическими подкреплениями для всех.
+Szenario-Editor|Scenario editor|Editor de escenarios|Editor di scenari|Редактор сценариев
+Eigene Aufträge mit Zielen, Ereignissen und Regeln. Speichern, exportieren, weitergeben.|Your own missions with objectives, events and rules. Save, export, share.|Misiones propias con objetivos, sucesos y reglas. Guarda, exporta, comparte.|Missioni tue con obiettivi, eventi e regole. Salva, esporta, condividi.|Свои задания с целями, событиями и правилами. Сохраняйте, выгружайте, делитесь.
+Die Karte ist beschädigt.|The map is damaged.|El mapa está dañado.|La mappa è danneggiata.|Карта повреждена.
+{} und {}: {}|{} and {}: {}|{} y {}: {}|{} e {}: {}|{} и {}: {}
+Rebellen ({})|Rebels ({})|Rebeldes ({})|Ribelli ({})|Мятежники ({})
+Bürgerkrieg: {} sagen sich los.|Civil war: {} break away.|Guerra civil: {} se separan.|Guerra civile: {} si separano.|Гражданская война: отделяются {}.
+Bürgerkrieg bei {}!|Civil war in {}!|¡Guerra civil en {}!|Guerra civile in {}!|Гражданская война: {}!
+{} trifft das Land.|{} strikes the land.|{} azota la tierra.|{} colpisce la terra.|На землю обрушивается {}.
+Es wird {}.|The season changes: {}.|Cambia la estación: {}.|Cambia la stagione: {}.|Наступает {}.
+{} ist untergegangen.|{} has perished.|{} ha desaparecido.|{} è scomparso.|{} больше не существует.
+{} kehrt zurück und gründet eine neue Stadt.|{} returns and founds a new city.|{} regresa y funda una nueva ciudad.|{} ritorna e fonda una nuova città.|{} возвращается и основывает новый город.
+{} baut die Stadt wieder auf.|{} rebuilds the city.|{} reconstruye la ciudad.|{} ricostruisce la città.|{} отстраивает город.
+{} gründet eine Tochterstadt.|{} founds a daughter city.|{} funda una ciudad filial.|{} fonda una città figlia.|{} основывает дочерний город.
+Eine Angriffswelle ist unterwegs!|An attack wave is on its way!|¡Una oleada de ataque está en camino!|Un'ondata d'attacco è in arrivo!|Приближается волна атаки!
+Ziel erreicht!|Objective achieved!|¡Objetivo cumplido!|Obiettivo raggiunto!|Цель достигнута!
+Das Szenario ist geschafft.|The scenario is completed.|El escenario se ha completado.|Lo scenario è completato.|Сценарий пройден.
+{} erreicht die {}.|{} reaches the {}.|{} alcanza la {}.|{} raggiunge: {}.|{}: наступила {}.
+{} und {} verbünden sich.|{} and {} form an alliance.|{} y {} se alían.|{} e {} si alleano.|{} и {} заключают союз.
+{} bricht das Bündnis mit {}.|{} breaks the alliance with {}.|{} rompe la alianza con {}.|{} rompe l'alleanza con {}.|{} разрывает союз, другая сторона: {}.
+Ein Stadtzentrum von {} fällt.|A town center of {} falls.|Cae un centro urbano de {}.|Cade un centro cittadino di {}.|Пала ратуша стороны {}.
+{} betritt die Welt.|{} enters the world.|{} entra en el mundo.|{} entra nel mondo.|{} появляется в мире.
+{} gründet eine Stadt.|{} founds a city.|{} funda una ciudad.|{} fonda una città.|{} основывает город.
+{} wurde entfernt.|{} was removed.|{} ha sido eliminado.|{} è stato rimosso.|{} — удалено.
+{} wird {}.|{} becomes {}.|{} pasa a ser {}.|{} diventa {}.|{}: теперь {}.
+Zwei Lager stehen sich gegenüber.|Two camps face each other.|Dos bandos se enfrentan.|Due schieramenti si fronteggiano.|Два лагеря стоят друг против друга.
+Überall: {}|Everywhere: {}|En todas partes: {}|Ovunque: {}|Повсюду: {}
+Sprache|Language|Idioma|Lingua|Язык
+Sprache wählen|Choose language|Elegir idioma|Scegli la lingua|Выбрать язык
+{} (Ihr)|{} (You)|{} (Tú)|{} (Tu)|{} (Вы)
+Q bis B|Q to B|Q a B|Da Q a B|От Q до B
+KI|AI|IA|IA|ИИ
+Die Landung|The Landing|El desembarco|Lo sbarco|Высадка
+Der Wagenzug|The Wagon Train|La caravana|La carovana|Обоз
+Die Belagerung|The Siege|El asedio|L'assedio|Осада
+Rabenaus Feste|Rabenau's Keep|La fortaleza de Rabenau|La roccaforte di Rabenau|Крепость Рабенау
+KI gegen KI|AI vs AI|IA contra IA|IA contro IA|ИИ против ИИ
+{} gibt auf.|{} surrenders.|{} se rinde.|{} si arrende.|{} сдаётся.
+{} ist besiegt.|{} is defeated.|{}: derrota total.|{}: sconfitta totale.|{} терпит поражение.
+{}: „{}“|{}: “{}”|{}: «{}»|{}: «{}»|{}: «{}»
+Flussland|River land|Tierra fluvial|Terra fluviale|Речной край
+Ein Strom teilt die Insel. Furten verbinden die Ufer.|A river divides the island. Fords connect the banks.|Un río divide la isla. Los vados unen las orillas.|Un fiume divide l'isola. I guadi uniscono le rive.|Река делит остров. Берега соединяют броды.
+Waldland|Woodland|Tierra boscosa|Terra boscosa|Лесной край
+Dichte Wälder, viel Holz und schmale Wege.|Dense forests, plenty of wood and narrow paths.|Bosques densos, mucha madera y sendas estrechas.|Foreste fitte, molto legno e sentieri stretti.|Густые леса, много древесины и узкие тропы.
+Bergland|Highlands|Tierras altas|Terre alte|Горный край
+Hohe Kämme und Pässe, dazu mehr Silberminen.|High ridges and passes, plus more silver mines.|Crestas altas y pasos, además de más minas de plata.|Alte creste e passi, con più miniere d'argento.|Высокие хребты и перевалы, больше серебряных рудников.
+Steppe|Steppe|Estepa|Steppa|Степь
+Trockenes, offenes Land mit wenig Holz und viel Wild.|Dry, open land with little wood and plenty of game.|Tierra seca y abierta con poca madera y mucha caza.|Terra secca e aperta con poco legno e molta selvaggina.|Сухая открытая земля: мало леса, много дичи.
+Seenplatte|Lakeland|Tierra de lagos|Terra dei laghi|Озёрный край
+Kein Strom, dafür viele Seen und verschlungene Landwege.|No river, but many lakes and winding land routes.|Sin río, pero con muchos lagos y caminos sinuosos.|Nessun fiume, ma molti laghi e vie tortuose.|Реки нет, зато много озёр и извилистых путей.
+Winterland|Winter land|Tierra invernal|Terra invernale|Зимний край
+Flussland unter Schnee mit weniger Beeren.|River land under snow with fewer berries.|Tierra fluvial bajo la nieve con menos bayas.|Terra fluviale sotto la neve con meno bacche.|Речной край под снегом, ягод меньше.
+Wenige|Few|Pocos|Pochi|Мало
+Viele|Many|Muchos|Molti|Много
+Nur an Schätzen|Only at treasures|Solo junto a tesoros|Solo presso i tesori|Только у сокровищ
+Auch wilde Rudel|Wild packs too|También manadas salvajes|Anche branchi selvatici|Ещё и дикие стаи
+Unwetter|Storm|Tormenta|Tempesta|Буря
+Krankheit|Disease|Enfermedad|Malattia|Болезнь
+Meteorit|Meteorite|Meteorito|Meteorite|Метеорит
+Selten|Rare|Rara vez|Raramente|Редко
+Oft|Often|A menudo|Spesso|Часто
+Häufigkeit|Frequency|Frecuencia|Frequenza|Частота
+Ein Unwetter zieht auf. Truppen und Felder leiden darunter.|A storm is coming. Troops and fields will suffer.|Se acerca una tormenta. Tropas y campos lo sufrirán.|Si avvicina una tempesta. Truppe e campi ne soffriranno.|Надвигается буря. Пострадают войска и поля.
+Das Unwetter ist vorüber.|The storm has passed.|La tormenta ha pasado.|La tempesta è passata.|Буря миновала.
+Ein Meteorit stürzt vom Himmel!|A meteorite is falling from the sky!|¡Un meteorito cae del cielo!|Un meteorite precipita dal cielo!|С неба падает метеорит!
+Eine Krankheit ist unter Euren Leuten ausgebrochen. Feldschere in der Nähe heilen sie.|A disease has broken out among your people. Nearby field medics will cure it.|Ha estallado una enfermedad entre tu gente. Los cirujanos cercanos la curan.|È scoppiata una malattia tra la tua gente. I medici da campo vicini la curano.|Среди ваших людей вспыхнула болезнь. Полевые лекари рядом исцеляют её.
+Krank.|Sick.|Enfermo.|Malato.|Болен.
+Ein Feldscher in der Nähe heilt schneller.|A field medic nearby cures it faster.|Un cirujano cercano lo cura antes.|Un medico da campo vicino guarisce prima.|Полевой лекарь рядом лечит быстрее.
+Selbst hosten|Host a game|Crear partida|Ospita una partita|Создать игру
+Die Partie läuft auf Eurem Rechner. Ihr bekommt einen Code für Eure Freunde.|The game runs on your computer. You get a code for your friends.|La partida se ejecuta en tu ordenador. Recibes un código para tus amigos.|La partita gira sul tuo computer. Ricevi un codice per i tuoi amici.|Игра идёт на вашем компьютере. Вы получите код для друзей.
+Ihr bekommt einen Raum und einen Link für Eure Freunde.|You get a room and a link for your friends.|Recibes una sala y un enlace para tus amigos.|Ricevi una stanza e un link per i tuoi amici.|Вы получите комнату и ссылку для друзей.
+Beitreten|Join|Unirse|Partecipa|Присоединиться
+Einladungscode|Invitation code|Código de invitación|Codice d'invito|Код приглашения
+5 Zeichen|5 characters|5 caracteres|5 caratteri|5 знаков
+Die Verbindung wird aufgebaut …|Connecting …|Conectando …|Connessione in corso …|Устанавливаем соединение …
+Der Einladungscode hat fünf Zeichen. Ihr bekommt ihn vom Gastgeber.|The invitation code has five characters. You get it from the host.|El código de invitación tiene cinco caracteres. Te lo da el anfitrión.|Il codice d'invito ha cinque caratteri. Te lo dà l'host.|Код приглашения состоит из пяти знаков. Его даёт хозяин.
+Startpunkt|Starting point|Punto de inicio|Punto di partenza|Точка старта
+Startpunkt {#}|Starting point {}|Punto de inicio {}|Punto di partenza {}|Точка старта {}
+Start: Zufall|Start: random|Inicio: al azar|Partenza: casuale|Старт: случайно
+Startpunkt {#}: Euer Platz|Starting point {}: your place|Punto de inicio {}: tu lugar|Punto di partenza {}: il tuo posto|Точка старта {}: ваше место
+Startpunkt {#}: frei|Starting point {}: free|Punto de inicio {}: libre|Punto di partenza {}: libero|Точка старта {}: свободна
+Ihr, Gastgeber|You, host|Tú, anfitrión|Tu, host|Вы, хозяин
+Beigetreten|Joined|Se ha unido|Entrato|В комнате
+Der Code wird freigeschaltet …|Activating the code …|Activando el código …|Attivazione del codice …|Код активируется …
+Freunde können jetzt beitreten.|Friends can join now.|Tus amigos ya pueden unirse.|Gli amici possono entrare.|Друзья могут присоединяться.
+Der Code ist gerade nicht erreichbar. Neuer Versuch …|The code cannot be reached right now. Retrying …|El código no está disponible ahora. Reintentando …|Il codice non è raggiungibile ora. Nuovo tentativo …|Код сейчас недоступен. Новая попытка …
+Der Gastgeber beginnt die Partie.|The host starts the game.|El anfitrión inicia la partida.|L'host avvia la partita.|Игру начинает хозяин.
+Vorschau der Karte|Map preview|Vista previa del mapa|Anteprima della mappa|Предпросмотр карты
+Klickt auf einen freien Startpunkt. Wer keinen wählt, startet an einem zufälligen freien Punkt.|Click a free starting point. If you choose none, you start at a random free one.|Haz clic en un punto de inicio libre. Si no eliges ninguno, empiezas en uno libre al azar.|Fai clic su un punto di partenza libero. Se non scegli, parti da uno libero a caso.|Нажмите на свободную точку старта. Без выбора вы начнёте на случайной свободной.
+Landschaft|Landscape|Paisaje|Paesaggio|Ландшафт
+Karte|Map|Mapa|Mappa|Карта
+Tiere|Animals|Animales|Animali|Животные
+Hirsche|Deer|Ciervos|Cervi|Олени
+Wölfe|Wolves|Lobos|Lupi|Волки
+Start|Start|Inicio|Inizio|Старт
+Keiner|None|Ninguno|Nessuna|Нет
+Karte, Tiere, Katastrophen|Map, animals, disasters|Mapa, animales, catástrofes|Mappa, animali, catastrofi|Карта, животные, катастрофы
+Mit Freunden über einen Code|With friends via a code|Con amigos mediante un código|Con amici tramite un codice|С друзьями по коду
+Bündnisse im Spiel|Alliances in the game|Alianzas en la partida|Alleanze in partita|Союзы в игре
+Erlaubt|Allowed|Permitidas|Consentite|Разрешены
+Gilt, wenn jeder in einem eigenen Team beginnt.|Applies when everyone starts in a team of their own.|Se aplica si cada uno empieza en su propio equipo.|Vale se ognuno inizia in una propria squadra.|Действует, если каждый начинает в своей команде.
+Dieser Startpunkt ist schon vergeben.|This starting point is already taken.|Este punto de inicio ya está ocupado.|Questo punto di partenza è già occupato.|Эта точка старта уже занята.
+Der Gastgeber hat den Raum geschlossen.|The host has closed the room.|El anfitrión ha cerrado la sala.|L'host ha chiuso la stanza.|Хозяин закрыл комнату.
+Eure Spielfassung {} passt nicht zu der des Gastgebers ({}). Startet das Spiel neu, damit es sich aktualisiert.|Your game version {} does not match the host's ({}). Restart the game so it can update.|Tu versión del juego {} no coincide con la del anfitrión ({}). Reinicia el juego para actualizarlo.|La tua versione {} non corrisponde a quella dell'host ({}). Riavvia il gioco per aggiornarlo.|Ваша версия игры {} не совпадает с версией хозяина ({}). Перезапустите игру, чтобы она обновилась.
+Der Gastgeber ist nicht erreichbar. Prüft den Code und die Internetverbindung.|The host cannot be reached. Check the code and your internet connection.|No se puede contactar con el anfitrión. Comprueba el código y la conexión.|Impossibile raggiungere l'host. Controlla il codice e la connessione.|Хозяин недоступен. Проверьте код и подключение к интернету.
+Unter diesem Code ist gerade kein Raum offen.|There is no open room under this code right now.|Ahora no hay ninguna sala abierta con este código.|Al momento non c'è nessuna stanza aperta con questo codice.|По этому коду сейчас нет открытой комнаты.
+Der Vermittlungsdienst ist nicht erreichbar. Prüft die Internetverbindung.|The matchmaking service cannot be reached. Check your internet connection.|No se puede contactar con el servicio de enlace. Comprueba la conexión.|Il servizio di collegamento non è raggiungibile. Controlla la connessione.|Служба соединения недоступна. Проверьте подключение к интернету.
+An alle|To everyone|A todos|A tutti|Всем
+Nur Eure Verbündeten lesen mit.|Only your allies can read this.|Solo tus aliados pueden leerlo.|Solo i tuoi alleati possono leggere.|Читают только ваши союзники.
+Tab wechselt den Kanal.|Tab switches the channel.|Tab cambia de canal.|Tab cambia canale.|Tab переключает канал.
+Der Bündnis-Chat öffnet sich, sobald Ihr ein Bündnis mit einem Mitspieler habt.|Alliance chat opens once you have an alliance with another player.|El chat de alianza se abre cuando tienes una alianza con otro jugador.|La chat dell'alleanza si apre quando hai un'alleanza con un altro giocatore.|Союзный чат откроется, когда вы заключите союз с другим игроком.
+Nachricht an Verbündete, senden mit Enter|Message to allies, press Enter to send|Mensaje a los aliados, Enter para enviar|Messaggio agli alleati, Invio per inviare|Сообщение союзникам, Enter — отправить
+T, Umschalt + T|T, Shift + T|T, Mayús + T|T, Maiusc + T|T, Shift + T
+Mehrspieler: Chat mit allen, Bündnis-Chat|Multiplayer: chat with everyone, alliance chat|Multijugador: chat con todos, chat de alianza|Multigiocatore: chat con tutti, chat dell'alleanza|Сетевая игра: общий чат, союзный чат
+Neue Fassung einspielen|Install new version|Instalar nueva versión|Installa nuova versione|Установить новую версию
+Spiel beenden|Quit game|Salir del juego|Esci dal gioco|Выйти из игры
+Bildschirm und Grafik|Display and graphics|Pantalla y gráficos|Schermo e grafica|Экран и графика
+Anzeige|Display mode|Modo de pantalla|Modalità schermo|Режим экрана
+Vollbild|Fullscreen|Pantalla completa|Schermo intero|Полный экран
+Fenster-Vollbild|Windowed fullscreen|Ventana maximizada|Finestra a schermo intero|Окно во весь экран
+Fenster|Window|Ventana|Finestra|Окно
+Auflösung|Resolution|Resolución|Risoluzione|Разрешение
+{} (Bildschirm)|{} (screen)|{} (pantalla)|{} (schermo)|{} (экран)
+Füllt den ganzen Bildschirm. F11 wechselt jederzeit.|Fills the whole screen. F11 switches at any time.|Ocupa toda la pantalla. F11 cambia en cualquier momento.|Riempie tutto lo schermo. F11 cambia in ogni momento.|Занимает весь экран. F11 переключает в любой момент.
+Größtmögliches Fenster, die Taskleiste bleibt sichtbar.|Largest possible window, the taskbar stays visible.|La ventana más grande posible; la barra de tareas sigue visible.|Finestra più grande possibile, la barra delle applicazioni resta visibile.|Самое большое окно, панель задач остаётся видимой.
+Die Auflösung bestimmt die Größe des Fensters.|The resolution sets the size of the window.|La resolución determina el tamaño de la ventana.|La risoluzione determina la dimensione della finestra.|Разрешение задаёт размер окна.
+Die Auflösung bestimmt, wie fein die Welt gerechnet wird.|The resolution sets how finely the world is rendered.|La resolución determina el detalle con que se dibuja el mundo.|La risoluzione determina la finezza con cui è reso il mondo.|Разрешение задаёт чёткость изображения мира.
+Bildrate|Frame rate|Fotogramas por segundo|Frequenza fotogrammi|Частота кадров
+Höchstens {#}|At most {}|Máximo {}|Massimo {}|Не более {}
+Bildrate anzeigen|Show frame rate|Mostrar fotogramas|Mostra fotogrammi|Показывать частоту кадров
+Grafikstufe|Graphics level|Nivel gráfico|Livello grafico|Уровень графики
+Nach Grafikstufe|By graphics level|Según nivel gráfico|Secondo il livello grafico|По уровню графики
+Schatten|Shadows|Sombras|Ombre|Тени
+Kantenglättung|Anti-aliasing|Suavizado de bordes|Antialiasing|Сглаживание
+Raumschatten|Ambient occlusion|Oclusión ambiental|Occlusione ambientale|Затенение углов
+Leuchteffekte|Glow effects|Efectos de brillo|Effetti luminosi|Свечение
+Gras und Wald|Grass and forest|Hierba y bosque|Erba e foresta|Трава и лес
+An|On|Activado|Attivo|Вкл.

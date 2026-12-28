@@ -1,0 +1,230 @@
+// Gegner-KI: Wirtschaft, Basisbau, Truppenmischung, Angriffswellen, Verteidigung.
+// Sie spielt über dieselben Befehle wie der Mensch.
+import * as Mh from './mathe.js';
+import { UNITS, BUILDINGS, AGES, CARDS, TECHS, TRAITS, NEUTRAL, N } from './data.js';
+
+const CAP = [17, 28, 38, 46, 52];
+const SPLIT = [{ food: 0.65, wood: 0.35, coin: 0 }, { food: 0.42, wood: 0.3, coin: 0.28 }, { food: 0.42, wood: 0.18, coin: 0.4 }, { food: 0.42, wood: 0.16, coin: 0.42 }, { food: 0.42, wood: 0.18, coin: 0.4 }];
+const COUNTER = { heavy: 'skirmisher', cav: 'pikeman', light: 'hussar', artillery: 'hussar', lightcav: 'skirmisher' };
+
+const RING = 14; // halbe Seitenlänge der Stadtmauer
+
+export class AI {
+  constructor(sim, id, level) { this.s = sim; this.id = id; const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.attack = new Set(); this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
+  gift(p, n) { this.like[p] += n / 100; }
+  grudge(p, n) { this.like[p] -= n; }
+  /** Nimmt die KI ein Bündnis an? Zählt Geschenke und Angriffe; gegen den Stärksten verbündet man sich gern, mit ihm nur gegen Tribut. */
+  consider(p) { const s = this.s, top = s.players.filter((q) => !q.out).sort((a, b) => s.score(b) - s.score(a))[0].id; return this.like[p] + (top === p ? -2 : top === this.id ? 0 : 2) >= 1; }
+  diplomacy() {
+    const s = this.s, a = s.ally(this.id), alive = s.players.filter((q) => !q.out); if (this.n % 45 || alive.length < 3) return;
+    if (!a) { if (this.n >= 180) { const o = alive.filter((q) => q.id !== this.id && !s.ally(q.id) && this.consider(q.id)).sort((x, y) => this.like[y.id] - this.like[x.id])[0]; if (o && this.do({ c: 'ally', to: o.id })) this.pact = this.n; } return; }
+    this.like[a.id] = Math.max(-3, this.like[a.id] - 0.15); // Dankbarkeit verblasst
+    if (this.n - this.pact > 360 && s.score(a) > s.score(s.players[this.id]) * 1.4 && this.like[a.id] < 1) this.do({ c: 'break', to: a.id });
+  }
+  save() { return { attack: [...this.attack], threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
+  load(d) { Object.assign(this, { attack: new Set(d.attack), threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; }); } }
+  /** Einmalige Ansprache des Anführers */
+  say(i) { this.said ||= {}; if (this.said[i]) return; this.said[i] = true; this.s.emit('say', { p: this.id, text: this.T.say[i] }); }
+  makeSides(cx, cz) {
+    const m = N / 2; this.core = [cx, cz];
+    this.sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort((a, b) => (b[0] - a[0]) * (m - cx) + (b[1] - a[1]) * (m - cz)).map(([nx, nz]) => ({ nx, nz, at: (i, out = 0) => [cx + nx * (RING + out) + nz * i, cz + nz * (RING + out) + nx * i] }));
+  }
+  do(c) { return this.s.cmd(this.id, c); }
+  attacked(t, by) {
+    const h = this.home(); if (by.owner < NEUTRAL) this.grudge(by.owner, 0.004);
+    if (h && Mh.hypot(t.x - h.x, t.z - h.z) < 34) this.threat = { x: by.x ?? t.x, z: by.z ?? t.z, until: this.s.tick + 160 };
+  }
+  home() { return this.s.buildings.find((b) => b.owner === this.id && b.type === 'towncenter'); }
+
+  think() {
+    const s = this.s, p = s.players[this.id], tc = this.home(); this.n++; if (s.tick > 200) this.say(0);
+    if (s.rules.diplo) this.diplomacy();
+    if (!tc) { const l = s.units.filter((u) => u.owner === this.id && !u.def.tags.includes('civil') && !u.order && !u.eng).map((u) => u.id); if (l.length && this.n % 5 === 0 && s.tick >= s.rules.treaty * 1200) this.march(l); return; }
+    const mine = s.units.filter((u) => u.owner === this.id), settlers = mine.filter((u) => u.type === 'settler');
+    const army = mine.filter((u) => !u.def.tags.includes('civil') && u.type !== 'explorer');
+    const blds = s.buildings.filter((b) => b.owner === this.id), has = (t) => blds.filter((b) => b.type === t).length;
+    const time = s.tick / 20, cap = Math.round(CAP[p.age] * this.L.cap);
+    const nextAge = s.nextAge(p), crew = settlers.length + blds.reduce((n, b) => n + b.inside.filter((u) => u.type === 'settler').length, 0), saving = nextAge && !p.aging && crew >= cap * 0.85 && (p.age === 0 || army.length >= 6 + p.age * 3);
+
+    // Alarm, wenn feindliche Truppen in der Stadt stehen und das eigene Heer nicht reicht
+    const foes = s.units.filter((u) => s.foe(this.id, u.owner) && !u.def.tags.includes('civil') && Mh.hypot(u.x - tc.x, u.z - tc.z) < (p.alarm ? 22 : 15)).length;
+    const guard = army.filter((u) => Mh.hypot(u.x - tc.x, u.z - tc.z) < 25).length;
+    if (p.alarm ? !foes || guard > foes * 1.5 : foes >= 4 && guard < foes) this.do({ c: 'alarm' });
+    if (p.alarm) return this.military(p, tc, army, blds, saving, time);
+
+    // Aufstieg und Siedler
+    if (saving && s.can(p, nextAge.cost)) this.do({ c: 'age', b: tc.id, pol: p.age === 0 ? 1 : p.age === 2 && army.length > 14 ? 1 : 0 });
+    if (crew + (tc.queue.find((q) => q.unit)?.n || 0) < cap && tc.queue.filter((q) => q.unit).length < 1) this.do({ c: 'train', b: tc.id, type: 'settler', n: p.food > 350 ? 3 : 1 });
+
+    // Der Regent bleibt hinter den Mauern des Stadtzentrums
+    const king = mine.find((u) => u.type === 'regent'); if (king && king.order?.t !== 'garrison') { if (s.room(tc) < 1) this.do({ c: 'ungarrison', b: tc.id }); this.do({ c: 'garrison', ids: [king.id], t: tc.id }); }
+    for (const w of mine) if (w.type === 'wagon' && !w.order) for (const t of ['barracks', 'market', 'stable', 'house']) { if (p.age < BUILDINGS[t].age || (t !== 'house' && has(t))) continue; const at = this.spot(t, tc); if (at && this.do({ c: 'build', ids: [w.id], type: t, x: at[0], z: at[1] })) return; }
+    if (s.rules.packages && this.n % 10 === 0 && !saving) for (const i of [0, 2, 1]) if (this.do({ c: 'package', i })) break;
+
+    // Bauen
+    const unfinished = blds.filter((b) => !b.done && !b.cells);
+    for (const b of unfinished) if (!settlers.some((u) => u.order?.t === 'build' && u.order.id === b.id)) this.send(settlers, b, 2);
+    if (unfinished.length < 2) {
+      const want = [];
+      if (p.popCap < 200 && p.pop + 5 + p.age * 4 > p.popCap && !unfinished.some((b) => b.type === 'house')) want.push('house');
+      if (time > 90 && !has('market')) want.push('market');
+      if (p.age >= 1) {
+        if (!has('barracks')) want.push('barracks');
+        else if (has('post') < this.T.posts && time > 240 && this.spot('post', tc)) want.push('post');
+        else if (!has('stable')) want.push('stable');
+        const natural = s.res.filter((r) => r.res === 'food' && Mh.hypot(r.x - tc.x, r.z - tc.z) < 30).reduce((a, r) => a + r.amount, 0);
+        if (natural < 1500 && has('mill') < 1 + p.age) want.push('mill');
+        if (has('tower') < p.age && has('stable')) want.push('tower');
+      }
+      if (p.age >= 2) {
+        if (!has('foundry')) want.push('foundry');
+        const ore = s.res.some((r) => r.type === 'mine' && Mh.hypot(r.x - tc.x, r.z - tc.z) < 34);
+        if (has('plantation') < (ore ? 1 : 2) + (p.age > 2 ? 1 : 0)) want.push('plantation');
+        if (has('barracks') < 2 && p.wood > 500) want.push('barracks');
+        if (p.age >= 3 && p.coin > 1500 && has('foundry') < 2) want.push('foundry');
+      }
+      const t = want.find((w) => s.can(p, s.cost(p, w)));
+      // nur bauen, was in der Wunschliste vorn steht oder nicht mit ihr konkurriert
+      if (t && (t === want[0] || p.wood > 500)) { const at = this.spot(t, tc); if (at) { const w = this.pick(settlers, at[0], at[1], t === 'house' ? 1 : 3); if (w.length) this.do({ c: 'build', ids: w, type: t, x: at[0], z: at[1] }); } }
+    }
+
+    if (this.L.walls && p.age >= 2 && has('barracks') && has('stable') && !this.threat && this.n % 3 === 0) this.walls(p, tc, settlers, blds);
+
+    // Arbeiter verteilen
+    const cnt = { food: 0, wood: 0, coin: 0 }, by = { food: [], wood: [], coin: [] };
+    for (const u of settlers) if (u.order?.t === 'gather') { const e = s.get(u.order.id), r = e?.res || e?.def?.gather; if (r) { cnt[r]++; by[r].push(u); } }
+    const split = { ...SPLIT[p.age] };
+    if (saving) { split.wood *= 0.4; if (!nextAge.cost.coin) split.coin *= 0.3; }
+    if (this.walling) split.wood += 0.1;
+    if (p.wood > 900) split.wood *= 0.4; if (p.food > 2600) split.food *= 0.5; if (p.coin > 2600) split.coin *= 0.5;
+    const total = Math.max(1, settlers.length), sum = split.food + split.wood + split.coin;
+    const need = (r) => (split[r] / sum) * total - cnt[r];
+    for (const u of settlers) if (!u.order) {
+      const order = ['food', 'wood', 'coin'].sort((a, b) => need(b) - need(a));
+      for (const r of order) { const n = s.nearestRes(tc.x, tc.z, r, 60, null, 0, this.id); if (n) { this.do({ c: 'gather', ids: [u.id], t: n.id }); cnt[r]++; break; } }
+    }
+    if (this.n % 4 === 0) {
+      const o = ['food', 'wood', 'coin'].sort((a, b) => need(b) - need(a));
+      if (need(o[0]) > 1.5 && need(o[2]) < -1.5 && by[o[2]].length) { const n = s.nearestRes(tc.x, tc.z, o[0], 60, null, 0, this.id); if (n) this.do({ c: 'gather', ids: [by[o[2]][0].id], t: n.id }); }
+    }
+
+    // Überschüsse gegen das stets knappe Holz tauschen
+    if (this.n % 3 === 0 && !saving && has('market') && p.wood < 200) { if (p.coin > 900) this.do({ c: 'trade', res: 'wood', buy: true }); else if (p.food > 1800) this.do({ c: 'trade', res: 'food' }); }
+    if (p.age >= 2 && army.length > 10 && army.filter((u) => u.type === 'medic').length < 2 && !tc.queue.some((q) => q.unit === 'medic')) this.do({ c: 'train', b: tc.id, type: 'medic', n: 1 });
+    for (const b of blds) if (b.type === 'post' && b.done) { const r = p.wood < 300 ? 'wood' : s.rules.ships ? 'xp' : 'coin'; if (b.give !== r) this.do({ c: 'post', b: b.id, res: r }); }
+
+    // Forschung und Lieferungen
+    if (this.n % 5 === 0 && !(saving && p.age > 0)) for (const b of blds) if (b.done && b.def.techs && !b.queue.length) for (const t of b.def.techs) if (p.age >= TECHS[t].age && time > 150 && this.do({ c: 'research', b: b.id, tech: t })) break;
+    if (p.ships > 0 && s.rules.ships) {
+      const c = Object.keys(CARDS).filter((k) => CARDS[k].age <= p.age && !(CARDS[k].uses && p.used[k] >= CARDS[k].uses)).sort((a, b) => (CARDS[b].age * 2 + (CARDS[b].units ? 3 : 0)) - (CARDS[a].age * 2 + (CARDS[a].units ? 3 : 0)));
+      if (c.length) this.do({ c: 'ship', card: c[0] });
+    }
+
+    this.military(p, tc, army, blds, saving, time);
+    this.scout(mine.find((u) => u.type === 'explorer'), tc);
+  }
+
+  military(p, tc, army, blds, saving, time) {
+    const s = this.s, foe = s.units.filter((u) => s.foe(this.id, u.owner) && !u.def.tags.includes('civil'));
+    const m = N / 2, rally = { x: tc.x + (m - tc.x) * 0.24, z: tc.z + (m - tc.z) * 0.24 };
+    // Konter zur sichtbaren Truppenmischung des Gegners
+    const w = { musketeer: 2, hussar: 1.2, pikeman: 0.6, skirmisher: p.age > 1 ? 1.5 : 0, dragoon: p.age > 1 ? 0.8 : 0, falconet: p.age > 1 ? 0.5 : 0, mortar: p.age > 2 ? 0.25 : 0, crossbow: p.age < 2 ? 1.2 : 0.3, grenadier: p.age > 1 ? 0.8 : 0 };
+    if (s.buildings.some((b) => b.type === 'wall' && s.foe(this.id, b.owner))) { w.mortar *= 2; w.falconet *= 1.5; w.grenadier *= 1.5; }
+    for (const t in this.T.w) w[t] *= this.T.w[t];
+    for (const u of foe) for (const t of u.def.tags) if (COUNTER[t]) w[COUNTER[t]] += 0.18;
+    const have = {}; for (const u of army) have[u.type] = (have[u.type] || 0) + 1;
+    if (!saving || this.threat) for (const b of blds) if (b.done && b.def.trains && b.type !== 'towncenter' && b.queue.length < 1) {
+      const c = b.def.trains.filter((t) => p.age >= UNITS[t].age).sort((x, y) => w[y] / (1 + (have[y] || 0)) - w[x] / (1 + (have[x] || 0)));
+      for (const t of c) if (this.do({ c: 'train', b: b.id, type: t, n: UNITS[t].pop > 3 ? 1 : 5 })) break;
+      if (!b.rally) this.do({ c: 'rally', b: b.id, x: rally.x, z: rally.z });
+    }
+    for (const id of this.attack) if (!s.get(id)) this.attack.delete(id);
+    if (this.threat && s.tick < this.threat.until) {
+      const ids = army.filter((u) => !u.eng && (!this.attack.has(u.id) || Mh.hypot(u.x - tc.x, u.z - tc.z) < 40)).map((u) => u.id);
+      if (ids.length && this.n % 3 === 0) this.do({ c: 'amove', ids, x: this.threat.x, z: this.threat.z });
+      return;
+    }
+    this.threat = null;
+    const idle = army.filter((u) => !this.attack.has(u.id)), h = s.hill, rush = (s.mono && !s.friend(this.id, s.mono.p)) || (h && h.p !== null && !s.friend(this.id, h.p)), size = rush ? 6 : this.L.wave + this.waves * 4;
+    if (s.mono?.p === this.id) this.say(2);
+    // Verbündeten zu Hilfe eilen
+    if (!this.attack.size && idle.length >= 6 && this.n % 4 === 0) { const f = s.players.find((q) => q.id !== this.id && !q.out && s.friend(this.id, q.id) && q.hurtAt && s.tick - q.hurtAt.t < 200); if (f) { this.do({ c: 'amove', ids: idle.map((u) => u.id), x: f.hurtAt.x, z: f.hurtAt.z }); return; } }
+    if (this.attack.size) {
+      const g = [...this.attack].map((i) => s.get(i)), cx = g.reduce((a, u) => a + u.x, 0) / g.length, cz = g.reduce((a, u) => a + u.z, 0) / g.length;
+      const val = (l) => l.reduce((a, u) => a + (u.hp / u.maxHp) * (u.def.pop || 1), 0);
+      const local = foe.filter((u) => Mh.hypot(u.x - cx, u.z - cz) < 20);
+      if (g.length < 4 || (local.length > 3 && val(g) < val(local) * 0.4)) { this.do({ c: 'move', ids: [...this.attack], x: rally.x, z: rally.z }); this.attack.clear(); return; }
+      const st = g.filter((u) => !u.order && !u.eng);
+      if (st.length) this.march(st.map((u) => u.id));
+    } else if ((rush || time > this.nextWave) && idle.length >= size) {
+      this.say(1); this.waves++; this.nextWave = time + 130; idle.forEach((u) => this.attack.add(u.id)); this.march([...this.attack]);
+    }
+  }
+  march(ids) {
+    const s = this.s, u = s.get(ids[0]), h = s.hill; if (!u) return;
+    if (h) { // Festung nehmen und besetzt halten
+      const far = ids.filter((i) => { const e = s.get(i); return Mh.hypot(e.x - h.x, e.z - h.z) > h.r - 1; }); if (far.length) this.do({ c: 'amove', ids: far, x: h.x + (u.x < h.x ? -3 : 3), z: h.z + (u.z < h.z ? -3 : 3) }); return;
+    }
+    const t = s.buildings.filter((b) => s.foe(this.id, b.owner) && !b.cells);
+    if (!t.length) { const v = s.units.find((e) => s.foe(this.id, e.owner)); if (v) this.do({ c: 'amove', ids, x: v.x, z: v.z }); return; }
+    t.sort((a, b) => Mh.hypot(a.x - u.x, a.z - u.z) - Mh.hypot(b.x - u.x, b.z - u.z));
+    const post = s.mono && !s.friend(this.id, s.mono.p) && t.find((b) => b.def.post); if (post) return this.do({ c: 'amove', ids, x: post.x, z: post.z });
+    const g = this.waves > 2 ? t.find((b) => b.type === 'towncenter') || t[0] : t[0];
+    this.do({ c: 'amove', ids, x: g.x, z: g.z });
+  }
+  /** Stadtmauer: erst auf jeder begehbaren Seite ein Tor, dann die Lücken dazwischen. So sperrt sich die KI nie selbst aus. */
+  walls(p, tc, settlers, blds) {
+    const s = this.s, open = blds.filter((b) => b.cells && !b.done);
+    if (open.length) { if (settlers.filter((u) => u.order?.t === 'build' && s.get(u.order.id)?.cells).length < 2) this.send(settlers, open[0], 2); return; }
+    this.walling = true; if (p.wood < 80) return; // kleine Abschnitte, damit Häuser und Truppen nicht warten müssen
+    const cx = (tc.x | 0) + 0.5, cz = (tc.z | 0) + 0.5, own = (x, z) => s.wallAt(x, z, this.id);
+    const draw = (a, b, n) => { const w = this.pick(settlers, a[0], a[1], n); return w.length && this.do({ c: 'wall', ids: w, x: a[0], z: a[1], x1: b[0], z1: b[1] }); };
+    if (!this.sides) this.makeSides(cx, cz);
+    for (const q of this.sides) {
+      if (q.gate === undefined) q.gate = this.gateSpot(q, tc);
+      if (q.gate === null) continue;
+      const w = own(...q.at(q.gate)); if (w?.type === 'gate') continue;
+      if (s.gateSpan(w)) { this.do({ c: 'gate', b: w.id }); return; }
+      if (draw(q.at(q.gate - 1), q.at(q.gate + 1), 2)) return;
+      q.gate = undefined; // Platz inzwischen verbaut: beim nächsten Mal neu suchen
+      return;
+    }
+    if (this.sides.every((q) => q.gate === null)) { this.walling = false; return; }
+    for (const q of this.sides) for (let i = -RING; i <= RING; i++) {
+      if (own(...q.at(i)) || !s.canPlace('wall', ...q.at(i))) continue;
+      let j = i; while (j < RING && j - i < 9 && !own(...q.at(j + 1)) && s.canPlace('wall', ...q.at(j + 1))) j++;
+      if (draw(q.at(i), q.at(j), 3)) return;
+    }
+    this.walling = false; // Ring steht
+  }
+  /** Platz für ein Tor, das innen und außen begehbar ist und zur Kartenmitte führt. */
+  gateSpot(q, tc) {
+    const s = this.s, P = s.path; P.who = this.id; const seen = P.flood(tc.x, tc.z), on = (x, z) => seen[(z | 0) * N + (x | 0)];
+    for (let k = 0; k < 2 * RING - 5; k++) {
+      const i = (k % 2 ? 1 : -1) * Math.ceil(k / 2), l = [-1, 0, 1]; P.who = this.id;
+      if (!l.every((a) => s.canPlace('wall', ...q.at(i + a)) && [-2, -1, 1, 2].every((o) => P.freeAt(...q.at(i + a, o))))) continue;
+      if (on(...q.at(i, 2)) && on(...q.at(i, -2))) return i;
+    }
+    return null;
+  }
+  scout(e, tc) {
+    if (!e || e.order || e.eng) return;
+    if (e.hp < e.maxHp * 0.45) { e.hp = Math.min(e.maxHp, e.hp + 3); if (Mh.hypot(e.x - tc.x, e.z - tc.z) > 10) this.do({ c: 'move', ids: [e.id], x: tc.x + 5, z: tc.z + 5 }); return; }
+    const t = this.s.treasures.filter((q) => q.guards.filter((g) => this.s.get(g)).length < 3).sort((a, b) => Mh.hypot(a.x - e.x, a.z - e.z) - Mh.hypot(b.x - e.x, b.z - e.z))[0];
+    if (t && Mh.hypot(t.x - tc.x, t.z - tc.z) < 75) this.do({ c: 'smart', ids: [e.id], t: t.id, x: t.x, z: t.z });
+  }
+  pick(settlers, x, z, n) { return [...settlers].filter((u) => u.order?.t !== 'build').sort((a, b) => Mh.hypot(a.x - x, a.z - z) - Mh.hypot(b.x - x, b.z - z)).slice(0, n).map((u) => u.id); }
+  send(settlers, b, n) { const ids = this.pick(settlers, b.x, b.z, n); if (ids.length) this.do({ c: 'smart', ids, t: b.id, x: b.x, z: b.z }); }
+  spot(type, tc) {
+    if (type === 'post') { // nächster freier Handelsplatz ohne Feinde in der Nähe
+      const q = this.s.sites.filter((o) => this.s.canPlace('post', o.x, o.z) && !this.s.closed(this.id, o.x, o.z) && !this.s.units.some((u) => this.s.hostile(this.id, u.owner) && Mh.hypot(u.x - o.x, u.z - o.z) < 14)).sort((a, b) => Mh.hypot(a.x - tc.x, a.z - tc.z) - Mh.hypot(b.x - tc.x, b.z - tc.z))[0];
+      return q ? [q.x, q.z] : null;
+    }
+    const s = this.s, front = Mh.atan2(N / 2 - tc.x, N / 2 - tc.z), mil = ['barracks', 'stable', 'tower', 'foundry'].includes(type), r0 = type === 'house' ? 8 : 7;
+    for (let r = r0; r < 30; r += 1.5) for (let k = 0; k < 14; k++) {
+      const a = front + (mil ? 0 : Math.PI) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.42, [x, z] = s.snap(type, tc.x + Mh.sin(a) * r, tc.z + Mh.cos(a) * r);
+      if (s.canPlace(type, x, z, 1) && !s.buildings.some((b) => b.type === 'gate' && Mh.hypot(b.x - x, b.z - z) < BUILDINGS[type].size / 2 + 4)) return [x, z];
+    }
+    return null;
+  }
+}
