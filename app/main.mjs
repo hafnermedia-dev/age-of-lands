@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ART, dienst, suche } from '../server/dienst.mjs';
 import { alleZu, einstellen } from '../server/raeume.mjs';
-import { haelt, pruefe, wache, neustart } from './update.mjs';
+import { haelt, startfenster } from './update.mjs';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url)), URSPRUNG = 'aol://spiel', hat = (n) => process.argv.includes('--' + n);
 const wert = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
@@ -18,7 +18,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'aol', privileges: { standard: t
 app.commandLine.appendSwitch('force_high_performance_gpu'); app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns,CalculateNativeWinOcclusion'); for (const s of ['disable-backgrounding-occluded-windows', 'disable-renderer-backgrounding']) app.commandLine.appendSwitch(s); // verdeckt spielt das Programm weiter; Freunde im selben Netz finden sich dann direkt
 Menu.setApplicationMenu(null); app.setAppUserModelId('de.ageoflands.spiel');
 
-let fenster = null, bruecke = null, bereit = false, code = '', lage = '', port = 0, neu = ''; const schluessel = randomBytes(24).toString('hex');
+let fenster = null, start = null, bruecke = null, bereit = false, code = '', lage = '', port = 0; const schluessel = randomBytes(24).toString('hex');
 const sicher = { contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: false, backgroundThrottling: false, preload: path.join(HIER, 'preload.cjs') };
 const ICON = path.join(HIER, 'icon.ico'), an = (w, k, v) => { if (w && !w.isDestroyed()) w.webContents.send(k, v); };
 
@@ -61,22 +61,20 @@ function hoste(c) {
   bruecke.loadURL(`${URSPRUNG}/bruecke.html`).catch(() => status('fehler'));
 }
 const von = (e, w) => w && !w.isDestroyed() && e.sender === w.webContents && e.senderFrame?.url.startsWith(URSPRUNG + '/');
-ipcMain.on('grund', (e) => { const g = bruecke && e.sender === bruecke.webContents; e.returnValue = von(e, fenster) || von(e, bruecke) ? { ws: `ws://127.0.0.1:${port}/netz?k=${schluessel}${g ? '&gast' : ''}`, fassung: app.getVersion(), stand: lage, neu, modus: bild.modus } : null; });
+ipcMain.on('grund', (e) => { const g = bruecke && e.sender === bruecke.webContents; e.returnValue = von(e, fenster) || von(e, bruecke) ? { ws: `ws://127.0.0.1:${port}/netz?k=${schluessel}${g ? '&gast' : ''}`, fassung: app.getVersion(), stand: lage, modus: bild.modus } : null; });
 ipcMain.on('schirm', (e) => { const d = flaeche(); e.returnValue = { b: Math.round(d.size.width * d.scaleFactor), h: Math.round(d.size.height * d.scaleFactor) }; });
 ipcMain.on('anzeige', (e, o) => { if (von(e, fenster)) stelle(o); });
 ipcMain.on('hoste', (e, c) => { if (von(e, fenster) && /^[A-Z2-9]{0,5}$/.test(c)) hoste(c); });
 ipcMain.on('bruecke-da', (e) => { if (von(e, bruecke)) { bereit = true; an(bruecke, 'hoste', code); } });
 ipcMain.on('status', (e, s) => { if (von(e, bruecke) && ['', 'warten', 'offen', 'fehler'].includes(s)) status(s); });
 ipcMain.on('beenden', (e) => { if (von(e, fenster)) app.quit(); });
-ipcMain.on('neustart', (e) => { if (von(e, fenster) && neu) neustart().then((ok) => { if (!ok) { neu = ''; an(fenster, 'neue-fassung', ''); } }); });
 
-app.on('second-instance', () => { if (fenster) { if (fenster.isMinimized()) fenster.restore(); fenster.focus(); } });
+app.on('second-instance', () => { const w = fenster || start; if (w && !w.isDestroyed()) { if (w.isMinimized()) w.restore(); w.focus(); } });
 app.on('window-all-closed', () => app.quit());
 let gehtAus = false; app.on('before-quit', (e) => { if (haelt()) return e.preventDefault(); if (!gehtAus && bruecke && alleZu()) { gehtAus = true; e.preventDefault(); setTimeout(() => app.quit(), 800); return; } gehtAus = true; bruecke?.destroy(); });
 app.whenReady().then(async () => {
   if (!app.hasSingleInstanceLock()) return; protocol.handle('aol', (r) => liefere(r).catch(() => new Response('', { status: 500 })));
   const darf = new Set(['clipboard-sanitized-write', 'fullscreen', 'pointerLock']); session.defaultSession.setPermissionRequestHandler((_w, r, f) => f(darf.has(r))); session.defaultSession.setPermissionCheckHandler((_w, r) => darf.has(r));
   einstellen({ fassung: app.getVersion(), heim: true }); const s = dienst({ schluessel }); await new Promise((ok, nein) => { s.once('error', nein); s.listen(0, '127.0.0.1', ok); }); port = s.address().port;
-  if (await pruefe({ hier: HIER, icon: ICON, von: wert('update-von'), aus: hat('ohne-update') })) return; // eine neue Fassung wird gerade eingespielt
-  await spielfenster(); wache((v) => { neu = v; an(fenster, 'neue-fassung', v); });
+  if (hat('ohne-update')) await spielfenster(); else start = await startfenster({ hier: HIER, icon: ICON, von: wert('update-von'), spiele: spielfenster });
 }).catch((e) => { console.error(e); app.quit(); });

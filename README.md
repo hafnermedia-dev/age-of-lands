@@ -9,10 +9,10 @@ Das Programm ist nicht signiert. Windows zeigt deshalb beim ersten Start eventue
 
 Ist in Windows 11 die „Smart App Control“ eingeschaltet, kann Windows Installer und Updates ohne Signatur ganz sperren, ohne Knopf zum Fortfahren. Abhilfe schafft nur ein Signaturzertifikat für das Programm. Sperrt Windows ein Update, läuft das Spiel mit der bisherigen Fassung weiter.
 
-Bei jedem Start sucht das Spiel nach einer neuen Fassung und spielt sie von selbst ein. Ohne Internet startet es einfach so.
+Beim Start öffnet sich zuerst ein Fenster mit den Neuigkeiten. Gibt es eine neue Fassung, steht dort „Update“: Der Balken zeigt den Fortschritt, danach öffnet sich das Fenster neu und der Knopf heißt „Spielen“. Ohne Internet lässt sich sofort spielen.
 
 ## Neue Fassung verteilen
-Ein Push auf `main` genügt: GitHub testet, baut den Installer und veröffentlicht ihn als Release (`.github/workflows/neue-fassung.yml`). Die Nummer zählt von selbst hoch. Schlägt ein Test fehl, bekommen die Spieler nichts. `npm run installer` baut einen Installer nur auf dem eigenen Rechner (Ordner `installer/`).
+Ein Push auf `main` genügt: GitHub testet, baut den Installer und veröffentlicht ihn als Release (`.github/workflows/neue-fassung.yml`). Die Nummer zählt von selbst hoch. Was die Spieler im Startfenster unter „Neuigkeiten“ lesen, steht in `app/neuigkeiten.md`; neue Abschnitte vor dem Push oben eintragen. Schlägt ein Test fehl, bekommen die Spieler nichts. `npm run installer` baut einen Installer nur auf dem eigenen Rechner (Ordner `installer/`).
 
 ## Starten (Entwicklung)
 

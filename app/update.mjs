@@ -1,39 +1,47 @@
-// Der Client: prüft beim Start und während des Spiels, ob auf GitHub eine neue Fassung liegt, lädt sie und spielt sie ein.
-import { app, BrowserWindow, dialog } from 'electron';
-import { readFileSync, writeFileSync } from 'node:fs';
+// Startfenster: zeigt die Neuigkeiten, prüft auf GitHub nach einer neuen Fassung und spielt sie auf Knopfdruck ein.
+import { app, BrowserWindow, ipcMain } from 'electron';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import updater from 'electron-updater';
-const { autoUpdater } = updater, GEDULD = 9000, TAKT = 20 * 60e3;
-let an = false;
-
-// Windows (Smart App Control) oder ein Virenschutz kann den Installer sperren. Dann beendet sich das Spiel nicht, sondern läuft mit der alten Fassung weiter.
-const RUHE = 24 * 3600e3, ZETTEL = () => path.join(app.getPath('userData'), 'update.json'), HINWEIS = {
-  de: 'Windows hat die neue Fassung {} blockiert. Ihr könnt mit der bisherigen weiterspielen.', en: 'Windows blocked the new version {}. You can keep playing the current one.', es: 'Windows ha bloqueado la nueva versión {}. Puedes seguir jugando con la actual.', it: 'Windows ha bloccato la nuova versione {}. Puoi continuare con quella attuale.', ru: 'Windows заблокировала новую версию {}. Можно продолжать играть в текущую.' };
-const gesperrt = (v) => { try { const z = JSON.parse(readFileSync(ZETTEL(), 'utf8')); return z.v === v && Date.now() - z.seit < RUHE; } catch { return false; } };
-let bleibt = false, geladen = '';
+const { autoUpdater } = updater, GEDULD = 9000, STILLE = 45000;
+const ZETTEL = () => path.join(app.getPath('userData'), 'update.json');
+/** Windows (Smart App Control) oder ein Virenschutz kann den Installer sperren. Die Fassung wird gemerkt, damit das Spiel trotzdem startet. */
+const gesperrt = (v) => { try { return JSON.parse(readFileSync(ZETTEL(), 'utf8')).v === v; } catch { return false; } };
+const merke = (v) => { try { writeFileSync(ZETTEL(), JSON.stringify({ v })); } catch { /* dann zeigt der nächste Start wieder „Update“ */ } };
+const text = (n) => (typeof n === 'string' ? n : Array.isArray(n) ? n.map((x) => x.note || '').join('\n') : '').slice(0, 20000);
+let bleibt = false;
 /** true, solange ein gescheitertes Einspielen das Beenden aufhalten soll */
 export const haelt = () => { const b = bleibt; bleibt = false; return b; };
-/** Startet den Installer. Kommt nur mit false zurück, wenn er nicht starten durfte. */
-export async function neustart(v = geladen) {
-  let fehler = false; autoUpdater.once('error', () => { fehler = bleibt = true; }); autoUpdater.quitAndInstall(true, true); await new Promise((ok) => setTimeout(ok, 1500)); if (!fehler) return true; bleibt = false;
-  try { writeFileSync(ZETTEL(), JSON.stringify({ v, seit: Date.now() })); } catch { /* dann fragt er beim nächsten Start erneut */ } const s = app.getLocale().slice(0, 2);
-  await dialog.showMessageBox({ type: 'info', title: 'Age of Lands', message: (HINWEIS[s] || HINWEIS.en).replace('{}', v), buttons: ['OK'], noLink: true }); return false;
-}
-/** Startfenster mit Prüfung. true: Eine neue Fassung wird eingespielt, das Programm startet gleich von selbst neu. */
-export async function pruefe({ hier, icon, von, aus }) {
-  if (!app.isPackaged || aus) return false; an = true; autoUpdater.autoDownload = false; autoUpdater.autoInstallOnAppQuit = true; autoUpdater.logger = null; autoUpdater.on('error', () => {});
+
+/** Öffnet das Startfenster. spiele() öffnet das Spiel, danach schließt sich dieses Fenster. */
+export async function startfenster({ hier, icon, von, spiele }) {
+  autoUpdater.autoDownload = false; autoUpdater.autoInstallOnAppQuit = false; autoUpdater.logger = null; autoUpdater.on('error', () => {});
   if (von && /^http:\/\/127\.0\.0\.1:\d+\/?$/.test(von)) autoUpdater.setFeedURL({ provider: 'generic', url: von }); // nur zum Ausprobieren auf dem eigenen Rechner
-  const w = new BrowserWindow({ width: 520, height: 300, frame: false, resizable: false, maximizable: false, show: false, backgroundColor: '#24130b', title: 'Age of Lands', icon, webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(hier, 'start-preload.cjs') } });
-  const zeige = (art, v = '') => { if (!w.isDestroyed()) w.webContents.send('stand', art, v); }; let weg = false; w.on('closed', () => { weg = true; });
-  try {
-    await w.loadFile(path.join(hier, 'start.html'), { query: { v: app.getVersion(), s: app.getLocale().slice(0, 2) } }); w.show(); zeige('suche');
-    const r = await Promise.race([autoUpdater.checkForUpdates(), new Promise((ok) => setTimeout(ok, GEDULD, null))]); if (!r?.isUpdateAvailable || gesperrt(r.updateInfo.version)) return false;
-    zeige('laedt', '0'); let zuletzt = Date.now(); autoUpdater.on('download-progress', (p) => { zuletzt = Date.now(); zeige('laedt', String(Math.round(p.percent))); });
-    const lade = autoUpdater.downloadUpdate().then(() => true), haengt = new Promise((ok) => { const u = setInterval(() => { if (weg || Date.now() - zuletzt > 30000) { clearInterval(u); ok(false); } }, 1000); lade.catch(() => {}).finally(() => clearInterval(u)); });
-    if (!(await Promise.race([lade, haengt])) || weg) return false; zeige('setzt'); await new Promise((ok) => setTimeout(ok, 900)); return await neustart(r.updateInfo.version);
-  } catch (e) { console.warn('Update-Prüfung:', e?.message); return false; } finally { setTimeout(() => { if (!w.isDestroyed()) w.destroy(); }, 1200); }
-}
-/** Sieht während des Spiels weiter nach und lädt im Hintergrund. Eingespielt wird erst beim Beenden oder auf Wunsch. */
-export function wache(melde) {
-  if (!an) return; autoUpdater.on('update-downloaded', (i) => { geladen = i.version; if (!gesperrt(i.version)) melde(i.version); }); const sieh = async () => { try { const r = await autoUpdater.checkForUpdates(); if (r?.isUpdateAvailable && !gesperrt(r.updateInfo.version)) await autoUpdater.downloadUpdate(); } catch { /* ohne Netz später erneut */ } }; setInterval(sieh, TAKT); setTimeout(sieh, 60e3);
+  const w = new BrowserWindow({ width: 980, height: 620, useContentSize: true, frame: false, resizable: false, maximizable: false, fullscreenable: false, show: false, backgroundColor: '#24130b', title: 'Age of Lands', icon, webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(hier, 'start-preload.cjs') } });
+  w.webContents.on('will-navigate', (e) => e.preventDefault()); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  let lage = { art: 'suche' }, neu = null, laeuft = false; const zeige = (o) => { lage = o; if (!w.isDestroyed()) w.webContents.send('stand', o); };
+  const pruefe = async () => {
+    if (!app.isPackaged) return zeige({ art: 'aktuell' }); zeige({ art: 'suche' }); let uhr;
+    try {
+      const r = await Promise.race([autoUpdater.checkForUpdates(), new Promise((_ok, nein) => { uhr = setTimeout(nein, GEDULD, new Error('Zeit')); })]);
+      neu = r?.isUpdateAvailable ? r.updateInfo : null; if (!neu) return zeige({ art: 'aktuell' });
+      zeige({ art: gesperrt(neu.version) ? 'gesperrt' : 'neu', v: neu.version, notizen: text(neu.releaseNotes) });
+    } catch { zeige({ art: 'offline' }); } finally { clearTimeout(uhr); }
+  };
+  const lade = async () => {
+    const v = neu.version; let zuletzt = Date.now(), wach; const f = (p) => { zuletzt = Date.now(); zeige({ art: 'laedt', v, p: Math.round(p.percent) }); }; zeige({ art: 'laedt', v, p: 0 }); autoUpdater.on('download-progress', f);
+    try { await Promise.race([autoUpdater.downloadUpdate(), new Promise((_ok, nein) => { wach = setInterval(() => { if (Date.now() - zuletzt > STILLE) nein(new Error('Zeit')); }, 1000); })]); } catch { return zeige({ art: 'fehler', v }); } finally { clearInterval(wach); autoUpdater.off('download-progress', f); }
+    zeige({ art: 'setzt', v }); await new Promise((ok) => setTimeout(ok, 1500)); let fehler = false; autoUpdater.once('error', () => { fehler = bleibt = true; });
+    autoUpdater.quitAndInstall(true, true); await new Promise((ok) => setTimeout(ok, 1500)); if (!fehler) return; // das Programm beendet sich, der Installer öffnet danach wieder dieses Fenster
+    bleibt = false; merke(v); zeige({ art: 'gesperrt', v });
+  };
+  const wahl = async (e, was) => {
+    if (w.isDestroyed() || e.sender !== w.webContents) return; if (was === 'da') return w.webContents.send('stand', lage); if (was === 'zu') return w.close(); if (was === 'klein') return w.minimize(); if (laeuft) return;
+    if (was === 'spielen' && !['suche', 'neu', 'laedt', 'setzt'].includes(lage.art)) { laeuft = true; await spiele(); if (!w.isDestroyed()) w.destroy(); }
+    if (was === 'update' && neu && ['neu', 'fehler', 'gesperrt'].includes(lage.art)) { laeuft = true; await lade(); laeuft = false; }
+  };
+  ipcMain.on('start-wahl', wahl);
+  const schrift = readdirSync(path.join(hier, '../dist/assets')).filter((n) => /^(im-fell-english-sc-latin|alegreya-sans-(latin|cyrillic)-(500|700)).*\.woff2$/.test(n));
+  w.once('ready-to-show', () => w.show()); await w.loadFile(path.join(hier, 'start.html'), { query: { v: app.getVersion(), s: app.getLocale().slice(0, 2), f: schrift.join(','), n: readFileSync(path.join(hier, 'neuigkeiten.md'), 'utf8') } });
+  pruefe(); return w;
 }

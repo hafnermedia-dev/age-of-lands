@@ -1,9 +1,26 @@
+// Startfenster. Texte: Neuigkeiten, Spielen, Update, trotzdem spielen, erneut versuchen, Schließen, Verkleinern, Fassung, dann die Meldungen
 const T = {
-  de: ['Nach neuer Fassung wird gesehen …', 'Neue Fassung wird geladen: {} %', 'Neue Fassung wird eingespielt. Das Spiel startet gleich neu …'],
-  en: ['Checking for a new version …', 'Downloading the new version: {} %', 'Installing the new version. The game will restart shortly …'],
-  es: ['Buscando una nueva versión …', 'Descargando la nueva versión: {} %', 'Instalando la nueva versión. El juego se reiniciará enseguida …'],
-  it: ['Ricerca di una nuova versione …', 'Download della nuova versione: {} %', 'Installazione della nuova versione. Il gioco si riavvierà a breve …'],
-  ru: ['Проверяем наличие новой версии …', 'Загружаем новую версию: {} %', 'Устанавливаем новую версию. Игра скоро перезапустится …'],
-}, q = new URLSearchParams(location.search), L = T[q.get('s')] || T.en, t = document.getElementById('t'), l = document.getElementById('l');
-document.getElementById('v').textContent = q.get('v') || ''; t.textContent = L[0];
-window.start.bei((art, v) => { const i = { suche: 0, laedt: 1, setzt: 2 }[art] ?? 0; t.textContent = L[i].replace('{}', v); l.classList.toggle('sucht', art !== 'laedt'); l.firstElementChild.style.transform = art === 'laedt' ? `scaleX(${Math.min(1, v / 100)})` : ''; });
+  de: { h: 'Neuigkeiten', spielen: 'Spielen', update: 'Update', auch: 'Ohne Update spielen', nochmal: 'Update erneut versuchen', zu: 'Schließen', klein: 'Verkleinern', v: 'Fassung', suche: 'Es wird nach Updates gesucht …', aktuell: 'Das Spiel ist auf dem neuesten Stand.', offline: 'GitHub ist nicht erreichbar. Ihr könnt trotzdem spielen.', neu: 'Fassung {} ist da.', laedt: 'Spieldateien werden geladen: {p} %', setzt: 'Das Update wird eingespielt. Dieses Fenster schließt sich und öffnet sich danach von selbst wieder.', fehler: 'Das Update konnte nicht geladen werden.', gesperrt: 'Windows hat das Update auf {} blockiert. Ihr könnt mit der bisherigen Fassung spielen.' },
+  en: { h: 'What’s new', spielen: 'Play', update: 'Update', auch: 'Play without updating', nochmal: 'Try the update again', zu: 'Close', klein: 'Minimise', v: 'Version', suche: 'Checking for updates …', aktuell: 'The game is up to date.', offline: 'GitHub cannot be reached. You can still play.', neu: 'Version {} is available.', laedt: 'Downloading game files: {p} %', setzt: 'Installing the update. This window will close and reopen by itself.', fehler: 'The update could not be downloaded.', gesperrt: 'Windows blocked the update to {}. You can play the current version.' },
+  es: { h: 'Novedades', spielen: 'Jugar', update: 'Actualizar', auch: 'Jugar sin actualizar', nochmal: 'Intentar de nuevo la actualización', zu: 'Cerrar', klein: 'Minimizar', v: 'Versión', suche: 'Buscando actualizaciones …', aktuell: 'El juego está actualizado.', offline: 'No se puede acceder a GitHub. Puedes jugar igualmente.', neu: 'La versión {} está disponible.', laedt: 'Descargando archivos del juego: {p} %', setzt: 'Instalando la actualización. Esta ventana se cerrará y volverá a abrirse sola.', fehler: 'No se pudo descargar la actualización.', gesperrt: 'Windows ha bloqueado la actualización a {}. Puedes jugar con la versión actual.' },
+  it: { h: 'Novità', spielen: 'Gioca', update: 'Aggiorna', auch: 'Gioca senza aggiornare', nochmal: 'Riprova l’aggiornamento', zu: 'Chiudi', klein: 'Riduci a icona', v: 'Versione', suche: 'Ricerca di aggiornamenti …', aktuell: 'Il gioco è aggiornato.', offline: 'GitHub non è raggiungibile. Puoi giocare comunque.', neu: 'È disponibile la versione {}.', laedt: 'Download dei file di gioco: {p} %', setzt: 'Installazione dell’aggiornamento. Questa finestra si chiuderà e si riaprirà da sola.', fehler: 'Impossibile scaricare l’aggiornamento.', gesperrt: 'Windows ha bloccato l’aggiornamento a {}. Puoi giocare con la versione attuale.' },
+  ru: { h: 'Что нового', spielen: 'Играть', update: 'Обновить', auch: 'Играть без обновления', nochmal: 'Повторить обновление', zu: 'Закрыть', klein: 'Свернуть', v: 'Версия', suche: 'Поиск обновлений …', aktuell: 'Установлена последняя версия.', offline: 'GitHub недоступен. Можно играть и так.', neu: 'Доступна версия {}.', laedt: 'Загрузка файлов игры: {p} %', setzt: 'Обновление устанавливается. Окно закроется и откроется снова само.', fehler: 'Не удалось загрузить обновление.', gesperrt: 'Windows заблокировала обновление до {}. Можно играть в текущей версии.' },
+}, q = new URLSearchParams(location.search), s = T[q.get('s')] ? q.get('s') : 'en', L = T[s], $ = (i) => document.getElementById(i), los = $('los'), auch = $('auch'), l = $('l');
+document.documentElement.lang = s; $('h').textContent = L.h; $('v').textContent = `${L.v} ${q.get('v') || ''}`; for (const k of ['zu', 'klein']) { $(k).title = L[k]; $(k).setAttribute('aria-label', L[k]); $(k).onclick = () => start.tu(k); }
+for (const n of (q.get('f') || '').split(',').filter(Boolean)) { const f = new FontFace(n.startsWith('im-fell') ? 'Fell' : 'Alegreya', `url("../dist/assets/${n}")`, { weight: /-700-/.test(n) ? '700' : n.startsWith('im-fell') ? '400' : '500', ...(n.includes('cyrillic') && { unicodeRange: 'U+0400-04FF' }) }); f.load().then((x) => document.fonts.add(x)).catch(() => {}); }
+/** Einfaches Markdown: ## Überschrift, - Punkt, sonst Absatz. Nur als Text, nie als HTML. */
+function notizen(t) {
+  const n = $('n'); n.replaceChildren(); let ul = null;
+  for (const z of t.replace(/<[^>]*>/g, '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean)) {
+    const punkt = /^[-*] /.test(z), kopf = /^#+ /.test(z), e = document.createElement(punkt ? 'li' : kopf ? 'h2' : 'p'); e.textContent = z.replace(/^([-*]|#+) /, ''); if (punkt) { if (!ul) n.append((ul = document.createElement('ul'))); ul.append(e); } else { ul = null; n.append(e); }
+  }
+}
+notizen(q.get('n') || '');
+let tut = '', auchTut = '', gezeigt = ''; los.onclick = () => { if (tut === 'spielen') los.disabled = true; start.tu(tut); }; auch.onclick = () => start.tu(auchTut);
+start.bei((o) => {
+  if (o.notizen && o.notizen !== gezeigt) notizen((gezeigt = o.notizen)); $('t').textContent = (L[o.art] || '').replace('{}', o.v || '').replace('{p}', o.p ?? '');
+  tut = ['neu', 'laedt', 'setzt', 'fehler'].includes(o.art) ? 'update' : 'spielen'; los.textContent = L[tut]; los.disabled = ['suche', 'laedt', 'setzt'].includes(o.art);
+  auch.hidden = !['fehler', 'gesperrt'].includes(o.art); auchTut = o.art === 'fehler' ? 'spielen' : 'update'; auch.textContent = o.art === 'fehler' ? L.auch : L.nochmal;
+  const lang = ['suche', 'setzt'].includes(o.art); l.classList.toggle('leer', !lang && o.art !== 'laedt'); l.classList.toggle('sucht', lang); l.firstElementChild.style.transform = o.art === 'laedt' ? `scaleX(${o.p / 100})` : ''; if (o.art === 'laedt') l.setAttribute('aria-valuenow', o.p); else l.removeAttribute('aria-valuenow');
+  if (!los.disabled) los.focus({ preventScroll: true });
+});

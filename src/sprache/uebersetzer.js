@@ -4,7 +4,7 @@ export const SPRACHEN = [['de', 'Deutsch'], ['en', 'English'], ['es', 'Español'
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), BUCHST = /\p{L}{2}/u;
 /** Zielsatz zerlegt in Text und Nummern der Einschübe; {2} erlaubt eine andere Reihenfolge */
 const ziel = (s) => { let i = 0; return s.split(/(\{\d*\})/).map((x) => (/^\{\d*\}$/.test(x) ? +x.slice(1, -1) || ++i : x)); };
-export const lies = (text) => text.split('\n').filter(Boolean).map((z) => z.split('|'));
+export const lies = (text) => text.split(/\r?\n/).filter(Boolean).map((z) => z.split('|'));
 export function uebersetzer(zeilen, sprache) {
   const n = SPRACHEN.findIndex(([k]) => k === sprache); if (n < 1) return (t) => t;
   const fest = new Map(), muster = [], merk = new Map(), fehlt = new Set();

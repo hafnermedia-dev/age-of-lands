@@ -27,7 +27,7 @@ Stand: 28. Dezember 2026. Beschreibt Grafik, Oberfläche, Mehrspieler und das Wi
 - `server/dienst.mjs` ist der gemeinsame Kern für `mitspielen.mjs` und das Windows-Programm. Mit Schlüssel nimmt er nur Verbindungen an, die ihn kennen.
 
 ## Windows-Programm
-- `app/main.mjs` (Fenster, Raumserver, Anzeigemodus), `app/update.mjs` (Update-Prüfung), `app/preload.cjs` (`window.aolApp`, die einzige Brücke zum Spiel), `app/start.*` (Startfenster).
+- `app/main.mjs` (Fenster, Raumserver, Anzeigemodus), `app/update.mjs` (Startfenster und Update), `app/preload.cjs` (`window.aolApp`, die einzige Brücke zum Spiel), `app/start.*` (Startfenster).
 - Das Spiel läuft unter `aol://spiel/`. Diese Adresse nie ändern, an ihr hängen Spielstände und Einstellungen.
 - Hosten: Der Raumserver lauscht nur auf 127.0.0.1. Ein unsichtbares Fenster (`src/net/bruecke.js`) nimmt Freunde über WebRTC an und reicht sie dorthin weiter. Gäste sprechen über `src/net/leitung.js`, das sich wie ein WebSocket verhält. Große Nachrichten werden zerlegt.
 - Ausprobieren ohne Installer: `npm run build`, dann `npx electron . --fenster`. Zweiter Spieler auf demselben Rechner: `--daten=<anderer Ordner>`.

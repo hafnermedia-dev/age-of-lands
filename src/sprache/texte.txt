@@ -1284,7 +1284,6 @@ Der Bündnis-Chat öffnet sich, sobald Ihr ein Bündnis mit einem Mitspieler hab
 Nachricht an Verbündete, senden mit Enter|Message to allies, press Enter to send|Mensaje a los aliados, Enter para enviar|Messaggio agli alleati, Invio per inviare|Сообщение союзникам, Enter — отправить
 T, Umschalt + T|T, Shift + T|T, Mayús + T|T, Maiusc + T|T, Shift + T
 Mehrspieler: Chat mit allen, Bündnis-Chat|Multiplayer: chat with everyone, alliance chat|Multijugador: chat con todos, chat de alianza|Multigiocatore: chat con tutti, chat dell'alleanza|Сетевая игра: общий чат, союзный чат
-Neue Fassung einspielen|Install new version|Instalar nueva versión|Installa nuova versione|Установить новую версию
 Spiel beenden|Quit game|Salir del juego|Esci dal gioco|Выйти из игры
 Bildschirm und Grafik|Display and graphics|Pantalla y gráficos|Schermo e grafica|Экран и графика
 Anzeige|Display mode|Modo de pantalla|Modalità schermo|Режим экрана

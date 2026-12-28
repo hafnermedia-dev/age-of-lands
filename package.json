@@ -87,6 +87,9 @@
         "repo": "age-of-lands",
         "releaseType": "release"
       }
-    ]
+    ],
+    "releaseInfo": {
+      "releaseNotesFile": "neuigkeiten.md"
+    }
   }
 }
