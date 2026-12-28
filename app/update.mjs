@@ -20,13 +20,14 @@ export async function startfenster({ hier, icon, von, spiele }) {
   const w = new BrowserWindow({ width: 980, height: 620, useContentSize: true, frame: false, resizable: false, maximizable: false, fullscreenable: false, show: false, backgroundColor: '#24130b', title: 'Age of Lands', icon, webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(hier, 'start-preload.cjs') } });
   w.webContents.on('will-navigate', (e) => e.preventDefault()); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   let lage = { art: 'suche' }, neu = null, laeuft = false; const zeige = (o) => { lage = o; if (!w.isDestroyed()) w.webContents.send('stand', o); };
-  const pruefe = async () => {
-    if (!app.isPackaged) return zeige({ art: 'aktuell' }); zeige({ art: 'suche' }); let uhr;
+  let sieht = false; const RUHIG = ['aktuell', 'offline', 'keine'];
+  const pruefe = async (leise) => {
+    if (!app.isPackaged) return zeige({ art: 'aktuell' }); if (sieht) return; sieht = true; if (!leise) zeige({ art: 'suche' }); let uhr;
     try {
       const r = await Promise.race([autoUpdater.checkForUpdates(), new Promise((_ok, nein) => { uhr = setTimeout(nein, GEDULD, new Error('Zeit')); })]);
       neu = r?.isUpdateAvailable ? r.updateInfo : null; if (!neu) return zeige({ art: 'aktuell' });
       zeige({ art: gesperrt(neu.version) ? 'gesperrt' : 'neu', v: neu.version, notizen: text(neu.releaseNotes) });
-    } catch { zeige({ art: 'offline' }); } finally { clearTimeout(uhr); }
+    } catch (e) { zeige({ art: /^ERR_UPDATER_|^HTTP_ERROR_404/.test(e?.code || '') ? 'keine' : 'offline' }); } finally { clearTimeout(uhr); sieht = false; } // „keine“: GitHub antwortet, hat aber noch keine fertige Fassung
   };
   const lade = async () => {
     const v = neu.version; let zuletzt = Date.now(), wach; const f = (p) => { zuletzt = Date.now(); zeige({ art: 'laedt', v, p: Math.round(p.percent) }); }; zeige({ art: 'laedt', v, p: 0 }); autoUpdater.on('download-progress', f);
@@ -38,10 +39,11 @@ export async function startfenster({ hier, icon, von, spiele }) {
   const wahl = async (e, was) => {
     if (w.isDestroyed() || e.sender !== w.webContents) return; if (was === 'da') return w.webContents.send('stand', lage); if (was === 'zu') return w.close(); if (was === 'klein') return w.minimize(); if (laeuft) return;
     if (was === 'spielen' && !['suche', 'neu', 'laedt', 'setzt'].includes(lage.art)) { laeuft = true; await spiele(); if (!w.isDestroyed()) w.destroy(); }
+    if (was === 'pruefen' && RUHIG.includes(lage.art)) pruefe();
     if (was === 'update' && neu && ['neu', 'fehler', 'gesperrt'].includes(lage.art)) { laeuft = true; await lade(); laeuft = false; }
   };
   ipcMain.on('start-wahl', wahl);
   const schrift = readdirSync(path.join(hier, '../dist/assets')).filter((n) => /^(im-fell-english-sc-latin|alegreya-sans-(latin|cyrillic)-(500|700)).*\.woff2$/.test(n));
   w.once('ready-to-show', () => w.show()); await w.loadFile(path.join(hier, 'start.html'), { query: { v: app.getVersion(), s: app.getLocale().slice(0, 2), f: schrift.join(','), n: readFileSync(path.join(hier, 'neuigkeiten.md'), 'utf8') } });
-  pruefe(); return w;
+  pruefe(); const takt = setInterval(() => { if (!laeuft && RUHIG.includes(lage.art)) pruefe(true); }, 60e3); w.on('closed', () => clearInterval(takt)); return w;
 }
