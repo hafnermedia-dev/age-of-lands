@@ -184,7 +184,7 @@ function after(s) { sync(s); s.rebuildHash(); s.updateVision(); }
 /** Bevölkerung und Grenzen neu zählen */
 export function sync(s) {
   for (const p of s.players) { p.pop = 0; p.popCap = s.rules.popStart; } for (const u of s.units) if (s.players[u.owner]) s.players[u.owner].pop += u.def.pop;
-  for (const b of s.buildings) { const p = s.players[b.owner]; if (b.done) p.popCap += b.def.pop || 0; for (const u of b.inside) p.pop += u.def.pop; } for (const p of s.players) p.popCap = s.sb.noPop ? 9999 : Math.min(s.sb.maxPop, p.popCap);
+  for (const b of s.buildings) { const p = s.players[b.owner]; if (b.done) p.popCap += s.capOf(b); for (const u of b.inside) p.pop += u.def.pop; } for (const p of s.players) p.popCap = s.sb.noPop ? 9999 : Math.min(s.sb.maxPop, p.popCap);
 }
 
 // ---------- Objekte ----------

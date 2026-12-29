@@ -3,6 +3,7 @@
 import * as Mh from './mathe.js';
 import { UNITS, BUILDINGS, AGES, CARDS, TECHS, TRAITS, NEUTRAL, N } from './data.js';
 
+import { planWirtschaft } from './planer.js';
 const CAP = [17, 28, 38, 46, 52];
 const SPLIT = [{ food: 0.65, wood: 0.35, coin: 0 }, { food: 0.42, wood: 0.3, coin: 0.28 }, { food: 0.42, wood: 0.18, coin: 0.4 }, { food: 0.42, wood: 0.16, coin: 0.42 }, { food: 0.42, wood: 0.18, coin: 0.4 }];
 const COUNTER = { heavy: 'skirmisher', cav: 'pikeman', light: 'hussar', artillery: 'hussar', lightcav: 'skirmisher' };
@@ -87,6 +88,8 @@ export class AI {
       // nur bauen, was in der Wunschliste vorn steht oder nicht mit ihr konkurriert
       if (t && (t === want[0] || p.wood > 500)) { const at = this.spot(t, tc); if (at) { const w = this.pick(settlers, at[0], at[1], t === 'house' ? 1 : 3); if (w.length) this.do({ c: 'build', ids: w, type: t, x: at[0], z: at[1] }); } }
     }
+
+    planWirtschaft(this, p, tc, settlers, blds.filter((b) => !b.cells), unfinished.length < 2 && !saving && !this.threat && (p.age < 1 || (has('barracks') > 0 && army.length >= 5 + p.age * 4)));
 
     if (this.L.walls && p.age >= 2 && has('barracks') && has('stable') && !this.threat && this.n % 3 === 0) this.walls(p, tc, settlers, blds);
 

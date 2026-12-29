@@ -9,6 +9,7 @@ import { fahnenTuch } from './tuch.js';
 import { WOOD, DARK, STONE, LIGHT, door, haus, koerper, win, stufen, schornstein, laterne, stand, rad, karren, brunnen, sack, holzstapel, heu, eimer, bank, leiter, barrel, crate, fence } from './parts.js';
 import { house } from './houses.js';
 import { rng } from '../sim/map.js';
+import { ausBlender, blenderModell, bauart, volksfarben, bewege } from './gebaeude.js';
 import { wallPost, wallLink, gateFrame, gateLeaf } from './walls.js';
 
 function style(civ, age) {
@@ -84,7 +85,8 @@ function model(type, civ, age, v = 0, fein = true) {
 const cache = new Map();
 /** Wohnhäuser sind Einzelstücke (own: Geometrie gehört dem Gebäude), alles andere teilt sich ein Modell. */
 export function buildingModel(type, civ, age, b, fein = true) {
-  if (type === 'house') { const g = new Geo(fein), { smoke } = house(g, civ, age, b?.look ?? b?.id ?? 1, b?.id ?? 1); return { geo: g.build(), smoke, flag: null, fan: null, own: true }; }
+  if (ausBlender(type)) return blenderModell(type, age, b, fein);
+  age = bauart(type, age, b); if (type === 'house') { const g = new Geo(fein), { smoke } = house(g, civ, age, b?.look ?? b?.id ?? 1, b?.id ?? 1); return { geo: g.build(), smoke, flag: null, fan: null, own: true }; }
   const v = b?.id > 0 ? b.id % 3 : 0, k = `${type}|${civ}|${age < 1 ? 0 : age < 3 ? 1 : 2}|${v}|${fein}`;
   if (!cache.has(k)) cache.set(k, model(type, civ, age, v, fein));
   return cache.get(k);
@@ -113,7 +115,7 @@ export class BuildingView {
   constructor(view, b) {
     this.b = b; this.view = view; this.age = (view.sim.players[b.owner] || view.sim.players[0]).age; this.g = new THREE.Group();
     this.g.position.set(b.x, b.y, b.z); this.g.rotation.y = ((b.rot || 0) * Math.PI) / 2;
-    this.u = { uBuild: { value: b.done ? 99 : 0 }, uBurn: { value: 0 }, uTeam: { value: TEAM[b.owner] || TEAM[8] } }; this.mat = buildingMat(this.u);
+    this.u = { uBuild: { value: b.done ? 99 : 0 }, uBurn: { value: 0 }, uTeam: { value: TEAM[b.owner] || TEAM[8] }, uPhase: { value: 2 }, uSchad: { value: 0 }, uGr: { value: volksfarben((view.sim.players[b.owner] || view.sim.players[0]).civ) } }; this.mat = buildingMat(this.u);
     this.setModel(); this.t = Math.random() * 9;
     if (!b.done) { this.sc = new THREE.Mesh(scaffold(b.size, b.def.h * 0.75), simple()); this.sc.castShadow = true; this.g.add(this.sc); }
     view.scene.add(this.g); view.world.paint(b.x, b.z, b.size * 0.95, 0, 210);
@@ -121,6 +123,9 @@ export class BuildingView {
   setModel() {
     if (this.m?.own) { this.m.geo.dispose(); this.fernGeo?.geo.dispose(); }
     const b = this.b, m = (this.m = buildingModel(b.type, (this.view.sim.players[b.owner] || this.view.sim.players[0]).civ, this.age, b));
+    for (const q of this.teile || []) this.g.remove(q.m); this.teile = []; if (m.warte) m.warte.then(() => { if (!this.weg) this.setModel(); }, () => setTimeout(() => { if (!this.weg) this.setModel(); }, 5000)); // Leitung weg: später noch einmal
+    this.st = b.st;
+    for (const q of m.teile || []) { const t = new THREE.Mesh(q.geo, this.mat); t.position.set(...q.ort); t.castShadow = true; this.g.add(t); this.teile.push({ m: t, q }); }
     if (this.mesh) this.g.remove(this.mesh, this.fan || new THREE.Group(), this.pole || new THREE.Group(), this.flag || new THREE.Group());
     this.nah = true; this.fernGeo = null; this.mesh = new THREE.Mesh(m.geo, this.mat); this.mesh.castShadow = this.mesh.receiveShadow = true; this.g.add(this.mesh); this.fan = this.flag = null;
     if (m.fan) { this.fan = new THREE.Mesh(fan(), simple()); this.fan.position.set(...m.fan); this.fan.castShadow = true; this.g.add(this.fan); }
@@ -137,20 +142,22 @@ export class BuildingView {
   stufe() { const v = this.view, b = this.b, d = v.cam.position.distanceTo(this.g.position), nah = d < [17, 27, 44, 70][v.q] * (this.nah ? 1.08 : 1); if (nah === this.nah) return; if (!nah) this.fernGeo ||= buildingModel(b.type, (v.sim.players[b.owner] || v.sim.players[0]).civ, this.age, b, false); this.nah = nah; this.mesh.geometry = nah ? this.m.geo : this.fernGeo.geo; }
   update(dt, fx, visible) {
     const b = this.b, age = b.id < 0 ? this.age : this.view.sim.players[b.owner].age; this.t += dt;
-    if (visible && age !== this.age && (this.wait = (this.wait ?? (this.m.own ? Math.random() * 2.5 : 0)) - dt) <= 0) { this.wait = undefined; this.age = age; this.setModel(); for (let i = 0; i < 14; i++) fx.dust(b.x + (Math.random() - 0.5) * b.size, b.y + Math.random() * 2, b.z + (Math.random() - 0.5) * b.size, 1); }
-    if (visible) this.u.uBuild.value = b.done ? 99 : b.prog * b.def.h - 0.3;
-    if (this.sc && b.done && visible) { this.g.remove(this.sc); this.sc = null; }
+    if (visible && age !== this.age && (this.wait = (this.wait ?? 1.2 + Math.random() * 4.5) - dt) <= 0) { this.wait = undefined; this.age = age; this.setModel(); for (let i = 0; i < 14; i++) fx.dust(b.x + (Math.random() - 0.5) * b.size, b.y + Math.random() * 2, b.z + (Math.random() - 0.5) * b.size, 1); }
+    if (b.st !== this.st && visible) { this.setModel(); for (let i = 0; i < 14; i++) fx.dust(b.x + (Math.random() - 0.5) * b.size, b.y + Math.random() * 2, b.z + (Math.random() - 0.5) * b.size, 1); }
+    if (visible) { this.u.uBuild.value = b.done || this.m.blender ? 99 : b.prog * b.def.h - 0.3; this.u.uPhase.value = b.done ? 2 : b.prog * 1.02; }
+    const ger = !b.done || !!b.umbau || this.wait != null; if (visible && this.sc && !ger) { this.g.remove(this.sc); this.sc = null; } else if (visible && !this.sc && ger && !b.def.wall) { this.sc = new THREE.Mesh(scaffold(b.size, b.def.h * 0.75), simple()); this.sc.castShadow = true; this.g.add(this.sc); }
+    if (this.teile.length) { this.lauf = (this.lauf ?? 0) + ((b.done ? (b.def.jobs || b.def.strom || b.def.wasser ? b.eff || 0 : 1) : 0) - (this.lauf ?? 0)) * Math.min(1, dt * 1.5); this.lt = (this.lt || 0) + dt * this.lauf; for (const { m, q } of this.teile) { m.visible = this.nah || q.weise === 'dreh'; if (m.visible) bewege(m, q, this.lt); } }
     const up = b.done || b.prog > 0.95; if (this.fan) { this.fan.visible = up; this.fan.rotation.z += dt * 0.9; } this.flag.visible = this.pole.visible = b.done;
     if (!this.g.visible) return; this.stufe(); const reif = b.done ? 1 : Math.max(0.02, b.prog * 0.5); if (this.pfl.length && this.reif !== reif) { this.reif = reif; for (const k of this.pfl) { const d = this.view.world.wald.d.get(k); if (d) d.s = d.sy = d.k0 * reif; } this.view.world.wald.dirty = true; }
     const p = this.flag.geometry.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(this.t * 6 - x * 7) * 0.13 * x); } p.needsUpdate = true;
-    const dmg = b.done ? 1 - b.hp / b.maxHp : 0; this.u.uBurn.value = Math.max(0, dmg - 0.2) * 0.9;
+    const dmg = b.done ? 1 - b.hp / b.maxHp : 0; this.u.uBurn.value = Math.max(0, dmg - 0.2) * 0.9; this.u.uSchad.value = dmg > 0.2 ? dmg : 0;
     if (!visible) return;
     if ((this.s = (this.s || 0) - dt) <= 0) {
-      this.s = 0.22; if (b.done) for (const q of this.m.smoke) fx.smoke(b.x + q[0], b.y + q[1], b.z + q[2], 0.32, 0.55, 0.35);
+      this.s = 0.22; if (b.type === 'campfire' && b.done) fx.fire(b.x, b.y + 0.3, b.z, 0.7); const an = b.def.jobs ? b.eff || 0 : 1, fett = (b.def.rauch || 0) > 2 ? 1.7 : 1; const cr = Math.cos(this.g.rotation.y), sr = Math.sin(this.g.rotation.y); if (b.done && Math.random() < an) for (const p of this.m.smoke) { const q = [p[0] * cr + p[2] * sr, p[1], p[2] * cr - p[0] * sr]; if (fett > 1) fx.smoke(b.x + q[0], b.y + q[1], b.z + q[2], 0.5, 0.3, 0.45); else fx.smoke(b.x + q[0], b.y + q[1], b.z + q[2], 0.32, 0.55, 0.35); }
       if (dmg > 0.35) for (let i = 0; i < dmg * 7; i++) { const x = b.x + (Math.sin(i * 4 + b.id) * b.size) / 3, z = b.z + (Math.cos(i * 7 + b.id) * b.size) / 3; fx.fire(x, b.y + b.def.h * (0.3 + 0.35 * ((i * 0.37) % 1)), z); if (i % 2) fx.smoke(x, b.y + b.def.h * 0.75, z, 0.7, 0.12, 0.6); }
     }
   }
-  dispose() { for (const k of this.pfl) this.view.world.wald.del(k); if (this.m.own) { this.m.geo.dispose(); this.fernGeo?.geo.dispose(); } this.view.scene.remove(this.g); this.mat.dispose(); }
+  dispose() { this.weg = true; for (const k of this.pfl) this.view.world.wald.del(k); if (this.m.own) { this.m.geo.dispose(); this.fernGeo?.geo.dispose(); } this.view.scene.remove(this.g); this.mat.dispose(); }
 }
 export { BUILDINGS };

@@ -1374,3 +1374,222 @@ Sehr langsam|Very slow|Muy lento|Molto lento|Очень медленно
 Eng|Narrow|Estrecho|Stretto|Узкое
 Weit|Wide|Amplio|Ampio|Широкое
 Sehr weit|Very wide|Muy amplio|Molto ampio|Очень широкое
+Holzfällerlager|Lumber Camp|Campamento maderero|Campo dei boscaioli|Лагерь лесорубов
+Siedler schlagen Holz im Umkreis 15 % schneller.|Settlers nearby chop wood 15 % faster.|Los colonos cercanos talan madera un 15 % más rápido.|I coloni nei dintorni tagliano legna il 15 % più in fretta.|Поселенцы поблизости рубят дерево на 15 % быстрее.
+Jagdhütte|Hunting Lodge|Cabaña de caza|Capanno di caccia|Охотничий домик
+Siedler sammeln Nahrung im Umkreis 15 % schneller.|Settlers nearby gather food 15 % faster.|Los colonos cercanos recogen alimento un 15 % más rápido.|I coloni nei dintorni raccolgono cibo il 15 % più in fretta.|Поселенцы поблизости собирают пищу на 15 % быстрее.
+Kleine Goldmine|Small Gold Mine|Pequeña mina de oro|Piccola miniera d’oro|Малый золотой рудник
+Siedler gewinnen Münzen im Umkreis 15 % schneller.|Settlers nearby gather coin 15 % faster.|Los colonos cercanos obtienen monedas un 15 % más rápido.|I coloni nei dintorni ottengono monete il 15 % più in fretta.|Поселенцы поблизости добывают монеты на 15 % быстрее.
+Brunnen|Well|Pozo|Pozzo|Колодец
+Versorgt Betriebe mit Wasser.|Supplies workshops with water.|Abastece de agua a los talleres.|Rifornisce d’acqua le botteghe.|Снабжает мастерские водой.
+Lagerfeuer|Campfire|Hoguera|Falò|Костёр
+Verwundete erholen sich im Umkreis.|The wounded recover nearby.|Los heridos se recuperan en los alrededores.|I feriti si riprendono nei dintorni.|Раненые восстанавливаются поблизости.
+Sammellager|Stockyard|Almacén de acopio|Deposito di raccolta|Сборный склад
+Vergrößert das Lager und stellt zwei Karren.|Enlarges storage and provides two carts.|Amplía el almacén y aporta dos carros.|Amplia il magazzino e fornisce due carri.|Увеличивает склад и даёт две повозки.
+Bauernhof|Farmstead|Granja|Fattoria|Крестьянский двор
+Baut Getreide für Mühle und Brauerei an.|Grows grain for the mill and brewery.|Cultiva cereal para el molino y la cervecería.|Coltiva grano per il mulino e la birreria.|Выращивает зерно для мельницы и пивоварни.
+Steinbruch|Quarry|Cantera|Cava|Каменоломня
+Bricht Stein für große Bauten.|Quarries stone for large buildings.|Extrae piedra para grandes obras.|Estrae pietra per le grandi costruzioni.|Добывает камень для больших построек.
+Sägt Holz zu Brettern.|Saws wood into planks.|Sierra la madera en tablones.|Sega il legno in assi.|Распиливает дерево на доски.
+Schreinerei|Carpentry|Carpintería|Falegnameria|Столярная мастерская
+Fertigt Möbel aus Brettern.|Makes furniture from planks.|Fabrica muebles con tablones.|Produce mobili dalle assi.|Делает мебель из досок.
+Windmühle|Windmill|Molino de viento|Mulino a vento|Ветряная мельница
+Mahlt Getreide zu Mehl.|Grinds grain into flour.|Muele el cereal en harina.|Macina il grano in farina.|Мелет зерно в муку.
+Bäckerei|Bakery|Panadería|Panetteria|Пекарня
+Backt Brot aus Mehl und Wasser.|Bakes bread from flour and water.|Hornea pan con harina y agua.|Cuoce il pane con farina e acqua.|Печёт хлеб из муки и воды.
+Schafweide|Sheep Pasture|Pasto de ovejas|Pascolo delle pecore|Овечье пастбище
+Liefert Wolle.|Supplies wool.|Suministra lana.|Fornisce lana.|Даёт шерсть.
+Spinnerei|Spinning Mill|Hilandería|Filanda|Прядильня
+Spinnt Wolle zu Garn.|Spins wool into yarn.|Hila la lana en hilo.|Fila la lana in filato.|Прядёт из шерсти пряжу.
+Weberei|Weaving Mill|Tejeduría|Tessitura|Ткацкая мастерская
+Webt Garn zu Stoff.|Weaves yarn into cloth.|Teje el hilo en tela.|Tesse il filato in stoffa.|Ткёт из пряжи ткань.
+Schneiderei|Tailor|Sastrería|Sartoria|Портняжная мастерская
+Näht Kleidung aus Stoff.|Sews clothing from cloth.|Cose ropa con la tela.|Cuce abiti dalla stoffa.|Шьёт одежду из ткани.
+Brauerei|Brewery|Cervecería|Birreria|Пивоварня
+Braut Bier aus Getreide und Wasser.|Brews beer from grain and water.|Elabora cerveza con cereal y agua.|Produce birra con grano e acqua.|Варит пиво из зерна и воды.
+Kapelle|Chapel|Capilla|Cappella|Часовня
+Hebt die Zufriedenheit der Einwohner.|Raises the contentment of your people.|Aumenta la satisfacción de los habitantes.|Aumenta la soddisfazione degli abitanti.|Повышает довольство жителей.
+Schule|School|Escuela|Scuola|Школа
+Forschung geht 10 % schneller.|Research is 10 % faster.|La investigación avanza un 10 % más rápido.|La ricerca procede il 10 % più in fretta.|Исследования идут на 10 % быстрее.
+Apotheke|Apothecary|Botica|Farmacia|Аптека
+Verwundete erholen sich im weiten Umkreis.|The wounded recover in a wide area.|Los heridos se recuperan en una zona amplia.|I feriti si riprendono in un’ampia area.|Раненые восстанавливаются на большой площади.
+Taverne|Tavern|Taberna|Taverna|Таверна
+Handelslager|Trade Warehouse|Almacén comercial|Magazzino commerciale|Торговый склад
+Vergrößert das Lager deutlich und stellt vier Karren.|Greatly enlarges storage and provides four carts.|Amplía mucho el almacén y aporta cuatro carros.|Amplia molto il magazzino e fornisce quattro carri.|Значительно увеличивает склад и даёт четыре повозки.
+Eisenmine|Iron Mine|Mina de hierro|Miniera di ferro|Железный рудник
+Fördert Eisenerz.|Mines iron ore.|Extrae mineral de hierro.|Estrae minerale di ferro.|Добывает железную руду.
+Kohlemine|Coal Mine|Mina de carbón|Miniera di carbone|Угольная шахта
+Fördert Kohle für Schmelze und Kraftwerk.|Mines coal for the smelter and power plant.|Extrae carbón para la fundición y la central.|Estrae carbone per la fonderia e la centrale.|Добывает уголь для плавильни и электростанции.
+Eisenschmelze|Iron Smelter|Fundición de hierro|Fonderia di ferro|Железоплавильня
+Schmilzt Erz mit Kohle zu Eisen.|Smelts ore and coal into iron.|Funde mineral con carbón en hierro.|Fonde il minerale con il carbone in ferro.|Выплавляет железо из руды и угля.
+Werkzeugschmiede|Toolsmith|Herrería de herramientas|Fucina di attrezzi|Инструментальная кузница
+Schmiedet Werkzeug aus Eisen und Brettern.|Forges tools from iron and planks.|Forja herramientas con hierro y tablones.|Forgia attrezzi con ferro e assi.|Куёт инструменты из железа и досок.
+Bank|Bank|Banco|Banca|Банк
+Jeder Einwohner zahlt Steuern.|Every inhabitant pays taxes.|Cada habitante paga impuestos.|Ogni abitante paga le tasse.|Каждый житель платит налоги.
+Aquädukt|Aqueduct|Acueducto|Acquedotto|Акведук
+Versorgt die Stadt mit viel Wasser.|Supplies the city with plenty of water.|Abastece a la ciudad de mucha agua.|Rifornisce la città di molta acqua.|Обильно снабжает город водой.
+Universität|University|Universidad|Università|Университет
+Forschung geht 20 % schneller.|Research is 20 % faster.|La investigación avanza un 20 % más rápido.|La ricerca procede il 20 % più in fretta.|Исследования идут на 20 % быстрее.
+Krankenhaus|Hospital|Hospital|Ospedale|Больница
+Heilt im weiten Umkreis und hebt die Zufriedenheit.|Heals in a wide area and raises contentment.|Cura en una zona amplia y aumenta la satisfacción.|Cura in un’ampia area e aumenta la soddisfazione.|Лечит на большой площади и повышает довольство.
+Theater|Theatre|Teatro|Teatro|Театр
+Kathedrale|Cathedral|Catedral|Cattedrale|Собор
+Hebt die Zufriedenheit deutlich und bringt Erfahrung.|Greatly raises contentment and yields experience.|Aumenta mucho la satisfacción y aporta experiencia.|Aumenta molto la soddisfazione e dà esperienza.|Заметно повышает довольство и приносит опыт.
+Stahlwerk|Steelworks|Acería|Acciaieria|Сталелитейный завод
+Kocht Eisen mit Kohle zu Stahl.|Turns iron and coal into steel.|Convierte hierro y carbón en acero.|Trasforma ferro e carbone in acciaio.|Варит сталь из железа и угля.
+Kohlekraftwerk|Coal Power Plant|Central de carbón|Centrale a carbone|Угольная электростанция
+Verbrennt Kohle und versorgt Fabriken mit Strom.|Burns coal and supplies factories with power.|Quema carbón y da electricidad a las fábricas.|Brucia carbone e dà corrente alle fabbriche.|Сжигает уголь и снабжает фабрики током.
+Maschinenfabrik|Machine Works|Fábrica de máquinas|Fabbrica di macchine|Машиностроительный завод
+Baut Maschinen aus Stahl und Werkzeug.|Builds machines from steel and tools.|Construye máquinas con acero y herramientas.|Costruisce macchine con acciaio e attrezzi.|Строит машины из стали и инструментов.
+Textilfabrik|Textile Factory|Fábrica textil|Fabbrica tessile|Текстильная фабрика
+Macht aus Wolle in einem Haus fertige Kleidung.|Turns wool into finished clothing under one roof.|Convierte lana en ropa acabada bajo un mismo techo.|Trasforma la lana in abiti finiti sotto un solo tetto.|Превращает шерсть в готовую одежду под одной крышей.
+Möbelfabrik|Furniture Factory|Fábrica de muebles|Fabbrica di mobili|Мебельная фабрика
+Fertigt Möbel am Fließband.|Makes furniture on an assembly line.|Fabrica muebles en cadena.|Produce mobili alla catena di montaggio.|Выпускает мебель на конвейере.
+Güterbahnhof|Freight Station|Estación de mercancías|Scalo merci|Грузовая станция
+Zwölf Fuhren mehr, alle Transporte 60 % schneller.|Twelve more hauls, all transport 60 % faster.|Doce portes más y todo el transporte un 60 % más rápido.|Dodici trasporti in più, tutti più veloci del 60 %.|Ещё двенадцать перевозок, весь транспорт на 60 % быстрее.
+Wasserwerk|Waterworks|Planta de agua|Centrale idrica|Водопроводная станция
+Pumpt sehr viel Wasser in die Stadt.|Pumps a great deal of water into the city.|Bombea muchísima agua a la ciudad.|Pompa moltissima acqua in città.|Качает в город очень много воды.
+Ölförderanlage|Oil Rig|Pozo petrolífero|Impianto petrolifero|Нефтяная вышка
+Fördert Erdöl.|Extracts oil.|Extrae petróleo.|Estrae petrolio.|Добывает нефть.
+Ölraffinerie|Oil Refinery|Refinería|Raffineria|Нефтеперерабатывающий завод
+Verarbeitet Erdöl zu Treibstoff.|Refines oil into fuel.|Refina petróleo en combustible.|Raffina il petrolio in carburante.|Перерабатывает нефть в топливо.
+Automobilfabrik|Car Factory|Fábrica de automóviles|Fabbrica di automobili|Автомобильный завод
+Baut Automobile aus Stahl, Maschinen und Treibstoff.|Builds automobiles from steel, machines and fuel.|Construye automóviles con acero, máquinas y combustible.|Costruisce automobili con acciaio, macchine e carburante.|Строит автомобили из стали, машин и топлива.
+Großkraftwerk|Grand Power Station|Gran central eléctrica|Grande centrale elettrica|Крупная электростанция
+Erzeugt aus Treibstoff Strom für das ganze Reich.|Turns fuel into power for the whole realm.|Convierte combustible en electricidad para todo el reino.|Trasforma il carburante in corrente per tutto il regno.|Вырабатывает из топлива ток для всей державы.
+Welthandelszentrum|Global Trade Centre|Centro de comercio mundial|Centro del commercio mondiale|Центр мировой торговли
+Verkauft Waren zu 30 % höheren Preisen.|Sells goods at 30 % higher prices.|Vende mercancías a precios un 30 % más altos.|Vende merci a prezzi più alti del 30 %.|Продаёт товары на 30 % дороже.
+Parlament|Parliament|Parlamento|Parlamento|Парламент
+Hebt Zufriedenheit und Steuereinnahmen.|Raises contentment and tax income.|Aumenta la satisfacción y los impuestos.|Aumenta la soddisfazione e le entrate fiscali.|Повышает довольство и налоговые сборы.
+Triumphbogen|Triumphal Arch|Arco de triunfo|Arco di trionfo|Триумфальная арка
+Bringt laufend Erfahrung und stärkt den Ruhm des Reiches.|Steadily yields experience and adds to the realm’s glory.|Da experiencia constante y engrandece la gloria del reino.|Dà esperienza costante e accresce la gloria del regno.|Постоянно приносит опыт и умножает славу державы.
+Holzhütte|Wooden Hut|Cabaña de madera|Capanna di legno|Деревянная хижина
+Fachwerkhaus|Timber-framed House|Casa de entramado|Casa a graticcio|Фахверковый дом
+Steinhaus|Stone House|Casa de piedra|Casa di pietra|Каменный дом
+Mietshaus|Tenement|Casa de vecinos|Casa d’affitto|Доходный дом
+Luxuswohnhaus|Luxury Residence|Residencia de lujo|Residenza di lusso|Роскошный дом
+Dorfzentrum|Village Centre|Centro del pueblo|Centro del villaggio|Центр деревни
+Rathaus|Town Hall|Ayuntamiento|Municipio|Ратуша
+Stadthalle|City Hall|Casa consistorial|Palazzo civico|Городской дом
+Stadtverwaltung|City Administration|Administración municipal|Amministrazione cittadina|Городское управление
+Regierungspalast|Government Palace|Palacio de gobierno|Palazzo del governo|Правительственный дворец
+Holzplatz|Timber Yard|Patio de madera|Deposito di legname|Лесной двор
+Großer Holzplatz|Large Timber Yard|Gran patio de madera|Grande deposito di legname|Большой лесной двор
+Dampfsägeplatz|Steam Timber Yard|Patio de sierra de vapor|Segheria a vapore all’aperto|Паровой лесной двор
+Holzindustrie|Timber Industry|Industria maderera|Industria del legno|Лесная промышленность
+Großsägewerk|Large Sawmill|Gran aserradero|Grande segheria|Большая лесопилка
+Dampfsägewerk|Steam Sawmill|Aserradero de vapor|Segheria a vapore|Паровая лесопилка
+Wasserstation|Water Station|Estación de agua|Stazione idrica|Водная станция
+Zisterne|Cistern|Cisterna|Cisterna|Цистерна
+Pumpstation|Pumping Station|Estación de bombeo|Stazione di pompaggio|Насосная станция
+Wasserversorgungsnetz|Water Supply Network|Red de agua|Rete idrica|Водопроводная сеть
+Steinturm|Stone Tower|Torre de piedra|Torre di pietra|Каменная башня
+Geschützturm|Gun Tower|Torre artillada|Torre d’artiglieria|Орудийная башня
+Moderne Stellung|Modern Emplacement|Emplazamiento moderno|Postazione moderna|Современная позиция
+Gutshof|Manor Farm|Hacienda|Tenuta|Усадьба
+Großbauernhof|Large Farm|Gran granja|Grande fattoria|Крупное хозяйство
+Mechanisierte Farm|Mechanised Farm|Granja mecanizada|Fattoria meccanizzata|Механизированная ферма
+Agrarbetrieb|Agricultural Enterprise|Empresa agrícola|Azienda agricola|Аграрное предприятие
+Tauschplatz|Barter Place|Lugar de trueque|Luogo di scambio|Место обмена
+Handelskontor|Trading House|Casa de comercio|Emporio commerciale|Торговая контора
+Börse|Stock Exchange|Bolsa|Borsa|Биржа
+Großhandelshaus|Wholesale House|Casa mayorista|Casa all’ingrosso|Оптовый дом
+Getreide|Grain|Cereal|Grano|Зерно
+Mehl|Flour|Harina|Farina|Мука
+Brot|Bread|Pan|Pane|Хлеб
+Stein|Stone|Piedra|Pietra|Камень
+Bretter|Planks|Tablones|Assi|Доски
+Möbel|Furniture|Muebles|Mobili|Мебель
+Wolle|Wool|Lana|Lana|Шерсть
+Garn|Yarn|Hilo|Filato|Пряжа
+Stoff|Cloth|Tela|Stoffa|Ткань
+Kleidung|Clothing|Ropa|Abiti|Одежда
+Bier|Beer|Cerveza|Birra|Пиво
+Eisenerz|Iron Ore|Mineral de hierro|Minerale di ferro|Железная руда
+Kohle|Coal|Carbón|Carbone|Уголь
+Eisen|Iron|Hierro|Ferro|Железо
+Werkzeug|Tools|Herramientas|Attrezzi|Инструменты
+Stahl|Steel|Acero|Acciaio|Сталь
+Maschinen|Machines|Máquinas|Macchine|Машины
+Erdöl|Oil|Petróleo|Petrolio|Нефть
+Treibstoff|Fuel|Combustible|Carburante|Топливо
+Automobile|Automobiles|Automóviles|Automobili|Автомобили
+Wohngebäude|Housing|Viviendas|Abitazioni|Жильё
+Landwirtschaft|Farming|Agricultura|Agricoltura|Сельское хозяйство
+Rohstoffgewinnung|Raw Materials|Materias primas|Materie prime|Добыча сырья
+Lebensmittel|Foodstuffs|Alimentación|Alimentari|Продовольствие
+Handwerk|Crafts|Artesanía|Artigianato|Ремесло
+Industrie|Industry|Industria|Industria|Промышленность
+Energie|Energy|Energía|Energia|Энергия
+Logistik|Logistics|Logística|Logistica|Логистика
+Handel|Trade|Comercio|Commercio|Торговля
+Infrastruktur|Infrastructure|Infraestructura|Infrastrutture|Инфраструктура
+Militär|Military|Ejército|Esercito|Войска
+Verteidigung|Defence|Defensa|Difesa|Оборона
+Marine|Navy|Marina|Marina|Флот
+Bildung|Education|Educación|Istruzione|Образование
+Gesundheit|Health|Salud|Sanità|Здоровье
+Religion|Religion|Religión|Religione|Религия
+Verwaltung|Administration|Administración|Amministrazione|Управление
+Unterhaltung|Entertainment|Ocio|Svago|Развлечения
+Dekoration|Decoration|Decoración|Decorazione|Украшения
+Monumente|Monuments|Monumentos|Monumenti|Памятники
+Bauverzeichnis|Building Catalogue|Catálogo de edificios|Catalogo degli edifici|Каталог построек
+Alle Gebäude nach Bereichen, mit Suche und Warenwegen.|All buildings by category, with search and supply chains.|Todos los edificios por categoría, con búsqueda y cadenas de producción.|Tutti gli edifici per categoria, con ricerca e filiere.|Все постройки по разделам, с поиском и цепочками товаров.
+Lieblinge|Favourites|Favoritos|Preferiti|Избранное
+Neu freigeschaltet|Newly Unlocked|Recién desbloqueados|Appena sbloccati|Недавно открытые
+Neu|New|Nuevo|Nuovo|Новое
+Nichts gefunden.|Nothing found.|No se encontró nada.|Nessun risultato.|Ничего не найдено.
+Zeigt auf ein Gebäude, um Kosten, Arbeitsplätze und Warenwege zu sehen.|Point at a building to see its cost, jobs and supply chain.|Señalad un edificio para ver su coste, empleos y cadena de producción.|Indicate un edificio per vederne costi, posti di lavoro e filiera.|Наведите на постройку, чтобы увидеть цену, рабочие места и цепочку товаров.
+Kosten|Cost|Coste|Costo|Стоимость
+Arbeitsplätze|Jobs|Empleos|Posti di lavoro|Рабочие места
+Verbraucht je Minute|Uses per minute|Consume por minuto|Consuma al minuto|Расход в минуту
+Liefert je Minute|Yields per minute|Produce por minuto|Produce al minuto|Выпуск в минуту
+Wasser|Water|Agua|Acqua|Вода
+Strom|Power|Electricidad|Corrente|Электричество
+Unterhalt je Minute|Upkeep per minute|Mantenimiento por minuto|Mantenimento al minuto|Содержание в минуту
+Benötigt|Requires|Requiere|Richiede|Требуется
+Höchstens|At most|Máximo|Massimo|Не более
+Warenweg|Supply Chain|Cadena de producción|Filiera|Цепочка товаров
+Einwohner|Inhabitants|Habitantes|Abitanti|Жители
+Ausbaustufen|Upgrade Stages|Fases de mejora|Livelli di ampliamento|Ступени улучшения
+Aus Lieblingen entfernen|Remove from favourites|Quitar de favoritos|Togli dai preferiti|Убрать из избранного
+Zu Lieblingen|Add to favourites|Añadir a favoritos|Aggiungi ai preferiti|В избранное
+Zufriedenheit|Contentment|Satisfacción|Soddisfazione|Довольство
+Arbeiter|Workers|Trabajadores|Lavoratori|Рабочие
+Fuhren|Hauls|Portes|Trasporti|Перевозки
+Lagerplatz je Ware|Storage per good|Espacio por mercancía|Spazio per merce|Место на товар
+Steuern je Minute|Taxes per minute|Impuestos por minuto|Tasse al minuto|Налоги в минуту
+Ware|Good|Mercancía|Merce|Товар
+Lager|Stock|Almacén|Scorte|Склад
+Hergestellt|Produced|Producido|Prodotto|Произведено
+Preis|Price|Precio|Prezzo|Цена
+Versorgung|Supply|Suministro|Fornitura|Обеспечение
+10 Stück|10 units|10 unidades|10 unità|10 штук
+Kaufen|Buy|Comprar|Compra|Купить
+Verkaufen|Sell|Vender|Vendi|Продать
+Engpässe|Bottlenecks|Cuellos de botella|Colli di bottiglia|Узкие места
+Alle Betriebe laufen.|All workshops are running.|Todos los talleres funcionan.|Tutte le botteghe sono in funzione.|Все предприятия работают.
+Es fehlen Arbeiter.|Workers are missing.|Faltan trabajadores.|Mancano lavoratori.|Не хватает рабочих.
+Rohstoffe fehlen.|Materials are missing.|Faltan materias primas.|Mancano materie prime.|Не хватает сырья.
+Zu wenig Strom.|Not enough power.|Falta electricidad.|Corrente insufficiente.|Не хватает электричества.
+Zu wenig Wasser.|Not enough water.|Falta agua.|Acqua insufficiente.|Не хватает воды.
+Das Lager ist voll.|The storage is full.|El almacén está lleno.|Il magazzino è pieno.|Склад полон.
+Angehalten.|Halted.|Detenido.|Fermato.|Остановлено.
+Wird umgebaut.|Being rebuilt.|En obras.|In ristrutturazione.|Перестраивается.
+Betrieb fortsetzen|Resume work|Reanudar el trabajo|Riprendi il lavoro|Возобновить работу
+Betrieb anhalten|Halt work|Detener el trabajo|Ferma il lavoro|Остановить работу
+Angehaltene Betriebe verbrauchen nichts.|Halted workshops use nothing.|Los talleres detenidos no consumen nada.|Le botteghe ferme non consumano nulla.|Остановленные предприятия ничего не расходуют.
+Umbau abbrechen|Cancel rebuilding|Cancelar la obra|Annulla i lavori|Отменить перестройку
+Ausbau: {}|Upgrade: {}|Mejora: {}|Ampliamento: {}|Улучшение: {}
+Das Gebäude behält Platz, Aufgaben und Besatzung. Siedler führen den Umbau aus.|The building keeps its place, tasks and garrison. Settlers carry out the work.|El edificio conserva su lugar, sus tareas y su guarnición. Los colonos hacen la obra.|L’edificio mantiene posto, compiti e guarnigione. I coloni eseguono i lavori.|Постройка сохраняет место, задачи и гарнизон. Работы ведут поселенцы.
+{} platzieren. R: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Place {}. R: rotate. Shift: several. Right-click: cancel.|Colocar {}. R: girar. Mayús: varios. Clic derecho: cancelar.|Posizionare {}. R: ruota. Maiusc: più edifici. Clic destro: annulla.|Разместить: {}. R: повернуть. Shift: несколько. Правый щелчок: отмена.
+Arbeiter zuweisen|Assign Worker|Asignar trabajador|Assegna un lavoratore|Назначить рабочего
+Schickt den nächsten freien Siedler hierher, sonst einen Sammler aus der Nähe.|Sends the nearest idle settler here, or else a gatherer from nearby.|Envía aquí al colono libre más cercano o, si no hay, a un recolector próximo.|Manda qui il colono libero più vicino, altrimenti un raccoglitore dei dintorni.|Направляет сюда ближайшего свободного поселенца, а если таких нет — сборщика поблизости.
+Umschalt: alle Plätze besetzen|Shift: fill all places|Mayús: cubrir todos los puestos|Maiusc: occupa tutti i posti|Shift: занять все места
+Alle Plätze sind besetzt|All places are taken|Todos los puestos están ocupados|Tutti i posti sono occupati|Все места заняты
+Kein Siedler ist abkömmlich.|No settler is available.|No hay ningún colono disponible.|Nessun colono è disponibile.|Нет свободных поселенцев.
+Kamerafahrt beim Aufstieg|Camera move on advancing|Vuelo de cámara al avanzar|Ripresa all’avanzamento|Облёт камеры при переходе
+{#} neue Gebäude, {#} neue Einheiten, {#} neue Forschungen|{} new buildings, {} new units, {} new technologies|{} edificios nuevos, {} unidades nuevas, {} tecnologías nuevas|{} nuovi edifici, {} nuove unità, {} nuove tecnologie|Новых построек: {}, войск: {}, исследований: {}
+R beim Bauen|R while building|R al construir|R durante la costruzione|R при строительстве
+Gebäude drehen|Rotate building|Girar el edificio|Ruota l’edificio|Повернуть постройку

@@ -1,3 +1,13 @@
+## Wirtschaft und 46 neue Gebäude
+- Von der Jagdhütte bis zum Großkraftwerk: 46 neue Gebäude über alle fünf Zeitalter, jedes in Blender modelliert, mit Bauphasen und sichtbaren Schäden.
+- Echte Warenwege: Getreide wird zu Mehl und Brot, Wolle zu Garn, Stoff und Kleidung, Erz und Kohle zu Eisen, Stahl und Maschinen. Karren bringen die Waren von Betrieb zu Betrieb.
+- Betriebe brauchen Arbeiter, manche auch Wasser oder Strom. Mühlenflügel, Räder und Schornsteine laufen nur, wenn wirklich gearbeitet wird.
+- „Wirtschaft“ in der Kopfleiste zeigt Lager, Preise, Versorgung und Engpässe. Mit einem Markt lassen sich Waren kaufen und verkaufen.
+- Das Bauverzeichnis ordnet alle Gebäude nach Bereichen, mit Suche, Lieblingen und Warenweg. Beim Bauen dreht R das Gebäude.
+- Wohnhaus, Stadtzentrum, Markt, Wachturm und andere lassen sich in Stufen ausbauen und behalten dabei Platz und Aufgaben.
+- Ein neues Zeitalter zeigt, was es freischaltet; Häuser werden eingerüstet und umgebaut. Die Kamerafahrt dazu lässt sich in den Einstellungen abschalten.
+- Auch die Computergegner bauen Betriebe und Warenwege auf.
+
 ## Freie Kamera
 - Die Kamera dreht sich jetzt ohne Grenze und neigt sich von bodennah bis senkrecht: Mausradtaste ziehen, oder Q und E. Das Mausrad zoomt zur Maus hin.
 - W, A, S, D verschieben die Kamera. Die Befehle rechts unten liegen deshalb auf R bis O, G bis L und Y bis B.

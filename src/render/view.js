@@ -7,6 +7,8 @@ import { Figuren, ladeFiguren, bereit } from './figuren.js';
 import { ladeStoffe } from './stoff.js';
 import { ladeBaeume } from './baum.js';
 import { ladeLandschaft } from './asset.js';
+import { Fuhren } from './fuhren.js';
+import { ausBlender } from './gebaeude.js';
 import { Post, Himmel } from './post.js';
 import { FX } from './fx.js';
 import { Walls } from './walls.js';
@@ -139,6 +141,7 @@ export class View {
     const p = this.sim.players[owner], m = buildingModel(type, p.civ, p.age, { look: 1 + this.sim.buildings.reduce((n, b) => (b.owner === owner && b.look > n ? b.look : n), 0), id: this.sim.nextId }), s = BUILDINGS[type].size, g = new THREE.Group(); if (m.own) g.own = m.geo;
     g.mat = new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.42, depthWrite: false }); g.add(new THREE.Mesh(m.geo, g.mat));
     const f = new THREE.Mesh(new THREE.PlaneGeometry(s, s).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.35, depthTest: false })); f.position.y = 0.12; g.f = f; g.add(f);
+    if (m.warte) m.warte.then(() => { if (this.ghost === g) { const c = g.children[0]; c.geometry = buildingModel(type, p.civ, p.age).geo; } }, () => {});
     g.rotation.y = (rot * Math.PI) / 2; this.ghost = g; this.ghostType = type; this.scene.add(g);
   }
   moveGhost(x, z, ok, free) { const g = this.ghost, p = free ? [Math.round(x), Math.round(z)] : this.sim.snap(this.ghostType, x, z); g.position.set(p[0], this.sim.h(p[0], p[1]) + 0.05, p[1]); const c = ok ? 0x9dffa8 : 0xff5a45; g.mat.color.set(c); g.f.material.color.set(c); }
@@ -214,7 +217,7 @@ export class View {
       const sink = Math.max(0, c.t - 11) * 0.2, n = ['tod', 'tod2', 'tod3'][c.seed % 3]; let up = 0; if (c.blast && c.t < 0.7) { c.x += c.vx * dt; c.z += c.vz * dt; up = Math.sin((c.t / 0.7) * Math.PI) * 1.1; }
       M.makeRotationY(c.rd ?? c.dir).setPosition(c.x, s.h(c.x, c.z) + up - sink, c.z); R.zeige(c.seed, c.type, R.hat(c.type, n) ? n : 'tod', c.t, (c.seed * 1.7) % 6.28, M, c.o);
     }
-    R.end();
+    (this.fuhren ||= new Fuhren(this)).update(alpha, R); R.end();
     for (const id of new Set([...this.sel, this.hover])) { const e = s.get(id); if (!e || e.kind === 'unit' || e.type === 'deer') continue; this.ring(e.x, e.z, e.kind === 'building' ? (e.type === 'gate' ? 1.9 : e.size * 0.68) : (e.r || 0.5) + 0.35, e.kind !== 'building' ? GOLD : s.friend(s.me, e.owner) ? WHITE : RED); if (e.rally && this.sel.has(id)) this.ring(e.rally.x, e.rally.z, 0.5 + Math.sin(time * 5) * 0.08, TEAM[0]); }
     if (hl) this.ring(hl.x, hl.z, hl.r, TEAM[hl.by ?? hl.p ?? NEUTRAL]); if (s.sc) for (const [x, z] of s.sc.marks) this.ring(x, z, 3 + Math.sin(time * 3) * 0.25, GOLD);
     for (let i = this.markers.length - 1; i >= 0; i--) { const m = this.markers[i]; m.t += dt; if (m.t > 0.55) { this.markers.splice(i, 1); continue; } this.ring(m.x, m.z, 0.9 * (1 - m.t / 0.6), m.atk ? RED : GREEN); this.ring(m.x, m.z, 0.5 * (1 - m.t / 0.6), m.atk ? RED : GREEN); }
@@ -244,6 +247,6 @@ export function portraits(civ) {
   const ur = new Figuren(sc), shot = (k) => { r.render(sc, cam); out[k] = c.toDataURL(); }; ur.civ = [civ]; ur.lod = 0; ur.setStufe(2);
   if (bereit()) for (const t in UNITS) { const big = ['falconet', 'mortar', 'wagon'].includes(t), h = ['hussar', 'dragoon'].includes(t), y = big ? 0.55 : h ? 1.15 : t === 'wolf' ? 0.42 : 0.9, d = big ? 5.4 : h ? 4.8 : t === 'wolf' ? 3 : 2.55; cam.position.set(0, y + d * 0.16, d); cam.lookAt(h ? 0.12 : 0, y, 0); cam.updateMatrixWorld(); ur.begin(cam, 144, 0.016, 1); M.makeRotationY(0.55); ur.zeige(t, t, 'idle', 1.2, 0.4, M, t === 'wolf' || t === 'outlaw' ? NEUTRAL : 0); ur.end(); shot(t); }
   ur.begin(); ur.end(); r.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.12)]; const own = { uBuild: { value: 99 }, uBurn: { value: 0 } }, mat = buildingMat(own);
-  for (const t in BUILDINGS) { const wl = BUILDINGS[t].wall, m = new THREE.Mesh(buildingModel(t, civ, Math.max(1, BUILDINGS[t].age)).geo, mat), d = wl ? 8.5 : Math.max(BUILDINGS[t].size * 2.6 + 2.6, BUILDINGS[t].h * 2.6 + 1.5); m.rotation.y = -0.55; sc.add(m); cam.position.set(0, d * 0.52, d); cam.lookAt(0, BUILDINGS[t].h * 0.36, 0); shot(t); sc.remove(m); }
+  for (const t in BUILDINGS) { if (ausBlender(t)) { out[t] = `${import.meta.env.BASE_URL}assets/icons/gebaeude/${t}.webp`; continue; } const wl = BUILDINGS[t].wall, m = new THREE.Mesh(buildingModel(t, civ, Math.max(1, BUILDINGS[t].age)).geo, mat), d = wl ? 8.5 : Math.max(BUILDINGS[t].size * 2.6 + 2.6, BUILDINGS[t].h * 2.6 + 1.5); m.rotation.y = -0.55; sc.add(m); cam.position.set(0, d * 0.52, d); cam.lookAt(0, BUILDINGS[t].h * 0.36, 0); shot(t); sc.remove(m); }
   U.uFow.value = 1; r.dispose(); r.forceContextLoss(); return out;
 }

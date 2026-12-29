@@ -6,7 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const ORT = () => `${import.meta.env?.BASE_URL ?? '/'}assets/`, L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
 const merk = new Map();
 /** Netze einer Datei nach Namen; jede Datei wird nur einmal geholt */
-export function lade(pfad) { if (!merk.has(pfad)) merk.set(pfad, (async () => { const r = await fetch(`${ORT()}models/${pfad}.glb`); if (!r.ok) throw new Error(`Modell fehlt: ${pfad}`); return lese(await r.arrayBuffer()); })()); return merk.get(pfad); }
+export function lade(pfad) { if (!merk.has(pfad)) merk.set(pfad, (async () => { const r = await fetch(`${ORT()}models/${pfad}.glb`); if (!r.ok) throw new Error(`Modell fehlt: ${pfad}`); return lese(await r.arrayBuffer()); })().catch((e) => { merk.delete(pfad); throw e; })); return merk.get(pfad); }
 export async function lese(buf) { const g = await L.parseAsync(buf, ''), o = {}; g.scene.traverse((m) => { if (m.isMesh) o[m.name] = m; }); return o; }
 export async function bild(pfad) { const r = await fetch(`${ORT()}textures/${pfad}`); if (!r.ok) throw new Error(`Bild fehlt: ${pfad}`); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }
 

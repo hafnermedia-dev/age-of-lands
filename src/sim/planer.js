@@ -1,0 +1,59 @@
+// Stadtplaner des Gegners: liest dasselbe Register wie der Mensch, erkennt Engpässe und baut, besetzt und erweitert Betriebe.
+import * as Mh from './mathe.js';
+import { RES } from './data.js';
+import { NEU, WAREN, WARE, STUFEN } from './bau.js';
+import { naechste, ausbauGrund, hatWaren, vorrat, baubar } from './wirtschaft.js';
+
+const ERZEUGER = {}; for (const k in NEU) for (const g in NEU[k].aus) (ERZEUGER[g] ||= []).push(k);
+
+/** Wie dringend fehlt eine Ware? 0 = genug da, höher = dringender. */
+export function mangel(s, p, B) {
+  const m = {}, soll = (g, n, k) => { if (RES.includes(g)) return; const q = Math.max(0, 1 - vorrat(p, g) / n) * k; if (q > (m[g] || 0)) m[g] = q; };
+  for (const g of WARE) if (WAREN[g].bedarf && p.age >= WAREN[g].ab) soll(g, 20 + p.pop * 0.3, 1);
+  for (const b of B) { for (const g in b.def.ein) soll(g, b.def.ein[g] * 6, b.not === 'rohstoff' && b.fehlt === g ? 1.6 : 0.9); const n = naechste(b); if (n && s.aged(p, b.st + 1)) for (const g in n.waren) soll(g, n.waren[g], 0.6); }
+  for (const k in NEU) if (NEU[k].age <= p.age && NEU[k].ki && !B.some((b) => b.type === k)) for (const g in NEU[k].waren) soll(g, NEU[k].waren[g], 0.8);
+  // Der Mangel wandert die Kette hinauf: fehlt Brot, fehlt auch Mehl und Getreide
+  for (let i = 0; i < 6; i++) for (const g in m) for (const k of ERZEUGER[g] || []) if (NEU[k].age <= p.age) for (const e in NEU[k].ein) if (!RES.includes(e)) m[e] = Math.max(m[e] || 0, m[g] * 0.95 * Math.max(0, 1 - vorrat(p, e) / 40));
+  return m;
+}
+
+/** Nächstes Gebäude für die Stadt oder null. jobs: Arbeitsplätze, die die Bevölkerung noch hergibt */
+export function wunsch(s, p, B, m, jobs) {
+  const n = (t) => B.filter((b) => b.type === t).length; let best = null, bw = 0.25;
+  for (const k in NEU) {
+    const d = NEU[k]; if (!d.ki || !s.aged(p, d.age) || !baubar(s, p, k) || (d.jobs || 0) > jobs) continue;
+    const da = n(k); if (d.limit && da >= d.limit) continue; let w = 0;
+    if (d.aus) { for (const g in d.aus) w = Math.max(w, (m[g] || 0) / (1 + da * 1.5)); if (da && B.some((b) => b.type === k && b.not !== '' && b.not !== 'umbau')) w = 0; } // erst den vorhandenen Betrieb zum Laufen bringen
+    else if (d.gibt?.strom) w = p.w.strom[0] > p.w.strom[1] || (!da && B.some((b) => b.def.strom)) || (!da && B.some((b) => b.type === 'steelworks')) ? 1.4 : 0;
+    else if (d.gibt?.wasser) w = p.w.wasser[0] > p.w.wasser[1] ? 1.3 : 0;
+    else if (d.karren) w = s.fuhren.reduce((q, f) => q + (f.p === p.id ? 1 : 0), 0) >= p.w.karren ? 1.2 : da ? 0 : 0.3;
+    else w = da ? 0 : 0.35;
+    w *= 0.6 + d.ki * 0.05; if (w > bw) { bw = w; best = k; }
+  }
+  return best;
+}
+
+export function planWirtschaft(ai, p, tc, settlers, B, frei) {
+  const s = ai.s; if (p.age < 1 && s.tick < 6000) return;
+  const fertig = B.filter((b) => b.done), stellen = B.reduce((n, b) => n + (b.def.jobs || 0), 0), quote = Math.floor(settlers.length * (p.age < 2 ? 0.25 : p.age < 3 ? 0.36 : 0.46));
+  // Arbeitsplätze besetzen, zuerst dort, wo Rohstoffe liegen
+  if (ai.n % 3 === 0) {
+    const an = {}; for (const u of settlers) if (u.order?.t === 'gather') an[u.order.id] = (an[u.order.id] || 0) + 1; let belegt = 0; for (const b of fertig) if (b.def.jobs) belegt += an[b.id] || 0;
+    for (const b of fertig) {
+      if (!b.def.jobs) continue; const da = an[b.id] || 0, steht = b.not === 'voll';
+      if (steht && da) { ai.do({ c: 'stop', ids: [settlers.find((u) => u.order?.id === b.id).id] }); break; }
+      const soll = steht ? 0 : b.not === 'rohstoff' ? 1 : b.def.jobs; if (da >= soll || belegt >= quote) continue;
+      const u = settlers.filter((q) => (!q.order || (q.order.t === 'gather' && !s.get(q.order.id)?.def?.jobs)) && !q.eng).sort((a, c) => Mh.hypot(a.x - b.x, a.z - b.z) - Mh.hypot(c.x - b.x, c.z - b.z) || a.id - c.id)[0];
+      if (u) ai.do({ c: 'gather', ids: [u.id], t: b.id }); break;
+    }
+  }
+  if (!frei || ai.n % 4) return;
+  const m = mangel(s, p, B), t = wunsch(s, p, B, m, quote - stellen + 1); ai.mangel = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 3);
+  if (t && p.wood > 150 && s.can(p, s.cost(p, t)) && hatWaren(p, NEU[t].waren)) { const at = ai.spot(t, tc); if (at) { const w = ai.pick(settlers, at[0], at[1], 2); if (w.length && ai.do({ c: 'build', ids: w, type: t, x: at[0], z: at[1] })) return; } }
+  // Ausbau: Betriebe mit Engpass zuerst, dann Wohnraum und der Rest
+  if (B.some((b) => b.umbau) || p.wood < 350) return;
+  const rang = (b) => (b.def.aus && Object.keys(b.def.aus).some((g) => m[g] > 0.5) ? 3 : 0) + (b.type === 'house' && p.popCap < 200 ? 2 : 0) + (b.type === 'towncenter' ? 1 : 0) - (b.st || 0) * 0.5;
+  const b = fertig.filter((q) => STUFEN[q.type] && !ausbauGrund(s, p, q)).sort((a, c) => rang(c) - rang(a) || a.id - c.id)[0];
+  if (b) ai.do({ c: 'ausbau', b: b.id });
+  else if (B.some((q) => q.def.trade && q.done) && p.coin > 700) { const g = Object.keys(m).filter((q) => m[q] > 0.7).sort((a, c) => WAREN[a].preis - WAREN[c].preis)[0]; if (g) ai.do({ c: 'ware', g, n: 10, buy: true }); } // Engpass vorerst mit Einkauf überbrücken
+}

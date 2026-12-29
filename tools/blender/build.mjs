@@ -9,16 +9,20 @@ import { fileURLToPath } from 'node:url';
 
 const WURZEL = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), T = 'tools/blender/', MANIFEST = join(WURZEL, 'ASSET_MANIFEST.json'), voll = (p) => join(WURZEL, p);
 const veg = ['fichte', 'kiefer', 'tanne', 'eiche', 'birke', 'buche', 'ahorn', 'tot'], land = ['felsen', 'holz', 'mine', 'dinge'];
+const { NEU, WAREN } = await import('../../src/sim/bau.js'), haus = Object.keys(NEU), icon = (o, L) => L.map((n) => `public/assets/icons/${o}/${n}.webp`); // Gebäude stehen im Register des Spiels
 /** gruppe, skript, argumente, braucht (Dateien, die das Ergebnis beeinflussen), ergibt */
 const AUFTRAEGE = [
   { id: 'laub', gruppe: 'materials', skript: 'bake_textures.py', args: [], ergibt: ['public/assets/textures/laub.webp'] },
   { id: 'fels', gruppe: 'materials', skript: 'fels_textur.py', args: [], ergibt: ['public/assets/textures/fels_a.webp', 'public/assets/textures/fels_n.webp'] },
   ...veg.map((n) => ({ id: n, gruppe: 'vegetation', skript: 'generate_vegetation.py', args: [n], quelle: `blender/vegetation/${n}.blend`, ergibt: [`public/assets/models/vegetation/${n}.glb`] })),
   ...land.map((n) => ({ id: n, gruppe: 'landscape', skript: 'generate_landscape.py', args: [n], quelle: `blender/props/${n}.blend`, ergibt: [`public/assets/models/landschaft/${n}.glb`] })),
+  ...haus.map((n) => ({ id: `haus_${n}`, gruppe: 'buildings', skript: 'generate_buildings.py', args: [n], dazu: ['haus.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),
+  { id: 'bild_waren', gruppe: 'icons', skript: 'render_icons.py', args: ['waren'], dazu: ['haus.py'], ergibt: icon('waren', Object.keys(WAREN)) },
+  ...[0, 1, 2, 3].map((i) => haus.filter((_, k) => k % 4 === i)).map((L, i) => ({ id: `bild_haus${i + 1}`, gruppe: 'icons', skript: 'render_icons.py', args: ['gebaeude', ...L], dazu: ['haus.py', 'generate_buildings.py'], ergibt: icon('gebaeude', L) })),
 ];
 const blender = () => { const ordner = 'C:/Program Files/Blender Foundation', L = [process.env.BLENDER, ...(existsSync(ordner) ? readdirSync(ordner).sort().reverse().map((d) => `${ordner}/${d}/blender.exe`) : []), '/usr/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].filter(Boolean), f = L.find((p) => existsSync(p)); if (!f) throw new Error('Blender nicht gefunden. Pfad in der Umgebungsvariable BLENDER angeben.'); return f; };
 const lies = () => { try { return JSON.parse(readFileSync(MANIFEST, 'utf8')); } catch { return { auftraege: {} }; } };
-const marke = (a) => { const h = createHash('sha256'); for (const f of ['lib.py', a.skript]) h.update(readFileSync(voll(T + f), 'utf8').replace(/\r/g, '')); return h.update(a.args.join(' ')).digest('hex').slice(0, 16); };
+const marke = (a) => { const h = createHash('sha256'); for (const f of ['lib.py', a.skript, ...(a.dazu || [])]) h.update(readFileSync(voll(T + f), 'utf8').replace(/\r/g, '')); return h.update(a.args.join(' ')).digest('hex').slice(0, 16); };
 
 function starte(skript, args) {
   return new Promise((ok, fehler) => {
@@ -44,8 +48,8 @@ const arg = process.argv.slice(2), alles = arg.includes('--alles'), wahl = arg.f
 const m = lies(); m.auftraege ||= {}; let fehler = 0;
 if (!(wahl.length === 1 && wahl[0] === 'validate')) {
   const offen = AUFTRAEGE.filter((a) => (!wahl.length || wahl.includes(a.gruppe)) && (alles || m.auftraege[a.id]?.marke !== marke(a) || [...a.ergibt, a.quelle].some((p) => p && !existsSync(voll(p))))); console.log(offen.length ? `${offen.length} Aufträge: ${offen.map((a) => a.id).join(', ')}` : 'Alles auf dem neuesten Stand.');
-  // Erst Materialien, weil Vorschaubilder sie zeigen; dann je zwei nebeneinander
-  for (const L of [offen.filter((a) => a.gruppe === 'materials'), offen.filter((a) => a.gruppe !== 'materials')]) await Promise.all([0, 1].map(async () => { for (let a; (a = L.shift()); ) try { await baue(a, m); } catch (e) { fehler++; console.error(`  ${a.id}: FEHLER ${e.message}`); } }));
+  // Erst Materialien, weil Vorschaubilder sie zeigen; Symbole zuletzt, weil sie die Quelldateien der Gebäude öffnen; je zwei nebeneinander
+  for (const L of [offen.filter((a) => a.gruppe === 'materials'), offen.filter((a) => !['materials', 'icons'].includes(a.gruppe)), offen.filter((a) => a.gruppe === 'icons')]) await Promise.all([0, 1].map(async () => { for (let a; (a = L.shift()); ) try { await baue(a, m); } catch (e) { fehler++; console.error(`  ${a.id}: FEHLER ${e.message}`); } }));
 }
 if (!fehler && (!wahl.length || wahl.includes('validate'))) { try { const aus = await starte('validate_assets.py', []); console.log(aus.split(/\r?\n/).filter((z) => /^(PRUEF|FEHLER)/.test(z)).join('\n')); } catch (e) { fehler++; console.error(e.message); } }
 rmSync(voll(T + '__pycache__'), { recursive: true, force: true }); process.exit(fehler ? 1 : 0);

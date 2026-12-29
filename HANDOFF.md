@@ -1,9 +1,9 @@
 # Übergabe
 
-Stand: 29.12.2026. Diese Datei beschreibt, was wirklich vorhanden und geprüft ist.
+Stand: 30.12.2026. Diese Datei beschreibt, was wirklich vorhanden und geprüft ist.
 
 ## Phase
-Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 (Bäume, Landschaft) und 2 (Kamera).
+Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 (Bäume, Landschaft), 2 (Kamera) und 3 (Wirtschaft, 46 Gebäude, Bauverzeichnis).
 
 ## Fertig
 - **Bäume**: 8 Arten zu je 5 Gestalten in 2 Netzstufen, Fernbild nimmt das Spiel selbst auf. Sommer, Herbst, Winter mit kahlen Zweigen und Schnee.
@@ -11,11 +11,16 @@ Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 
 - **Kamera** (`src/render/kamera.js`): Drehung ohne Grenze, Neigung 10° bis 89°, Schwung unabhängig von der Bildrate, Zoom zur Maus, Verfolgung, Berge und Dächer als Hindernisse, 12 Perspektiven, 4 Kameraplätze.
 - **Sichtlöcher** (`shared.js: lochen`, `view.js: sicht`): was ausgewählte Einheiten verdeckt, wird um sie herum ausgeblendet; Laub dicht vor der Linse ebenso.
 - **Kinokamera** (`src/ui/kino.js`): Regie, freier Flug, Drohne, Umkreisen, Verfolgen, Überflug, Schiene, Pfad, Aufnahme; Tiefenschärfe, Blickfeld, Zeitlupe (nicht im Mehrspieler).
+- **Gebäuderegister** (`src/sim/bau.js`): Waren, Kategorien, 46 neue Gebäude, Ausbaustufen. `pruefe()` findet unbekannte Waren, fehlende Hersteller, unerreichbare Freischaltungen und Kreise.
+- **Wirtschaft** (`src/sim/wirtschaft.js`): Produktion mit Arbeitern, Wasser, Strom, örtlichen Lagern, Karren, Preisen, Zufriedenheit, Ausbau und Anhalten. Computergegner planen sie in `planer.js`. Spielstände der Fassung 2 werden übernommen.
+- **Gebäudemodelle**: Baukasten `tools/blender/haus.py`, Rezepte in `generate_buildings.py`, 1 bis 3 Baustile je Art, zwei Netzstufen, Bauphase und Schadensschwelle je Teil, bewegliche Teile mit Drehpunkt. `src/render/gebaeude.js` lädt sie erst bei Bedarf.
+- **Oberfläche** (`src/ui/stadt.js`): Bauverzeichnis, Wirtschaftsübersicht, Ausbau, Arbeiter zuweisen; Bilder aller Gebäude und Waren mit Blender gerendert.
+- **Zeitalterwechsel**: Tafel mit freigeschalteten Gebäuden und Einheiten, Kamerafahrt (abschaltbar), Gerüste und zeitversetzter Umbau.
 
 ## Befehle
 Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, sonst Umgebungsvariable `BLENDER`.
 - `npm run assets:build` baut nur Geändertes und prüft (`-- --alles` baut alles, etwa 6 Minuten)
-- `npm run assets:materials | assets:vegetation | assets:landscape | assets:validate`
+- `npm run assets:materials | assets:vegetation | assets:landscape | assets:buildings | assets:icons | assets:validate` (alle Gebäude: etwa 30 Minuten)
 - `npm run dev`, `npm test`, `npm run build`; Sichtprüfung unter `/referenz.html` im Entwicklungsserver
 
 ## Ordner
@@ -23,22 +28,26 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 
 ## Geprüft
 - Alle 14 Blender-Aufträge neu gebaut: 12 GLB, 122 Netze, 175.065 Dreiecke, 0 Fehler
-- 110 Tests, Produktionsbuild
+- Alle 46 Gebäude und Bilder neu gebaut: insgesamt 58 GLB, 313 Netze, 982.680 Dreiecke, 0 Fehler
+- 121 Tests, Produktionsbuild
+- Im Spiel: Warenketten bis Brot, Möbelholz und Automobil, Karren, Arbeiter zuweisen, Ausbau des Dorfzentrums, Bauphasen, Schäden, Zeitaltertafel. Nur in der Sandbox und mit dem ersten Volk angesehen; eine ganze Partie über alle Zeitalter von Hand steht aus
 - Im laufenden Spiel: dieselbe Siedlung aus acht Richtungen, flach und senkrecht; Tasten, Zoom, Perspektiven, alle neun Kinomodi
 
 ## Bekannte Mängel
 - Im Winter tragen einzelne Laubbäume noch wenige grüne Blattkarten.
 - Strg + W schließt in Browsern den Tab; dafür geht Alt als Langsam-Taste. Im Windows-Programm gibt es das Problem nicht.
-- Gebäude, Figuren, Tiere und Schiffe stammen noch aus dem alten Baukasten, nicht aus Blender.
-- Leistung bei 100 bis 2000 Einheiten ist mit der neuen Kamera noch nicht gemessen.
+- Die älteren Gebäude (Stadtzentrum, Wohnhaus, Markt, Kaserne, Reiterhof, Gießerei, Wachturm, Mühle, Plantage, Handelsposten, Mauer), Figuren und Tiere stammen noch aus dem alten Baukasten, nicht aus Blender. Schiffe gibt es im Spiel nicht.
+- Neue Dateien unter `public` laden den Entwicklungsserver neu. Während Blender baut, im Spiel mit einem Server ohne Dateiüberwachung prüfen (`server.watch: null`).
+- Fabrikschornsteine: Eisenringe erscheinen im Bau vor dem Schaft, die Krone schwebt bei schwerem Schaden (`haus.py: schlot`, Phasen und Schwellen angleichen).
+- Leistung auf i5-10310U mit eingebauter Grafik, Stufe Mittel, 1024 x 768, kleine Siedlung, stehendes Heer: 100 Einheiten 40 ms je Bild, 500 44 ms, 1000 52 ms, 2000 62 ms; Simulation 1 bis 13 ms je Takt. Schon die leere Szene kostet rund 40 ms. Dichte Wälder, große Städte und Massenschlachten sind nicht gemessen.
 
 ## Was nicht ging und warum
 - Felsen mit dem Stoff `bruchstein` sahen wie Mauerwerk aus: eigener Stoff `fels`.
 - `.blend` enthält den Pfad des Rechners: `build.mjs` überschreibt ihn und packt danach neu.
+- Wandfelder mit nur vier Punkten wurden durch die gebackene Verschattung der Balken ganz dunkel: `haus.py: feld` setzt ein Innenviereck.
 - Fernbilder wirken steil von oben und sehr flach falsch: dort bleibt das Netz länger (`wald.js`).
 
 ## Als Nächstes
-1. Datengetriebenes Gebäude- und Zeitaltersystem mit Ausbaustufen und Produktionsketten
-2. Gebäude aus Blender mit Bau- und Schadensstufen, je Zeitalter
-3. Figuren, Tiere, Fahrzeuge, Schiffe; gerenderte Bilder für die Oberfläche
-4. Leistungsmessung mit großen Heeren
+1. Die älteren Gebäude in den Blender-Baukasten übernehmen
+2. Figuren, Tiere und Fahrzeuge aus Blender; Schiffe samt Häfen
+3. Aus der Bauliste fehlen: Straßen und Laternen, Eisenbahnnetz, Marine, weitere Militär- und Verwaltungsbauten, größere Grundflächen beim Ausbau, Umweltbelastung, Streiks, Brände, Zeitalter VI bis X

@@ -1,0 +1,34 @@
+// Zeigt die Warentransporte der Simulation: ein Träger mit Karren auf dem kürzesten freien Weg. Nur Bild, ohne Einfluss auf das Spiel.
+import * as THREE from 'three';
+import { N } from '../sim/data.js';
+import { Geo } from './geo.js';
+import { karren } from './parts.js';
+import { plast } from './stoff.js';
+
+const FARBE = { grain: 0xd2ae5a, flour: 0xeee6d2, bread: 0xb97a3c, stone: 0xa9a294, planks: 0xc99f63, wood: 0x7d6248, furniture: 0x7a4d2a, wool: 0xebe5d6, yarn: 0xc77f5a, cloth: 0x44698a, clothes: 0x7b2f3a, beer: 0x8a6238, ore: 0x9a5a3c, coal: 0x1b1a1a, iron: 0x6b6e72, tools: 0x8d9094, steel: 0x9aa0a6, machines: 0x3f5a4c, oil: 0x15130f, fuel: 0x8a2a22, cars: 0x223c5a, food: 0xc9a552, coin: 0xe0b548 };
+const M = new THREE.Matrix4(), C = new THREE.Color(), MAX = 160;
+export class Fuhren {
+  constructor(view) {
+    this.v = view; const g = new Geo(); karren(g, 0, 0, 0); const l = new Geo(); l.fels(0.24, 0, 0.47, -0.05, 0xffffff, 3, 1, 0.7, 0);
+    this.k = new THREE.InstancedMesh(g.build(), plast({ fuss: 0, side: THREE.DoubleSide }), MAX); this.l = new THREE.InstancedMesh(l.build(), new THREE.MeshStandardMaterial({ roughness: 0.9 }), MAX); for (const m of [this.k, this.l]) { m.castShadow = true; m.frustumCulled = false; m.count = 0; view.scene.add(m); } this.wege = new Map();
+  }
+  /** Breitensuche auf den Feldern; Gebäude und Wasser sind gesperrt, Start- und Zielgebäude nicht */
+  weg(a, b) {
+    const s = this.v.sim, key = `${a.id}|${b.id}`, alt = this.wege.get(key); if (alt && s.tick - alt.t < 600) return alt.w; if (this.zeit <= 0) return alt?.w || null; this.zeit--;
+    const i0 = (a.z | 0) * N + (a.x | 0), i1 = (b.z | 0) * N + (b.x | 0), von = new Int32Array(N * N).fill(-1), Q = [i0]; von[i0] = i0; let ok = false;
+    for (let h = 0; h < Q.length && !ok; h++) { const c = Q[h]; for (const o of [1, -1, N, -N]) { const n = c + o, q = s.occ[n]; if (n < 0 || n >= N * N || von[n] >= 0 || s.map.terrain[n] || (q && q !== a.id && q !== b.id && s.ents.get(q)?.kind !== undefined && s.ents.get(q).type !== 'gate')) continue; von[n] = c; if (n === i1) { ok = true; break; } Q.push(n); } }
+    let w = null; if (ok) { const P = []; for (let c = i1; ; c = von[c]) { P.push([(c % N) + 0.5, ((c / N) | 0) + 0.5]); if (c === i0) break; } P.reverse(); let R = P; for (let k = 0; k < 3; k++) R = R.map((p, i) => (i && i < R.length - 1 ? [(R[i - 1][0] + p[0] * 2 + R[i + 1][0]) / 4, (R[i - 1][1] + p[1] * 2 + R[i + 1][1]) / 4] : p)); w = { P: R, u: a.size / 2, e: b.size / 2 }; }
+    this.wege.set(key, { t: s.tick, w }); if (this.wege.size > 400) this.wege.clear(); return w;
+  }
+  update(alpha, R) {
+    const s = this.v.sim; this.zeit = 2; let n = 0;
+    for (const f of s.fuhren) {
+      if (n >= MAX) break; const b = s.ents.get(f.b), l = s.ents.get(f.l); if (!b || !l) continue; const w = f.hin ? this.weg(l, b) : this.weg(b, l); if (!w || w.P.length < 2) continue;
+      const L = w.P.length - 1, k = Math.min(1, Math.max(0, (s.tick - f.von + alpha) / (f.bis - f.von))), q = Math.min(L - 0.01, Math.max(0, w.u + (L - w.u - w.e) * k)), i = Math.floor(q), t = q - i, x = w.P[i][0] + (w.P[i + 1][0] - w.P[i][0]) * t, z = w.P[i][1] + (w.P[i + 1][1] - w.P[i][1]) * t; if (!s.friend(s.me, f.p) && !s.visible(x, z)) continue;
+      const j = Math.min(L, i + 2), d = Math.atan2(w.P[j][0] - w.P[i][0], w.P[j][1] - w.P[i][1]), dx = Math.sin(d), dz = Math.cos(d), y = s.h(x, z);
+      M.makeRotationY(d).setPosition(x - dx * 0.35, y, z - dz * 0.35); this.k.setMatrixAt(n, M); this.l.setMatrixAt(n, M); this.l.setColorAt(n++, C.set(FARBE[f.g] ?? 0xb09468));
+      M.makeRotationY(d).setPosition(x + dx * 0.62, y, z + dz * 0.62); R.zeige(`f${f.von}_${f.b}_${f.g}`, 'settler', 'walk', 0, (f.b * 1.7) % 6.28, M, f.p);
+    }
+    for (const m of [this.k, this.l]) { m.count = n; m.instanceMatrix.needsUpdate = true; } if (this.l.instanceColor) this.l.instanceColor.needsUpdate = true;
+  }
+}

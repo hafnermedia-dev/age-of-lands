@@ -3,7 +3,8 @@ import { N, NEUTRAL, BUILDINGS, RESOURCES } from './data.js';
 import { Sim } from './sim.js';
 import { defOf, mapData, reviveSandbox, landZurueck } from './sandbox.js';
 
-export const VERSION = 2;
+import { nachruesten } from './wirtschaft.js';
+export const VERSION = 3; // 3: Waren, Fuhren und Ausbaustufen
 const RESF = ['id', 'type', 'x', 'z', 'amount', 'max', 'res'];
 const unit = ({ def, kind, rx, rz, rd, fxk, ...u }) => u;
 const loadUnit = (u) => ({ ...u, kind: 'unit', def: defOf(u) });
@@ -15,7 +16,7 @@ export function snapshot(s) {
     units: s.units.map(unit), buildings: s.buildings.map(({ def, kind, inside, ...b }) => ({ ...b, inside: inside.map(unit) })),
     // Tausende Bäume: nur die Werte, nicht die Feldnamen
     res: s.res.map((r) => (r.type === 'deer' ? { ...r } : RESF.map((k) => r[k]))),
-    treasures: s.treasures, projectiles: s.projectiles, shipments: s.shipments, respawn: s.respawn,
+    treasures: s.treasures, projectiles: s.projectiles, shipments: s.shipments, respawn: s.respawn, fuhren: s.fuhren,
     explored: Array.from(s.explored, (x) => (x ? 1 : 0)).join('').replace(/0+|1+/g, (r) => (r[0] === '1' ? 'x' : 'o') + r.length),
     ais: s.ais.map((a) => a && a.save()), ...(s.sb && { sb: structuredClone(s.sb), map: mapData(s) }),
     ...(s.natur && { natur: structuredClone(s.natur), wetter: [s.pace, s.farm], map: mapData(s) }),
@@ -25,14 +26,15 @@ export function snapshot(s) {
 /** Fassung 1 kannte nur zwei Spieler; Neutrale trugen dort die Nummer 2. */
 function upgrade(d) {
   const up = (l) => l.forEach((e) => { if (e.owner === 2) e.owner = NEUTRAL; });
-  up(d.units); up(d.treasures); up(d.res.filter((r) => !Array.isArray(r))); d.projectiles.forEach((p) => { if (p.o === 2) p.o = NEUTRAL; }); d.v = VERSION; return d;
+  up(d.units); up(d.treasures); up(d.res.filter((r) => !Array.isArray(r))); d.projectiles.forEach((p) => { if (p.o === 2) p.o = NEUTRAL; }); d.v = 2; return d;
 }
 export function restore(d) {
   if (d?.v === 1) d = upgrade(structuredClone(d));
+  if (d?.v === 2) { d = nachruesten(structuredClone(d)); d.v = VERSION; }
   if (d?.v !== VERSION) throw new Error('Dieser Spielstand stammt aus einer anderen Fassung des Spiels.');
   d = structuredClone(d);
   const s = new Sim(d.opts, true);
-  Object.assign(s, { tick: d.tick, nextId: d.nextId, over: d.over, mono: d.mono, shipments: d.shipments, respawn: d.respawn, ...(d.rel && { rel: d.rel, truce: d.truce, offers: d.offers, hill: d.hill, sc: d.sc }), projectiles: d.projectiles, treasures: d.treasures });
+  Object.assign(s, { tick: d.tick, nextId: d.nextId, over: d.over, mono: d.mono, shipments: d.shipments, respawn: d.respawn, fuhren: d.fuhren, ...(d.rel && { rel: d.rel, truce: d.truce, offers: d.offers, hill: d.hill, sc: d.sc }), projectiles: d.projectiles, treasures: d.treasures });
   s.rand.set(d.rand);
   d.players.forEach((p, i) => Object.assign(s.players[i], p, { techs: new Set(p.techs) }));
   s.res = d.res.map((r) => { const e = Array.isArray(r) ? Object.fromEntries(RESF.map((k, i) => [k, r[i]])) : r; return { ...e, kind: 'res', owner: NEUTRAL, r: RESOURCES[e.type].r, dead: !!e.dead, px: e.px ?? e.x, pz: e.pz ?? e.z, dir: e.dir ?? (e.x * 7 + e.z * 3) % 6.28 }; });

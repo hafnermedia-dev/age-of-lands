@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { CLIPS, pose, bildzeit } from '../src/render/bewegung.js';
 import { skelett, index } from '../src/render/skelett.js';
 import { lesen } from '../src/render/figuren.js';
@@ -8,6 +8,8 @@ import { ARTEN, GESTALTEN } from '../src/render/baum.js';
 import { AZ } from '../src/render/laub.js';
 import { lese, pflanzeGeo } from '../src/render/asset.js';
 import { OBJEKT } from '../src/render/materialien.js';
+import { ausBlender, zerlege, stilVon } from '../src/render/gebaeude.js';
+import { NEU, WARE } from '../src/sim/bau.js';
 import { buildingModel } from '../src/render/buildings.js';
 import { UNITS, BUILDINGS, CIVS } from '../src/sim/data.js';
 
@@ -35,6 +37,18 @@ test('Bäume: acht Arten in je fünf Gestalten, Stufe 1 deutlich leichter', asyn
   }
 });
 test('Gebäude: gültige Materialien, Fernstufe unter 13.000 Dreiecken bei gleichem Umriss', () => {
-  for (const t in BUILDINGS) for (const civ of Object.keys(CIVS)) for (const age of [0, 2, 4]) { const [n, f] = [true, false].map((q) => buildingModel(t, civ, age, { id: 4, look: 4 }, q).geo); assert.ok(n.index.count / 3 < 70000, `${t} nah ${n.index.count / 3}`); assert.ok(f.index.count / 3 < 13000 && f.index.count < n.index.count, `${t} fern`);
+  for (const t in BUILDINGS) if (!ausBlender(t)) for (const civ of Object.keys(CIVS)) for (const age of [0, 2, 4]) { const [n, f] = [true, false].map((q) => buildingModel(t, civ, age, { id: 4, look: 4 }, q).geo); assert.ok(n.index.count / 3 < 70000, `${t} nah ${n.index.count / 3}`); assert.ok(f.index.count / 3 < 13000 && f.index.count < n.index.count, `${t} fern`);
     for (const m of n.attributes.aMat.array) if (m % 32 > OBJEKT.length) assert.fail(`${t}: Material ${m}`); assert.ok(Math.abs(n.boundingBox.max.y - f.boundingBox.max.y) < 0.25, `${t} ${civ} ${age} Höhe ${n.boundingBox.max.y} ${f.boundingBox.max.y}`); }
+});
+
+test('Gebäude aus Blender: alle Arten mit Bauphasen, Schäden, Fernstufe und Bildern', async () => {
+  const da = (p) => assert.ok(existsSync(new URL('../public/assets/' + p, import.meta.url)), p); for (const g of WARE) da(`icons/waren/${g}.webp`);
+  for (const t in NEU) {
+    da(`icons/gebaeude/${t}.webp`); const S = zerlege(await lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/gebaeude/${t}.glb`, import.meta.url))).buffer)); assert.ok(Object.keys(S).length, t); assert.ok(S[stilVon(S, NEU[t].age)] && S[stilVon(S, 4)], `${t}: kein Stil`);
+    for (const [st, q] of Object.entries(S)) {
+      const w = `${t} Stil ${st}`; assert.ok(q.a && q.b, w); const n = q.a.index.count / 3, f = q.b.index.count / 3; assert.ok(n < 30000 && f < 13000 && f < n, `${w}: ${n} und ${f} Dreiecke`); const V = q.a.attributes.aVs.array, ph = new Set(), sch = new Set(); for (let i = 0; i < V.length; i += 4) { ph.add(V[i]); sch.add(V[i + 1]); assert.ok(V[i + 2] < 4, `${w}: Farbgruppe`); }
+      assert.ok(ph.size > 3, `${w}: nur ${ph.size} Bauphasen`); assert.ok(sch.size > 1, `${w}: ohne Schadensteile`); for (const m of q.a.attributes.aMat.array) if (m % 32 > OBJEKT.length) assert.fail(`${w}: Material ${m}`);
+      const s = NEU[t].size / 2 + 0.6, B = q.a.boundingBox; assert.ok(B.max.x < s && B.min.x > -s && B.max.z < s && B.min.z > -s, `${w} ragt hinaus: ${JSON.stringify(B)}`); for (const p of q.teile) assert.ok(['dreh', 'pendel', 'hub'].includes(p.weise) && p.tempo, w);
+    }
+  }
 });
