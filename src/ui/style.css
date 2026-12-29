@@ -210,3 +210,5 @@ body.sandbox #log{top:14px;max-width:290px}body.sandbox #side{right:auto;left:12
 @container ui (max-width:1000px){.ecke{right:2cqw}.programm{margin-top:1.5cqh}.programm .btn{padding:4px 12px;font-size:16px}}
 .pausen .doppelt{grid-template-columns:1fr}
 @container ui (max-width:1000px){.doppelt{grid-template-columns:1fr}}
+.pausen .links{display:grid;gap:16px;align-content:start;min-width:0}.pausen .codefeld{grid-template-columns:1fr 46px;gap:8px 10px;padding:12px 18px 16px;background:#1a0a04b3;border-color:#a87833;color:var(--cream)}.pausen .codefeld output{color:#ffe2a0;font-size:34px;min-height:1em;white-space:nowrap}.pausen .codefeld #ekopie{grid-column:1/-1}
+.auge{padding:3px;display:grid;place-items:center}.auge svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.auge[aria-pressed=true] .zu{display:none}

@@ -7,6 +7,7 @@ import { Minimap } from './minimap.js';
 import { TEAM_CSS, TEAM_NAME } from '../render/shared.js';
 import { MODES, PACKS, packCost } from '../sim/modes.js';
 import { SCENARIOS, list as missions, medalText } from '../sim/scenarios.js';
+import { kopiere } from './kopie.js';
 import * as saves from './saves.js';
 import { SandboxUI } from './sandbox.js';
 import { goalText, goalNow } from '../sim/sandbox.js';
@@ -179,10 +180,16 @@ export class Game {
     const p = this.p, m = this.open(`<h2>Heimatstadt</h2><p>${p.ships ? `${p.ships} ${p.ships > 1 ? 'Lieferungen' : 'Lieferung'} verfügbar.` : `Noch ${Math.ceil(this.sim.xpNeed(p) - p.xp)} Erfahrung bis zur nächsten Lieferung.`} Ankunft am Stadtzentrum nach ${this.sim.rules.shipTime} Sekunden.</p><div class="deck">${Object.entries(CARDS).map(([k, c]) => { const used = c.uses && (p.used[k] || 0) >= c.uses, u = c.units && Object.keys(c.units)[0]; return `<button class="card paper" data-k="${k}" ${used || p.age < c.age || !p.ships ? 'disabled' : ''}><i>${AGES[c.age].short}</i><span class="pic">${u ? `<img src="${this.pics[u]}" alt="">` : c.give ? ICON[Object.keys(c.give)[0]] : ICON[c.kind]}</span>${c.name}<small>${used ? 'Verschickt' : c.text || (c.uses ? '' : 'Unbegrenzt')}</small></button>`; }).join('')}</div>`);
     m.addEventListener('click', (e) => { const x = e.target.closest('.card'); if (x && this.cmd({ c: 'ship', card: x.dataset.k })) { this.sound.play('ui_quill'); this.sound.play('ship'); this.log(`Unterwegs: ${CARDS[x.dataset.k].name}`); this.close(); if (p.ships) this.deck(); } });
   }
+  /** Einladungscode im Menü: verdeckt, damit ihn beim Übertragen niemand mitliest. Kopieren geht auch verdeckt. */
+  einladung(m) {
+    const code = this.netz.raum.code, o = $('#ezahl', m), a = $('#eauge', m), zeige = (an) => { o.textContent = an ? code : '•'.repeat(code.length); a.setAttribute('aria-pressed', an); a.title = an ? 'Code verbergen' : 'Code anzeigen'; a.setAttribute('aria-label', a.title); };
+    zeige(false); a.onclick = () => zeige(a.getAttribute('aria-pressed') !== 'true'); $('#ekopie', m).onclick = (e) => kopiere(e.currentTarget, code);
+  }
   menu(seite = 'einst') {
     const N = this.netz, T = [['go', 'weiter', 'Weiterspielen'], ...(N ? [['pa', 'pause', N.wer ? 'Partie fortsetzen' : 'Partie anhalten']] : [['sv', 'speichern', 'Speichern'], ['ld', 'laden', 'Laden']]), ['ta', 'regeln', seite === 'einst' ? 'Tastenübersicht' : 'Einstellungen'], ...(this.sb || this.p.out || this.over ? [] : [['gi', 'rally', 'Aufgeben']]), ['ex', 'back', 'Partie verlassen']];
-    const m = this.open(`<h2>${N ? 'Menü' : 'Pause'}</h2><div class="pausen"><nav class="tafeln">${T.map(([id, i, n]) => `<button class="tafel" id="${id}"><span class="bild">${ICON[i]}</span><b>${n}</b></button>`).join('')}</nav><div>${seite === 'einst' ? ein.html({ sound: this.sound, music: this.sound.music, tempo: N ? null : this.speed }) : ein.tasten()}</div></div>`, true);
+    const m = this.open(`<h2>${N ? 'Menü' : 'Pause'}</h2><div class="pausen"><div class="links"><nav class="tafeln">${T.map(([id, i, n]) => `<button class="tafel" id="${id}"><span class="bild">${ICON[i]}</span><b>${n}</b></button>`).join('')}</nav>${N?.raum?.code ? `<div class="codefeld"><span>Einladungscode</span><output id="ezahl" translate="no"></output><button class="mini auge" id="eauge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-14 20 0-10 14-20 0z"/><circle cx="12" cy="12" r="3.2"/><path class="zu" d="M4 21 20 3"/></svg></button><button class="mini" id="ekopie" aria-live="polite">Kopieren</button></div>` : ''}</div><div>${seite === 'einst' ? ein.html({ sound: this.sound, music: this.sound.music, tempo: N ? null : this.speed }) : ein.tasten()}</div></div>`, true);
     ein.binde(m, { sound: this.sound, music: this.sound.music, view: () => this.view, setTempo: (v) => { this.speed = v; this.sb?.drawBar(); } });
+    if (N?.raum?.code) this.einladung(m);
     if (N) $('#pa', m).onclick = () => { this.close(); this.pause(); }; if ($('#gi', m)) $('#gi', m).onclick = () => { this.close(); this.open(`<h2>Wirklich aufgeben?</h2><p>Die Partie zählt als Niederlage.</p><div class="row"><button class="btn" id="no">Weiterspielen</button><button class="btn alt" id="yes">Aufgeben</button></div>`, true); $('#no', this.el.dlg).onclick = () => this.close(); $('#yes', this.el.dlg).onclick = () => { this.close(); this.paused = false; this.cmd({ c: 'resign' }); }; };
     $('#go', m).onclick = () => this.close(); if (!N) { $('#sv', m).onclick = () => this.slots(true); $('#ld', m).onclick = () => this.slots(false); } $('#ta', m).onclick = () => { this.close(); this.menu(seite === 'einst' ? 'tasten' : 'einst'); $('#ta', this.el.dlg)?.focus(); }; $('#ex', m).onclick = () => (N && !this.over && !this.p.out ? this.verlassen() : this.onExit(this.sb ? 'sandbox' : this.sim.sc && SCENARIOS[this.sim.sc.id].group));
   }

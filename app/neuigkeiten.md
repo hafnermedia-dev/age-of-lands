@@ -1,3 +1,6 @@
+## Einladungscode im Spiel
+- Das Menü (Esc) zeigt in Mehrspieler-Partien den Einladungscode. „Kopieren“ legt ihn in die Zwischenablage, das Auge blendet ihn ein und aus.
+
 ## Neues Startfenster
 - Das Startfenster zeigt jetzt, was sich im Spiel geändert hat.
 - Gibt es eine neue Fassung, steht dort „Update“. Ein Balken zeigt den Fortschritt, danach wird daraus „Spielen“.

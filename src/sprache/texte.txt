@@ -1307,3 +1307,6 @@ Raumschatten|Ambient occlusion|Oclusión ambiental|Occlusione ambientale|Зат�
 Leuchteffekte|Glow effects|Efectos de brillo|Effetti luminosi|Свечение
 Gras und Wald|Grass and forest|Hierba y bosque|Erba e foresta|Трава и лес
 An|On|Activado|Attivo|Вкл.
+Nicht kopiert|Not copied|No copiado|Non copiato|Не скопировано
+Code anzeigen|Show code|Mostrar código|Mostra codice|Показать код
+Code verbergen|Hide code|Ocultar código|Nascondi codice|Скрыть код

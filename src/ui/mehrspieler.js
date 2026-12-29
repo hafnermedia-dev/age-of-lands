@@ -7,6 +7,7 @@ import { LANDE, GROESSEN, HIRSCHE, WOELFE, KATASTROPHEN, HAEUFIG, SIEDLER, TRUPP
 import { server, Netz, app } from '../net/netz.js';
 import { kartenfeld, male } from './kartenbild.js';
 import { ICON, UI, BILD, bild } from './icons.js';
+import { kopiere } from './kopie.js';
 import { auswahl, sprache } from '../sprache/sprache.js';
 
 const NAME = 'age-of-lands:name'; export const lies = () => { try { return localStorage.getItem(NAME) || ''; } catch { return ''; } }; export const merke = (n) => { try { localStorage.setItem(NAME, n); } catch { /* privates Fenster */ } };
@@ -56,11 +57,11 @@ export function binde(el, umwelt) {
   const haenge = (n) => { n.zeige = (t) => { wartet = !!(n && !n.raum && !n.zu); text = t || ''; zeichne(); }; n.chat = () => { umwelt.sound.play('ui_quill'); gespraech(n); }; };
   const trete = (h) => { const name = sauber($('#mname')?.value ?? lies()); if (name) merke(name); text = ''; wartet = true; haenge(umwelt.trete({ name, ...h })); zeichne(); };
   const rein = () => { const c = code($('#mcode').value); if (c.length < CODE) { text = 'Der Einladungscode hat fünf Zeichen. Ihr bekommt ihn vom Gastgeber.'; return zeichne(); } trete({ raum: c, fern: !!app() }); };
-  el.onclick = async (e) => {
+  el.onclick = (e) => {
     const b = e.target.closest('button'), n = N(); if (!b) return; if (b.id === 'mrein') rein(); if (b.id === 'mneu') trete({ neu: true }); if (!n) return;
     if (b.id === 'mlos') n.sende({ t: 'los' }); if (b.id === 'mlobby') n.sende({ t: 'lobby' }); if (b.dataset.raus) n.sende({ t: 'platz', i: +b.dataset.raus, art: 'raus' });
     if (b.id === 'mwurf') n.sende({ t: 'regeln', r: { seed: 1 + Math.floor(Math.random() * 99998) } }); if (b.dataset.ort) n.sende({ t: 'ich', ort: n.raum.plaetze[n.raum.ich].ort === +b.dataset.ort ? null : +b.dataset.ort });
-    if (b.id === 'mkopie') { const i = $('#mlink'); try { await navigator.clipboard.writeText(i ? i.value : n.raum.code); } catch { if (i) i.select(); else getSelection().selectAllChildren($('#mzahl')); document.execCommand('copy'); } b.textContent = 'Kopiert'; setTimeout(() => (b.textContent = 'Kopieren'), 1500); }
+    if (b.id === 'mkopie') kopiere(b, $('#mlink')?.value ?? n.raum.code);
   };
   el.onchange = (e) => { const d = e.target.dataset, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, n = N(); if (!n?.raum) return; const ich = n.raum.ich, s = (i, o) => n.sende(+i === ich ? { t: 'ich', ...o } : { t: 'platz', i: +i, art: 'ki', ...o }); if (d.art) n.sende({ t: 'platz', i: +d.art, art: v }); if (d.volk) s(d.volk, { civ: v }); if (d.team) s(d.team, { team: +v }); if (d.start) s(d.start, { ort: v === '' ? null : +v }); if (d.regel) n.sende({ t: 'regeln', r: { [d.regel]: v } }); };
   el.onkeydown = (e) => { if (e.key === 'Enter' && ['mname', 'mcode'].includes(e.target.id)) { e.preventDefault(); $('#mcode').value ? rein() : $('#mcode').focus(); } };
