@@ -10,9 +10,13 @@ import { SCENARIOS, list as missions, medalText } from '../sim/scenarios.js';
 import { kopiere } from './kopie.js';
 import * as saves from './saves.js';
 import { SandboxUI } from './sandbox.js';
+import { Kino, ARTEN } from './kino.js';
+import { PERSPEKTIVEN, GRAD } from '../render/kamera.js';
 import { goalText, goalNow } from '../sim/sandbox.js';
 
-const KEYS = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB'], LABEL = [...'QWERTASDFGYXCVB'], T_PLATZ = 4; // im Mehrspieler öffnet T den Chat, der Befehl auf diesem Platz liegt dann auf J
+// W, A, S, D, Q, E und F gehören der Kamera, T dem Chat; die Befehle liegen rechts daneben
+const KEYS = ['KeyR', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB'], LABEL = [...'RZUIOGHJKLYXCVB'], KAM = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyF'];
+globalThis.navigator?.keyboard?.getLayoutMap?.().then((m) => KEYS.forEach((k, i) => { const c = m.get(k); if (c && /^[a-zà-ÿа-я]$/i.test(c)) LABEL[i] = c.toUpperCase(); })).catch(() => {}); // Beschriftung nach der angeschlossenen Tastatur
 const TAG = { inf: 'Infanterie', heavy: 'schwere Infanterie', light: 'leichte Infanterie', cav: 'schwere Reiterei', lightcav: 'leichte Reiterei', artillery: 'Artillerie', guardian: 'Wächter' };
 const GAIN = { xp: 'Erfahrung', food: 'Nahrung', wood: 'Holz', coin: 'Münzen' };
 const $ = (s, r = document) => r.querySelector(s);
@@ -26,10 +30,10 @@ export class Game {
     root.innerHTML = `<div id="log" aria-live="polite"></div>
     <div id="top" class="wood on"><div class="sc" id="age"></div><div class="num" id="time"></div><div><div class="bar xp xpb num"><i></i><span></span></div></div><button id="shipb" data-tip="ship" aria-label="Lieferungen">${ICON.ship}<span>Lieferungen</span><b class="num"></b></button><button id="dipb" data-tip="dip" aria-label="Mitspieler">${ICON.pact}<span>Mitspieler</span></button><button id="menub" aria-label="Menü">${ICON.menu}</button></div>
     <button id="idle" class="wood on" data-tip="idle">${ICON.idle}<span class="num"></span></button><div id="hint" hidden></div><div id="mono"></div><div id="side" class="on" hidden></div><div id="story" class="paper on" hidden></div>
-    <div id="hud"><div id="mapbox"><div id="map"><canvas aria-label="Übersichtskarte"></canvas></div></div><div id="res" class="wood">${[...RES, 'pop'].map((r) => `<div class="r" data-r="${r}" data-tip="${r}">${ICON[r]}<b class="num"></b><small class="num"></small></div>`).join('')}</div><div id="sel"></div><div id="cmd"></div></div>
+    <div id="hud"><div id="mapbox"><div id="map"><canvas aria-label="Übersichtskarte"></canvas></div><button id="kompass" data-tip="kompass" aria-label="Kamera zurücksetzen"><svg viewBox="0 0 40 40"><path d="M20 4l6 16H14z" fill="#d6452c"/><path d="M20 36l6-16H14z" fill="#f1e3c0"/><circle cx="20" cy="20" r="2.6" fill="#3a200f"/></svg></button><button id="kamb" data-tip="kamera" aria-label="Kamera"><svg viewBox="0 0 40 40"><path d="M5 13h7l3-5h10l3 5h7v20H5z" fill="none" stroke="#f1e3c0" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="22" r="6.4" fill="none" stroke="#f1e3c0" stroke-width="2.6"/></svg></button><div id="kam" class="paper on" hidden></div></div><div id="res" class="wood">${[...RES, 'pop'].map((r) => `<div class="r" data-r="${r}" data-tip="${r}">${ICON[r]}<b class="num"></b><small class="num"></small></div>`).join('')}</div><div id="sel"></div><div id="cmd"></div></div>
     <div id="tip" class="paper" hidden></div><div id="dlg"></div>`;
-    this.el = {}; for (const k of ['log', 'age', 'time', 'shipb', 'idle', 'hint', 'hud', 'res', 'sel', 'cmd', 'tip', 'dlg', 'menub', 'mono', 'side', 'story', 'dipb']) this.el[k] = $('#' + k, root);
-    this.map = new Minimap($('#map canvas', root), sim, view); this.ov = $('#overlay').getContext('2d'); this.bind(); this.resize();
+    this.el = {}; for (const k of ['log', 'age', 'time', 'shipb', 'idle', 'hint', 'hud', 'res', 'sel', 'cmd', 'tip', 'dlg', 'menub', 'mono', 'side', 'story', 'dipb', 'kompass', 'kamb', 'kam']) this.el[k] = $('#' + k, root);
+    this.map = new Minimap($('#map canvas', root), sim, view); this.kino = new Kino(this); this.orte = []; this.marken = extra?.marken || {}; this.ov = $('#overlay').getContext('2d'); this.bind(); this.resize();
     if (sim.sb) this.sb = new SandboxUI(this, extra?.keep); const R = sim.rules; if (!R.ships) { this.el.shipb.style.display = 'none'; $('.xpb', root).parentElement.style.display = 'none'; } if (sim.players.length < 3 || sim.sc || sim.sb) this.el.dipb.style.display = 'none';
     this.el.dipb.onclick = () => this.diplomacy(); this.el.story.onclick = () => this.nextStory(); this.stories = [];
     this.el.mono.onclick = (e) => { const b = e.target.closest('[data-k]')?.dataset.k; if (b === 'hill') return view.focus(sim.hill.x, sim.hill.z); if (b !== 'mono') return; const l = sim.buildings.filter((b) => b.def.post && b.owner === sim.mono?.p); if (l.length) { this.mi = ((this.mi ?? -1) + 1) % l.length; view.focus(l[this.mi].x, l[this.mi].z); } };
@@ -38,14 +42,14 @@ export class Game {
   get me() { return this.sim.me; }
   who(i) { const P = this.sim.players, p = P[i]; return i === this.me && (this.netz || !p.name) ? 'Ihr' : p.name || CIVS[p.civ].name + (P.some((q) => q !== p && q.civ === p.civ) ? ` (${TEAM_NAME[i]})` : ''); }
   isFoe(e) { return !!e && this.sim.isEnemy({ owner: this.me }, e); }
-  extra() { const l = this.view.look; return { groups: this.groups, speed: this.speed, cam: [l.tx, l.tz, l.tdist, l.tyaw], known: [...this.view.b.values()].filter((v) => v.b.owner && v.g.visible).map((v) => v.b.id) }; }
+  extra() { return { groups: this.groups, marken: this.marken, speed: this.kino.lup ? this.kino.tempo : this.speed, cam: this.view.lage(), known: [...this.view.b.values()].filter((v) => v.b.owner && v.g.visible).map((v) => v.b.id) }; }
   autosave() { if (!this.netz && !this.over && !this.sim.over) saves.write(this.sb ? 'sandbox' : 'auto', this.sim, this.extra()); }
   slots(save) {
     this.close(); const m = this.open(`<h2>${save ? 'Partie speichern' : 'Partie laden'}</h2><p>${save ? 'Belegte Plätze werden überschrieben.' : 'Die laufende Partie wird vorher automatisch gesichert.'}</p>${saves.list(save)}<div class="row"><button class="btn alt" id="bk">Zurück</button></div>`, true);
     $('#bk', m).onclick = () => { this.close(); this.menu(); };
     m.addEventListener('click', (e) => { const k = e.target.closest('.slot')?.dataset.slot; if (!k) return; if (!save) { const d = saves.read(k); if (k !== 'auto') this.autosave(); return this.onLoad(d); } const ok = saves.write(k, this.sim, this.extra()); this.close(); this.sound.play(ok ? 'done' : 'error'); this.log(ok ? `Gespeichert auf Platz ${k}.` : 'Speichern fehlgeschlagen. Der Speicher des Browsers ist voll oder gesperrt.', !ok); });
   }
-  destroy() { this.dead = true; this.sb?.destroy(); clearTimeout(this.st); this.ac.abort(); this.root.innerHTML = ''; this.ov.clearRect(0, 0, 9999, 9999); }
+  destroy() { this.dead = true; this.kino.destroy(); document.body.classList.remove('nohud'); this.sb?.destroy(); clearTimeout(this.st); this.ac.abort(); this.root.innerHTML = ''; this.ov.clearRect(0, 0, 9999, 9999); }
   resize() { const c = this.ov.canvas, d = Math.min(2, devicePixelRatio); c.width = innerWidth * d; c.height = innerHeight * d; this.ov.setTransform(d, 0, 0, d, 0, 0); }
   /** Im Mehrspieler geht der Befehl erst an den Server und wirkt mit dem nächsten gemeinsamen Zug */
   cmd(c, quiet) { if (this.netz) { const ok = !this.p.out && !this.wartet && this.netz.befehl(c); if (!ok && !quiet) this.sound.play('error'); return ok; } const r = this.sim.cmd(0, c); if (!r && !quiet) this.sound.play('error'); return r; }
@@ -56,40 +60,66 @@ export class Game {
     on(window, 'resize', () => { this.view.resize(); this.resize(); });
     on(window, 'blur', () => this.keys.clear()); on(window, 'contextmenu', (e) => e.preventDefault());
     on(document.documentElement, 'mouseleave', () => (m.in = false));
-    on(window, 'pointermove', (e) => { m.in = true; m.dx = e.clientX - m.x; m.dy = e.clientY - m.y; m.x = e.clientX; m.y = e.clientY; m.over = e.target === cv; if (this.midDrag) { const k = this.view.look.dist / 620; this.view.pan(-m.dx * k, -m.dy * k * 1.25); } if (this.mapDrag && e.buttons & 1) { const w = this.map.world(e); this.view.focus(w.x, w.z); } this.tipFor(e); });
+    on(window, 'pointermove', (e) => { m.in = true; m.dx = e.clientX - m.x; m.dy = e.clientY - m.y; m.x = e.clientX; m.y = e.clientY; m.over = e.target === cv; if (this.midDrag) { const t = performance.now(), dt = Math.min(0.1, (t - (this.midT || t)) / 1000); this.midT = t; if (this.kino.an) this.kino.zieh(m.dx, m.dy); else if (e.shiftKey) { const k = this.view.look.dist / 620; this.view.pan(-m.dx * k, -m.dy * k * 1.25); } else this.view.k.zieh(m.dx, m.dy * (ein.anzeige.neigen === '1' ? -1 : 1), dt); } if (this.kino.an) this.kino.wach(); if (this.mapDrag && e.buttons & 1) { const w = this.map.world(e); this.view.focus(w.x, w.z); } this.tipFor(e); });
     on(cv, 'pointerdown', (e) => {
       if (this.over || this.modal) return; cv.setPointerCapture(e.pointerId); if (document.activeElement?.closest?.('#sb')) document.activeElement.blur(); if (this.sb?.down(e)) return;
-      if (e.button === 1) { this.midDrag = true; e.preventDefault(); return; }
+      if (e.button === 1) { this.midDrag = true; this.midT = performance.now(); this.view.k.griff(true); e.preventDefault(); return; }
       if (e.button === 2) { if (this.mode) return this.setMode(null); return this.order(e.clientX, e.clientY, e.shiftKey); }
       if (this.mode?.t === 'wall') { const g = this.view.ground(e.clientX, e.clientY); if (g) { this.mode.from = g; } return; }
       if (this.mode) return this.modeClick(e.clientX, e.clientY, e.shiftKey);
       this.drag = { x: e.clientX, y: e.clientY };
     });
-    on(cv, 'pointerup', (e) => { if (this.sb?.up(e)) return; if (e.button === 0 && this.mode?.from) return this.placeWall(e.shiftKey); if (e.button === 1) this.midDrag = false; if (e.button === 0 && this.drag) { const d = this.drag; this.drag = null; Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 ? this.box(d, { x: e.clientX, y: e.clientY }, e.shiftKey) : this.click(e.clientX, e.clientY, e.shiftKey, e.ctrlKey); } });
-    on(cv, 'wheel', (e) => { e.preventDefault(); if (e.ctrlKey) this.view.look.tyaw += e.deltaY * 0.0022; else this.view.zoom(Math.exp(Math.sign(e.deltaY) * Math.min(1.6, Math.abs(e.deltaY) / 90) * 0.12)); }, { passive: false });
+    on(window, 'pointerup', (e) => { if (e.button === 1 && this.midDrag) { this.midDrag = false; this.view.k.griff(false); } }); on(cv, 'pointercancel', () => { this.drag = null; if (this.midDrag) { this.midDrag = false; this.view.k.griff(false); } });
+    on(cv, 'pointerup', (e) => { if (this.sb?.up(e)) return; if (e.button === 0 && this.mode?.from) return this.placeWall(e.shiftKey); if (e.button === 0 && this.drag) { const d = this.drag; this.drag = null; Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 ? this.box(d, { x: e.clientX, y: e.clientY }, e.shiftKey) : this.click(e.clientX, e.clientY, e.shiftKey, e.ctrlKey); } });
+    on(cv, 'wheel', (e) => { e.preventDefault(); const d = Math.sign(e.deltaY) * Math.min(1.6, Math.abs(e.deltaY) / 90); if (this.kino.an) return this.kino.rad(d); this.view.zoom(Math.exp(d * 0.13), this.view.ground(e.clientX, e.clientY)); }, { passive: false });
     const mc = this.map.cv;
     on(mc, 'pointerdown', (e) => { const w = this.map.world(e); if (e.button === 2) { this.orderAt(w, null, e.shiftKey); return; } if (this.mode && this.mode.t !== 'build' && this.mode.t !== 'wall') { this.modeAt(w, null, e.shiftKey); return; } this.mapDrag = true; this.view.focus(w.x, w.z); }); on(window, 'pointerup', () => (this.mapDrag = false));
     on(this.el.cmd, 'click', (e) => { const b = e.target.closest('.c'); if (b) this.runCmd(+b.dataset.i, e.shiftKey); });
     on(this.el.sel, 'click', (e) => { const q = e.target.closest('.q'), u = e.target.closest('.uc'); if (q) { this.cmd({ c: 'cancel', b: this.sel[0], i: +q.dataset.i }); this.sig = {}; this.sound.play('click'); } if (u) { const l = this.ents().filter((n) => n.type === u.dataset.t).map((n) => n.id), rest = this.ents().filter((n) => n.type !== u.dataset.t).map((n) => n.id); this.select(e.shiftKey ? rest : l); } });
+    on(this.el.kompass, 'click', () => this.normal()); on(this.el.kamb, 'click', () => this.kameras()); on(this.el.kam, 'click', (e) => { const d = e.target.closest('[data-p],[data-kino],[data-m]')?.dataset; if (!d) return; if (d.p) this.perspektive(d.p); else if (d.kino) { this.el.kam.hidden = true; this.kino.start(d.kino); } else this.marke(d.m, e.target.closest('[data-setz]')); });
     on(this.el.idle, 'click', () => this.idle()); on(this.el.shipb, 'click', () => this.deck()); on(this.el.menub, 'click', () => this.menu());
     on(window, 'keydown', (e) => this.key(e)); on(window, 'keyup', (e) => this.keys.delete(e.code));
   }
   key(e) {
-    if (e.target.matches('input:not([type=range],[type=checkbox]),select,textarea')) return; if (!this.over && this.sb?.key(e)) return; if (e.code === 'Escape') { if (this.modal) this.close(); else if (this.mode || this.page) { this.setMode(null); this.page = null; } else if (this.sel.length) this.select([]); else this.menu(); return; }
+    if (e.target.matches('input:not([type=range],[type=checkbox]),select,textarea')) return; if (!this.over && this.sb?.key(e)) return; if (e.code === 'F11' || e.code === 'F10') { e.preventDefault(); if (e.repeat || this.modal || this.over) return; if (e.code === 'F11') this.nurBild(!document.body.classList.contains('nohud')); else if (this.kino.an) this.kino.stop(); else this.kino.start('regie'); return; }
+    if (e.code === 'Escape') { if (this.modal) this.close(); else if (this.kino.an) this.kino.stop(); else if (document.body.classList.contains('nohud')) this.nurBild(false); else if (!this.el.kam.hidden) this.el.kam.hidden = true; else if (this.mode || this.page) { this.setMode(null); this.page = null; } else if (this.sel.length) this.select([]); else this.menu(); return; }
     if (['Enter', 'KeyT'].includes(e.code) && this.netz && !this.modal && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); return this.chat(e.shiftKey); } if (this.modal || this.over) return; this.keys.add(e.code);
-    if (/^Arrow|Space|Tab|^F\d+$/.test(e.code) && e.code !== 'F5' && e.code !== 'F12' && e.code !== 'F11') e.preventDefault();
+    if (/^Arrow|Space|Tab|^F\d+$/.test(e.code) && e.code !== 'F5' && e.code !== 'F12' || e.code === 'Home' || e.code === 'Backspace' || (KAM.includes(e.code) && (e.ctrlKey || e.altKey))) e.preventDefault(); if (this.kino.an) this.kino.taste(e.code);
+    if (/^F[1-4]$/.test(e.code)) { if (!e.repeat) this.marke(e.code[1], e.ctrlKey || e.shiftKey); return; }
     if (/^Digit\d$/.test(e.code)) { const n = e.code[5]; e.preventDefault(); if (e.ctrlKey || e.altKey) { if (this.sel.length) { this.groups[n] = [...this.sel]; this.log(`Gruppe ${n} zugewiesen`); } } else if (this.groups[n]) { const l = this.groups[n].filter((i) => this.sim.get(i)), again = this.lastG === n && performance.now() - this.lastT < 350; this.lastG = n; this.lastT = performance.now(); this.select(l); if (again) this.center(); } return; }
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
-    if (e.code === 'Period') return this.idle(); if (e.code === 'KeyL') return this.sim.rules.ships && this.deck(); if (e.code === 'KeyU') return this.sim.players.length > 2 && !this.sim.sc && !this.sb && this.diplomacy(); if (e.code === 'KeyN') return this.alarm(); if (e.code === 'KeyP') return this.pause(); if (e.code === 'Space') return this.center();
-    if (e.code === 'KeyH') { const l = this.sim.buildings.filter((b) => b.owner === this.me && b.type === 'towncenter'); if (l[0]) { this.select([l[0].id]); this.center(); } return; } if (e.code === 'Delete') return this.del();
+    if (e.code === 'KeyF') return this.folge(); if (e.code === 'Space') return this.letzterOrt(); if (e.code === 'Home') return this.normal();
+    if (e.code === 'Period') return this.idle(); if (e.code === 'Tab') return this.sim.rules.ships && this.deck(); if (e.code === 'Comma') return this.sim.players.length > 2 && !this.sim.sc && !this.sb && this.diplomacy(); if (e.code === 'KeyN') return this.alarm(); if (e.code === 'KeyP') return this.pause();
+    if (e.code === 'Backspace') { const l = this.sim.buildings.filter((b) => b.owner === this.me && b.type === 'towncenter'); if (l[0]) { this.select([l[0].id]); this.center(); } return; } if (e.code === 'Delete') return this.del();
     if (e.code === 'KeyM') return this.select(this.sim.units.filter((u) => u.owner === this.me && !u.def.tags.includes('civil') && u.type !== 'explorer').map((u) => u.id));
-    const i = this.netz && e.code === 'KeyJ' ? T_PLATZ : KEYS.indexOf(e.code); if (i >= 0) this.runCmd(i, e.shiftKey);
+    const i = KEYS.indexOf(e.code); if (i >= 0) this.runCmd(i, e.shiftKey);
   }
+  /** Umschalt: schnell, Strg oder Alt: langsam (Strg + W schließt in Browsern den Tab, deshalb auch Alt) */
+  tempoTaste() { const k = this.keys; return k.has('ShiftLeft') || k.has('ShiftRight') ? 2.6 : k.has('ControlLeft') || k.has('ControlRight') || k.has('AltLeft') ? 0.35 : 1; }
   camera(dt) {
-    if (this.modal) return; const k = this.keys, m = this.mouse, v = this.view.look.dist * 1.15 * dt; let x = 0, z = 0;
-    if (k.has('ArrowLeft')) x--; if (k.has('ArrowRight')) x++; if (k.has('ArrowUp')) z--; if (k.has('ArrowDown')) z++;
-    if (m.in && document.hasFocus() && !this.drag && !this.midDrag) { if (m.x < 3) x--; if (m.x > innerWidth - 4) x++; if (m.y < 3) z--; if (m.y > innerHeight - 4) z++; }
-    if (k.has('PageUp')) this.view.look.tyaw += dt * 1.4; if (k.has('PageDown')) this.view.look.tyaw -= dt * 1.4; if (x || z) this.view.pan(x * v, z * v);
+    const k = this.keys, m = this.mouse, K = this.view.k, n = (a, b) => (k.has(a) || k.has(b) ? 1 : 0); if (this.modal || this.kino.an || this.sb?.lenkt()) { K.schub(0, 0); K.dreh(0); return; } let x = n('KeyD', 'ArrowRight') - n('KeyA', 'ArrowLeft'), z = n('KeyS', 'ArrowDown') - n('KeyW', 'ArrowUp');
+    if (ein.anzeige.rand !== '0' && m.in && document.hasFocus() && !this.drag && !this.midDrag) { if (m.x < 3) x--; if (m.x > innerWidth - 4) x++; if (m.y < 3) z--; if (m.y > innerHeight - 4) z++; }
+    K.schub(Math.sign(x), Math.sign(z), this.tempoTaste()); K.dreh((k.has('KeyQ') ? 1 : 0) - (k.has('KeyE') ? 1 : 0), (k.has('PageUp') ? 1 : 0) - (k.has('PageDown') ? 1 : 0));
+    const g = Math.round((K.look.yaw * 180) / Math.PI); if (g !== this.kg) { this.kg = g; this.el.kompass.firstElementChild.style.transform = `rotate(${g}deg)`; }
+  }
+  // ---------- Kamera ----------
+  nurBild(an) { document.body.classList.toggle('nohud', an); if (an) { this.el.tip.hidden = true; this.ov.clearRect(0, 0, 9999, 9999); } }
+  normal() { if (this.kino.an) this.kino.stop(); this.view.k.normal(); this.sound.play('click'); }
+  /** F: Auswahl wird Drehpunkt; laufende Einheiten verfolgt die Kamera, bis der Spieler sie verschiebt */
+  folge(dist) { const l = this.ents(); if (this.kino.an) this.kino.stop(); if (!l.length || !this.view.folge(l.map((e) => e.id), dist)) { this.log('Wählt zuerst eine Einheit oder ein Gebäude aus.', 1); return false; } return true; }
+  ort(x, z) { const L = this.orte, q = L[L.length - 1]; if (q && Math.hypot(q.x - x, q.z - z) < 8) { q.x = x; q.z = z; q.t = performance.now(); return; } L.push({ x, z, t: performance.now() }); if (L.length > 8) L.shift(); this.oi = null; }
+  /** Leertaste: letztes Ereignis; mehrmals kurz hintereinander: die davor */
+  letzterOrt() { const L = this.orte, t = performance.now(); if (!L.length) return this.center(); this.oi = this.oi != null && t - this.ot < 2500 ? (this.oi - 1 + L.length) % L.length : L.length - 1; this.ot = t; this.view.focus(L[this.oi].x, L[this.oi].z); }
+  marke(n, setz) { if (setz) { this.marken[n] = this.view.lage(); this.log(`Kameraplatz ${n} gemerkt.`); if (!this.el.kam.hidden) this.kameras(true); } else if (this.marken[n]) { if (this.kino.an) this.kino.stop(); this.view.stelleLage(this.marken[n]); } }
+  kameras(offen = this.el.kam.hidden) {
+    const el = this.el.kam; el.hidden = !offen; if (!offen) return; el.innerHTML = `<h3>Kamera</h3><div class="gr">${Object.entries(PERSPEKTIVEN).map(([k, p]) => `<button class="mini" data-p="${k}">${p.name}</button>`).join('')}</div><h3>Kameraplätze</h3><div class="pl">${[1, 2, 3, 4].map((n) => `<span><button class="mini" data-m="${n}" ${this.marken[n] ? '' : 'disabled'}><b>F${n}</b></button><button class="mini" data-m="${n}" data-setz="1">Merken</button></span>`).join('')}</div><h3>Kinokamera</h3><div class="gr">${['regie', 'frei', 'drohne', 'orbit', 'ziel', 'flug'].map((k) => `<button class="mini" data-kino="${k}">${ARTEN[k]}</button>`).join('')}</div>`;
+  }
+  perspektive(k) {
+    const p = PERSPEKTIVEN[k], K = this.view.k, l = this.view.look, nah = (L) => L.reduce((a, e) => (!a || Math.hypot(e.x - l.x, e.z - l.z) < Math.hypot(a.x - l.x, a.z - l.z) ? e : a), null), s = { pitch: p.pitch * GRAD, dist: p.dist, fov: p.fov || K.fovNorm }; if (this.kino.an) this.kino.stop();
+    if (p.g != null) { const b = this.ents().find((e) => e.kind === 'building') || nah(this.sim.buildings.filter((q) => !q.cells && this.view.b.get(q.id)?.g.visible)); if (!b) return this.log('Hier steht kein Gebäude.', 1); this.view.folge([b.id]); s.yaw = (((b.rot || 0) + p.g) * Math.PI) / 2; s.dist = b.size * 1.9 + b.def.h * 1.2; }
+    else if (p.u) { const u = this.ents().find((e) => e.kind === 'unit') || nah(this.sim.units.filter((q) => q.owner === this.me)); if (!u) return this.log('Wählt zuerst eine Einheit aus.', 1); this.view.folge([u.id], p.dist * (u.def.mounted ? 1.3 : 1)); s.dist = p.dist * (u.def.mounted ? 1.3 : 1); if (!p.hinten) s.yaw = (u.rd ?? u.dir ?? 0) + 0.45; }
+    else if (p.kampf) { const o = this.kino.regie.brennpunkt(); if (o) this.view.focus(o.x, o.z); } if (p.eck) s.yaw = (Math.round(l.yaw / (Math.PI / 2) - 0.5) + 0.5) * (Math.PI / 2);
+    K.stelle(s); if (p.hinten) K.hinten = true; this.sound.play('click');
   }
   ents() { return this.sel.map((i) => this.sim.get(i)).filter(Boolean); }
   select(ids) { this.sel = [...new Set(ids)].slice(0, 200); this.view.sel = new Set(this.sel); this.page = null; if (this.mode) this.setMode(null); this.sig.cmd = null; this.el.tip.hidden = true; if (ids.length) this.voice('sel'); }
@@ -107,8 +137,8 @@ export class Game {
   }
   box(a, b, add) {
     const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
-    let l = this.sim.units.filter((u) => { if (u.owner !== this.me) return false; const p = this.view.project(u.x, this.sim.h(u.x, u.z) + 0.6, u.z); return p[0] > x0 && p[0] < x1 && p[1] > y0 && p[1] < y1; });
-    if (this.sb && !l.length) l = this.sim.units.filter((u) => { const p = this.view.project(u.x, this.sim.h(u.x, u.z) + 0.6, u.z); return p[0] > x0 && p[0] < x1 && p[1] > y0 && p[1] < y1; }); // Sandbox: auch fremde Truppen
+    let l = this.sim.units.filter((u) => { if (u.owner !== this.me) return false; const p = this.view.project(u.x, this.sim.h(u.x, u.z) + 0.6, u.z); return p[2] < 1 && p[0] > x0 && p[0] < x1 && p[1] > y0 && p[1] < y1; });
+    if (this.sb && !l.length) l = this.sim.units.filter((u) => { const p = this.view.project(u.x, this.sim.h(u.x, u.z) + 0.6, u.z); return p[2] < 1 && p[0] > x0 && p[0] < x1 && p[1] > y0 && p[1] < y1; }); // Sandbox: auch fremde Truppen
     const mil = l.filter((u) => u.type !== 'settler'); if (mil.length > 1 || (mil.length && mil[0].type !== 'explorer')) l = mil; this.select([...(add ? this.sel : []), ...l.map((u) => u.id)]);
   }
   order(mx, my, q) { const e = this.view.pick(mx, my), g = this.view.ground(mx, my); if (g || e) this.orderAt(g || { x: e.x, z: e.z }, e, q); }
@@ -205,8 +235,9 @@ export class Game {
     const table = d?.medal ? '' : `<div class="paper blatt tabelle"><table><tr><th></th>${P.map((p) => `<th><i class="fb" style="background:${TEAM_CSS[p.id]}"></i>${this.who(p.id)}</th>`).join('')}</tr>${st.map(([n, k]) => `<tr><td>${n}</td>${P.map((p) => `<td class="num">${Math.round(p.stats[k]).toLocaleString(sprache())}</td>`).join('')}</tr>`).join('')}${sc ? '' : `<tr><td><b>Punkte</b></td>${P.map((p) => `<td class="num"><b>${s.score(p).toLocaleString(sprache())}</b></td>`).join('')}</tr>`}</table>${mx > 1 && L[0].length > 2 ? `<div>Militärstärke im Verlauf</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Militärstärke aller Seiten">${P.map((p, i) => `<polyline points="${pl(L[i])}" fill="none" stroke="${TEAM_CSS[p.id]}" stroke-width="3"/>`).join('')}</svg>` : ''}</div>`;
     this.schaut = false; this.over = false; this.close(); const weiter = this.netz && !s.over, m = this.open(`<img class="oben" src="${bild(win ? 'triumph' : 'untergang')}" alt=""><h2>${win ? 'Sieg' : 'Niederlage'}</h2><p>${text}</p>${extra}${table}<div class="row">${nx ? `<button class="btn" id="nx">Weiter: ${SCENARIOS[nx].name}</button>` : ''}${sc ? '<button class="btn alt" id="re">Noch einmal</button>' : ''}${weiter ? '<button class="btn alt" id="zs">Weiter zuschauen</button>' : ''}${this.netz && s.over ? '<button class="btn alt" id="lo">Zurück in den Raum</button>' : ''}<button class="btn ${nx ? 'alt' : ''}" id="ex">Zum Hauptmenü</button></div>`); this.over = true; if (weiter) $('#zs', m).onclick = () => { this.schaut = true; this.over = false; this.close(); this.select([]); s.blick(this.me, true); this.log('Ihr schaut zu und seht die ganze Karte.'); }; if ($('#lo', m)) $('#lo', m).onclick = () => this.onExit('raum'); $('#ex', m).onclick = () => this.onExit(d?.group); if (nx) $('#nx', m).onclick = () => this.onLoad({ scenario: nx }); if (sc) $('#re', m).onclick = () => this.onLoad({ scenario: sc.id });
   }
-  log(t, bad, at) { const d = document.createElement(at ? 'button' : 'div'), w = document.createElement('div'); w.className = bad ? 'bad' : ''; if (at) { d.textContent = t; d.onclick = () => this.view.focus(at.x, at.z); w.append(d); } else w.textContent = t; if (this.lastLog === t && this.el.log.lastChild) this.el.log.lastChild.remove(); this.lastLog = t; this.el.log.append(w); while (this.el.log.children.length > 5) this.el.log.firstChild.remove(); setTimeout(() => w.remove(), 6500); }
+  log(t, bad, at) { const d = document.createElement(at ? 'button' : 'div'), w = document.createElement('div'); w.className = bad ? 'bad' : ''; if (at) { this.ort(at.x, at.z); d.textContent = t; d.onclick = () => this.view.focus(at.x, at.z); w.append(d); } else w.textContent = t; if (this.lastLog === t && this.el.log.lastChild) this.el.log.lastChild.remove(); this.lastLog = t; this.el.log.append(w); while (this.el.log.children.length > 5) this.el.log.firstChild.remove(); setTimeout(() => w.remove(), 6500); }
   event(e) {
+    this.kino.event(e); { const t = e.p === this.me && (e.e === 'built' && !e.wall ? this.sim.get(e.id) : e.e === 'treasure' ? e : ['age', 'ship'].includes(e.e) ? this.kino.regie.zentrum(this.me) : null); if (t) this.ort(t.x, t.z); }
     if (this.netz && e.e === 'out' && e.p === this.me && !this.sim.over) { setTimeout(() => this.dead || this.sim.over || this.end(false, e.how), 1500); return; }
     if (e.e === 'over') return setTimeout(() => this.dead || this.end(e.winners.includes(this.me), e.how, e), 2500); if (e.e === 'say') { if (e.p) this.log(`${this.sim.players[e.p].name || CIVS[this.sim.players[e.p].civ].leader}: „${e.text}“`); return; }
     if (this.sb?.event(e) || this.modeEvent(e)) return;
@@ -215,7 +246,7 @@ export class Game {
     switch (e.e) {
       case 'alert': this.map.ping(e.x, e.z); this.sound.play('alert'); this.log('Wir werden angegriffen! Zum Ort springen', 1, e); break;
       case 'age': this.sound.play('age'); this.feier(e.age); this.log(`Willkommen in der ${AGES[e.age].name}!`); break; case 'tech': this.sound.play('seal'); this.sound.play('done'); this.log(`Erforscht: ${TECHS[e.tech].name}`); break;
-      case 'built': if (e.p !== this.me) break; if (!e.wall) { this.sound.play('place', 0.6); this.sound.play('done'); } break; case 'trained': if (e.p === this.me) this.sound.play('sig_ready', 0.7); break; case 'ship': this.sound.play('ship'); this.log(`Eingetroffen: ${CARDS[e.card].name}`); break; case 'shipready': this.sound.play('ship'); this.log('Eine Lieferung aus der Heimat steht bereit (L).'); break;
+      case 'built': if (e.p !== this.me) break; if (!e.wall) { this.sound.play('place', 0.6); this.sound.play('done'); } break; case 'trained': if (e.p === this.me) this.sound.play('sig_ready', 0.7); break; case 'ship': this.sound.play('ship'); this.log(`Eingetroffen: ${CARDS[e.card].name}`); break; case 'shipready': this.sound.play('ship'); this.log('Eine Lieferung aus der Heimat steht bereit (Tabulator).'); break;
       case 'treasure': this.sound.play('coins'); this.log(`Schatz geborgen: ${e.amt} ${RES_NAME[e.res]}`); break; case 'hero': this.log('Der Kundschafter ist zurückgekehrt.'); break;
     }
   }
@@ -293,7 +324,7 @@ export class Game {
     for (const r of [...RES, 'pop']) { const n = (this.rn ||= {})[r] ||= $(`[data-r=${r}]`, this.el.res); this.set('r' + r, n.children[1], r === 'pop' ? p.popCap && p.popCap < 9999 ? `${p.pop}/${p.popCap}` : p.pop : Math.floor(p[r]).toLocaleString(sprache())); if (r !== 'pop') this.set('w' + r, n.children[2], w[r] ? String(w[r]) : ''); else n.classList.toggle('full', p.popCap > 0 && p.pop >= p.popCap); }
     this.set('age', this.el.age, `${ICON['zeit' + p.age]}${AGES[p.age].name}`); this.set('time', this.el.time, `${(t / 60) | 0}:${String(t % 60).padStart(2, '0')}`); const nx = s.xpNeed(p), xb = $('.xpb', this.root); xb.firstChild.style.transform = `scaleX(${p.xp / nx})`; this.set('xp', xb.lastChild, `${p.xp | 0} / ${nx}`); this.set('ship', $('b', this.el.shipb), String(p.ships)); this.el.shipb.classList.toggle('go', p.ships > 0);
     this.el.idle.hidden = !idle; this.el.idle.style.display = idle && !this.sb?.tool ? '' : 'none'; this.set('idle', $('span', this.el.idle), `${idle} untätig`); this.drawSel(); this.drawMode();
-    const c = this.commands(); this.cc = c; this.set('cmd', this.el.cmd, c.map((x, i) => (x ? `<button class="c ${x.why ? 'no' : ''} ${x.act ? 'act' : ''}" data-i="${i}" aria-label="${x.name}">${x.pic ? `<img src="${x.pic}" alt="">` : ICON[x.icon] || ICON.tech}<kbd>${this.netz && i === T_PLATZ ? 'J' : LABEL[i]}${x.badge ? ` ${x.badge}` : ''}</kbd></button>` : '<div class="c e"></div>')).join('')); this.map.draw();
+    const c = this.commands(); this.cc = c; this.set('cmd', this.el.cmd, c.map((x, i) => (x ? `<button class="c ${x.why ? 'no' : ''} ${x.act ? 'act' : ''}" data-i="${i}" aria-label="${x.name}">${x.pic ? `<img src="${x.pic}" alt="">` : ICON[x.icon] || ICON.tech}<kbd>${LABEL[i]}${x.badge ? ` ${x.badge}` : ''}</kbd></button>` : '<div class="c e"></div>')).join('')); this.map.draw();
   }
   drawSel() {
     const l = this.ents(), e = l[0], el = this.el.sel;
@@ -312,7 +343,7 @@ export class Game {
   tipFor(e) {
     const c = e.target.closest?.('.c[data-i]'), t = e.target.closest?.('[data-tip]'), el = this.el.tip; let h = '';
     if (c && this.cc) { const x = this.cc[+c.dataset.i]; if (x) h = `<h3>${x.name}</h3>${x.cost ? `<div class="cost num">${RES.filter((r) => x.cost[r]).map((r) => `<span class="${this.p[r] < x.cost[r] ? 'miss' : ''}">${ICON[r]}${x.cost[r]}</span>`).join('')}${x.pop ? `<span>${ICON.pop}${x.pop}</span>` : ''}</div>` : ''}${x.desc || ''}${x.more ? `<div><b>${x.more}</b></div>` : ''}${x.why ? `<div class="why">${x.why}</div>` : ''}`; }
-    else if (t) { const k = t.dataset.tip; h = RES.includes(k) ? `<h3>${RES_NAME[k]}</h3>Rechts steht, wie viele Siedler daran arbeiten.` : { pop: '<h3>Bevölkerung</h3>Wohnhäuser erhöhen die Grenze um 10, höchstens auf 200.', ship: '<h3>Lieferungen (L)</h3>Erfahrung durch Bauen, Ausbilden, Schätze und Siege schaltet Lieferungen aus der Heimat frei.', dip: '<h3>Mitspieler (U)</h3>Bündnisse, Tribut und Punktestand.', idle: '<h3>Untätige Siedler (Punkt)</h3>Springt zum nächsten Siedler ohne Arbeit.' }[k]; }
+    else if (t) { const k = t.dataset.tip; h = RES.includes(k) ? `<h3>${RES_NAME[k]}</h3>Rechts steht, wie viele Siedler daran arbeiten.` : { pop: '<h3>Bevölkerung</h3>Wohnhäuser erhöhen die Grenze um 10, höchstens auf 200.', ship: '<h3>Lieferungen (Tabulator)</h3>Erfahrung durch Bauen, Ausbilden, Schätze und Siege schaltet Lieferungen aus der Heimat frei.', dip: '<h3>Mitspieler (Komma)</h3>Bündnisse, Tribut und Punktestand.', kompass: '<h3>Kompass (Pos1)</h3>Die rote Spitze zeigt nach Norden. Ein Klick stellt die gewohnte Ansicht wieder her.', kamera: '<h3>Kamera</h3>Perspektiven, gemerkte Plätze und die Kinokamera (F10).', idle: '<h3>Untätige Siedler (Punkt)</h3>Springt zum nächsten Siedler ohne Arbeit.' }[k]; }
     el.hidden = !h; if (!h) return; if (this.tipH !== h) { this.tipH = h; el.innerHTML = h; } const z = ein.lupe(), r = (c || t).getBoundingClientRect(), H = el.offsetHeight, o = r.top / z; el.style.left = Math.max(8, Math.min(innerWidth / z - 320, (r.left + r.width / 2) / z - 155)) + 'px'; el.style.top = (o > H + 14 ? o - H - 10 : r.bottom / z + 10) + 'px';
   }
   overlay() {
@@ -325,13 +356,13 @@ export class Game {
     if (this.drag && Math.hypot(m.x - this.drag.x, m.y - this.drag.y) > 6) { const d = this.drag; const X = Math.min(d.x, m.x), Y = Math.min(d.y, m.y), w = Math.abs(m.x - d.x), h = Math.abs(m.y - d.y), e = Math.min(14, w / 2, h / 2); c.fillStyle = '#ffe0901c'; c.fillRect(X, Y, w, h); c.strokeStyle = '#1a0a04aa'; c.lineWidth = 3; c.strokeRect(X, Y, w, h); c.strokeStyle = '#f3d58a'; c.lineWidth = 1.5; c.strokeRect(X, Y, w, h); c.lineWidth = 4; c.beginPath(); for (const [a, b, q, r] of [[X, Y, 1, 1], [X + w, Y, -1, 1], [X, Y + h, 1, -1], [X + w, Y + h, -1, -1]]) { c.moveTo(a + q * e, b); c.lineTo(a, b); c.lineTo(a, b + r * e); } c.stroke(); }
   }
   frame(dt) {
-    this.camera(dt); this.sb?.frame(dt); const m = this.mouse;
+    this.camera(dt); this.kino.frame(dt); this.sb?.frame(dt); const m = this.mouse;
     if (this.mode?.t === 'build') { const g = this.view.ground(m.x, m.y); if (g) this.view.moveGhost(g.x, g.z, !this.buildWhy(this.mode.type) && this.sim.canPlace(this.mode.type, ...this.sim.snap(this.mode.type, g.x, g.z))); }
     if (this.mode?.t === 'wall') {
       const g = this.view.ground(m.x, m.y); if (g) { const a = this.mode.from || g; if (this.mode.from) this.mode.to = g; const p = this.sim.wallPlan(this.me, a.x, a.z, g.x, g.z); this.view.walls.ghost(p.cells); if (this.mode.from) { const short = p.cells.some((c) => c.place && !c.ok); this.hint(`${p.n} ${p.n === 1 ? 'Mauerstück' : 'Mauerstücke'}, ${p.wood} Holz${short ? '. Für den gelben Teil fehlt Holz.' : ''}`); } else this.hint(WALL_HINT); }
     }
     if ((this.ht = (this.ht || 0) - dt) <= 0) { this.ht = 0.07; const e = m.over && !this.drag && !this.midDrag ? this.view.pick(m.x, m.y) : null; this.view.hover = e?.id || 0; if (!this.mode) { const own = this.ents()[0]?.owner === this.me; this.view.canvas.style.cursor = own && this.isFoe(e) ? ZEIGER.angriff : e ? ZEIGER.wahl : ''; } }
-    if ((this.rt = (this.rt || 0) - dt) <= 0) { this.rt = 0.12; this.refresh(); } this.overlay();
+    if ((this.rt = (this.rt || 0) - dt) <= 0) { this.rt = 0.12; this.refresh(); } if (!document.body.classList.contains('nohud')) this.overlay();
   }
 }
 export { costText };

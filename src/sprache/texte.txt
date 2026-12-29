@@ -454,7 +454,6 @@ Der Kundschafter birgt Schätze, sobald ihre Wächter besiegt sind.|The explorer
 Haltet beim Befehl die Umschalttaste gedrückt, um weitere Befehle anzureihen.|Hold Shift while giving an order to queue more orders.|Mantén pulsada Mayús al dar una orden para encadenar más.|Tieni premuto Maiusc mentre dai un ordine per accodarne altri.|Удерживайте Shift, отдавая приказ, чтобы добавить следующие.
 Einquartierte Infanterie verstärkt den Beschuss aus Wachtürmen.|Garrisoned infantry strengthens the fire of watchtowers.|La infantería guarnecida refuerza el fuego de las torres.|La fanteria di guarnigione rafforza il tiro delle torri.|Пехота в гарнизоне усиливает огонь башен.
 Der Markt kauft und verkauft. Mit jedem Handel ändert sich der Kurs.|The market buys and sells. Every trade changes the rate.|El mercado compra y vende. Cada operación cambia el precio.|Il mercato compra e vende. Ogni scambio cambia il prezzo.|Рынок покупает и продаёт. Каждая сделка меняет курс.
-Strg und Mausrad drehen die Kamera.|Ctrl and the mouse wheel rotate the camera.|Ctrl y la rueda del ratón giran la cámara.|Ctrl e la rotella del mouse ruotano la visuale.|Ctrl и колесо мыши вращают камеру.
 Langsam|Slow|Lento|Lento|Медленно
 Schnell|Fast|Rápido|Veloce|Быстро
 Sehr schnell|Very fast|Muy rápido|Molto veloce|Очень быстро
@@ -477,17 +476,10 @@ Linke Maustaste|Left mouse button|Botón izquierdo|Tasto sinistro del mouse|Ле
 Auswählen; ziehen für mehrere; Doppelklick für alle gleichen|Select; drag for several; double-click for all of the same kind|Seleccionar; arrastrar para varios; doble clic para todos los iguales|Selezionare; trascinare per più unità; doppio clic per tutte quelle uguali|Выбор; рамка для нескольких; двойной щелчок — все такие же
 Rechte Maustaste|Right mouse button|Botón derecho|Tasto destro del mouse|Правая кнопка мыши
 Bewegen, sammeln, angreifen; mit Umschalt anreihen|Move, gather, attack; queue with Shift|Mover, recolectar, atacar; encadenar con Mayús|Muovere, raccogliere, attaccare; accodare con Maiusc|Идти, собирать, атаковать; с Shift — в очередь
-Pfeile, Bildrand, Mausradtaste|Arrows, screen edge, middle button|Flechas, borde de pantalla, botón central|Frecce, bordo dello schermo, tasto centrale|Стрелки, край экрана, средняя кнопка
-Kamera bewegen|Move camera|Mover la cámara|Spostare la visuale|Двигать камеру
-Mausrad, Strg + Mausrad|Wheel, Ctrl + wheel|Rueda, Ctrl + rueda|Rotella, Ctrl + rotella|Колесо, Ctrl + колесо
-Zoomen, drehen|Zoom, rotate|Acercar, girar|Zoom, rotazione|Масштаб, поворот
 Strg + 1–9, dann 1–9|Ctrl + 1–9, then 1–9|Ctrl + 1–9, luego 1–9|Ctrl + 1–9, poi 1–9|Ctrl + 1–9, затем 1–9
 Gruppe zuweisen, abrufen|Assign group, recall it|Asignar grupo, recuperarlo|Assegnare gruppo, richiamarlo|Назначить отряд, вызвать
-Punkt, H, M|Period, H, M|Punto, H, M|Punto, H, M|Точка, H, M
 Untätiger Siedler, Stadtzentrum, ganze Armee|Idle settler, town center, whole army|Colono inactivo, centro urbano, todo el ejército|Colono inattivo, centro cittadino, intero esercito|Праздный поселенец, ратуша, вся армия
 Lieferungen, Mitspieler, Alarm|Shipments, players, alarm|Envíos, jugadores, alarma|Spedizioni, giocatori, allarme|Поставки, игроки, набат
-P, Leertaste|P, space bar|P, barra espaciadora|P, barra spaziatrice|P, пробел
-Pause, Auswahl zentrieren|Pause, center on selection|Pausa, centrar la selección|Pausa, centrare la selezione|Пауза, показать выбранное
 Befehle im Feld rechts unten|Commands in the lower right panel|Órdenes del panel inferior derecho|Comandi nel riquadro in basso a destra|Приказы на панели справа внизу
 Entf, Esc|Del, Esc|Supr, Esc|Canc, Esc|Del, Esc
 Entlassen oder abreißen, zurück|Dismiss or demolish, back|Licenciar o demoler, atrás|Congedare o demolire, indietro|Распустить или снести, назад
@@ -685,7 +677,6 @@ Wir werden angegriffen! Zum Ort springen|We are under attack! Jump to the locati
 Willkommen in der {}!|Welcome to the {}!|¡Bienvenido a la {}!|Benvenuto nella {}!|Наступила {}!
 Erforscht: {}|Researched: {}|Investigado: {}|Ricercato: {}|Изучено: {}
 Eingetroffen: {}|Arrived: {}|Ha llegado: {}|Arrivato: {}|Прибыло: {}
-Eine Lieferung aus der Heimat steht bereit (L).|A shipment from home is ready (L).|Hay un envío de la metrópoli listo (L).|Una spedizione dalla madrepatria è pronta (L).|Поставка с родины готова (L).
 Schatz geborgen: {} {}|Treasure claimed: {} {}|Tesoro recogido: {} {}|Tesoro recuperato: {} {}|Сокровище найдено: {2} ({1})
 Der Kundschafter ist zurückgekehrt.|The explorer has returned.|El explorador ha regresado.|L'esploratore è tornato.|Разведчик вернулся.
 Der Vertrag ist abgelaufen. Es herrscht Krieg!|The treaty has expired. It is war!|El tratado ha expirado. ¡Es la guerra!|Il trattato è scaduto. È guerra!|Договор истёк. Война!
@@ -759,9 +750,7 @@ Siedler:|Settlers:|Colonos:|Coloni:|Поселенцы:
 Rechts steht, wie viele Siedler daran arbeiten.|The number on the right shows how many settlers are working on it.|El número de la derecha indica cuántos colonos trabajan en ello.|Il numero a destra indica quanti coloni ci lavorano.|Число справа показывает, сколько поселенцев занято.
 Bevölkerung|Population|Población|Popolazione|Население
 Wohnhäuser erhöhen die Grenze um 10, höchstens auf 200.|Houses raise the limit by 10, up to 200 at most.|Las casas suben el límite en 10, hasta un máximo de 200.|Le case alzano il limite di 10, fino a un massimo di 200.|Дома повышают предел на 10, но не более 200.
-Lieferungen (L)|Shipments (L)|Envíos (L)|Spedizioni (L)|Поставки (L)
 Erfahrung durch Bauen, Ausbilden, Schätze und Siege schaltet Lieferungen aus der Heimat frei.|Experience from building, training, treasures and victories unlocks shipments from home.|La experiencia por construir, entrenar, tesoros y victorias desbloquea envíos de la metrópoli.|L'esperienza da costruzioni, addestramento, tesori e vittorie sblocca spedizioni dalla madrepatria.|Опыт за стройку, обучение, сокровища и победы открывает поставки с родины.
-Mitspieler (U)|Players (U)|Jugadores (U)|Giocatori (U)|Игроки (U)
 Bündnisse, Tribut und Punktestand.|Alliances, tribute and scores.|Alianzas, tributos y puntuación.|Alleanze, tributi e punteggi.|Союзы, дань и очки.
 Untätige Siedler (Punkt)|Idle settlers (period)|Colonos inactivos (punto)|Coloni inattivi (punto)|Праздные поселенцы (точка)
 Springt zum nächsten Siedler ohne Arbeit.|Jumps to the next settler without work.|Salta al siguiente colono sin trabajo.|Passa al prossimo colono senza lavoro.|Переходит к следующему поселенцу без дела.
@@ -874,7 +863,6 @@ Rückgängig (Strg + Z)|Undo (Ctrl + Z)|Deshacer (Ctrl + Z)|Annulla (Ctrl + Z)|�
 Rückgängig|Undo|Deshacer|Annulla|Отменить
 Wiederholen (Strg + Y)|Redo (Ctrl + Y)|Rehacer (Ctrl + Y)|Ripeti (Ctrl + Y)|Повторить (Ctrl + Y)
 Wiederholen|Redo|Rehacer|Ripeti|Повторить
-Oberfläche ausblenden (F10)|Hide interface (F10)|Ocultar interfaz (F10)|Nascondi interfaccia (F10)|Скрыть интерфейс (F10)
 Oberfläche ausblenden|Hide interface|Ocultar interfaz|Nascondi interfaccia|Скрыть интерфейс
 {#}:{#} Uhr, {#} °C|{}:{}, {} °C|{}:{} h, {} °C|Ore {}:{}, {} °C|{}:{}, {} °C
 Weiter|Continue|Continuar|Continua|Дальше
@@ -1200,7 +1188,6 @@ Zwei Lager stehen sich gegenüber.|Two camps face each other.|Dos bandos se enfr
 Sprache|Language|Idioma|Lingua|Язык
 Sprache wählen|Choose language|Elegir idioma|Scegli la lingua|Выбрать язык
 {} (Ihr)|{} (You)|{} (Tú)|{} (Tu)|{} (Вы)
-Q bis B|Q to B|Q a B|Da Q a B|От Q до B
 KI|AI|IA|IA|ИИ
 Die Landung|The Landing|El desembarco|Lo sbarco|Высадка
 Der Wagenzug|The Wagon Train|La caravana|La carovana|Обоз
@@ -1292,7 +1279,6 @@ Fenster-Vollbild|Windowed fullscreen|Ventana maximizada|Finestra a schermo inter
 Fenster|Window|Ventana|Finestra|Окно
 Auflösung|Resolution|Resolución|Risoluzione|Разрешение
 {} (Bildschirm)|{} (screen)|{} (pantalla)|{} (schermo)|{} (экран)
-Füllt den ganzen Bildschirm. F11 wechselt jederzeit.|Fills the whole screen. F11 switches at any time.|Ocupa toda la pantalla. F11 cambia en cualquier momento.|Riempie tutto lo schermo. F11 cambia in ogni momento.|Занимает весь экран. F11 переключает в любой момент.
 Größtmögliches Fenster, die Taskleiste bleibt sichtbar.|Largest possible window, the taskbar stays visible.|La ventana más grande posible; la barra de tareas sigue visible.|Finestra più grande possibile, la barra delle applicazioni resta visibile.|Самое большое окно, панель задач остаётся видимой.
 Die Auflösung bestimmt die Größe des Fensters.|The resolution sets the size of the window.|La resolución determina el tamaño de la ventana.|La risoluzione determina la dimensione della finestra.|Разрешение задаёт размер окна.
 Die Auflösung bestimmt, wie fein die Welt gerechnet wird.|The resolution sets how finely the world is rendered.|La resolución determina el detalle con que se dibuja el mundo.|La risoluzione determina la finezza con cui è reso il mondo.|Разрешение задаёт чёткость изображения мира.
@@ -1310,3 +1296,81 @@ An|On|Activado|Attivo|Вкл.
 Nicht kopiert|Not copied|No copiado|Non copiato|Не скопировано
 Code anzeigen|Show code|Mostrar código|Mostra codice|Показать код
 Code verbergen|Hide code|Ocultar código|Nascondi codice|Скрыть код
+Mit gedrückter Mausradtaste dreht und neigt Ihr die Kamera, F verfolgt die Auswahl.|Hold the middle mouse button to rotate and tilt the camera; F follows the selection.|Con el botón central pulsado giráis e inclináis la cámara; F sigue la selección.|Tenendo premuto il tasto centrale ruotate e inclinate la visuale; F segue la selezione.|Удерживая среднюю кнопку, вращайте и наклоняйте камеру; F следит за выбранными.
+W, A, S, D, Pfeile, Bildrand|W, A, S, D, arrows, screen edge|W, A, S, D, flechas, borde de pantalla|W, A, S, D, frecce, bordo dello schermo|W, A, S, D, стрелки, край экрана
+Kamera verschieben|Move camera|Mover la cámara|Spostare la visuale|Двигать камеру
+Umschalt; Strg oder Alt|Shift; Ctrl or Alt|Mayús; Ctrl o Alt|Maiusc; Ctrl o Alt|Shift; Ctrl или Alt
+Dabei schneller; langsamer|Faster; slower|Más rápido; más lento|Più veloce; più lento|Быстрее; медленнее
+Q, E|Q, E|Q, E|Q, E|Q, E
+Kamera nach links oder rechts drehen|Rotate camera left or right|Girar la cámara a izquierda o derecha|Ruotare la visuale a sinistra o a destra|Вращать камеру влево или вправо
+Mausrad|Mouse wheel|Rueda del ratón|Rotella|Колесо мыши
+Zoomen zur Maus hin|Zoom towards the pointer|Acercar hacia el puntero|Zoom verso il puntatore|Приближение к указателю
+Mausradtaste ziehen|Drag middle button|Arrastrar con el botón central|Trascinare col tasto centrale|Тянуть средней кнопкой
+Drehen und neigen; mit Umschalt verschieben|Rotate and tilt; pan with Shift|Girar e inclinar; con Mayús, desplazar|Ruotare e inclinare; con Maiusc spostare|Вращать и наклонять; с Shift — двигать
+Bild auf, Bild ab|Page up, page down|Re Pág, Av Pág|Pag su, Pag giù|Page Up, Page Down
+Kamera neigen|Tilt camera|Inclinar la cámara|Inclinare la visuale|Наклонять камеру
+Auswahl in die Mitte nehmen und verfolgen|Center on the selection and follow it|Centrar la selección y seguirla|Centrare la selezione e seguirla|Показать выбранное и следить за ним
+Leertaste|Space bar|Barra espaciadora|Barra spaziatrice|Пробел
+Zum letzten Ereignis springen|Jump to the latest event|Ir al último suceso|Vai all'ultimo evento|К последнему событию
+Pos1|Home|Inicio|Home|Home
+Gewohnte Ansicht|Default view|Vista habitual|Visuale abituale|Обычный вид
+F1–F4, mit Strg|F1–F4, with Ctrl|F1–F4, con Ctrl|F1–F4, con Ctrl|F1–F4, с Ctrl
+Kameraplatz aufrufen, merken|Recall camera spot, save it|Recuperar posición de cámara, guardarla|Richiamare posizione visuale, salvarla|Вызвать место камеры, запомнить
+F10, F11|F10, F11|F10, F11|F10, F11|F10, F11
+Kinokamera, Oberfläche ausblenden|Cinematic camera, hide interface|Cámara de cine, ocultar interfaz|Visuale cinematografica, nascondi interfaccia|Кинокамера, скрыть интерфейс
+Punkt, Rücktaste, M|Period, Backspace, M|Punto, Retroceso, M|Punto, Backspace, M|Точка, Backspace, M
+Tabulator, Komma, N|Tab, comma, N|Tabulador, coma, N|Tab, virgola, N|Tab, запятая, N
+R bis O, G bis L, Y bis B|R to O, G to L, Z to B|R a O, G a L, Z a B|Da R a O, da G a L, da Z a B|R–O, G–L, Z–B
+Eine Lieferung aus der Heimat steht bereit (Tabulator).|A shipment from home is ready (Tab).|Hay un envío de la metrópoli listo (Tabulador).|Una spedizione dalla madrepatria è pronta (Tab).|Поставка с родины готова (Tab).
+Lieferungen (Tabulator)|Shipments (Tab)|Envíos (Tabulador)|Spedizioni (Tab)|Поставки (Tab)
+Mitspieler (Komma)|Players (comma)|Jugadores (coma)|Giocatori (virgola)|Игроки (запятая)
+Oberfläche ausblenden (F11)|Hide interface (F11)|Ocultar interfaz (F11)|Nascondi interfaccia (F11)|Скрыть интерфейс (F11)
+Füllt den ganzen Bildschirm. Alt + Eingabe wechselt jederzeit.|Fills the whole screen. Alt + Enter switches at any time.|Ocupa toda la pantalla. Alt + Intro cambia en cualquier momento.|Riempie tutto lo schermo. Alt + Invio cambia in ogni momento.|Занимает весь экран. Alt + Enter переключает в любой момент.
+Kompass (Pos1)|Compass (Home)|Brújula (Inicio)|Bussola (Home)|Компас (Home)
+Die rote Spitze zeigt nach Norden. Ein Klick stellt die gewohnte Ansicht wieder her.|The red tip points north. A click restores the default view.|La punta roja señala el norte. Un clic restablece la vista habitual.|La punta rossa indica il nord. Un clic ripristina la visuale abituale.|Красная стрелка указывает на север. Щелчок возвращает обычный вид.
+Perspektiven, gemerkte Plätze und die Kinokamera (F10).|Perspectives, saved spots and the cinematic camera (F10).|Perspectivas, posiciones guardadas y la cámara de cine (F10).|Prospettive, posizioni salvate e la visuale cinematografica (F10).|Ракурсы, сохранённые места и кинокамера (F10).
+Kamera zurücksetzen|Reset camera|Restablecer cámara|Reimposta visuale|Сбросить камеру
+Kameraplätze|Camera spots|Posiciones de cámara|Posizioni visuale|Места камеры
+Kinokamera|Cinematic camera|Cámara de cine|Visuale cinematografica|Кинокамера
+Kameraplatz {} gemerkt.|Camera spot {} saved.|Posición de cámara {} guardada.|Posizione visuale {} salvata.|Место камеры {} сохранено.
+Klassisch|Classic|Clásica|Classica|Классический
+Isometrisch|Isometric|Isométrica|Isometrica|Изометрия
+Vogelperspektive|Bird's eye|A vista de pájaro|A volo d'uccello|С высоты птичьего полёта
+Draufsicht|Top view|Vista cenital|Dall'alto|Вид сверху
+Bodennah|Ground level|A ras de suelo|Raso terra|У земли
+Gebäude von vorn|Building, front|Edificio de frente|Edificio, fronte|Здание спереди
+Gebäude von der Seite|Building, side|Edificio de lado|Edificio, lato|Здание сбоку
+Gebäude von hinten|Building, rear|Edificio por detrás|Edificio, retro|Здание сзади
+Schlachtfeld|Battlefield|Campo de batalla|Campo di battaglia|Поле боя
+Verfolger|Chase|Persecución|Inseguimento|Следом
+Einzelne Figur|Single figure|Figura individual|Figura singola|Отдельная фигура
+Hier steht kein Gebäude.|There is no building here.|Aquí no hay ningún edificio.|Qui non ci sono edifici.|Здесь нет зданий.
+Wählt zuerst eine Einheit oder ein Gebäude aus.|Select a unit or a building first.|Seleccionad primero una unidad o un edificio.|Selezionate prima un'unità o un edificio.|Сначала выберите отряд или здание.
+Automatische Regie|Automatic director|Dirección automática|Regia automatica|Автоматическая режиссура
+Freier Flug|Free flight|Vuelo libre|Volo libero|Свободный полёт
+Drohne|Drone|Dron|Drone|Дрон
+Umkreisen|Orbit|Orbitar|Orbita|Облёт
+Ziel verfolgen|Follow target|Seguir objetivo|Segui bersaglio|Следить за целью
+Überflug|Flyover|Sobrevuelo|Sorvolo|Пролёт
+Kameraschiene|Camera rail|Raíl de cámara|Binario|Рельсы камеры
+Kamerapfad|Camera path|Trayecto de cámara|Percorso visuale|Маршрут камеры
+Aufnahme abspielen|Play recording|Reproducir grabación|Riproduci registrazione|Воспроизвести запись
+Aufnahme beenden|Stop recording|Detener grabación|Ferma registrazione|Остановить запись
+Stelle merken|Add keyframe|Añadir punto|Aggiungi punto|Добавить точку
+Stellen löschen|Clear keyframes|Borrar puntos|Cancella punti|Удалить точки
+Tiefenschärfe|Depth of field|Profundidad de campo|Profondità di campo|Глубина резкости
+Zeitlupe|Slow motion|Cámara lenta|Rallentatore|Замедление
+Blickfeld|Field of view|Campo de visión|Campo visivo|Поле зрения
+Beenden (Esc)|Exit (Esc)|Salir (Esc)|Esci (Esc)|Выйти (Esc)
+Für einen Pfad braucht es mindestens zwei Stellen. Fügt sie im freien Flug hinzu.|A path needs at least two keyframes. Add them in free flight.|Un trayecto necesita al menos dos puntos. Añadidlos en vuelo libre.|Un percorso richiede almeno due punti. Aggiungeteli in volo libero.|Для маршрута нужны хотя бы две точки. Добавьте их в свободном полёте.
+Für eine Schiene braucht es zwei Stellen. Fügt sie im freien Flug hinzu.|A rail needs two keyframes. Add them in free flight.|Un raíl necesita dos puntos. Añadidlos en vuelo libre.|Un binario richiede due punti. Aggiungeteli in volo libero.|Для рельсов нужны две точки. Добавьте их в свободном полёте.
+Es gibt noch keine Aufnahme.|There is no recording yet.|Aún no hay ninguna grabación.|Non c'è ancora alcuna registrazione.|Записи пока нет.
+Drehen und Neigen|Rotate and tilt|Girar e inclinar|Rotazione e inclinazione|Вращение и наклон
+Zoomen|Zoom|Acercar|Zoom|Масштаб
+Maus senkrecht|Vertical mouse|Ratón vertical|Mouse verticale|Мышь по вертикали
+Umgekehrt|Inverted|Invertido|Invertito|Наоборот
+Am Bildrand schieben|Edge scrolling|Desplazar en el borde|Scorrimento ai bordi|Прокрутка у края
+Sehr langsam|Very slow|Muy lento|Molto lento|Очень медленно
+Eng|Narrow|Estrecho|Stretto|Узкое
+Weit|Wide|Amplio|Ampio|Широкое
+Sehr weit|Very wide|Muy amplio|Molto ampio|Очень широкое

@@ -4,11 +4,11 @@ import { N } from '../sim/data.js';
 import { rng, fbm } from '../sim/map.js';
 import { F } from '../sim/sim.js';
 import { U, SUN } from './shared.js';
-import { Geo, HOLZ, PLANK, BRICK, EISEN, PLAIN } from './geo.js';
+import { Geo, HOLZ } from './geo.js';
 import { plast } from './stoff.js';
 import { Wald } from './wald.js';
 import { GESTALTEN } from './baum.js';
-import { MAT } from './materialien.js';
+import { form } from './asset.js';
 import { bodenMat, wasserMat, Wiese } from './boden.js';
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), COL = new THREE.Color();
@@ -103,49 +103,35 @@ export class World {
     for (let i = 0; i < 420; i++) { const x = 3 + R() * (N - 6), z = 3 + R() * (N - 6); if (s.h(x, z) > 0.55 && frei(x, z) && fbm(x * 0.07, z * 0.07, 50) > 0.5) setze(R() < 0.6 ? 'busch' : 'busch2', x, z, 0.6 + R() * 0.6); }
     for (let i = 0, n = 0; i < 26000 && n < 900; i++) { const x = 2 + R() * (N - 4), z = 2 + R() * (N - 4), h = s.h(x, z); if (h < 0.12 && h > -0.32 && fbm(x * 0.13, z * 0.13, 61) > 0.52) { n++; setze('schilf', x, z, 0.65 + R() * 0.55); } }
     // Felsen in drei Formen, größere an Hängen, Kiesel am Ufer
-    const mat = plast({ platz: true, fuss: 0.22 }), form = [1, 2, 3].map((k) => { const g = new Geo(); g.fels(0.42, 0, 0.12, 0, 0xffffff, k, 3, 0.72); if (k > 1) g.fels(0.2, 0.42, 0.03, 0.12, 0xe9e4da, k + 9, 2, 0.8); if (k > 2) g.fels(0.15, -0.36, 0.02, 0.25, 0xf4f0e8, k + 20, 2, 0.8); return g.build(); }), L = [[], [], []];
-    for (let i = 0; i < 15000; i++) { const x = 2 + R() * (N - 4), z = 2 + R() * (N - 4), h = s.h(x, z), sl = hang(x, z), ufer = h > -0.55 && h < 0.4; if (h < -0.7 || !frei(x, z)) continue; const w = sl > 0.7 ? 0.16 : ufer ? 0.2 : 0.012; if (R() > w) continue; const k = ufer && sl < 0.7 ? 0.14 + R() * R() * 0.6 : 0.3 + R() * R() * (sl > 0.7 ? 1.9 : 0.9); L[(R() * 3) | 0].push([x, z, comp(x, -0.03, z, (R() - 0.5) * 0.4, R() * 6.28, (R() - 0.5) * 0.4, k, k * (0.75 + R() * 0.5)).clone(), COL.setHSL(0.08 + R() * 0.05, 0.05 + R() * 0.09, 0.4 + R() * 0.2).clone()]); }
+    const mat = plast({ platz: true, fuss: 0.22 }), L = Array.from({ length: 10 }, () => []), K = [[], [], []];
+    for (let i = 0; i < 15000; i++) { const x = 2 + R() * (N - 4), z = 2 + R() * (N - 4), h = s.h(x, z), sl = hang(x, z), ufer = h > -0.55 && h < 0.4; if (h < -0.7 || !frei(x, z)) continue; const w = sl > 0.7 ? 0.16 : ufer ? 0.2 : 0.012; if (R() > w) continue; const k = ufer && sl < 0.7 ? 0.14 + R() * R() * 0.6 : 0.3 + R() * R() * (sl > 0.7 ? 1.9 : 0.9); const q = (R() * 5) | 0; /* kleine Steine kommen mit der leichten Stufe aus */ L[k > 0.42 ? q : q + 5].push([x, z, comp(x, -0.03, z, (R() - 0.5) * 0.4, R() * 6.28, (R() - 0.5) * 0.4, k, k * (0.75 + R() * 0.5)).clone(), COL.setHSL(0.08 + R() * 0.05, 0.05 + R() * 0.09, 0.4 + R() * 0.2).clone()]); }
     const streu = (g, l, schatten = true) => { const m = new THREE.InstancedMesh(g, mat, Math.max(1, l.length)); m.at = l; m.count = l.length; l.forEach(([x, z, q, c], i) => { M.copy(q); M.elements[13] += s.h(x, z); m.setMatrixAt(i, M); m.setColorAt(i, c); }); m.frustumCulled = false; m.castShadow = schatten; m.receiveShadow = true; this.group.add(m); return m; };
-    this.steine = form.map((g, i) => streu(g, L[i]));
+    // Klippen an den steilsten Hängen, Vorderseite talwärts
+    for (let i = 0; i < 9000 && K[0].length + K[1].length + K[2].length < 70; i++) { const x = 4 + R() * (N - 8), z = 4 + R() * (N - 8), dx = s.h(x + 0.8, z) - s.h(x - 0.8, z), dz = s.h(x, z + 0.8) - s.h(x, z - 0.8); if (Math.hypot(dx, dz) < 1.15 || s.h(x, z) < 0.3 || !frei(x, z) || K.some((l) => l.some((q) => Math.hypot(q[0] - x, q[1] - z) < 3))) continue; const g = 0.75 + R() * 0.55; K[(R() * 3) | 0].push([x, z, comp(x, -0.25, z, 0, Math.atan2(-dx, -dz), 0, g, g * (0.8 + R() * 0.45)).clone(), COL.setHSL(0.09, 0.06, 0.5 + R() * 0.12).clone()]); }
+    this.steine = [...L.map((l, i) => streu(form('landschaft/felsen', `fels_${i % 5}_${i < 5 ? 'a' : 'b'}`), l, i < 5)), ...K.map((l, i) => streu(form('landschaft/felsen', `klippe_${i}_a`), l))];
     // Gefallene Stämme mit Moos und Pilzen, Astwerk im Wald
-    const st = new Geo(), rr = rng(12), P = Array.from({ length: 9 }, (_, i) => [-1.1 + i * 0.275, 0.13 + Math.sin(i * 0.8) * 0.03, Math.sin(i * 0.6) * 0.06, i ? 0.155 - i * 0.008 : 0.19]); st.rohr(P, 0x8a7358, MAT.borke_eiche, 11); for (const [x, a] of [[-0.4, 0.8], [0.3, -0.9], [0.8, 0.5]]) st.rohr([[x, 0.18, 0, 0.05], [x + 0.12, 0.38, a * 0.3, 0.035], [x + 0.2, 0.5, a * 0.6, 0.012]], 0x7c674e, MAT.borke_eiche, 6); for (let i = 0; i < 9; i++) st.fels(0.07 + rr() * 0.06, -0.9 + rr() * 1.8, 0.25, (rr() - 0.5) * 0.14, 0x56702f, i, 1, 0.45, MAT.wolle); for (let i = 0; i < 12; i++) { const x = -1 + rr() * 1.9, z = 0.2 + rr() * 0.22, h = 0.06 + rr() * 0.06, r = 0.03 + rr() * 0.03; st.cyl(0.011, 0.015, h, x, h / 2, z, 0xe4d9c0, PLAIN, 6); st.dreh([[0.001, r * 0.8], [r * 0.6, r * 0.6], [r, r * 0.1], [r * 0.85, 0], [0.01, r * 0.12]], x, h, z, i % 3 ? 0xb98a55 : 0xa8402c, PLAIN, 9); }
-    const F = []; for (let i = 0; i < 4000 && F.length < 70; i++) { const t = bäume[(R() * bäume.length) | 0]; if (!t) break; const a = R() * 6.28, x = t.x + Math.cos(a) * 1.8, z = t.z + Math.sin(a) * 1.8; if (s.h(x, z) < 0.45 || !frei(x, z) || hang(x, z) > 0.4) continue; F.push([x, z, comp(x, -0.02, z, 0, R() * 6.28, 0, 0.7 + R() * 0.5).clone(), COL.setHSL(0.09, 0.1, 0.8 + R() * 0.2).clone()]); } this.steine.push(streu(st.build(), F));
+    const F = [[], [], []]; for (let i = 0; i < 4000 && F[0].length + F[1].length + F[2].length < 80; i++) { const t = bäume[(R() * bäume.length) | 0]; if (!t) break; const a = R() * 6.28, x = t.x + Math.cos(a) * 1.8, z = t.z + Math.sin(a) * 1.8; if (s.h(x, z) < 0.45 || !frei(x, z) || hang(x, z) > 0.4) continue; F[(R() * 3) | 0].push([x, z, comp(x, -0.02, z, 0, R() * 6.28, 0, 0.7 + R() * 0.5).clone(), COL.setHSL(0.09, 0.1, 0.8 + R() * 0.2).clone()]); } F.forEach((l, i) => this.steine.push(streu(form('landschaft/holz', `stamm_${i}_a`), l)));
   }
   waldboden(t) { this.paint(t.x, t.z, 2.1, 2, 95); }
 
   makeResources() {
     const s = this.sim, R = rng(s.seed + 8), trees = s.res.filter((r) => r.type === 'tree');
     this.slot = new Map();
-    // Waldarten bilden große Bestände mit gemischten Rändern: Fichte, Kiefer, Eiche, Birke, Buche
-    this.kindAt = (x, z) => { const f = fbm(x * 0.05, z * 0.05, 321) + (R() - 0.5) * 0.09, g = fbm(x * 0.08, z * 0.08, 99) + (R() - 0.5) * 0.1; return f < 0.47 ? (g < 0.5 ? 0 : 1) : g < 0.44 ? 3 : g < 0.53 ? 4 : 2; }; this.R = R;
+    // Waldarten bilden große Bestände mit gemischten Rändern; Ziffern wie ARTEN in baum.js, selten ein toter Baum
+    this.kindAt = (x, z) => { const f = fbm(x * 0.05, z * 0.05, 321) + (R() - 0.5) * 0.09, g = fbm(x * 0.08, z * 0.08, 99) + (R() - 0.5) * 0.1; if (R() < 0.012) return 7; return f < 0.47 ? (g < 0.42 ? 0 : g < 0.52 ? 2 : 1) : g < 0.44 ? 4 : g < 0.5 ? 5 : g < 0.555 ? 6 : 3; }; this.R = R;
     this.addTree = (t, k) => { const d = { k, v: (R() * GESTALTEN) | 0, x: t.x + (R() - 0.5) * 0.45, z: t.z + (R() - 0.5) * 0.45, ry: R() * 6.28, s: 0.78 + R() * 0.34, sy: 0.8 + R() * 0.38, c: [0.84 + R() * 0.32, 0.88 + R() * 0.22, 0.8 + R() * 0.3], ph: R() }; d.y = s.h(d.x, d.z) - 0.05; this.slot.set(t.id, d); this.wald.add(t.id, d); return d; };
     trees.forEach((t) => this.addTree(t, this.kindAt(t.x, t.z)));
-    const rr = rng(3), mg = new Geo();
-    // Silbermine: Felskuppe mit Erzadern, Stollen aus Balken, Gleis mit Hunt
-    for (let i = 0; i < 11; i++) { const a = 2.2 + i * 0.52, d = i ? 0.55 + rr() * 0.3 : 0, r = i ? 0.42 + rr() * 0.3 : 0.98; if (i && Math.sin(a) > 0.72 && Math.abs(Math.cos(a)) < 0.6) continue; mg.fels(r, Math.cos(a) * d, r * 0.3, Math.sin(a) * d - 0.12, i % 2 ? 0x8d8478 : 0xa0968a, i + 3, 3, 1.0); }
-    for (let i = 0; i < 26; i++) { const a = rr() * 6.28, b = 0.15 + rr() * 1.1, q = 0.93 + rr() * 0.12; mg.fels(0.07 + rr() * 0.07, Math.cos(a) * Math.cos(b) * q, 0.26 + Math.sin(b) * 0.92, Math.sin(a) * Math.cos(b) * q - 0.1, 0xe9ecf0, i + 40, 1, 0.8, EISEN); }
-    mg.box(0.5, 0.62, 0.2, 0, 0.3, 0.72, 0x050403); for (const x of [-0.31, 0.31]) mg.kasten(0.11, 0.78, 0.13, x, 0.37, 0.86, 0x7a5a38, HOLZ, 0.02, 0, 0, x * -0.16); mg.kasten(0.88, 0.13, 0.16, 0, 0.8, 0.87, 0x6d4e2f, HOLZ, 0.025); mg.kasten(0.7, 0.05, 0.3, 0, 0.89, 0.82, 0x856543, HOLZ, 0.012);
-    for (const x of [-0.13, 0.13]) mg.kasten(0.025, 0.03, 0.85, x, 0.055, 1.12, 0x8a8078, EISEN, 0.006); for (let i = 0; i < 5; i++) mg.kasten(0.42, 0.035, 0.08, 0, 0.02, 0.78 + i * 0.17, 0x5d432b, HOLZ, 0.01);
-    for (const x of [-0.15, 0.15]) mg.kasten(0.03, 0.2, 0.36, x, 0.24, 1.22, 0x74532f, PLANK, 0.008); for (const z of [1.05, 1.39]) mg.kasten(0.32, 0.2, 0.03, 0, 0.24, z, 0x74532f, PLANK, 0.008); mg.kasten(0.3, 0.03, 0.34, 0, 0.15, 1.22, 0x5b4129, PLANK, 0.008); for (const x of [-0.13, 0.13]) for (const z of [1.11, 1.33]) mg.cyl(0.055, 0.055, 0.03, x, 0.1, z, 0x5a544e, EISEN, 12, 0, 0, Math.PI / 2); for (let i = 0; i < 8; i++) mg.fels(0.07, (rr() - 0.5) * 0.2, 0.31 + rr() * 0.05, 1.12 + rr() * 0.2, i % 2 ? 0xdfe3e8 : 0x857c70, i, 1, 0.8, i % 2 ? EISEN : BRICK);
-    mg.kasten(0.035, 0.75, 0.035, 0.52, 0.34, 1.05, 0x8b6a44, HOLZ, 0.008, -0.25, 0, 0.12); mg.rohr([[0.36, 0.68, 0.95, 0.008], [0.5, 0.72, 0.94, 0.02], [0.66, 0.66, 0.95, 0.006]], 0x77716a, EISEN, 6);
-    const cg = new Geo(); for (let i = 0; i < 3; i++) for (const [x, z, w, d] of [[0, 0.27, 0.56, 0.03], [0, -0.27, 0.56, 0.03], [0.27, 0, 0.03, 0.56], [-0.27, 0, 0.03, 0.56]]) cg.kasten(w, 0.145, d, x, 0.09 + i * 0.152, z, i % 2 ? 0xa17a4c : 0x94703f, HOLZ, 0.01); for (const x of [-0.27, 0.27]) for (const z of [-0.29, 0.29]) cg.kasten(0.09, 0.5, 0.035, x, 0.25, z, 0x6b4a2a, HOLZ, 0.01); for (let i = 0; i < 4; i++) cg.kasten(0.14, 0.035, 0.6, -0.225 + i * 0.15, 0.49, 0, i % 2 ? 0xa9824f : 0x9a7646, HOLZ, 0.01); cg.rohr([[-0.31, 0.2, 0, 0.014], [-0.31, 0.51, 0, 0.014], [0.31, 0.51, 0, 0.014], [0.31, 0.2, 0, 0.014]], 0xb9a37a, MAT.stroh, 5);
-    const sg = new Geo(); sg.rohr([[0, -0.1, 0, 0.27], [0, 0.03, 0, 0.215], [0, 0.12, 0, 0.17], [0.005, 0.27, 0, 0.158]], 0x8a7358, MAT.borke_eiche, 12, false); for (let i = 0; i < 6; i++) { const a = i * 1.05 + rr() * 0.4; sg.rohr([[Math.cos(a) * 0.1, 0.13, Math.sin(a) * 0.1, 0.06], [Math.cos(a) * 0.24, 0.03, Math.sin(a) * 0.24, 0.05], [Math.cos(a) * 0.42, -0.06, Math.sin(a) * 0.42, 0.018]], 0x7e684f, MAT.borke_eiche, 5); } sg.dreh([[0.158, 0], [0.15, 0.008], [0.1, 0.01], [0.001, 0.012]].reverse(), 0.005, 0.265, 0, 0xd9b680, HOLZ, 14); for (const r of [0.05, 0.095, 0.135]) sg.add(new THREE.TorusGeometry(r, 0.0035, 4, 18), 0x9a7444, HOLZ, 0.005, 0.276, 0, Math.PI / 2); for (let i = 0; i < 14; i++) { const a = rr() * 6.28, d = 0.25 + rr() * 0.35; sg.kasten(0.07, 0.012, 0.04, Math.cos(a) * d, 0.02, Math.sin(a) * d, 0xd8b57c, HOLZ, 0.004, rr() * 0.6, rr() * 6, rr() * 0.6); }
-    const mk = (g, n) => { const m = new THREE.InstancedMesh(g.build(), plast({ platz: true, fuss: 0 }), n); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); return m; }, pool = (g, n) => new Pool(this.group, g.build(), plast({ fuss: 0.15 }), n), pools = { mine: pool(mg, 60), crate: pool(cg, 200) };
-    this.stumps = mk(sg, 1600);
+    const mk = (g, n) => { const m = new THREE.InstancedMesh(g, plast({ platz: true, fuss: 0 }), n); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); return m; }, pool = (d, name, n) => new Pool(this.group, form(`landschaft/${d}`, name), plast({ fuss: 0.15 }), n), pools = { mine: [0, 1, 2].map((i) => pool('mine', `mine_${i}_a`, 24)), crate: [pool('dinge', 'kiste_0_a', 200)] };
+    this.stumps = [0, 1, 2].map((i) => mk(form('landschaft/holz', `stumpf_${i}_b`), 600)); // Hunderte zugleich: leichte Stufe
     this.addSmall = (r) => {
       if (r.type === 'berry') { const d = { klein: 'beere', x: r.x, z: r.z, y: s.h(r.x, r.z) - 0.04, ry: R() * 6.28, s: 0.95 + R() * 0.25, sy: 0.95 + R() * 0.25, c: [1, 1, 1], ph: R() }; this.slot.set(r.id, d); this.wald.add(r.id, d); return d; }
-      const p = pools[r.type], { m, id } = p.take(), d = { p, m, id, x: r.x, z: r.z, y: s.h(r.x, r.z) - 0.04, ry: r.type === 'mine' ? (R() - 0.5) * 1.1 : R() * 6, s: 0.95 + R() * 0.12, sy: 1 }; d.sy = d.s; m.setMatrixAt(id, comp(d.x, d.y, d.z, 0, d.ry, 0, d.s)); this.slot.set(r.id, d); return d;
+      const p = pools[r.type][r.id % pools[r.type].length], { m, id } = p.take(), d = { p, m, id, x: r.x, z: r.z, y: s.h(r.x, r.z) - 0.04, ry: r.type === 'mine' ? (R() - 0.5) * 1.1 : R() * 6, s: 0.95 + R() * 0.12, sy: 1 }; d.sy = d.s; m.setMatrixAt(id, comp(d.x, d.y, d.z, 0, d.ry, 0, d.s)); this.slot.set(r.id, d); return d;
     };
     for (const r of s.res) if (pools[r.type] || r.type === 'berry') this.addSmall(r);
     // Schatztruhen
-    const tg = new Geo(); tg.kasten(0.6, 0.3, 0.42, 0, 0.17, 0, 0x7d5430, PLANK, 0.02); tg.cyl(0.21, 0.21, 0.6, 0, 0.32, 0, 0x8a5e34, HOLZ, 20, 0, 0, Math.PI / 2);
-    for (const x of [-0.22, 0, 0.22]) { tg.kasten(0.05, 0.32, 0.45, x, 0.17, 0, 0xc79a3c, EISEN, 0.01); tg.cyl(0.222, 0.222, 0.05, x, 0.32, 0, 0xc79a3c, EISEN, 20, 0, 0, Math.PI / 2); }
-    tg.kasten(0.1, 0.13, 0.04, 0, 0.3, 0.225, 0xe0b850, EISEN, 0.015);
-    const chest = tg.build(), cm = plast({ fuss: 0.1 });
+    const chest = form('landschaft/dinge', 'truhe_0_a'), cm = plast({ fuss: 0.1 });
     // Handelsplätze: Steinkreis und Wegweiser, bis ein Posten darauf steht
-    const sign = new Geo(); for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283; sign.fels(0.19 + (i % 3) * 0.05, Math.sin(a) * 1.45, 0.05, Math.cos(a) * 1.45, 0xb5aa94, i, 2, 0.7); }
-    sign.rohr([[0, -0.2, 0, 0.075], [0.01, 0.6, 0, 0.062], [0, 1.85, 0.01, 0.05]], 0x6f5135, HOLZ, 9); sign.kasten(0.95, 0.22, 0.05, 0.25, 1.55, 0.07, 0xa87f4c, HOLZ, 0.015, 0, 0.05); sign.kasten(0.8, 0.2, 0.05, -0.2, 1.2, 0.07, 0x96703f, HOLZ, 0.015, 0, 0.3); sign.cyl(0.11, 0.11, 0.05, 0.3, 1.55, 0.1, 0xe0b850, EISEN, 16, 1.57);
-    const sgeo = sign.build(), smat = plast({ platz: true, fuss: 0.2 });
+    const sgeo = form('landschaft/dinge', 'handelsplatz_0_a'), smat = plast({ platz: true, fuss: 0.2 });
     this.sites = s.sites.map((q) => { const m = new THREE.Mesh(sgeo, smat); m.position.set(q.x, s.h(q.x, q.z), q.z); m.castShadow = m.receiveShadow = true; this.group.add(m); this.paint(q.x, q.z, 2.4, 0, 150); return { q, m }; });
     this.chests = new Map();
     this.addChest = (t) => { if (this.chests.has(t.id)) return; const m = new THREE.Mesh(chest, cm); m.position.set(t.x, s.h(t.x, t.z), t.z); m.rotation.y = t.id; m.scale.setScalar(1.25); m.castShadow = true; this.group.add(m); this.chests.set(t.id, m); }; s.treasures.forEach(this.addChest); this.bridges(); this.bauten();
@@ -168,7 +154,7 @@ export class World {
       const k = Math.min(1, f.t / 1.1), a = k * k * 1.5, sink = Math.max(0, f.t - 3.5) * 0.25;
       if (!f.hit && k >= 1) { f.hit = true; for (let j = 0; j < 8; j++) fx.dust(d.x + Math.sin(f.a) * j * 0.35, d.y + 0.1, d.z + Math.cos(f.a) * j * 0.35, 0.5); }
       d.a = a + (k >= 1 ? Math.max(0, 1.65 - f.t) * 0.06 * Math.sin(f.t * 22) : 0); d.fa = f.a; d.sink = sink; this.wald.dirty = true; if (f.t > 6.5) { this.wald.del(f.id); this.falling.splice(i, 1); }
-      if (!f.st) { f.st = true; const m = this.stumps; if (m.count < 1600) { m.setMatrixAt(m.count++, comp(d.x, d.y + 0.04, d.z, 0, d.ry, 0, d.s * 1.1)); m.instanceMatrix.needsUpdate = true; } }
+      if (!f.st) { f.st = true; const m = this.stumps[(d.v ?? 0) % 3]; if (m.count < 600) { m.setMatrixAt(m.count++, comp(d.x, d.y + 0.04, d.z, 0, d.ry, 0, d.s * 1.1)); m.instanceMatrix.needsUpdate = true; } }
     }
     if (this.rect) { const r = this.rect; this.rect = null; this.reshape(r); }
     // Sichtweite weich nachführen

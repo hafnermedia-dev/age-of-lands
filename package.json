@@ -7,6 +7,11 @@
     "dev": "vite --port 5173 --strictPort",
     "build": "vite build",
     "test": "node --test",
+    "assets:materials": "node tools/blender/build.mjs materials",
+    "assets:vegetation": "node tools/blender/build.mjs vegetation",
+    "assets:landscape": "node tools/blender/build.mjs landscape",
+    "assets:validate": "node tools/blender/build.mjs validate",
+    "assets:build": "node tools/blender/build.mjs",
     "app": "vite build && electron .",
     "installer": "vite build && electron-builder --win --publish never"
   },

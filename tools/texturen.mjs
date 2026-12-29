@@ -59,7 +59,7 @@ const PRE = {
   kies: over((u, v) => { const q = R.erde(u, v); return { c: mul(m3(q.c, rgb(0x8a7f6c), 0.45), 0.85), h: q.h * 0.25 }; }, [(S) => ({ l: pebbles(S, S * 5.5, 0.004, 0.022, PB, 79), lift: 0.2 })]),
   stroh: over((u, v) => ({ c: gr(0.2 + 0.1 * fb(u, v, 8, 8, 48, 4)), h: 0.1 }), [(S) => ({ l: scatter(S, S * 11, 49, (i, r, put) => { const x0 = r(1) * S, y0 = r(2) * S, a = Math.PI / 2 + (r(3) - 0.5) * 0.35, L = S * (0.12 + r(4) * 0.12), c = gr(0.36 + 0.32 * r(5), 0.05), t0 = r(6); for (let k = 0; k < L; k += 0.7) for (let q = -1; q <= 1; q += 0.6) put(Math.round(x0 + Math.cos(a) * k + q), Math.round(y0 + Math.sin(a) * k), t0 * (1 - 0.3 * Math.abs(q)), mul(c, 0.8 + 0.35 * (k / L))); }), lift: 0.2 })]),
 };
-const SETS = { objekt: [OBJEKT, 512], boden: [BODEN, 1024] };
+const SETS = { objekt: [OBJEKT.filter((o) => !o.eigen), 512], boden: [BODEN, 1024] };
 
 function layer(name, S, strength) {
   const px = PRE[name] ? PRE[name](S) : (x, y, u, v) => R[name](u, v), H = new Float32Array(S * S), a = Buffer.alloc(S * S * 3), n = Buffer.alloc(S * S * 3);

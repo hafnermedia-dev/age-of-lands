@@ -1,12 +1,14 @@
-// Bäume aus Verzweigungsregeln: Wurzelanlauf, verjüngte Äste, Zweige mit Blattkarten. Fünf Arten mit je drei Gestalten,
-// jede in zwei Netzstufen; das Fernbild rendert wald.js aus der ersten Stufe.
+// Bäume aus Blender (tools/blender/generate_vegetation.py): acht Arten mit je fünf Gestalten in zwei Netzstufen;
+// das Fernbild rendert wald.js aus der ersten Stufe. Sträucher, Farne und Halme entstehen hier aus Blattkarten.
 import * as THREE from 'three';
 import { rng } from '../sim/map.js';
 import { rohrGeo } from './geo.js';
 import { MAT } from './materialien.js';
-import { KACHEL, uvKachel } from './laub.js';
+import { AZ, uvKachel, zweigeEin } from './laub.js';
+import { lade, bild, pflanzeGeo } from './asset.js';
 
-export const ARTEN = ['fichte', 'kiefer', 'eiche', 'birke', 'buche'], GESTALTEN = 3;
+/** Nadelbäume zuerst: Shader und Winterlaub unterscheiden an NADELN */
+export const ARTEN = ['fichte', 'kiefer', 'tanne', 'eiche', 'birke', 'buche', 'ahorn', 'tot'], NADELN = 3, GESTALTEN = 5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 class Netz {
   constructor() { this.p = []; this.n = []; this.c = []; this.uv = []; this.t = []; this.ix = []; }
@@ -17,34 +19,10 @@ class Netz {
   bau() { const g = new THREE.BufferGeometry(), a = (n, arr, k, no) => g.setAttribute(n, new THREE.BufferAttribute(arr, k, no)); a('position', new Float32Array(this.p), 3); const q = (l, k, f) => { const o = new Int8Array((l.length / k) * 4); for (let i = 0; i < l.length / k; i++) for (let j = 0; j < k; j++) o[i * 4 + j] = Math.round(f(l[i * k + j])); return o; }; a('aN', q(this.n, 3, (x) => x * 127), 4, true); g.setAttribute('normal', g.attributes.aN); a('aC', new Uint8Array(this.c.map((x) => Math.min(255, Math.max(0, x * 255)))), 4, true); a('aUv', new Uint16Array(this.uv.map((x) => x * 65535)), 2, true); const t = new Uint8Array((this.t.length / 3) * 4); for (let i = 0; i < this.t.length / 3; i++) { t[i * 4] = this.t[i * 3]; t[i * 4 + 1] = Math.min(255, this.t[i * 3 + 1] * 255); t[i * 4 + 2] = this.t[i * 3 + 2] * 255; } a('aT', t, 4, false); g.setIndex(new THREE.BufferAttribute(new Uint16Array(this.ix), 1)); g.tri = this.ix.length / 3; return g; }
 }
 const quer = (d, R) => { const s = V(R() - 0.5, R() - 0.5, R() - 0.5).cross(d); return s.lengthSq() < 1e-6 ? V(1, 0, 0) : s.normalize(); };
-/** Wurzelanlauf: Ausläufer, die in den Boden greifen */
-function wurzeln(N, R, r, n, mat, c) { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + R() * 0.7, L = r * (2.2 + R() * 1.6), d = V(Math.cos(a), 0, Math.sin(a)); N.rohr([[0.35, 1.5, 0.55], [0.95, 0.62, 0.5], [1.6, 0.15, 0.34], [1.6 + L / r * 0.4, -0.45, 0.1]].map(([k, y, w]) => ({ p: d.clone().multiplyScalar(r * k).setY(y * r), r: r * w })), 5, mat, c, 0); } }
-function laubbaum(art, seed, lod) {
-  const P = { eiche: { h: 1.45, r: 0.17, L: 1.18, w: 0.95, n: [4, 4, 3], mat: MAT.borke_eiche, c: [0.40, 0.33, 0.26], k: KACHEL.eiche, gr: 0.62, zahl: 15, auf: 0.12 }, birke: { h: 2.1, r: 0.095, L: 0.98, w: 0.62, n: [6, 4, 2], mat: MAT.borke_birke, c: [0.80, 0.78, 0.74], k: KACHEL.birke, gr: 0.56, zahl: 11, auf: 0.28 }, buche: { h: 1.75, r: 0.145, L: 1.12, w: 0.72, n: [5, 4, 3], mat: MAT.schlicht, c: [0.47, 0.45, 0.41], k: KACHEL.buche, gr: 0.6, zahl: 14, auf: 0.25 } }[art];
-  const R = rng(seed * 131 + art.length * 17), N = new Netz(), tw = [], lean = V((R() - 0.5) * 0.2, 1, (R() - 0.5) * 0.2).normalize(), fak = 0.92 + R() * 0.2;
-  const ast = (p, d, L, r, lv) => { const n = lv ? 5 : 8, Q = [{ p: p.clone(), r }]; let q = p.clone(), e = d.clone(); for (let i = 1; i <= n; i++) { e.add(V(R() - 0.5, (R() - 0.5) * 0.5, R() - 0.5).multiplyScalar(lv ? 0.42 : 0.16)).addScaledVector(UP, P.auf * (lv ? 0.5 : 0.2)).normalize(); q = q.clone().addScaledVector(e, L / n); const t = i / n; Q.push({ p: q.clone(), r: r * (1 - t * (lv ? 0.72 : 0.5)) }); }
-    if (!lv) { Q[0].r *= 1.45; Q[0].p.y = -0.15; Q[1].r *= 1.08; } if (lv < (lod ? 2 : 3)) N.rohr(lod ? Q.filter((_, i) => i % 2 === 0 || i === n) : Q, [lod ? 6 : 11, lod ? 3 : 6, 4][lv], P.mat, P.c.map((x) => x * (0.92 + R() * 0.16)), lv * 0.3);
-    if (lv === 3 || (lv === 2 && P.n.length < 3)) { tw.push({ p: q, d: e }); return; } const m = P.n[lv]; if (lv === 2) tw.push({ p: q, d: e }, { p: Q[3].p, d: e });
-    if (lv === 2) return; for (let i = 0; i < m; i++) { const t = lv ? 0.35 + (0.65 * (i + 1)) / m : 0.55 + (0.45 * (i + 0.6)) / m, j = Math.min(n, Math.max(1, Math.round(t * n))), a = i * 2.4 + R() * 0.8, f = quer(e, R).applyAxisAngle(e, a), b = e.clone().multiplyScalar(Math.cos(P.w)).addScaledVector(f, Math.sin(P.w)).normalize(); if (!lv) b.copy(V(Math.cos(a), 0.35 + t * 0.55, Math.sin(a)).normalize()); ast(Q[j].p, b, L * (lv ? 0.62 : P.L / P.h * 0.72) * (0.8 + R() * 0.4), Q[j].r * 0.62, lv + 1); } };
-  ast(V(0, 0, 0), lean, P.h * fak, P.r * fak, 0); if (!lod) wurzeln(N, R, P.r * 1.2, 6, P.mat, P.c);
-  const top = lean.clone().multiplyScalar(P.h * fak); tw.push({ p: top.clone().add(V(0, 0.4, 0)), d: UP.clone() }); const mid = tw.reduce((a, q) => a.add(q.p), V(0, 0, 0)).multiplyScalar(1 / tw.length), rad = Math.max(...tw.map((q) => q.p.distanceTo(mid))) + 0.3; mid.y -= 0.25;
-  const nor = (q) => q.clone().sub(mid).normalize().add(V(0, 0.25, 0)).normalize(); let i = 0;
-  for (const { p, d } of tw) for (let k = 0; k < P.zahl; k++) { const e = d.clone().multiplyScalar(0.5).add(V(R() - 0.5, (R() - 0.42), R() - 0.5).multiplyScalar(1.7)).normalize(), s = quer(e, R), g = P.gr * (0.75 + R() * 0.5), h = 0.86 + R() * 0.28, f = R(), o = p.clone().addScaledVector(d, -R() * 0.22); if (lod && i++ % 5) continue; const c = (q) => { const t = Math.min(1, q.distanceTo(mid) / rad), u = 0.5 + 0.5 * Math.min(1, Math.max(0, (q.y - mid.y) / rad + 0.6)); return [h, h * (0.97 + f * 0.06), h * 0.95, 0.34 + 0.66 * t * t * u + 0.1 * t]; }; N.karte(o, e, s, g * (lod ? 1.75 : 1), g * (lod ? 1.75 : 1), P.k, nor, c, 0.55, f, lod ? 0 : 0.16); }
-  return N.bau();
-}
-function nadelbaum(art, seed, lod) {
-  const R = rng(seed * 77 + 3), N = new Netz(), fi = art === 'fichte', H = fi ? 4.1 + R() * 0.7 : 3.7 + R() * 0.6, r = fi ? 0.13 : 0.125, mat = MAT.borke_kiefer, col = fi ? [0.36, 0.27, 0.21] : [0.58, 0.37, 0.24], lx = (R() - 0.5) * 0.14, lz = (R() - 0.5) * 0.14, at = (y) => V(lx * y + Math.sin(y * 1.3 + seed) * 0.035, y, lz * y + Math.cos(y * 1.1 + seed) * 0.035), n = lod ? 5 : 11, L = [];
-  for (let i = 0; i <= n; i++) { const y = (i / n) * H * 0.97 - (i ? 0 : 0.15); L.push({ p: at(y), r: r * (i ? 1 - (i / n) * 0.93 : 1.5) }); } N.rohr(L, lod ? 5 : 9, mat, col, 0.1); if (!lod) wurzeln(N, R, r * 1.2, 5, mat, col);
-  if (fi) { const W = lod ? 11 : 17; for (let w = 0; w < W; w++) { const t = w / (W - 1), y = 0.55 + t ** 0.92 * (H - 0.75), B = (1.16 * (1 - t) ** 0.82 + 0.13) * (0.88 + R() * 0.24), m = Math.max(4, Math.round((lod ? 5 : 8) * (1 - t * 0.45))); for (let i = 0; i < m; i++) { const a = (i / m) * 6.283 + w * 1.9 + R() * 0.5, dr = -0.22 + t * 0.75 + (R() - 0.5) * 0.18, d = V(Math.cos(a), dr, Math.sin(a)).normalize(), s = V(-Math.sin(a), (R() - 0.5) * 0.5, Math.cos(a)).normalize(), g = B * (0.85 + R() * 0.3), h = 0.86 + R() * 0.28, f = R(), p = at(y), nor = (q) => V(q.x - p.x, 0.42 + (q.y - y) * 0.3, q.z - p.z).normalize().add(V(0, 0.35, 0)).normalize(), c = (q) => { const e = Math.min(1, Math.hypot(q.x - p.x, q.z - p.z) / (B + 0.01)); return [h, h, h, 0.28 + 0.72 * e]; };
-          N.karte(p, d, s, g, g * (lod ? 1.05 : 0.78), KACHEL.fichte, nor, c, 0.3, f, lod ? -0.05 : -0.14); if (!lod) { const s2 = d.clone().cross(s).normalize().multiplyScalar(0.8).addScaledVector(s, 0.5).normalize(); N.karte(p, d, s2, g * 0.9, g * 0.5, KACHEL.fichte, nor, c, 0.3, f, -0.1); } } }
-    N.karte(at(H - 0.55), UP, V(1, 0, 0), 0.6, 0.32, KACHEL.fichte, () => UP, () => [1, 1, 1, 1], 0.3, 0); N.karte(at(H - 0.55), UP, V(0, 0, 1), 0.6, 0.32, KACHEL.fichte, () => UP, () => [1, 1, 1, 1], 0.3, 0); return N.bau(); }
-  // Kiefer: kahler Stamm, wenige Aststümpfe, schirmförmige Büschel
-  if (!lod) for (let i = 0; i < 5; i++) { const a = R() * 6.28, y = 0.8 + R() * 1.1, p = at(y); N.rohr([{ p, r: 0.022 }, { p: p.clone().add(V(Math.cos(a) * 0.22, 0.03, Math.sin(a) * 0.22)), r: 0.008 }], 4, mat, col, 0); }
-  const B = [], K = 10; for (let i = 0; i < K; i++) { const t = i / (K - 1), a = i * 2.4 + R() * 0.7, y = H * (0.52 + 0.45 * t), l = (1.0 - t * 0.68) * (0.75 + R() * 0.45), p = at(y), q = p.clone().add(V(Math.cos(a) * l, 0.16 + 0.22 * l + R() * 0.12, Math.sin(a) * l)), m = p.clone().lerp(q, 0.55).add(V(0, -0.05, 0)); N.rohr([{ p, r: 0.042 * (1.2 - t * 0.6) }, { p: m, r: 0.028 }, { p: q, r: 0.01 }], lod ? 3 : 5, mat, col, 0.3); B.push(q, m.clone().lerp(q, 0.4).add(V((R() - 0.5) * 0.4, 0.12, (R() - 0.5) * 0.4))); } B.push(at(H), at(H * 0.94));
-  for (const b of B) for (let k = 0; k < (lod ? 5 : 12); k++) { const e = V(R() - 0.5, 0.15 + R() * 0.65, R() - 0.5).normalize(), s = quer(e, R), g = (0.44 + R() * 0.2) * (lod ? 1.5 : 1), h = 0.88 + R() * 0.26, f = R(); N.karte(b.clone().addScaledVector(e, -0.1), e, s, g, g, KACHEL.kiefer, (q) => q.clone().sub(b).normalize().add(V(0, 0.8, 0)).normalize(), (q) => [h, h, h, 0.42 + 0.58 * Math.min(1, Math.max(0, (q.y - b.y) * 2.2 + 0.35))], 0.4, f, lod ? 0 : 0.1); }
-  return N.bau();
-}
-export const baumNetz = (art, seed, lod = 0) => (art === 'fichte' || art === 'kiefer' ? nadelbaum(art, seed + 1, lod) : laubbaum(art, seed + 1, lod));
+let warten = null; const netze = [];
+/** Holt Bäume und Zweigbilder. netze[Art][Gestalt][Stufe] */
+export const ladeBaeume = () => (warten ||= (async () => { const [M, b] = await Promise.all([Promise.all(ARTEN.map((a) => lade('vegetation/' + a))), bild('laub.webp')]); zweigeEin(b); M.forEach((o, i) => { netze[i] = Array.from({ length: GESTALTEN }, (_, v) => ['a', 'b'].map((l) => pflanzeGeo(o[`${ARTEN[i]}_${v}_${l}`], AZ))); }); })());
+export const baumNetze = () => (netze.length === ARTEN.length ? netze : null);
 /** Busch, Farn und ähnliches: Karten rund um einen Mittelpunkt */
 export function strauch(kach, { n = 26, r = 0.42, h = 0.5, gr = 0.42, seed = 1, stamm = true, farn = false, steil = 0.75, beeren = 0, bfarbe = null } = {}) {
   const R = rng(seed * 53), N = new Netz(); if (stamm) for (let i = 0; i < 6; i++) { const a = i * 1.05 + R(), d = V(Math.cos(a) * r * 0.7, h * (0.6 + R() * 0.4), Math.sin(a) * r * 0.7); N.rohr([{ p: V(0, -0.05, 0), r: 0.022 }, { p: d.clone().multiplyScalar(0.55).setY(d.y * 0.4), r: 0.014 }, { p: d, r: 0.006 }], 4, MAT.holz, [0.36, 0.28, 0.2], 0.3); }

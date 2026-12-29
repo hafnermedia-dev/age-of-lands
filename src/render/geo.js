@@ -8,7 +8,7 @@ import { rng, fbm } from '../sim/map.js';
 const C = new THREE.Color(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
 export const TEAMC = 0xff00ff; // Platzhalter, im Shader durch die Teamfarbe ersetzt
 // Kennungen sind Ebenen der Materialbibliothek (materialien.js)
-export const PLAIN = MAT.schlicht, TILE = MAT.ton, BRICK = MAT.bruchstein, PLANK = MAT.bretter, HOLZ = MAT.holz, PUTZ = MAT.putz, QUADER = MAT.quader, ZIEGEL = MAT.ziegel, STROH = MAT.stroh, EISEN = MAT.metall, STOFF = MAT.stoff, LEDER = MAT.leder, GLAS = 19;
+export const PLAIN = MAT.schlicht, TILE = MAT.ton, BRICK = MAT.bruchstein, PLANK = MAT.bretter, HOLZ = MAT.holz, PUTZ = MAT.putz, QUADER = MAT.quader, ZIEGEL = MAT.ziegel, STROH = MAT.stroh, EISEN = MAT.metall, STOFF = MAT.stoff, LEDER = MAT.leder, GLAS = 20;
 
 /** Richtung der Holzfaser: 0 = x, 32 = y, 64 = z; der Shader dreht die Textur danach */
 const faser = (x, y, z) => { x = Math.abs(x); y = Math.abs(y); z = Math.abs(z); return y >= x && y >= z ? 32 : z > x ? 64 : 0; };
@@ -45,7 +45,7 @@ export class Geo {
   /** Gedrehter Körper aus einem Profil [[Halbmesser, Höhe], …] */
   dreh(prof, x, y, z, col, mat = 0, seg = 12, rx = 0, ry = 0, rz = 0) { if (!this.fein) seg = Math.ceil(seg * 0.55); return this.add(new THREE.LatheGeometry(prof.map(([r, h]) => new THREE.Vector2(r, h)), seg), col, mat, x, y, z, rx, ry, rz); }
   /** Unregelmäßiger Felsbrocken mit abgeflachten Bruchflächen */
-  fels(r, x, y, z, col, seed = 1, stufe = 2, sy = 0.75, mat = MAT.bruchstein) {
+  fels(r, x, y, z, col, seed = 1, stufe = 2, sy = 0.75, mat = MAT.fels) {
     let g = new THREE.IcosahedronGeometry(1, stufe); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-4); const p = g.attributes.position, R = rng(seed * 97 + 5), cut = Array.from({ length: 9 }, () => { const a = R() * 6.283, b = (R() - 0.35) * 2.2, c = Math.cos(b); return [Math.cos(a) * c, Math.sin(b), Math.sin(a) * c, 0.62 + R() * 0.3]; });
     for (let i = 0; i < p.count; i++) { let a = [p.getX(i), p.getY(i), p.getZ(i)]; const n = 0.84 + 0.36 * fbm(a[0] * 1.7 + seed * 3, a[1] * 1.7 + a[2] * 1.7, seed, 3); a = a.map((q) => q * n); for (const [cx, cy, cz, d] of cut) { const o = a[0] * cx + a[1] * cy + a[2] * cz - d; if (o > 0) a = [a[0] - cx * o * 0.92, a[1] - cy * o * 0.92, a[2] - cz * o * 0.92]; } p.setXYZ(i, ...a); }
     g.computeVertexNormals(); return this.add(g, col, mat, x, y, z, 0, seed * 1.7, 0, r, r * sy, r);

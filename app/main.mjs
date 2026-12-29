@@ -43,14 +43,14 @@ function stelle(o, merken = true) {
   const danach = () => { if (w.isDestroyed()) return; if (bild.modus === 'fenstervoll') return w.maximize(); w.unmaximize(); w.setContentSize(Math.min(d.workArea.width, Math.round((bild.b || 1360 * k) / k)), Math.min(d.workArea.height - 32, Math.round((bild.h || 800 * k) / k))); w.center(); }; // Auflösung in echten Bildpunkten
   if (w.isFullScreen()) { w.once('leave-full-screen', () => setTimeout(danach, 60)); w.setFullScreen(false); } else danach();
 }
-/** Merkt sich, was F11 oder der Fensterknopf geändert hat */
+/** Merkt sich, was Alt + Eingabe oder der Fensterknopf geändert hat */
 function gewechselt() { if (!fenster || fenster.isMinimized()) return; const m = fenster.isFullScreen() ? 'voll' : fenster.isMaximized() ? 'fenstervoll' : 'fenster'; if (m === bild.modus) return; bild.modus = m; try { writeFileSync(ABLAGE(), JSON.stringify(bild)); } catch { /* egal */ } an(fenster, 'anzeige', m); }
 let davor = 'fenstervoll'; const umschalten = () => { if (bild.modus === 'voll') stelle({ ...bild, modus: davor }); else { davor = bild.modus; stelle({ ...bild, modus: 'voll' }); } an(fenster, 'anzeige', bild.modus); };
 function spielfenster() {
   try { bild = gueltig(JSON.parse(readFileSync(ABLAGE(), 'utf8'))); } catch { /* erster Start */ } if (hat('fenster')) bild.modus = 'fenster';
   fenster = new BrowserWindow({ width: 1360, height: 820, minWidth: 640, minHeight: 400, show: false, backgroundColor: '#0b1013', title: 'Age of Lands', icon: ICON, webPreferences: sicher }); riegel(fenster);
   fenster.once('ready-to-show', () => { stelle(bild, false); fenster.show(); for (const e of ['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen']) fenster.on(e, () => setTimeout(gewechselt, 250)); }); fenster.on('page-title-updated', (e) => e.preventDefault()); fenster.on('closed', () => { fenster = null; app.quit(); }); // ein offener Raum wird vorher ordentlich geschlossen
-  fenster.webContents.on('before-input-event', (e, i) => { if (i.type !== 'keyDown') return; if (i.key === 'F11' || (i.alt && i.key === 'Enter')) { umschalten(); e.preventDefault(); } if (i.key === 'F12' && !app.isPackaged) fenster.webContents.openDevTools({ mode: 'detach' }); });
+  fenster.webContents.on('before-input-event', (e, i) => { if (i.type !== 'keyDown') return; if (i.alt && i.key === 'Enter') { umschalten(); e.preventDefault(); } if (i.key === 'F12' && !app.isPackaged) fenster.webContents.openDevTools({ mode: 'detach' }); });
   fenster.webContents.on('render-process-gone', (_e, d) => { if (d.reason !== 'clean-exit' && fenster) fenster.reload(); }); return fenster.loadURL(`${URSPRUNG}/`);
 }
 function status(s) { lage = s; an(fenster, 'raum-status', s); }

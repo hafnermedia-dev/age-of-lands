@@ -1,0 +1,51 @@
+// Baut alle Modelle und Texturen mit Blender. Nur was sich geändert hat, höchstens zwei Aufträge gleichzeitig.
+// Aufruf: node tools/blender/build.mjs [materials|vegetation|landscape|validate …] [--alles]   Blender: Umgebungsvariable BLENDER oder Standardordner
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { zstdCompressSync, constants as Z } from 'node:zlib';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const WURZEL = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), T = 'tools/blender/', MANIFEST = join(WURZEL, 'ASSET_MANIFEST.json'), voll = (p) => join(WURZEL, p);
+const veg = ['fichte', 'kiefer', 'tanne', 'eiche', 'birke', 'buche', 'ahorn', 'tot'], land = ['felsen', 'holz', 'mine', 'dinge'];
+/** gruppe, skript, argumente, braucht (Dateien, die das Ergebnis beeinflussen), ergibt */
+const AUFTRAEGE = [
+  { id: 'laub', gruppe: 'materials', skript: 'bake_textures.py', args: [], ergibt: ['public/assets/textures/laub.webp'] },
+  { id: 'fels', gruppe: 'materials', skript: 'fels_textur.py', args: [], ergibt: ['public/assets/textures/fels_a.webp', 'public/assets/textures/fels_n.webp'] },
+  ...veg.map((n) => ({ id: n, gruppe: 'vegetation', skript: 'generate_vegetation.py', args: [n], quelle: `blender/vegetation/${n}.blend`, ergibt: [`public/assets/models/vegetation/${n}.glb`] })),
+  ...land.map((n) => ({ id: n, gruppe: 'landscape', skript: 'generate_landscape.py', args: [n], quelle: `blender/props/${n}.blend`, ergibt: [`public/assets/models/landschaft/${n}.glb`] })),
+];
+const blender = () => { const ordner = 'C:/Program Files/Blender Foundation', L = [process.env.BLENDER, ...(existsSync(ordner) ? readdirSync(ordner).sort().reverse().map((d) => `${ordner}/${d}/blender.exe`) : []), '/usr/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].filter(Boolean), f = L.find((p) => existsSync(p)); if (!f) throw new Error('Blender nicht gefunden. Pfad in der Umgebungsvariable BLENDER angeben.'); return f; };
+const lies = () => { try { return JSON.parse(readFileSync(MANIFEST, 'utf8')); } catch { return { auftraege: {} }; } };
+const marke = (a) => { const h = createHash('sha256'); for (const f of ['lib.py', a.skript]) h.update(readFileSync(voll(T + f), 'utf8').replace(/\r/g, '')); return h.update(a.args.join(' ')).digest('hex').slice(0, 16); };
+
+function starte(skript, args) {
+  return new Promise((ok, fehler) => {
+    const p = spawn(blender(), ['--background', '--factory-startup', '--python-exit-code', '1', '--python', voll(T + skript), '--', ...args], { cwd: WURZEL, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }); let aus = ''; for (const s of [p.stdout, p.stderr]) s.on('data', (d) => (aus += d));
+    p.on('error', fehler); p.on('close', (c) => (c === 0 ? ok(aus) : fehler(new Error(`${skript} ${args.join(' ')} endete mit ${c}\n${aus.split('\n').slice(-25).join('\n')}`))));
+  });
+}
+/** Blender schreibt den eigenen Pfad in die Datei. Er wird gleich lang überschrieben, danach wird gepackt. */
+function saeubere(pfad) {
+  let b = readFileSync(pfad); if (b.subarray(0, 7).toString('latin1') !== 'BLENDER') throw new Error(`${pfad} ist nicht ungepackt gespeichert`); let n = 0; const heim = process.env.USERPROFILE || process.env.HOME || '';
+  for (const s of new Set([WURZEL, WURZEL.replaceAll('\\', '/'), heim, heim.replaceAll('\\', '/')].filter((q) => q.length > 3))) { const q = Buffer.from(s, 'utf8'), neu = Buffer.from('/' + 'x'.repeat(q.length - 1)); for (let i = b.indexOf(q); i >= 0; i = b.indexOf(q, i + q.length)) { neu.copy(b, i); n++; } }
+  const name = heim.split(/[\\/]/).at(-1); if (name && name.length > 3 && b.indexOf(name) >= 0) throw new Error(`${pfad} enthält noch den Benutzernamen`);
+  b = zstdCompressSync(b, { params: { [Z.ZSTD_c_compressionLevel]: 12 } }); writeFileSync(pfad, b); return n;
+}
+async function baue(a, m) {
+  const t = Date.now(), aus = await starte(a.skript, a.args), eintraege = aus.split(/\r?\n/).filter((z) => z.startsWith('ASSET ')).map((z) => JSON.parse(z.slice(6))); if (!eintraege.length) throw new Error(`${a.id}: Blender hat nichts gemeldet`);
+  if (a.quelle) saeubere(voll(a.quelle)); for (const p of a.ergibt) if (!existsSync(voll(p))) throw new Error(`${a.id}: ${p} fehlt`);
+  m.auftraege[a.id] = { gruppe: a.gruppe, skript: T + a.skript, marke: marke(a), quelle: a.quelle, dateien: a.ergibt.map((p) => ({ pfad: p, bytes: statSync(voll(p)).size })), eintraege }; schreibe(m); console.log(`  ${a.id}: fertig in ${((Date.now() - t) / 1000).toFixed(0)} s`);
+}
+const schreibe = (m) => writeFileSync(MANIFEST, JSON.stringify({ hinweis: 'Von tools/blender/build.mjs geschrieben, nicht von Hand ändern.', auftraege: Object.fromEntries(AUFTRAEGE.filter((a) => m.auftraege[a.id]).map((a) => [a.id, m.auftraege[a.id]])) }, null, 1) + '\n');
+
+const arg = process.argv.slice(2), alles = arg.includes('--alles'), wahl = arg.filter((x) => !x.startsWith('--')), gruppen = new Set(AUFTRAEGE.map((a) => a.gruppe)); for (const w of wahl) if (w !== 'validate' && !gruppen.has(w)) { console.error(`Unbekannt: ${w}. Möglich: ${[...gruppen].join(', ')}, validate`); process.exit(1); }
+const m = lies(); m.auftraege ||= {}; let fehler = 0;
+if (!(wahl.length === 1 && wahl[0] === 'validate')) {
+  const offen = AUFTRAEGE.filter((a) => (!wahl.length || wahl.includes(a.gruppe)) && (alles || m.auftraege[a.id]?.marke !== marke(a) || [...a.ergibt, a.quelle].some((p) => p && !existsSync(voll(p))))); console.log(offen.length ? `${offen.length} Aufträge: ${offen.map((a) => a.id).join(', ')}` : 'Alles auf dem neuesten Stand.');
+  // Erst Materialien, weil Vorschaubilder sie zeigen; dann je zwei nebeneinander
+  for (const L of [offen.filter((a) => a.gruppe === 'materials'), offen.filter((a) => a.gruppe !== 'materials')]) await Promise.all([0, 1].map(async () => { for (let a; (a = L.shift()); ) try { await baue(a, m); } catch (e) { fehler++; console.error(`  ${a.id}: FEHLER ${e.message}`); } }));
+}
+if (!fehler && (!wahl.length || wahl.includes('validate'))) { try { const aus = await starte('validate_assets.py', []); console.log(aus.split(/\r?\n/).filter((z) => /^(PRUEF|FEHLER)/.test(z)).join('\n')); } catch (e) { fehler++; console.error(e.message); } }
+rmSync(voll(T + '__pycache__'), { recursive: true, force: true }); process.exit(fehler ? 1 : 0);

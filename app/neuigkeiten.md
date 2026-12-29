@@ -1,3 +1,14 @@
+## Freie Kamera
+- Die Kamera dreht sich jetzt ohne Grenze und neigt sich von bodennah bis senkrecht: Mausradtaste ziehen, oder Q und E. Das Mausrad zoomt zur Maus hin.
+- W, A, S, D verschieben die Kamera. Die Befehle rechts unten liegen deshalb auf R bis O, G bis L und Y bis B.
+- F verfolgt die Auswahl, die Leertaste springt zum letzten Ereignis, Pos1 stellt die gewohnte Ansicht her.
+- Lieferungen öffnet jetzt der Tabulator, die Mitspieler das Komma, das Stadtzentrum die Rücktaste. Vollbild wechselt mit Alt + Eingabe.
+- Bäume und Häuser vor ausgewählten Einheiten werden ausgeblendet.
+- Neuer Kameraknopf an der Karte: zwölf Perspektiven, vier Kameraplätze und die Kinokamera (F10) mit Regie, Drohne, Kamerapfad und Tiefenschärfe. F11 blendet die Oberfläche aus.
+
+## Neue Landschaft
+- Bäume, Felsen, Klippen und Minen sind neu modelliert. Im Winter stehen Laubbäume kahl.
+
 ## Einladungscode im Spiel
 - Das Menü (Esc) zeigt in Mehrspieler-Partien den Einladungscode. „Kopieren“ legt ihn in die Zwischenablage, das Auge blendet ihn ein und aus.
 

@@ -33,8 +33,15 @@ const none = new THREE.DataTexture(new Uint8Array(4), 1, 1); none.needsUpdate = 
 export const U = {
   uTime: { value: 0 }, uFog: { value: blank }, uFow: { value: 1 }, uNoise: { value: makeNoise() }, uWear: { value: blank }, uN: { value: N },
   // Sandbox: Bodenarten, Einfärbung (Gebiete, Kämpfe), Raster und Jahreszeit
-  uGround: { value: none }, uOver: { value: none }, uOverK: { value: 0 }, uGrid: { value: 0 }, uSnow: { value: 0 }, uFall: { value: 0 }, uDry: { value: 0 }, uWet: { value: 0 }, uWolke: { value: 1 }, uNacht: { value: 0 }, uWind: { value: 1 }, uHell: { value: 1 },
+  uGround: { value: none }, uOver: { value: none }, uOverK: { value: 0 }, uGrid: { value: 0 }, uSnow: { value: 0 }, uFall: { value: 0 }, uKahl: { value: 0 }, uDry: { value: 0 }, uWet: { value: 0 }, uWolke: { value: 1 }, uNacht: { value: 0 }, uWind: { value: 1 }, uHell: { value: 1 },
 };
+
+// Sichtlöcher: was vor einer ausgewählten Einheit steht, wird rund um sie gerastert ausgeblendet. xy: Bildpunkt, z: Tiefe der Einheit, w: Halbmesser
+U.uSicht = { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }; U.uSichtN = { value: 0 }; U.uNahweg = { value: 0 };
+const LOCH = (nah) => `uniform vec4 uSicht[8]; uniform int uSichtN; uniform float uNahweg;
+void loch(){ float z = 1./gl_FragCoord.w, k = ${nah ? 'smoothstep(uNahweg*.55, uNahweg, z)' : '1.'}; for (int i = 0; i < 8; i++) { if (i >= uSichtN) break; vec4 s = uSicht[i]; if (z < s.z && s.w > 1.) k = min(k, smoothstep(s.w*.55, s.w, distance(gl_FragCoord.xy, s.xy))); } if (k < 1. && fract(52.9829189*fract(dot(floor(gl_FragCoord.xy), vec2(.06711056,.00583715)))) > ${nah ? 'k' : '.14 + .86*k'}) discard; }`;
+/** Setzt die Sichtlöcher in einen fertigen Shader ein; braucht U in den Uniforms. nah: Laub, das auch dicht vor der Kamera verschwindet */
+export const lochen = (s, nah) => { s.fragmentShader = s.fragmentShader.replace('void main() {', LOCH(nah) + '\nvoid main() {\nloch();'); };
 
 /** Kriegsnebel im linearen Farbraum: unentdeckt fast schwarz, erkundet entsättigt und gedämpft */
 export const FOW = `{ float e = texture2D(uFog, vW.xz / uN).r; vec3 c = gl_FragColor.rgb; float l = dot(c, vec3(.3,.59,.11)); vec3 dim = mix(vec3(l), c, .4) * vec3(.17,.205,.26);

@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { rng } from '../sim/map.js';
 export const KACHEL = { eiche: 0, birke: 1, buche: 2, fichte: 3, kiefer: 4, farn: 5, gras: 6, halm: 7, weiss: 8, bunt: 9, schilf: 10, busch: 11, gras2: 12, klee: 13, korn: 14, ranke: 15 };
-export const A = 4, atlas = { value: null }; let daten = null;
+/** Spalten und Reihen: vier Reihen gemalt, zwei Reihen Zweige aus Blender (tools/blender/bake_textures.py) */
+export const A = 4, AZ = 6, atlas = { value: null }; let daten = null;
 /** Mitte und Ausdehnung einer Kachel in uv; v zeigt vom Stiel zur Spitze */
-export const uvKachel = (k) => { const e = 0.006, x = (k % A) / A, y = ((k / A) | 0) / A; return [x + e, y + e, 1 / A - 2 * e, 1 / A - 2 * e]; };
+export const uvKachel = (k) => { const e = 0.006, x = (k % A) / A, y = ((k / A) | 0) / A; return [x + e, ((y + e) * A) / AZ, 1 / A - 2 * e, ((1 / A - 2 * e) * A) / AZ]; };
 const hsl = (h, s, l) => `hsl(${h} ${s}% ${l}%)`;
 function male(S) {
   const c = new OffscreenCanvas(S * A, S * A), g = c.getContext('2d', { willReadFrequently: true }), R = rng(91), r = (a, b) => a + (b - a) * R(), pick = (l) => l[(R() * l.length) | 0];
@@ -33,4 +34,10 @@ function male(S) {
   // v soll nach oben wachsen: Zeilen je Kachel umdrehen
   const o = new Uint8Array(d.length), W = S * A * 4; for (let k = 0; k < A; k++) for (let y = 0; y < S; y++) o.set(d.subarray((k * S + y) * W, (k * S + y + 1) * W), (k * S + S - 1 - y) * W); return o;
 }
-export function laubAtlas(S = 512) { if (!atlas.value) { daten ||= male(S); const t = new THREE.DataTexture(daten, S * A, S * A); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; atlas.value = t; } return atlas; }
+export function laubAtlas(S = 512) { if (!atlas.value) { daten ||= male(S); const voll = new Uint8Array(S * A * S * AZ * 4); voll.set(daten); daten = null; const t = new THREE.DataTexture(voll, S * A, S * AZ); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; atlas.value = t; } return atlas; }
+/** Zweige aus Blender in die unteren beiden Reihen legen; durchsichtige Punkte bekommen die mittlere Blattfarbe */
+export function zweigeEin(b, S = 512) {
+  const c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data, W = b.width;
+  for (let k = 0; k < 8; k++) { const X = (k % A) * S, Y = ((k / A) | 0) * S, s = [0, 0, 0]; let n = 0; for (let y = 0; y < S; y += 3) for (let x = 0; x < S; x += 3) { const i = ((Y + y) * W + X + x) * 4; if (d[i + 3] > 200) { for (let j = 0; j < 3; j++) s[j] += d[i + j]; n++; } } for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = ((Y + y) * W + X + x) * 4; if (d[i + 3] < 90) for (let j = 0; j < 3; j++) d[i + j] = s[j] / n; } }
+  const t = laubAtlas(S).value; t.image.data.set(d, S * A * S * A * 4); t.needsUpdate = true; b.close();
+}

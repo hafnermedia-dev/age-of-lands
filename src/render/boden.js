@@ -6,7 +6,7 @@ import { U, FOW, SUN } from './shared.js';
 import { S, WOLKE, LICHT } from './stoff.js';
 import { BODEN } from './materialien.js';
 import { pflanze, WIND } from './wald.js';
-import { KACHEL, A } from './laub.js';
+import { KACHEL, A, AZ } from './laub.js';
 import { bueschel } from './baum.js';
 
 /** Großräumige Farbschwankung, gleich für Boden und Gras, damit die Wiese nahtlos in die Ferne übergeht */
@@ -95,7 +95,7 @@ export class Wiese {
         if (k < .05 || rand < .02 || p.x < 1. || p.y < 1. || p.x > uN-1. || p.y > uN-1.) { gP = vec3(0.,-50.,0.); vC = vec3(0.); vAO = 0.; vUv2 = vec2(0.); return; }
         float dry = smoothstep(.50,.78, n0.r*.62 + n1.g*.42), blum = smoothstep(.60,.70, n1.a*.7 + n2.a*.3), kk = r4 < .5 ? ${KACHEL.gras2}. : ${KACHEL.gras}.; if (r4 > .994 - dry*.10) kk = ${KACHEL.halm}.; if (r2 < blum*.42) kk = r1 < .55 ? ${KACHEL.weiss}. : ${KACHEL.bunt}.; if (r3 < .10) kk = ${KACHEL.klee}.; if (wald > .4) kk = r4 < .35 ? ${KACHEL.klee}. : ${KACHEL.gras2}.;
         float a = r3*6.283, cs = cos(a), sn = sin(a), hoch = (kk == ${KACHEL.klee}. ? .15 : kk == ${KACHEL.halm}. ? .52 : .34)*(.7 + .6*r1)*mix(.45,1.,k)*rand, breit = (.46 + .28*r2)*mix(.6,1.,k)*mix(.5,1.,rand)*(kk == ${KACHEL.klee}. ? .62 : 1.); vec3 q = vec3(position.x*breit, position.y*hoch, position.z*breit); q = vec3(q.x*cs + q.z*sn, q.y, -q.x*sn + q.z*cs); vec3 o = vec3(p.x, h - .02, p.y); gP = o + q; vec3 we2 = wehen(gP, o, position.y*2.2, r1); float bo = texture2D(uNoise, p*.02 - uTime*vec2(.05,.032)).g; gP += we2 + vec3(.8,0.,.55)*position.y*position.y*hoch*.55*uWind*smoothstep(.42,.72,bo);
-        vUv2 = (vec2(mod(kk,${A}.), floor(kk/${A}.)) + vec2(.01 + uv.x*.98, .01 + uv.y*.97))/${A}.; vC = makro(p)*(.85 + .3*r2)*mix(vec3(1.), vec3(1.12,1.04,.78), dry*.6)*(kk == ${KACHEL.halm}. ? .62 : 1.)*(1. + .35*smoothstep(.45,.75,bo)*position.y)*mix(1., .55, wald); vAO = mix(.42, 1., position.y)*mix(1.,.8,wald); }`;
+        vUv2 = (vec2(mod(kk,${A}.), floor(kk/${A}.)) + vec2(.01 + uv.x*.98, .01 + uv.y*.97))/vec2(${A}., ${AZ}.); vC = makro(p)*(.85 + .3*r2)*mix(vec3(1.), vec3(1.12,1.04,.78), dry*.6)*(kk == ${KACHEL.halm}. ? .62 : 1.)*(1. + .35*smoothstep(.45,.75,bo)*position.y)*mix(1., .55, wald); vAO = mix(.42, 1., position.y)*mix(1.,.8,wald); }`;
     this.mesh = new THREE.Mesh(this.geo, pflanze({ geo, extra: this.u, key: 'wiese', hell: 1.35 })); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; scene.add(this.mesh); this.stufe = 2;
   }
   update(look) {

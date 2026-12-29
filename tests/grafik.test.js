@@ -4,7 +4,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { CLIPS, pose, bildzeit } from '../src/render/bewegung.js';
 import { skelett, index } from '../src/render/skelett.js';
 import { lesen } from '../src/render/figuren.js';
-import { ARTEN, GESTALTEN, baumNetz } from '../src/render/baum.js';
+import { ARTEN, GESTALTEN } from '../src/render/baum.js';
+import { AZ } from '../src/render/laub.js';
+import { lese, pflanzeGeo } from '../src/render/asset.js';
 import { OBJEKT } from '../src/render/materialien.js';
 import { buildingModel } from '../src/render/buildings.js';
 import { UNITS, BUILDINGS, CIVS } from '../src/sim/data.js';
@@ -27,8 +29,10 @@ test('Standfüße gleiten nicht: ihr Weg entspricht dem Schrittweg des Körpers'
     assert.ok(k > 8, `${t}.${n}: Standphase vorhanden (${k})`); assert.ok((sum / k) * N < 0.35 * S, `${t}.${n}: Fuß gleitet ${((sum / k) * N).toFixed(2)} m je Zyklus`);
   }
 });
-test('Bäume: fünf Arten in je drei Gestalten, Stufe 1 deutlich leichter', () => {
-  for (const a of ARTEN) for (let v = 0; v < GESTALTEN; v++) { const l = [0, 1].map((q) => baumNetz(a, v, q)); assert.ok(l[0].tri > l[1].tri * 1.8, `${a}${v} ${l.map((x) => x.tri)}`); assert.ok(l[0].tri < 9000 && l[1].tri < 2600, `${a}${v} ${l.map((x) => x.tri)}`); assert.ok(l[0].attributes.position.array.every(Number.isFinite)); }
+test('Bäume: acht Arten in je fünf Gestalten, Stufe 1 deutlich leichter', async () => {
+  for (const a of ARTEN) { const o = await lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/vegetation/${a}.glb`, import.meta.url))).buffer);
+    for (let v = 0; v < GESTALTEN; v++) { const l = ['a', 'b'].map((q) => { const m = o[`${a}_${v}_${q}`]; assert.ok(m, `${a}_${v}_${q} fehlt`); return pflanzeGeo(m, AZ); }); assert.ok(l[0].tri > l[1].tri * 1.8, `${a}${v} ${l.map((x) => x.tri)}`); assert.ok(l[0].tri < 9000 && l[1].tri < 2600, `${a}${v} ${l.map((x) => x.tri)}`); assert.ok(l[0].attributes.position.array.every(Number.isFinite)); }
+  }
 });
 test('Gebäude: gültige Materialien, Fernstufe unter 13.000 Dreiecken bei gleichem Umriss', () => {
   for (const t in BUILDINGS) for (const civ of Object.keys(CIVS)) for (const age of [0, 2, 4]) { const [n, f] = [true, false].map((q) => buildingModel(t, civ, age, { id: 4, look: 4 }, q).geo); assert.ok(n.index.count / 3 < 70000, `${t} nah ${n.index.count / 3}`); assert.ok(f.index.count / 3 < 13000 && f.index.count < n.index.count, `${t} fern`);

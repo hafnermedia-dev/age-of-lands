@@ -5,6 +5,8 @@ import { World } from './world.js';
 import { BuildingView, buildingModel, buildingMat } from './buildings.js';
 import { Figuren, ladeFiguren, bereit } from './figuren.js';
 import { ladeStoffe } from './stoff.js';
+import { ladeBaeume } from './baum.js';
+import { ladeLandschaft } from './asset.js';
 import { Post, Himmel } from './post.js';
 import { FX } from './fx.js';
 import { Walls } from './walls.js';
@@ -12,6 +14,7 @@ import { U, SUN, TEAM, setTeams } from './shared.js';
 import { Sky } from './sky.js';
 import { Leben } from './leben.js';
 import { Kuppel } from './kuppel.js';
+import { Kamera, NORMAL } from './kamera.js';
 
 const M = new THREE.Matrix4(), V = new THREE.Vector3();
 const TREE_CHIP = [0.5, 0.33, 0.16], ORE_CHIP = [0.6, 0.6, 0.56];
@@ -23,7 +26,7 @@ export class View {
     r.setPixelRatio(Math.min(1.75, devicePixelRatio)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; this.post = new Post(r); this.himmel = new Himmel(r);
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0x0b1013); this.scene.fog = new THREE.Fog(0xa9b2ac, 62, 230);
     this.cam = new THREE.PerspectiveCamera(36, 1, 0.5, 400);
-    this.look = { x: N / 2, z: N / 2, yaw: 0, dist: 34, tdist: 34, tx: N / 2, tz: N / 2, tyaw: 0 }; this.shake = 0;
+    this.k = new Kamera({ boden: (x, z) => sim.h(x, z), bauten: () => this.steht || [], N, weite: sim.sb ? [2.2, 170] : [2.6, 90] }); this.look = this.k.look; this.shake = 0; this.loecher = []; // k: Steuerung, look: ihr Zustand
     const sun = (this.sun = new THREE.DirectionalLight(0xffdfae, 3.5)); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035; sun.shadow.intensity = 0.88; this.scene.add(sun, sun.target);
     this.hemi = new THREE.HemisphereLight(0xaec6e0, 0x6b5a3c, 0.5); this.scene.add(this.hemi); this.scene.environment = this.himmel.tex(SUN); this.scene.environmentIntensity = 0.62;
     this.world = new World(this.scene, sim, r); this.fx = new FX(this.scene, (x, z) => sim.h(x, z)); this.units = new Figuren(this.scene); this.units.civ = sim.players.map((p) => p.civ);
@@ -63,29 +66,55 @@ export class View {
   resize() { if (this.fixed) return; if (this.fein?.zeilen && this.hoehe !== innerHeight) { this.hoehe = innerHeight; return this.pixel(); } const w = innerWidth, h = innerHeight; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fx.uH.value = (h * this.r.getPixelRatio()) / (2 * Math.tan((this.cam.fov * Math.PI) / 360)); }
 
   // ---------- Kamera ----------
-  focus(x, z, hard) { this.look.tx = x; this.look.tz = z; if (hard) { this.look.x = x; this.look.z = z; } }
-  pan(dx, dz) { const l = this.look, c = Math.cos(l.yaw), s = Math.sin(l.yaw); l.tx = Math.min(N - 8, Math.max(8, l.tx + dx * c + dz * s)); l.tz = Math.min(N - 4, Math.max(8, l.tz - dx * s + dz * c)); }
-  zoom(k) { const s = this.sim.sb; this.look.tdist = Math.min(s ? 170 : 62, Math.max(s ? 4 : 11, this.look.tdist * k)); }
+  focus(x, z, hard) { this.k.focus(x, z, hard); }
+  /** Kameralage zum Speichern: Ziel, Abstand, Drehung, Neigung */
+  lage() { const l = this.look; return [l.tx, l.tz, l.tdist, l.tyaw, l.tpitch]; }
+  stelleLage([x, z, dist, yaw, pitch], hart) { this.k.focus(x, z, hart); this.k.stelle({ dist, yaw, pitch: pitch ?? NORMAL.pitch }, hart); }
+  get gy() { return this.k.y ?? 1; }
+  pan(dx, dz) { this.k.pan(dx, dz); }
+  zoom(k, punkt) { this.k.zoom(k, punkt); }
+  /** Drehpunkt auf einer Einheit, einem Gebäude oder der Mitte einer Gruppe; null, wenn nichts davon mehr lebt */
+  ziel(ids) {
+    const L = ids.map((i) => this.sim.get(i)).filter((e) => e && !(e.hp <= 0)); if (!L.length) return null; let x = 0, z = 0, r = 0; for (const e of L) { x += e.rx ?? e.x; z += e.rz ?? e.z; } x /= L.length; z /= L.length; for (const e of L) r = Math.max(r, Math.hypot((e.rx ?? e.x) - x, (e.rz ?? e.z) - z) + (e.kind === 'building' ? (e.size || 2) * 0.6 : e.r || 0.4));
+    const e = L[0], h = L.length > 1 ? 0.6 : e.kind === 'building' ? (e.def.h || 2) * 0.42 : e.kind === 'unit' ? (e.def.mounted ? 1.3 : 0.95) : 0.5; return { x, z, h, r: Math.min(r, 14), dir: L.length === 1 && e.kind === 'unit' ? e.rd ?? e.dir : null };
+  }
+  folge(ids, dist) { const l = [...ids]; return this.k.folge(() => this.ziel(l), dist); }
+  /** Verdeckte Einheiten der Auswahl finden und die Löcher davor weich öffnen und schließen */
+  sicht(dt) {
+    const L = this.loecher, cam = this.cam; if ((this.st = (this.st || 0) - dt) <= 0) {
+      this.st = 0.12; for (const l of L) l.an = 0; const gr = new Map(); if (!this.ride) for (const id of this.sel) { const u = this.sim.get(id); if (u?.kind !== 'unit' || u.rx == null) continue; const k = this.sel.size > 8 ? `${(u.rx / 5) | 0},${(u.rz / 5) | 0}` : id; let g = gr.get(k); if (!g) { if (gr.size > 7) continue; gr.set(k, (g = { k, u: [] })); } g.u.push(u); }
+      for (const g of gr.values()) { const zu = g.u.some((u) => this.verdeckt(u.rx, this.sim.h(u.rx, u.rz) + 0.9, u.rz)); let l = L.find((q) => q.k === g.k); if (!l && zu) L.push((l = { k: g.k, r: 0 })); if (l) { l.u = g.u; l.an = zu ? 1 : 0; } }
+    }
+    const S = U.uSicht.value, el = this.r.domElement, H = el.height, f = H / (2 * Math.tan((cam.fov * Math.PI) / 360)); let n = 0; for (let i = L.length - 1; i >= 0; i--) if ((L[i].r += ((L[i].an ? 1 : 0) - L[i].r) * (1 - Math.exp(-dt * (L[i].an ? 7 : 4)))) < 0.02 && !L[i].an) L.splice(i, 1);
+    for (const l of L) { if (n > 7) break; let x = 0, z = 0; for (const u of l.u) { x += u.rx; z += u.rz; } x /= l.u.length; z /= l.u.length; let w = 1.5; for (const u of l.u) w = Math.max(w, 1.5 + Math.hypot(u.rx - x, u.rz - z)); V.set(x, this.sim.h(x, z) + 0.8, z).applyMatrix4(cam.matrixWorldInverse); const t = -V.z; if (t < 0.5) continue; V.applyMatrix4(cam.projectionMatrix); S[n++].set((V.x * 0.5 + 0.5) * el.width, (V.y * 0.5 + 0.5) * H, t - 0.7, ((w * f) / t) * l.r); } U.uSichtN.value = n; U.uNahweg.value = this.ride ? 1.4 : Math.min(5, Math.max(1.2, this.look.dist * 0.24)); // Laub dicht vor der Linse verschwindet
+  }
+  /** Steht ein Gebäude oder Baum zwischen Kamera und Punkt? */
+  verdeckt(x, y, z) {
+    const o = this.cam.position, dx = x - o.x, dy = y - o.y, dz = z - o.z, L = Math.hypot(dx, dy, dz), ray = (this.vr ||= new THREE.Ray()), box = (this.vb ||= new THREE.Box3()); ray.origin.copy(o); ray.direction.set(dx / L, dy / L, dz / L);
+    for (const b of this.steht || []) { const k = b.size / 2; box.min.set(b.x - k, b.y - 1, b.z - k); box.max.set(b.x + k, b.y + b.h, b.z + k); if (ray.intersectBox(box, V) && V.distanceTo(o) < L - 0.6) return true; }
+    const q = dx * dx + dz * dz || 1; for (const d of this.world.wald.d.values()) { if (d.klein) continue; const t = ((d.x - o.x) * dx + (d.z - o.z) * dz) / q; if (t < 0 || t > 1.02 || Math.hypot(o.x + dx * t - d.x, o.z + dz * t - d.z) > 1.7 * d.s) continue; const h = o.y + dy * t - d.y; if (h > 0.4 && h < 5.2 * d.sy && L * (1 - t) > 0.5) return true; } return false;
+  }
   /** Goldene Abendsonne für das Hauptmenü */
   abend() { U.uFow.value = 0; SUN.set(-0.62, 0.30, -0.42).normalize(); this.sun.color.set(0xffb36b); this.sun.intensity = 3.6; this.hemi.color.set(0x9fb0d8); this.hemi.intensity = 0.55; this.scene.fog.color.set(0xd0a27c); this.scene.fog.near = 40; this.scene.fog.far = 210; this.stimmung = [0.9, 0.75, 0]; }
   updateCam(dt) {
-    const l = this.look, k = 1 - Math.exp(-dt * 11); l.x += (l.tx - l.x) * k; l.z += (l.tz - l.z) * k; l.dist += (l.tdist - l.dist) * k; l.yaw += (l.tyaw - l.yaw) * k;
-    const t = Math.max(-0.35, (l.dist - 11) / 51), pitch = 0.62 + Math.min(1, t * 1.5) * 0.3 + Math.max(0, l.dist - 70) * 0.004; // nah flacher, fern steiler
-    this.gy = (this.gy ?? 1) + (Math.max(0, this.sim.h(l.x, l.z)) - (this.gy ?? 1)) * k * 0.5;
+    const l = this.look, K = this.k, c0 = this.cam; if ((this.bt = (this.bt || 0) - dt) <= 0) { this.bt = 0.5; this.steht = []; for (const v of this.b.values()) { const b = v.b; if (v.g.visible && b.size && !b.cells) this.steht.push({ x: b.x, z: b.z, y: b.y, size: b.type === 'gate' ? 2 : b.size, h: b.def.h * (b.done ? 1 : 0.6) }); } }
+    K.update(dt); if (!this.ride) this.linse(l.fov, K.nah);
     const sx = (Math.random() - 0.5) * this.shake, sy = (Math.random() - 0.5) * this.shake; this.shake *= Math.exp(-dt * 7);
-    this.cam.position.set(l.x + Math.sin(l.yaw) * Math.cos(pitch) * l.dist + sx, this.gy + Math.sin(pitch) * l.dist + sy, l.z + Math.cos(l.yaw) * Math.cos(pitch) * l.dist); this.cam.lookAt(l.x + sx, this.gy, l.z); this.cam.updateMatrixWorld();
-    this.ride?.(dt); this.kuppel.update(!!this.ride, this.cam, this.scene.fog.color, ...this.stimmung);
-    const R = Math.min(70, l.dist * 0.95 + 10), c = this.sun.shadow.camera, fx = l.x - Math.sin(l.yaw) * l.dist * 0.15, fz = l.z - Math.cos(l.yaw) * l.dist * 0.15, st = (R * 2) / 2048;
+    c0.position.copy(K.pos); c0.quaternion.copy(K.q); if (this.shake > 0.002) { V.set(sx, sy, 0).applyQuaternion(K.q); c0.position.add(V); } c0.updateMatrixWorld();
+    this.ride?.(dt); const e = c0.matrixWorld.elements, st0 = Math.asin(Math.min(1, Math.max(-1, e[9]))), rand = (c0.fov * Math.PI) / 360 + 0.05, flach = Math.min(1, Math.max(0, (rand + 0.24 - st0) / 0.2)); this.kuppel.update(flach, c0, this.scene.fog.color, ...this.stimmung); this.sicht(dt); // je flacher der Blick, desto weiter reichen Dunst und Schatten
+    const R = Math.min(75, l.dist * (0.95 + flach * 0.5) + 10 + flach * 10), c = this.sun.shadow.camera, vor = 0.15 * l.dist + flach * R * 0.45, fx = l.x - Math.sin(l.yaw) * vor, fz = l.z - Math.cos(l.yaw) * vor, st = (R * 2) / 2048;
     if (Math.abs((this.sr || 0) - R) > 2) { this.sr = R; c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = 220; c.updateProjectionMatrix(); }
     const q = st * 8; this.sun.target.position.set(Math.round(fx / q) * q, 0, Math.round(fz / q) * q); this.sun.position.copy(this.sun.target.position).addScaledVector(SUN, 100);
     this.frustum.setFromProjectionMatrix(M.multiplyMatrices(this.cam.projectionMatrix, this.cam.matrixWorldInverse));
   }
+  /** Brennweite und nahe Schnittebene */
+  linse(fov, nah) { const c = this.cam; if (Math.abs(c.fov - fov) < 0.01 && Math.abs(c.near - nah) < c.near * 0.04) return; c.fov = fov; c.near = nah; c.updateProjectionMatrix(); this.fx.uH.value = this.r.domElement.height / (2 * Math.tan((fov * Math.PI) / 360)); }
   project(x, y, z) { V.set(x, y, z).project(this.cam); return [(V.x * 0.5 + 0.5) * innerWidth, (-V.y * 0.5 + 0.5) * innerHeight, V.z]; }
   ray(mx, my) { const r = (this.rc ||= new THREE.Raycaster()); r.setFromCamera(new THREE.Vector2((mx / innerWidth) * 2 - 1, -(my / innerHeight) * 2 + 1), this.cam); return r; }
   ground(mx, my) {
     const { origin: o, direction: d } = this.ray(mx, my).ray; if (d.y > -0.02) return null;
     let t = Math.max(0, (o.y - 9) / -d.y); const at = (q) => Math.max(0, this.sim.h(o.x + d.x * q, o.z + d.z * q));
-    for (let i = 0; i < 400; i++) { if (o.y + d.y * t <= at(t)) { let a = t - 0.25, b = t; for (let k = 0; k < 8; k++) { const m = (a + b) / 2; o.y + d.y * m <= at(m) ? (b = m) : (a = m); } const x = o.x + d.x * b, z = o.z + d.z * b; return x > 1 && z > 1 && x < N - 1 && z < N - 1 ? { x, z } : null; } t += 0.25; }
+    let w = 0.25; for (let i = 0; i < 500; i++) { if (o.y + d.y * t <= at(t)) { let a = t - w, b = t; for (let k = 0; k < 8; k++) { const m = (a + b) / 2; o.y + d.y * m <= at(m) ? (b = m) : (a = m); } const x = o.x + d.x * b, z = o.z + d.z * b; return x > 1 && z > 1 && x < N - 1 && z < N - 1 ? { x, z } : null; } t += w = Math.max(0.25, t * 0.006); }
     return null;
   }
   shown(e) { return this.sim.friend(this.sim.me, e.owner) || this.sim.visible(e.x, e.z); }
@@ -207,7 +236,7 @@ const WHITE = new THREE.Color(0xf6efd8), RED = new THREE.Color(0xff4a35), GREEN 
 const startStufe = (r) => { const g = r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; return /intel|swiftshader|llvmpipe|mali|adreno [1-6]|basic render/i.test(n) ? 1 : 2; };
 
 /** Modelle und Oberflächen laden; vor der ersten Partie abwarten */
-export const laden = () => Promise.all([ladeFiguren(), ladeStoffe()]);
+export const laden = () => Promise.all([ladeFiguren(), ladeStoffe(), ladeBaeume(), ladeLandschaft()]);
 /** Rendert Porträts aller Einheiten und Gebäude aus denselben 3D-Modellen. Braucht geladene Modelle. */
 export function portraits(civ) {
   const out = {}, c = document.createElement('canvas'), r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(144, 144, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;

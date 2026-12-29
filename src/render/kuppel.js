@@ -21,6 +21,6 @@ export class Kuppel {
         gl_FragColor = vec4(max(c, 0.), 1.); }`,
     })); this.m.renderOrder = -20; this.m.frustumCulled = false; this.m.visible = false; scene.add(this.m); this.C = new THREE.Color();
   }
-  /** an: Horizont im Bild; fog: Nebelfarbe der Szene; tag 0–1, glut 0–1 (tiefe Sonne), grau 0–1 (Wetter) */
-  update(an, cam, fog, tag = 1, glut = 0, grau = 0) { this.m.visible = an; U.uDunst.value.w = an ? 1 : 0; if (!an) return; this.m.position.copy(cam.position); const c = this.C.copy(fog); U.uDunst.value.set(c.r, c.g, c.b, 1); this.u.uTag.value = tag; this.u.uGlut.value = glut; this.u.uGrau.value = grau; }
+  /** an: 0 bis 1, wie sehr der Horizont ins Bild kommt; fog: Nebelfarbe der Szene; tag 0–1, glut 0–1 (tiefe Sonne), grau 0–1 (Wetter) */
+  update(an, cam, fog, tag = 1, glut = 0, grau = 0) { an = +an; this.m.visible = an > 0; U.uDunst.value.w = an; if (!an) return; this.m.position.copy(cam.position); const c = this.C.copy(fog); U.uDunst.value.set(c.r, c.g, c.b, an); this.u.uTag.value = tag; this.u.uGlut.value = glut; this.u.uGrau.value = grau; }
 }

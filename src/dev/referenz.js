@@ -26,7 +26,7 @@ export const CAMS = { uebersicht: [0, 0, 30, 0], strategie: [0, 2, 46, 0.3], hol
 const near = (i, d, yaw) => { const u = sim.get(i); return u ? [u.x - O.x, u.z - O.z, d, yaw] : [0, 0, d, yaw]; };
 let shore = [8, 8]; { let bd = 1e9; for (let a = -14; a <= 14; a++) for (let b = -14; b <= 14; b++) { const h = sim.h(O.x + a, O.z + b), d = Math.hypot(a, b); if (h < 0 && h > -0.5 && d < bd) { bd = d; shore = [a, b]; } } }
 let time = 10, live = true;
-export function cam(name) { let c = CAMS[name]; if (c === 'fluss') c = [...shore, 13, 0.6]; if (typeof c === 'function') c = c(); view.focus(O.x + c[0], O.z + c[1], true); const l = view.look; l.dist = l.tdist = c[2]; l.yaw = l.tyaw = c[3]; view.gy = Math.max(0, sim.h(l.x, l.z)) + (c[2] < 7 ? 0.45 : 0); view.hold = c[2] < 7 ? 0.45 : 0; view.shake = 0; return c; }
+export function cam(name) { let c = CAMS[name]; if (c === 'fluss') c = [...shore, 13, 0.6]; if (typeof c === 'function') c = c(); view.focus(O.x + c[0], O.z + c[1], true); const l = view.look; l.dist = l.tdist = c[2]; l.yaw = l.tyaw = c[3]; l.pitch = l.tpitch = c[4] ?? 0.62 + Math.min(1, Math.max(-0.35, (c[2] - 11) / 51) * 1.5) * 0.3; const h = c[5] ?? (c[2] < 7 ? 0.45 : 0), x = l.x, z = l.z; view.k.ziel = h ? () => ({ x, z, h }) : null; view.k.dy = h; view.k.y = null; view.k.heb = 0; view.shake = 0; return c; }
 /** Einzelbild mit fester Größe an den Empfänger schicken */
 export async function shot(name, camName = name, { w = 1280, h = 800, dt = 1 / 30, n = 3 } = {}) {
   live = false; await laden(); if (camName) cam(camName); view.r.setPixelRatio(1); view.fixed = [w, h]; view.r.setSize(w, h, false); view.cam.aspect = w / h; view.cam.updateProjectionMatrix(); view.onSize?.(w, h);

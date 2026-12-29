@@ -60,7 +60,7 @@ function trete(hallo, zeige) {
     .on('bild?', (m) => { bilder_.push(m.fuer); if (verdeckt()) rechne(n); }).on('lobby', () => { if (G()) { G().log('Der Gastgeber ist zurück im Raum.'); } laedt = null; }).on('z', () => { if (verdeckt()) rechne(n); });
   n.verbinde(hallo); return n;
 }
-async function spiele(m) { const l = game && [view.look.tx, view.look.tz, view.look.tdist, view.look.tyaw], alt = game?.netz && game.sim; await play({ mehr: m, opts: m.opts, stand: m.sim, cam: l, alt }); }
+async function spiele(m) { const l = game && view.lage(), alt = game?.netz && game.sim; await play({ mehr: m, opts: m.opts, stand: m.sim, cam: l, alt }); }
 /** Verdeckte Fenster zeichnen nicht, manche ohne sich als verborgen zu melden. Im Mehrspieler müssen sie trotzdem mitrechnen. */
 const verdeckt = () => document.hidden || performance.now() - last > 700;
 function rechne(n) { if (game?.netz !== n || laedt) return; const end = performance.now() + 400; while (performance.now() < end && netzSchritt()) leere(); acc = 0; }
@@ -78,8 +78,8 @@ async function play(what = { opts: start.build() }) {
   sim = s; view = newView(sim); acc = 0; scape.enter(sim, view);
   if (x) {
     for (const id of x.known || []) { const v = view.b.get(id); if (v) v.g.visible = true; }
-    const l = x.cam || [BASES[0].x, BASES[0].z, 27, 0]; view.focus(l[0], l[1], true); view.look.dist = view.look.tdist = l[2]; view.look.yaw = view.look.tyaw = l[3];
-  } else { const us = sim.units.filter((u) => u.owner === sim.me), m = (k) => (us.length ? us.reduce((a, u) => a + u[k], 0) / us.length : N / 2); view.focus(m('x'), m('z') - 1, true); view.look.dist = 60; view.look.tdist = 27; if (what.cam) { view.focus(what.cam[0], what.cam[1], true); view.look.dist = view.look.tdist = what.cam[2]; view.look.yaw = view.look.tyaw = what.cam[3]; } }
+    const l = x.cam || [BASES[0].x, BASES[0].z, 27, 0]; view.stelleLage(l, true);
+  } else { const us = sim.units.filter((u) => u.owner === sim.me), m = (k) => (us.length ? us.reduce((a, u) => a + u[k], 0) / us.length : N / 2); view.focus(m('x'), m('z') - 1, true); view.look.dist = 60; view.look.tdist = 27; if (what.cam) view.stelleLage(what.cam, true); }
   music.enter(sim); game = new Game(ui, sim, view, sound, pics, menu, play, x, mehr && netz); if (mehr) { laedt = null; game.speed = netz.tempo; netz.sende({ t: 'bereit', n: Math.floor(sim.tick / JE_ZUG) }); game.netzStand(); if (sim.over) { netz.sende({ t: 'vorbei' }); game.end(sim.over.winners?.includes(sim.me)); } else if (sim.players[sim.me].out) game.end(false); if (mehr.abgleich) game.log('Der Spielstand wurde mit den anderen abgeglichen.'); } if (what.speed) game.speed = what.speed;
   if (!x && sim.sb) return game.sb.begin(SUBMODES[sim.sb.sub]);
   if (!x) game.select(sim.units.filter((u) => u.owner === sim.me && u.type === 'settler').map((u) => u.id));

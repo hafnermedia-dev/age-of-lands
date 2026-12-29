@@ -1,0 +1,475 @@
+{
+ "hinweis": "Von tools/blender/build.mjs geschrieben, nicht von Hand ändern.",
+ "auftraege": {
+  "laub": {
+   "gruppe": "materials",
+   "skript": "tools/blender/bake_textures.py",
+   "marke": "57c19dcf143614f4",
+   "dateien": [
+    {
+     "pfad": "public/assets/textures/laub.webp",
+     "bytes": 332028
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "textur",
+     "name": "laub",
+     "datei": "public/assets/textures/laub.webp",
+     "bytes": 332028,
+     "groesse": [
+      2048,
+      1024
+     ]
+    }
+   ]
+  },
+  "fels": {
+   "gruppe": "materials",
+   "skript": "tools/blender/fels_textur.py",
+   "marke": "5ccaeb56a4b82e1c",
+   "dateien": [
+    {
+     "pfad": "public/assets/textures/fels_a.webp",
+     "bytes": 30014
+    },
+    {
+     "pfad": "public/assets/textures/fels_n.webp",
+     "bytes": 89226
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "textur",
+     "name": "fels_a",
+     "datei": "public/assets/textures/fels_a.webp",
+     "bytes": 30014,
+     "groesse": [
+      512,
+      512
+     ]
+    },
+    {
+     "typ": "textur",
+     "name": "fels_n",
+     "datei": "public/assets/textures/fels_n.webp",
+     "bytes": 89226,
+     "groesse": [
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  "fichte": {
+   "gruppe": "vegetation",
+   "skript": "tools/blender/generate_vegetation.py",
+   "marke": "ac03cf5dc562b839",
+   "quelle": "blender/vegetation/fichte.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/vegetation/fichte.glb",
+     "bytes": 642332
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "vegetation",
+     "name": "fichte",
+     "datei": "public/assets/models/vegetation/fichte.glb",
+     "bytes": 642332,
+     "dreiecke": [
+      2008,
+      186,
+      2080,
+      182,
+      2092,
+      186,
+      2068,
+      192,
+      2032,
+      192
+     ],
+     "stufen": 2,
+     "varianten": 5
+    }
+   ]
+  },
+  "kiefer": {
+   "gruppe": "vegetation",
+   "skript": "tools/blender/generate_vegetation.py",
+   "marke": "8d1437fb5fadcb1a",
+   "quelle": "blender/vegetation/kiefer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/vegetation/kiefer.glb",
+     "bytes": 607896
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "vegetation",
+     "name": "kiefer",
+     "datei": "public/assets/models/vegetation/kiefer.glb",
+     "bytes": 607896,
+     "dreiecke": [
+      1950,
+      538,
+      1950,
+      538,
+      1950,
+      538,
+      1950,
+      538,
+      1950,
+      538
+     ],
+     "stufen": 2,
+     "varianten": 5
+    }
+   ]
+  },
+  "tanne": {
+   "gruppe": "vegetation",
+   "skript": "tools/blender/generate_vegetation.py",
+   "marke": "4152ad8efbd5fb46",
+   "quelle": "blender/vegetation/tanne.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/vegetation/tanne.glb",
+     "bytes": 677828
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "vegetation",
+     "name": "tanne",
+     "datei": "public/assets/models/vegetation/tanne.glb",
+     "bytes": 677828,
+     "dreiecke": [
+      2158,
+      198,
+      2170,
+      202,
+      2170,
+      202,
+      2110,
+      194,
+      2194,
+      198
+     ],
+     "stufen": 2,
+     "varianten": 5
+    }
+   ]
+  },
+  "eiche": {
+   "gruppe": "vegetation",
+   "skript": "tools/blender/generate_vegetation.py",
+   "marke": "cccc85a4468f14c6",
+   "quelle": "blender/vegetation/eiche.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/vegetation/eiche.glb",
+     "bytes": 992940
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "vegetation",
+     "name": "eiche",
+     "datei": "public/assets/models/vegetation/eiche.glb",
+     "bytes": 992940,
+     "dreiecke": [
+      4170,
+      586,
+      4122,
+      534,
+      4268,
+      500,
+      4126,
+      522,
+      4196,
+      504
+     ],
+     "stufen": 2,
+     "varianten": 5
+    }
+   ]
+  },
+  "birke": {
+   "gruppe": "vegetation",
+   "skript": "tools/blender/generate_vegetation.py",
+   "marke": "0646c0aa5864d87d",
+   "quelle": "blender/vegetation/birke.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/vegetation/birke.glb",
+     "bytes": 574980
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "vegetation",
+     "name": "birke",
+     "datei": "public/assets/models/vegetation/birke.glb",
+     "bytes": 574980,
+     "dreiecke": [
+      2558,
+      464,
+      2326,
+      440,
+      2336,
+      412,
+      2378,
+      460,
+      2280,
+      452
+     ],
+     "stufen": 2,
+     "varianten": 5
+    }
+   ]
+  },
+  "buche": {
+   "gruppe": "vegetation",
+   "skript": "tools/blender/generate_vegetation.py",
+   "marke": "8ff283791042ac64",
+   "quelle": "blender/vegetation/buche.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/vegetation/buche.glb",
+     "bytes": 915408
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "vegetation",
+     "name": "buche",
+     "datei": "public/assets/models/vegetation/buche.glb",
+     "bytes": 915408,
+     "dreiecke": [
+      4104,
+      422,
+      3774,
+      504,
+      3786,
+      484,
+      3658,
+      576,
+      3814,
+      456
+     ],
+     "stufen": 2,
+     "varianten": 5
+    }
+   ]
+  },
+  "ahorn": {
+   "gruppe": "vegetation",
+   "skript": "tools/blender/generate_vegetation.py",
+   "marke": "5a568fd781767c15",
+   "quelle": "blender/vegetation/ahorn.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/vegetation/ahorn.glb",
+     "bytes": 840016
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "vegetation",
+     "name": "ahorn",
+     "datei": "public/assets/models/vegetation/ahorn.glb",
+     "bytes": 840016,
+     "dreiecke": [
+      3716,
+      438,
+      3552,
+      494,
+      3646,
+      446,
+      3238,
+      476,
+      3214,
+      444
+     ],
+     "stufen": 2,
+     "varianten": 5
+    }
+   ]
+  },
+  "tot": {
+   "gruppe": "vegetation",
+   "skript": "tools/blender/generate_vegetation.py",
+   "marke": "85a53a0ddcb0e3ab",
+   "quelle": "blender/vegetation/tot.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/vegetation/tot.glb",
+     "bytes": 186360
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "vegetation",
+     "name": "tot",
+     "datei": "public/assets/models/vegetation/tot.glb",
+     "bytes": 186360,
+     "dreiecke": [
+      1590,
+      156,
+      1580,
+      144,
+      1552,
+      120,
+      1602,
+      132,
+      1546,
+      132
+     ],
+     "stufen": 2,
+     "varianten": 5
+    }
+   ]
+  },
+  "felsen": {
+   "gruppe": "landscape",
+   "skript": "tools/blender/generate_landscape.py",
+   "marke": "51d9b4f03c96f8e9",
+   "quelle": "blender/props/felsen.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/landschaft/felsen.glb",
+     "bytes": 215452
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "landschaft",
+     "name": "felsen",
+     "datei": "public/assets/models/landschaft/felsen.glb",
+     "bytes": 215452,
+     "dreiecke": {
+      "fels_0_a": 620,
+      "fels_0_b": 110,
+      "fels_1_a": 620,
+      "fels_1_b": 110,
+      "fels_2_a": 620,
+      "fels_2_b": 110,
+      "fels_3_a": 620,
+      "fels_3_b": 110,
+      "fels_4_a": 620,
+      "fels_4_b": 110,
+      "klippe_0_a": 1900,
+      "klippe_0_b": 330,
+      "klippe_1_a": 1900,
+      "klippe_1_b": 330,
+      "klippe_2_a": 1900,
+      "klippe_2_b": 330,
+      "kies_0_a": 900,
+      "kies_0_b": 200
+     },
+     "stufen": 2,
+     "varianten": 9
+    }
+   ]
+  },
+  "holz": {
+   "gruppe": "landscape",
+   "skript": "tools/blender/generate_landscape.py",
+   "marke": "cdf7d8a38f91df7d",
+   "quelle": "blender/props/holz.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/landschaft/holz.glb",
+     "bytes": 179996
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "landschaft",
+     "name": "holz",
+     "datei": "public/assets/models/landschaft/holz.glb",
+     "bytes": 179996,
+     "dreiecke": {
+      "stumpf_0_a": 556,
+      "stumpf_0_b": 119,
+      "stumpf_1_a": 557,
+      "stumpf_1_b": 120,
+      "stumpf_2_a": 555,
+      "stumpf_2_b": 120,
+      "stamm_0_a": 1500,
+      "stamm_0_b": 260,
+      "stamm_1_a": 1500,
+      "stamm_1_b": 260,
+      "stamm_2_a": 1500,
+      "stamm_2_b": 259
+     },
+     "stufen": 2,
+     "varianten": 6
+    }
+   ]
+  },
+  "mine": {
+   "gruppe": "landscape",
+   "skript": "tools/blender/generate_landscape.py",
+   "marke": "59cad5477758e988",
+   "quelle": "blender/props/mine.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/landschaft/mine.glb",
+     "bytes": 511312
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "landschaft",
+     "name": "mine",
+     "datei": "public/assets/models/landschaft/mine.glb",
+     "bytes": 511312,
+     "dreiecke": {
+      "mine_0_a": 7282,
+      "mine_0_b": 1499,
+      "mine_1_a": 7282,
+      "mine_1_b": 1499,
+      "mine_2_a": 7354,
+      "mine_2_b": 1499
+     },
+     "stufen": 2,
+     "varianten": 3
+    }
+   ]
+  },
+  "dinge": {
+   "gruppe": "landscape",
+   "skript": "tools/blender/generate_landscape.py",
+   "marke": "17d0f436af98f242",
+   "quelle": "blender/props/dinge.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/landschaft/dinge.glb",
+     "bytes": 141828
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "landschaft",
+     "name": "dinge",
+     "datei": "public/assets/models/landschaft/dinge.glb",
+     "bytes": 141828,
+     "dreiecke": {
+      "kiste_0_a": 1376,
+      "kiste_0_b": 160,
+      "truhe_0_a": 1094,
+      "truhe_0_b": 200,
+      "handelsplatz_0_a": 3599,
+      "handelsplatz_0_b": 699
+     },
+     "stufen": 2,
+     "varianten": 3
+    }
+   ]
+  }
+ }
+}
