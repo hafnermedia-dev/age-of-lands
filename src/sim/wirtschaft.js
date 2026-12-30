@@ -3,6 +3,7 @@
 import * as Mh from './mathe.js';
 import { DT, RES, BUILDINGS } from './data.js';
 import { WAREN, WARE, STUFEN, grundStufe } from './bau.js';
+import { feldBetrieb } from './feld.js';
 
 const GRUNDLAGER = 150, GRUNDKARREN = 3, GRUNDWASSER = 4, LADUNG = 12, TEMPO = 3.2; // Felder je Sekunde
 const RESERVE = 60; // so viel Holz, Nahrung und Münzen bleiben für die Bauherren liegen
@@ -29,6 +30,7 @@ export function betrieb(s, b) {
   if (b.umbau) { b.not = 'umbau'; return; }
   if (b.pause) { b.not = 'pause'; return; }
   const netz = versorgt(p, d);
+  if (d.feld) return feldBetrieb(b);
   if (!d.jobs) { b.not = d.wasser && netz < 1 ? 'wasser' : netz < 1 ? 'strom' : ''; b.eff = netz; return; }
   if (!(b.takt > 0)) {
     for (const g in d.aus) if ((b.aus?.[g] || 0) >= d.aus[g] * 3) { b.not = 'voll'; return; }

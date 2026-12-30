@@ -23,8 +23,8 @@ test('Ein Haus behält sein Aussehen, auch nach dem Laden', () => {
   assert.deepEqual(hausArt(2, 3, 77), hausArt(2, 3, 77)); const s = new Sim({}); const l = [0, 1, 2].map((i) => s.addBuilding('house', 0, 60.5 + i * 5, 80.5, true)); assert.equal(new Set(l.map((b) => b.look)).size, 3);
   const r = restore(JSON.parse(JSON.stringify(snapshot(s)))); for (const b of l) assert.equal(r.get(b.id).look, b.look); assert.notEqual(r.addBuilding('house', 0, 60.5, 90.5, true).look, l[2].look);
 });
-test('Gespiegelte Gebäude nehmen Rauch, Fahne und Felder mit', async () => {
+test('Gespiegelte Gebäude nehmen Rauch, Fahne und Garten mit', async () => {
   await Promise.all(['mill', 'plantation', 'post', 'towncenter'].map(holeBau)); const [a, b] = [2, 3].map((id) => blenderModell('mill', 2, { id }));
-  assert.equal(b.mass[0], -a.mass[0]); assert.ok(a.feld.length > 60); a.feld.forEach((f, i) => assert.equal(b.feld[i][1], -f[1])); const [c, d] = [2, 3].map((id) => blenderModell('post', 1, { id })); assert.equal(d.smoke[0][0], -c.smoke[0][0]); assert.equal(d.flag[0], -c.flag[0]);
+  assert.equal(b.mass[0], -a.mass[0]); assert.ok(a.garten.length > 3); a.garten.forEach((f, i) => assert.equal(b.garten[i][1], -f[1])); const [c, d] = [2, 3].map((id) => blenderModell('post', 1, { id })); assert.equal(d.smoke[0][0], -c.smoke[0][0]); assert.equal(d.flag[0], -c.flag[0]);
   assert.equal(blenderModell('towncenter', 1, { id: 3 }).mass[0], 1); assert.ok(blenderModell('towncenter', 1, { id: 3 }).flag);
 });

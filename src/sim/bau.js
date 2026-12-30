@@ -51,7 +51,7 @@ export const NEU = {
   well: Z('Brunnen', 'Versorgt Betriebe mit Wasser.', 'infra', 0, 2, 1.8, { wood: 40 }, 8, 500, { gibt: { wasser: 6 }, ki: 5 }),
   campfire: Z('Lagerfeuer', 'Verwundete erholen sich im Umkreis.', 'infra', 0, 2, 1, { wood: 30 }, 6, 300, { kreis: 7, gibt: { heil: 1.5 } }),
   depot: Z('Sammellager', 'Vergrößert das Lager und stellt zwei Karren.', 'logistik', 0, 3, 2.6, { wood: 100 }, 14, 900, { lager: 100, karren: 2, ki: 6 }),
-  farm: Z('Bauernhof', 'Baut Getreide für Mühle und Brauerei an.', 'land', 0, 4, 2.8, { wood: 120 }, 18, 900, { jobs: 4, aus: { grain: 5 }, t: 16, anim: 'gather', ki: 8 }),
+  farm: Z('Bauernhof', 'Baut Getreide für Mühle und Brauerei an.', 'land', 0, 4, 2.8, { wood: 120 }, 18, 900, { jobs: 4, aus: { grain: 5 }, t: 16, anim: 'gather', feld: [6, 5], ki: 8 }),
   quarry: Z('Steinbruch', 'Bricht Stein für große Bauten.', 'rohstoff', 0, 4, 2.2, { wood: 140 }, 18, 1000, { jobs: 4, aus: { stone: 4 }, t: 16, anim: 'mine', ki: 6 }),
   // ---------- II Kolonial- und Handelszeit ----------
   sawmill: Z('Sägewerk', 'Sägt Holz zu Brettern.', 'handwerk', 1, 4, 3, { wood: 180 }, 24, 1100, { jobs: 3, ein: { wood: 6 }, aus: { planks: 6 }, t: 14, anim: 'build', ki: 8 }),

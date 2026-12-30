@@ -24,7 +24,7 @@ export class Regie {
   /** Sehenswerte Orte, wenn nichts geschieht: Städte, Posten, arbeitende Siedler, Mühlen */
   orte() {
     const s = this.sim, L = []; for (const b of s.buildings) if (!b.cells && b.done && this.sieht(b.x, b.z)) L.push({ x: b.x, z: b.z, w: { towncenter: 2.6, mill: 1.9, market: 1.7, foundry: 1.7, tower: 1.4, plantation: 1.6, post: 1.5, barracks: 1.4, stable: 1.5, house: 1 }[b.type] || 1.2, art: 'bau', ids: [b.id] });
-    let i = 0; for (const u of s.units) if (this.sieht(u.x, u.z) && ['chop', 'mine', 'build', 'gather'].includes(u.anim) && i++ % 5 === 0) L.push({ x: u.x, z: u.z, w: 1.5, art: 'arbeit', ids: [u.id], dir: u.dir });
+    let i = 0; for (const u of s.units) if (this.sieht(u.x, u.z) && ['chop', 'mine', 'build', 'gather', 'sense', 'farm', 'saeen', 'pflueck'].includes(u.anim) && i++ % 5 === 0) L.push({ x: u.x, z: u.z, w: 1.5, art: 'arbeit', ids: [u.id], dir: u.dir });
     if (s.hill && this.sieht(s.hill.x, s.hill.z)) L.push({ x: s.hill.x, z: s.hill.z, w: 2, art: 'bau' }); return L.length ? L : [{ x: N / 2, z: N / 2, w: 1, art: 'land' }];
   }
   /** Nächstes Motiv; zuletzt Gezeigtes zählt weniger, Nahes etwas mehr */

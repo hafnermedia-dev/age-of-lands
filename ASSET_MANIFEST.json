@@ -333,6 +333,111 @@
     }
    ]
   },
+  "felder": {
+   "gruppe": "fields",
+   "skript": "tools/blender/generate_felder.py",
+   "marke": "b8e88f89fc0c07cc",
+   "quelle": "blender/vegetation/felder.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/felder/pflanzen.glb",
+     "bytes": 1561252
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "felder",
+     "name": "pflanzen",
+     "bytes": 1561252,
+     "dreiecke": {
+      "korn_j_a": 108,
+      "korn_j_b": 20,
+      "blatt_j_a": 280,
+      "blatt_j_b": 72,
+      "weizen_r_a": 708,
+      "weizen_r_b": 60,
+      "roggen_r_a": 852,
+      "roggen_r_b": 60,
+      "gerste_r_a": 852,
+      "gerste_r_b": 60,
+      "stoppel_r_a": 136,
+      "stoppel_r_b": 18,
+      "acker_r_a": 364,
+      "acker_r_b": 12,
+      "mais_h_a": 536,
+      "mais_h_b": 216,
+      "mais_r_a": 1064,
+      "mais_r_b": 384,
+      "zucker_h_a": 1584,
+      "zucker_h_b": 264,
+      "zucker_r_a": 1584,
+      "zucker_r_b": 264,
+      "tabak_h_a": 368,
+      "tabak_h_b": 104,
+      "tabak_r_a": 644,
+      "tabak_r_b": 196,
+      "kartoffel_h_a": 1128,
+      "kartoffel_h_b": 108,
+      "kartoffel_r_a": 1448,
+      "kartoffel_r_b": 228,
+      "karotte_h_a": 252,
+      "karotte_h_b": 72,
+      "karotte_r_a": 636,
+      "karotte_r_b": 384,
+      "kohl_h_a": 428,
+      "kohl_h_b": 120,
+      "kohl_r_a": 508,
+      "kohl_r_b": 120,
+      "kuerbis_h_a": 392,
+      "kuerbis_h_b": 112,
+      "kuerbis_r_a": 720,
+      "kuerbis_r_b": 264,
+      "baumwolle_h_a": 1036,
+      "baumwolle_h_b": 116,
+      "baumwolle_r_a": 3136,
+      "baumwolle_r_b": 476,
+      "tee_h_a": 1208,
+      "tee_h_b": 192,
+      "tee_r_a": 1936,
+      "tee_r_b": 276,
+      "kaffee_h_a": 984,
+      "kaffee_h_b": 164,
+      "kaffee_r_a": 3184,
+      "kaffee_r_b": 584,
+      "wein_h_a": 888,
+      "wein_h_b": 248,
+      "wein_r_a": 5288,
+      "wein_r_b": 312,
+      "garbe_korn_a": 4440,
+      "garbe_korn_b": 1170,
+      "garbe_zucker_a": 368,
+      "garbe_zucker_b": 308,
+      "garbe_mais_a": 1748,
+      "garbe_mais_b": 380,
+      "garbe_kartoffel_a": 2768,
+      "garbe_kartoffel_b": 500,
+      "garbe_karotte_a": 2048,
+      "garbe_karotte_b": 434,
+      "garbe_kohl_a": 1328,
+      "garbe_kohl_b": 320,
+      "garbe_kuerbis_a": 1400,
+      "garbe_kuerbis_b": 416,
+      "garbe_baumwolle_a": 3008,
+      "garbe_baumwolle_b": 530,
+      "garbe_tabak_a": 1332,
+      "garbe_tabak_b": 248,
+      "garbe_tee_a": 1808,
+      "garbe_tee_b": 320,
+      "garbe_kaffee_a": 3968,
+      "garbe_kaffee_b": 800,
+      "garbe_wein_a": 3608,
+      "garbe_wein_b": 620
+     },
+     "stufen": 2,
+     "formen": 41
+    }
+   ]
+  },
   "felsen": {
    "gruppe": "landscape",
    "skript": "tools/blender/generate_landscape.py",
@@ -2233,70 +2338,70 @@
   "figur_settler": {
    "gruppe": "characters",
    "skript": "tools/blender/generate_characters.py",
-   "marke": "d40b04db959da63d",
+   "marke": "f42b9c5f57d90ac4",
    "quelle": "blender/characters/settler.blend",
    "dateien": [
     {
      "pfad": "public/assets/models/figuren/settler.glb",
-     "bytes": 3111256
+     "bytes": 3484180
     }
    ],
    "eintraege": [
     {
      "typ": "figur",
      "name": "settler",
-     "bytes": 3111256,
+     "bytes": 3484180,
      "gestalten": 10,
      "stufen": [
       [
-       10981,
-       2776,
-       724
+       10974,
+       2745,
+       730
       ],
       [
-       10988,
-       2772,
-       678
+       10974,
+       2752,
+       691
+      ],
+      [
+       10979,
+       2741,
+       725
       ],
       [
        10977,
-       2769,
-       713
+       2749,
+       817
+      ],
+      [
+       10976,
+       2748,
+       778
       ],
       [
        10979,
-       2771,
-       783
-      ],
-      [
-       10979,
-       2770,
-       752
-      ],
-      [
-       10982,
-       2765,
-       719
-      ],
-      [
-       10986,
-       2769,
-       676
-      ],
-      [
-       10979,
-       2766,
-       715
+       2745,
+       737
       ],
       [
        10984,
-       2772,
-       747
+       2751,
+       678
       ],
       [
-       10987,
-       2770,
-       682
+       10975,
+       2752,
+       725
+      ],
+      [
+       10979,
+       2748,
+       766
+      ],
+      [
+       10984,
+       2752,
+       702
       ]
      ],
      "aktionen": [
@@ -2310,9 +2415,17 @@
       "ChopWood",
       "Mining",
       "Hammering",
-      "Harvest",
+      "Gather",
       "Digging",
       "Planting",
+      "Harvest_Scythe",
+      "Harvest_Pick",
+      "Watering",
+      "Lift",
+      "LiftBasket",
+      "PutDown",
+      "CarrySheaf",
+      "CarryBasket",
       "Aim",
       "Shoot",
       "Reload",
@@ -2328,7 +2441,7 @@
   "figur_musketeer": {
    "gruppe": "characters",
    "skript": "tools/blender/generate_characters.py",
-   "marke": "60f58ce89f2fd77e",
+   "marke": "94ae4a39852064d7",
    "quelle": "blender/characters/musketeer.blend",
    "dateien": [
     {
@@ -2398,6 +2511,141 @@
       "Death_02",
       "Death_03"
      ]
+    }
+   ]
+  },
+  "bild_fruechte": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_fruechte.py",
+   "marke": "ef29aecca9c61225",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/fruechte/weizen.webp",
+     "bytes": 4902
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/roggen.webp",
+     "bytes": 3800
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/gerste.webp",
+     "bytes": 4752
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/mais.webp",
+     "bytes": 3458
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/kartoffel.webp",
+     "bytes": 3370
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/karotte.webp",
+     "bytes": 4106
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/kohl.webp",
+     "bytes": 2954
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/kuerbis.webp",
+     "bytes": 3188
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/baumwolle.webp",
+     "bytes": 3246
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/tabak.webp",
+     "bytes": 2490
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/zucker.webp",
+     "bytes": 2050
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/tee.webp",
+     "bytes": 4056
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/kaffee.webp",
+     "bytes": 3662
+    },
+    {
+     "pfad": "public/assets/icons/fruechte/wein.webp",
+     "bytes": 3452
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "fruechte/weizen",
+     "bytes": 4902
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/roggen",
+     "bytes": 3800
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/gerste",
+     "bytes": 4752
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/mais",
+     "bytes": 3458
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/kartoffel",
+     "bytes": 3370
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/karotte",
+     "bytes": 4106
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/kohl",
+     "bytes": 2954
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/kuerbis",
+     "bytes": 3188
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/baumwolle",
+     "bytes": 3246
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/tabak",
+     "bytes": 2490
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/zucker",
+     "bytes": 2050
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/tee",
+     "bytes": 4056
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/kaffee",
+     "bytes": 3662
+    },
+    {
+     "typ": "bild",
+     "name": "fruechte/wein",
+     "bytes": 3452
     }
    ]
   },

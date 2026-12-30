@@ -60,7 +60,7 @@ export class Soundscape {
       const k = footfall(u.ph ?? t * 1.5 + seed, u.gang); if (u.sk === k) return; u.sk = k; const f = surface(this.sim, x, z, this.snow); if (def.mounted) s.at(f === 'water' ? 'step_water' : f === 'stone' || f === 'wood' ? 'hoof_hard' : 'hoof', x, z); else { s.at('step_' + f, x, z, def.tags.includes('heavy') ? 1.2 : 0.85); if (k % 2 && d < 26 && !def.tags.includes('civil')) s.at('gear', x, z); }
     } else if (u.anim === 'fire' && t > 1.05 && u.lk !== u.at) { u.lk = u.at; if (def.tags.includes('shooter') && u.type !== 'crossbow') s.at('ramrod', x, z); }
     else if (u.anim === 'melee' && u.lk !== u.at) { u.lk = u.at; s.at('swing', x, z); }
-    else if (u.anim === 'gather') { const k = Math.floor((t * 3 + seed) / 6.283); if (u.sk !== k) { u.sk = k; const r = this.sim.ents.get(u.order?.id); s.at(r?.type === 'crate' ? 'crate' : r?.kind === 'building' && k % 2 ? 'hoe' : 'rustle', x, z); } }
+    else if (u.anim === 'gather') { const k = Math.floor((t * 3 + seed) / 6.283); if (u.sk !== k) { u.sk = k; const r = this.sim.ents.get(u.order?.id); s.at(r?.type === 'crate' ? 'crate' : 'rustle', x, z); } }
   }
   /** Einschlag einer Kugel je nach Material */
   impact(x, z) { const s = this.sim, id = s.occ[(z | 0) * N + (x | 0)], b = id > 0 && s.ents.get(id); if (b?.kind === 'building') { const st = this.stone(b); this.s.at(st ? 'hit_stone' : 'hit_wood', x, z); if (Math.random() < 0.12) this.s.at(st ? 'ricochet' : 'glass', x, z); } else if (b?.type === 'tree') this.s.at('hit_wood', x, z, 0.7); else this.s.at('hit_dirt', x, z); }

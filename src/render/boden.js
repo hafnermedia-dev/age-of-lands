@@ -11,7 +11,7 @@ import { bueschel } from './baum.js';
 
 /** Großräumige Farbschwankung, gleich für Boden und Gras, damit die Wiese nahtlos in die Ferne übergeht */
 const MAKRO = `vec3 makro(vec2 p){ vec4 a = texture2D(uNoise, p*.0085), b = texture2D(uNoise, p*.031); float k = clamp(a.r*.75 + b.g*.45 - .1, 0., 1.); return mix(vec3(1.34,1.22,1.30), vec3(2.05,1.55,1.30), k) * (.82 + .36*b.a); }`;
-const HOEHE = `float ht(vec2 p){ p = clamp(p, vec2(0.), vec2(uN - .001)); vec2 f = fract(p); ivec2 i = ivec2(p); return mix(mix(texelFetch(uH,i,0).r, texelFetch(uH,i+ivec2(1,0),0).r, f.x), mix(texelFetch(uH,i+ivec2(0,1),0).r, texelFetch(uH,i+ivec2(1,1),0).r, f.x), f.y); }`;
+export const HOEHE = `float ht(vec2 p){ p = clamp(p, vec2(0.), vec2(uN - .001)); vec2 f = fract(p); ivec2 i = ivec2(p); return mix(mix(texelFetch(uH,i,0).r, texelFetch(uH,i+ivec2(1,0),0).r, f.x), mix(texelFetch(uH,i+ivec2(0,1),0).r, texelFetch(uH,i+ivec2(1,1),0).r, f.x), f.y); }`;
 
 export function bodenMat(stufe = 2) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });

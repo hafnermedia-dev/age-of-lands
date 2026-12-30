@@ -1,13 +1,14 @@
 // Deterministische Spielsimulation ohne Bezug zur Darstellung.
 // Spieler und KI greifen nur über cmd() ein; dadurch ist die Befehlsfolge serialisierbar.
 import * as Mh from './mathe.js';
-import { COLORS, N, DT, RES, UNITS, BUILDINGS, RESOURCES, TECHS, CARDS, AGES, POLITICIANS, CIVS, LEVELS, FARM_RATE, NEUTRAL, MAX_POP, SHIP_TIME, GATE_COST, GARRISON, POST_RATE, MONO, HEAL, canHide } from './data.js';
+import { COLORS, N, DT, RES, UNITS, BUILDINGS, RESOURCES, TECHS, CARDS, AGES, POLITICIANS, CIVS, LEVELS, NEUTRAL, MAX_POP, SHIP_TIME, GATE_COST, GARRISON, POST_RATE, MONO, HEAL, canHide } from './data.js';
 import { generateMap, rng } from './map.js';
 import { PathFinder } from './path.js';
 import { AI } from './ai.js';
 import { BASE, MODES, STARTS, PACKS, MILESTONES, TRUCE, packCost } from './modes.js';
 import { neuesKonto, wirtTick, betrieb, stufe, zug, hatWaren, zahlWaren, preisVon, baubar, mitStufe, ausbauStart, ausbauSchritt } from './wirtschaft.js';
 import { WAREN } from './bau.js';
+import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, ablegen, genug, fruechte } from './feld.js';
 import { SCENARIOS } from './scenarios.js';
 import { initNatur, naturTick } from './natur.js';
 import { initSandbox, sandboxTick, sandboxCmd, chronicle, modHp, isOn } from './sandbox.js';
@@ -22,7 +23,7 @@ export class Sim {
     this.rules = { ...BASE, ...MODES[mode].rules, ...rules }; const rule = this.rules; this.mono = null; rule.popStart += Math.max(0, rule.siedler - 6) + rule.truppen; // zusätzliche Leute bringen ihren Wohnraum mit
     this.seed = seed; this.rand = rng(seed * 31 + 7);
     this.map = generateMap(seed, { n: Math.max(mapN || n, ...(rule.orte || []).map((o) => o + 1)), hill: !!rule.hill, plain: rule.map === 'plain', flat: rule.map === 'flat', land: rule.land, groesse: rule.groesse, hirsche: rule.hirsche, woelfe: rule.woelfe });
-    this.occ = new Int32Array(N * N);
+    this.occ = new Int32Array(N * N); this.acker = new Int32Array(N * N); // Felder: begehbar, aber nicht bebaubar
     this.path = new PathFinder(this.map.terrain, this.occ);
     this.tick = 0; this.nextId = 1; this.over = null;
     this.ents = new Map(); this.units = []; this.buildings = []; this.res = []; this.treasures = []; this.projectiles = [];
@@ -164,14 +165,14 @@ export class Sim {
     let lo = 99, hi = -99;
     for (let b = -margin; b < s + margin; b++) for (let a = -margin; a < s + margin; a++) {
       const cx = x0 + a, cz = z0 + b;
-      if (cx < 2 || cz < 2 || cx > N - 3 || cz > N - 3 || this.map.terrain[cz * N + cx] || this.occ[cz * N + cx] || (!post && this.siteCell[cz * N + cx])) return false;
+      if (cx < 2 || cz < 2 || cx > N - 3 || cz > N - 3 || this.map.terrain[cz * N + cx] || this.occ[cz * N + cx] || (!post && this.siteCell[cz * N + cx]) || (this.acker[cz * N + cx] && !BUILDINGS[type].wall)) return false;
       const h = this.h(cx + 0.5, cz + 0.5); lo = Math.min(lo, h); hi = Math.max(hi, h);
     }
-    return lo > 0.15 && hi - lo < 1.3;
+    return lo > 0.15 && hi - lo < 1.3 && (!BUILDINGS[type].feld || genug(type, feldPlan(this, type, x, z)));
   }
   capOf(b) { return (b.def.pop || 0) + (stufe(b).pop || 0); }
   addCap(p, n) { if (n) p.popCap = Math.min(this.sb?.noPop ? 9999 : MAX_POP, p.popCap + n); }
-  addBuilding(type, owner, x, z, done = false, cells = null, axis = null) {
+  addBuilding(type, owner, x, z, done = false, cells = null, axis = null, rot = 0) {
     const d = BUILDINGS[type], p = this.players[owner], maxHp = Math.round(d.hp * p.bhp);
     const b = {
       id: this.nextId++, kind: 'building', type, owner, x, z, size: d.size, def: d, maxHp, hp: done ? maxHp : maxHp * 0.1,
@@ -184,6 +185,7 @@ export class Sim {
     if (type === 'house') b.look = 1 + this.buildings.reduce((m, o) => (o.owner === owner && o.look > m ? o.look : m), 0); // Nummer fürs Aussehen
     this.ents.set(b.id, b); this.buildings.push(b);
     if (d.wall) { b.cells = cells || [[x, z]]; b.axis = axis; this.setCells(b, b.id); } else this.block(x, z, d.size, b.id);
+    if (rot) b.rot = rot & 3; if (d.feld) feldAnlegen(this, b);
     if (done) this.addCap(p, this.capOf(b));
     this.emit('building+', { id: b.id });
     return b;
@@ -298,7 +300,7 @@ export class Sim {
         if (!us.length || !this.aged(p, d.age) || !this.can(p, cost) || !this.canPlace(c.type, x, z) || !baubar(this, p, c.type) || (!wagon && !this.gratis(p) && !hatWaren(p, d.waren))) return false;
         if (d.limit && !this.sb && this.buildings.filter((o) => o.owner === pid && o.type === c.type).length >= d.limit) return false;
         this.pay(p, cost); if (d.waren && !wagon && !this.gratis(p)) zahlWaren(p, d.waren);
-        const nb = this.addBuilding(c.type, pid, x, z); if (c.rot) nb.rot = c.rot & 3; if (wagon) nb.free = true;
+        const nb = this.addBuilding(c.type, pid, x, z, false, null, null, c.rot | 0); if (wagon) nb.free = true;
         us.forEach((u) => this.give(u, { t: 'build', id: nb.id }, c.q));
         return nb.id;
       }
@@ -316,6 +318,7 @@ export class Sim {
         for (const w of g.walls) { this.setCells(w, 0); this.removeEnt(w, this.buildings); this.emit('swap', { id: w.id }); }
         const n = this.addBuilding('gate', pid, b.x, b.z, true, g.walls.map((w) => [w.x, w.z]), g.axis); n.hp = n.maxHp * k; return n.id;
       }
+      case 'frucht': if (!b || b.owner !== pid || !b.feld || !fruechte(b.type).includes(c.art)) return false; b.feld.art = c.art; return true;
       case 'lock': if (!b || b.owner !== pid || b.type !== 'gate') return false; b.locked = !b.locked; this.setCells(b, b.id); return true;
       case 'garrison': {
         if (!t || t.owner !== pid || !t.done || !t.def.hold) return false;
@@ -508,7 +511,7 @@ export class Sim {
     const busy = (u) => !u.moving && (u.order?.t === 'gather' || u.order?.t === 'build');
     for (const u of this.units) {
       const work = busy(u);
-      if ((work && u.order.t === 'gather' && !u.order.on) || (!u.moving && u.def.tags.includes('artillery'))) continue;
+      if ((work && u.order.t === 'gather' && (!u.order.on || u.order.f)) || (!u.moving && u.def.tags.includes('artillery'))) continue;
       let ax = 0, az = 0;
       this.near(u.x, u.z, 1.4, (o) => {
         if (o === u) return;
@@ -610,7 +613,7 @@ export class Sim {
     if (u.type === 'regent' && p) this.checkLoss(p);
   }
   destroy(b, by) {
-    b.hp = 0; this.removeEnt(b, this.buildings); if (b.cells) this.setCells(b, 0); else this.block(b.x, b.z, b.size, 0);
+    b.hp = 0; this.removeEnt(b, this.buildings); if (b.cells) this.setCells(b, 0); else this.block(b.x, b.z, b.size, 0); if (b.feld) belege(this, b, 0);
     const p = this.players[b.owner]; this.leave(b);
     if (b.done) p.popCap = Math.min(MAX_POP, this.buildings.reduce((s, o) => s + (o.owner === b.owner && o.done ? this.capOf(o) : 0), this.rules.popStart));
     for (const q of b.queue) { if (q.age) p.aging = false; if (q.tech) p.techs.delete(q.tech + '?'); }
@@ -683,6 +686,7 @@ export class Sim {
   updateUnit(u) {
     u.px = u.x; u.pz = u.z; u.moving = false; this.path.who = u.owner;
     if (u.cd > 0) u.cd -= DT; if (u.snare > 0) u.snare -= DT; if (u.repath > 0) u.repath -= DT;
+    if (u.trag && (u.order?.t !== 'gather' || u.order.id !== u.trag.b)) ablegen(this, u); // was er trägt, geht beim Wechsel der Arbeit nicht verloren
     const o = u.order, slow = (this.tick + u.id) % 8 === 0;
     if (u.def.tags.includes('medic') && this.heal(u, slow)) return;
     if (u.eng) { // laufendes Gefecht unter Angriffsbewegung oder in Ruhe
@@ -777,7 +781,7 @@ export class Sim {
       if (!n) return this.next(u);
       this.setOrder(u, { t: 'gather', id: n.id, skip: o.skip }); return;
     }
-    u.last = o.res ? { res: o.res } : null;
+    u.last = o.res ? { res: o.res } : null; if (t.feld) return feldArbeit(this, u, o, t);
     if (t.type === 'deer' && !t.dead && this.gap(u, t) < 8) { // Jagd: aus der Entfernung erlegen
       u.path = null; this.turn(u, Mh.atan2(t.x - u.x, t.z - u.z), 0.4); this.setAnim(u, 'fire');
       if (this.tick - u.at === 12) { t.dead = true; this.emit('shot', { x: u.x, z: u.z, dir: u.dir, id: u.id, tx: t.x, tz: t.z }); }
@@ -790,7 +794,7 @@ export class Sim {
     o.on = true; u.tries = 0;
     let rate, anim;
     if (t.def?.jobs) { t.cnt = (t.cnt || 0) + 1; this.setAnim(u, t.eff ? t.def.anim : 'idle'); if (t.owner !== u.owner) this.next(u); return; }
-    if (t.kind === 'building') { t.cnt = (t.cnt || 0) + 1; rate = FARM_RATE[o.res] * (this.farm || 1); anim = 'gather'; } else { rate = RESOURCES[t.type].rate; anim = RESOURCES[t.type].anim; }
+    if (t.kind === 'building') { return this.next(u); } rate = RESOURCES[t.type].rate; anim = RESOURCES[t.type].anim;
     this.setAnim(u, anim);
     let g = rate * p.gather[o.res] * DT * (this.sb?.gather || 1) * (1 + p.w.zuf * 0.2) * (p.w.zieh.length ? zug(p, o.res, t.x, t.z) : 1);
     if (t.kind === 'res') { const k = Math.min(rate * DT, t.amount); if (!this.sb?.infinite || t.type === 'crate') t.amount -= k; if (t.type === 'crate') g = k; if (t.amount <= 0.001) this.removeRes(t); }
@@ -825,7 +829,7 @@ export class Sim {
     const p = this.players[b.owner];
     b.prog += k; b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.9 * k);
     if (b.prog < 1) return;
-    b.prog = 1; b.done = true; this.addCap(p, this.capOf(b));
+    b.prog = 1; b.done = true; if (b.feld) feldBestellt(b); this.addCap(p, this.capOf(b));
     this.xp(p, RES.reduce((s, r) => s + (b.def.cost[r] || 0), 0) * 0.2); this.emit('built', { id: b.id, p: b.owner, wall: !!b.cells });
     b.vor = 0; // schon verteilte Arbeitsplätze
     for (const w of this.units) if (w.order?.t === 'build' && w.order.id === b.id) {
@@ -864,7 +868,7 @@ export class Sim {
     }
   }
   updateBuilding(b) {
-    b.workers = b.cnt || 0; b.cnt = 0; b.builders = 0;
+    b.workers = b.cnt || 0; b.cnt = 0; b.builders = 0; if (b.feld && (this.tick + b.id) % 10 === 0) feldTick(this, b);
     if (!b.done) { if (this.sb && isOn(this.sb.build, b.owner)) return this.raise(b, 1); if (b.auto) this.raise(b, (DT / b.def.time) * 2); return; }
     for (const u of b.inside) u.hp = Math.min(u.maxHp, u.hp + GARRISON.heal * DT);
     const p = this.players[b.owner], q = b.queue[0]; if (b.umbau && this.sb && isOn(this.sb.build, b.owner)) ausbauSchritt(this, b, 1e6);

@@ -3,7 +3,7 @@
 Stand: 30.12.2026. Diese Datei beschreibt, was wirklich vorhanden und geprüft ist.
 
 ## Phase
-Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 (Bäume, Landschaft), 2 (Kamera), 3 (Wirtschaft, 46 Gebäude, Bauverzeichnis), 4 (die zwölf älteren Gebäudearten) und 5 (Siedler und Musketiere).
+Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 (Bäume, Landschaft), 2 (Kamera), 3 (Wirtschaft, 46 Gebäude, Bauverzeichnis), 4 (die zwölf älteren Gebäudearten) 5 (Siedler und Musketiere) und 6 (begehbare Felder, Phasen 1 bis 3 des Auftrags Lebendige Welt).
 
 ## Fertig
 - **Bäume**: 8 Arten zu je 5 Gestalten in 2 Netzstufen, Fernbild nimmt das Spiel selbst auf. Sommer, Herbst, Winter mit kahlen Zweigen und Schnee.
@@ -14,17 +14,19 @@ Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 
 - **Gebäuderegister** (`src/sim/bau.js`): Waren, Kategorien, 46 neue Gebäude, Ausbaustufen. `pruefe()` findet unbekannte Waren, fehlende Hersteller, unerreichbare Freischaltungen und Kreise.
 - **Wirtschaft** (`src/sim/wirtschaft.js`): Produktion mit Arbeitern, Wasser, Strom, örtlichen Lagern, Karren, Preisen, Zufriedenheit, Ausbau und Anhalten. Computergegner planen sie in `planer.js`. Spielstände der Fassung 2 werden übernommen.
 - **Gebäudemodelle**: Baukasten `tools/blender/haus.py`, Rezepte in `generate_buildings.py`, 1 bis 3 Baustile je Art, zwei Netzstufen, Bauphase und Schadensschwelle je Teil, bewegliche Teile mit Drehpunkt. `src/render/gebaeude.js` lädt sie erst bei Bedarf.
-- **Ältere Gebäude** (`tools/blender/generate_grund.py`): Stadtzentrum, Markt, Kaserne, Reiterhof, Gießerei, Wachturm, Mühle, Plantage, Handelsposten mit 3 bis 5 Baustilen, Mauern und Tore als Einzelteile (`wall.glb`, `gate.glb`). Eigenes Skript, damit Änderungen daran die 46 anderen nicht neu bauen. Feldfrüchte setzt weiterhin das Spiel.
+- **Ältere Gebäude** (`tools/blender/generate_grund.py`): Stadtzentrum, Markt, Kaserne, Reiterhof, Gießerei, Wachturm, Mühle, Plantage, Handelsposten mit 3 bis 5 Baustilen, Mauern und Tore als Einzelteile (`wall.glb`, `gate.glb`). Eigenes Skript, damit Änderungen daran die 46 anderen nicht neu bauen. Den kleinen Garten am Haus bepflanzt das Spiel (`gebaeude.js: GARTEN`).
 - **Wohnhäuser**: fünf Dateien `house0` bis `house4`, je sechs Grundrisse `<stil>v<form>`. `gebaeude.js: hausArt` leitet aus der Hausnummer Grundriss, Spiegelung, Maße und Farben ab, unverändert über Zeitalter und Spielstände. Stadtzentrum, Mauern und die ersten beiden Häuserdateien lädt `ladeGrund` vor der Partie, den Rest im Hintergrund; fehlt eine Datei noch, steht solange die nächstliegende Bauart da.
 - **Siedler und Musketiere** (`tools/blender/figur.py`, `generate_characters.py`): 10 und 8 Gestalten, je drei Netzstufen (etwa 11.000, 2.800, 700 Dreiecke), Skelett, Hautgewichte, gebackene Verschattung. Jede Gestalt trägt Volk und Zeitalter als Eigenschaft, das Spiel wechselt die Kleidung mit dem Zeitalter (`figuren.js: variante`). Einzelne Gestalt schnell ansehen: `generate_characters.py -- settler <posen.json> mann1` schreibt nur Probebilder.
 - **Bewegungen**: `src/render/bewegung.js` bleibt die einzige Quelle. `figur_posen.mjs` reicht sie an Blender weiter, dort liegen sie als benannte Aktionen (Siedler 21, Musketier 12, z. B. `Walk`, `ChopWood`, `Reload`) in `blender/characters/*.blend`. Die GLB-Dateien enthalten keine Bewegungen, wer sie in Blender ändert, ändert das Spiel nicht. Neu: Säen, Karren ziehen, Jubel, weitere Ruhehaltungen.
+- **Felder** (`src/sim/feld.js`): Mühle und Plantage 10 x 5, Bauernhof 6 x 5 Teilflächen, begehbar, aber nicht bebaubar (`sim.acker`). Jede Teilfläche läuft durch brach, gehackt, wächst, reif, Garbe und hat höchstens einen Bearbeiter; der Fortschritt bleibt bei Unterbrechung liegen. Gebucht wird beim Absetzen am Haus. Tee, Kaffee und Wein bleiben nach der Ernte stehen. Befehl `frucht {b, art}` legt die nächste Aussaat fest.
+- **Felddarstellung** (`src/render/felder.js`): eine Teilfläche besteht aus Streifen, je Hieb einer; `ARBEIT` in `feld.js` gibt den Takt vor, die Clips in `bewegung.js` müssen dieselbe Dauer haben (`tests/felder.test.js` prüft das). Modelle: `tools/blender/generate_felder.py`, Bilder der Früchte: `render_fruechte.py`.
 - **Oberfläche** (`src/ui/stadt.js`): Bauverzeichnis, Wirtschaftsübersicht, Ausbau, Arbeiter zuweisen; Bilder aller Gebäude und Waren mit Blender gerendert.
 - **Zeitalterwechsel**: Tafel mit freigeschalteten Gebäuden und Einheiten, Kamerafahrt (abschaltbar), Gerüste und zeitversetzter Umbau.
 
 ## Befehle
 Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, sonst Umgebungsvariable `BLENDER`.
 - `npm run assets:build` baut nur Geändertes und prüft (`-- --alles` baut alles, etwa 6 Minuten)
-- `npm run assets:materials | assets:vegetation | assets:landscape | assets:buildings | assets:characters | assets:icons | assets:validate` (alle Gebäude: etwa 30 Minuten, Figuren etwa 9 Minuten)
+- `npm run assets:materials | assets:vegetation | assets:landscape | assets:buildings | assets:characters | assets:fields | assets:icons | assets:validate` (alle Gebäude: etwa 30 Minuten, Figuren etwa 9 Minuten)
 - `npm run dev`, `npm test`, `npm run build`; Sichtprüfung unter `/referenz.html` im Entwicklungsserver
 
 ## Ordner
@@ -36,7 +38,10 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Ältere Gebäude neu gebaut: insgesamt 74 GLB, 455 Netze. Im Spiel angesehen: alle Arten in den Zeitaltern II bis V, 18 Wohnhäuser nebeneinander in allen fünf, Bauphasen, Schäden, Holz- und Steintor. Leistung im Vergleich zur Fassung davor (Stadt mit 51 Gebäuden, Stufe Mittel, 1280 x 800, drei Reihen im Wechsel): beide etwa 35 ms je Bild, bis zu 20 % weniger Dreiecke
 - Siedler und Musketiere neu gebaut: insgesamt 76 GLB, 509 Netze, 2.116.168 Dreiecke, 0 Fehler. Im Spiel angesehen: alle drei Völker, frühe und späte Kleidung, Arbeit, Schuss, Laden, Karren, Jubel, drei Netzstufen
 - Leistung mit den neuen Figuren gegen 0.2.10, zwei gegeneinander vorrückende Heere, Stufe Mittel, 1280 x 800, abwechselnd gemessen, Zeit je Bild alt und neu: 100 Einheiten 40 und 38 ms, 500 Einheiten 45 und 45 ms, 1000 Einheiten 51 und 55 ms, 1600 Einheiten 56 und 61 ms (100 und 500 je drei Messungen, 1000 je zwei, 1600 je eine; Schwankung bis 20 %)
-- 128 Tests, Produktionsbuild
+- Felder neu gebaut: insgesamt 77 GLB, 591 Netze, 2.187.698 Dreiecke, 0 Fehler. Im Spiel angesehen: alle 14 Früchte, Hacken, Säen, Mähen, Pflücken, Tragen, Absetzen, Bauphase, Bauvorschau, Fruchtwahl. Gießen nur in einer Aufnahme von hinten gesehen. Klänge nur eingebaut, nicht abgehört
+- Leistung mit Feldern gegen 0.2.11, abwechselnd gemessen, Stufe Mittel, 1280 x 800: drei Höfe mit 30 Siedlern von weitem 44 und vorher 40 ms, nah 38 und vorher 39 ms (je drei Messungen, Schwankung bis 25 %). Heere mit 100 bis 1600 Einheiten: kein Unterschied außerhalb der Schwankung
+- Ertrag je Siedler und Sekunde mit zehn Siedlern: Plantagenfrüchte 0,59 bis 0,71 Münzen; mit drei Siedlern bis etwa 1,0
+- 138 Tests, Produktionsbuild
 - Im Spiel: Warenketten bis Brot, Möbelholz und Automobil, Karren, Arbeiter zuweisen, Ausbau des Dorfzentrums, Bauphasen, Schäden, Zeitaltertafel. Nur in der Sandbox und mit dem ersten Volk angesehen; eine ganze Partie über alle Zeitalter von Hand steht aus
 - Im laufenden Spiel: dieselbe Siedlung aus acht Richtungen, flach und senkrecht; Tasten, Zoom, Perspektiven, alle neun Kinomodi
 
@@ -47,7 +52,9 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Im Winter tragen einzelne Laubbäume noch wenige grüne Blattkarten.
 - Strg + W schließt in Browsern den Tab; dafür geht Alt als Langsam-Taste. Im Windows-Programm gibt es das Problem nicht.
 - Alle Truppen außer Musketieren sowie Geschütze, Bauwagen und Tiere stammen noch aus dem alten Baukasten, nicht aus Blender. Schiffe gibt es im Spiel nicht.
-- Für die Figuren fehlen Treffer-, Block-, Angel- und Trageanimation, die Simulation kennt diese Zustände nicht.
+- Der Handkorb beim Pflücken zeigt bei jeder Frucht rote Beeren, der abgestellte Korb auf dem Feld die richtige. Reis, Äpfel, Obst und Oliven fehlen, Unkrautjäten ebenso.
+- Auftrag Lebendige Welt, noch nicht begonnen: übrige Berufe mit festen Arbeitsplätzen, Schiffe und Häfen, Entdeckung, große Welten.
+- Für die Figuren fehlen Treffer-, Block- und Angelanimation, die Simulation kennt diese Zustände nicht.
 - Das Bild einer Einheit in der Befehlsleiste entsteht beim Start der Partie und zeigt danach weiter die Kleidung des Startzeitalters.
 - Neue Dateien unter `public` laden den Entwicklungsserver neu. Während Blender baut, im Spiel mit einem Server ohne Dateiüberwachung prüfen (`server.watch: null`).
 - Fabrikschornsteine: Eisenringe erscheinen im Bau vor dem Schaft, die Krone schwebt bei schwerem Schaden (`haus.py: schlot`, Phasen und Schwellen angleichen).

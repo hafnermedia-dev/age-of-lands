@@ -4,6 +4,7 @@ import { Sim } from './sim.js';
 import { defOf, mapData, reviveSandbox, landZurueck } from './sandbox.js';
 
 import { nachruesten } from './wirtschaft.js';
+import { belege, feldAnlegen } from './feld.js';
 export const VERSION = 3; // 3: Waren, Fuhren und Ausbaustufen
 const RESF = ['id', 'type', 'x', 'z', 'amount', 'max', 'res'];
 const unit = ({ def, kind, rx, rz, rd, fxk, ...u }) => u;
@@ -46,6 +47,7 @@ export function restore(d) {
   s.occ.fill(0); s.path.gate.fill(0); s.masks(); if (s.hill) s.block(s.hill.x, s.hill.z, 3, -1);
   for (const r of s.res) if (r.type === 'mine') s.block(r.x, r.z, 2, r.id); else if (r.type !== 'deer' && r.type !== 'crate') s.occ[(r.z | 0) * N + (r.x | 0)] = r.id;
   for (const b of s.buildings) if (b.cells) s.setCells(b, b.id); else s.block(b.x, b.z, b.size, b.id);
+  for (const b of s.buildings) if (b.feld) belege(s, b, b.id); for (const b of s.buildings) if (b.def.feld && !b.feld) feldAnlegen(s, b); // ältere Stände hatten noch kein Feld
   let i = 0; for (const m of d.explored.matchAll(/([xo])(\d+)/g)) { const n = +m[2]; if (m[1] === 'x') s.explored.fill(1, i, i + n); else s.explored.fill(0, i, i + n); i += n; }
   d.ais.forEach((a, k) => a && s.ais[k].load(a));
   s.events.length = 0; s.rebuildHash(); s.updateVision();

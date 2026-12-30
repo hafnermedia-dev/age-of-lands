@@ -1,3 +1,10 @@
+## Felder, auf denen wirklich gearbeitet wird
+- Mühle, Plantage und Bauernhof haben jetzt ein großes, begehbares Feld. Siedler hacken, säen, gießen, ernten und tragen die Ernte zum Haus. Erst dort zählt sie.
+- Getreide wird mit der Sense geschnitten: Jeder Hieb legt genau einen Streifen um, zurück bleiben Stoppeln und Garben. Jeder Siedler hat seinen eigenen Platz.
+- 14 Feldfrüchte: Weizen, Roggen, Gerste, Mais, Kartoffeln, Karotten, Kohl, Kürbisse, Baumwolle, Tabak, Zuckerrohr, Tee, Kaffee und Wein. Mit "Feldfrucht wählen" bestimmt Ihr, was als Nächstes gesät wird.
+- Unterbrochene Arbeit geht an derselben Stelle weiter. Beim Bauen zeigt ein Raster, wo das Feld liegen wird.
+- Alte Spielstände bekommen ihre Felder beim Laden.
+
 ## Neue Siedler und Musketiere
 - Siedler und Musketiere sind in Blender neu modelliert: eigene Gesichter für Frauen und Männer, richtige Augen, Kleidung in Schichten, Knöpfe, Schnallen und Riemen.
 - Zehn Siedler und acht Musketiere. Ab der Industriezeit tragen sie andere Kleidung, etwa Schiebermütze und Melone oder Tschako und geschlossenen Waffenrock.

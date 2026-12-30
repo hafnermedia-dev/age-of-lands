@@ -24,15 +24,14 @@ export function hausArt(stufe, look = 1, id = look) {
   return { form: (look + Math.floor(look / FORMEN) * 2 + stufe) % FORMEN, spiegel: R() < 0.5, mass: [j(0.96, 1.04), j(0.95, 1.07), j(0.96, 1.04)], farbe: [[d * (1 + w), d, d * (1 - w)], W.map((x) => x * h), [z, z, z]] }; // versetzt, damit auch Reihen hintereinander wechseln
 }
 const WENDBAR = new Set(['market', 'barracks', 'stable', 'post', 'foundry', 'plantation', 'mill']), EINS = [1, 1, 1];
-const saat = (art, x1, dx, z0, z1, dz, ok, k, xa) => { const L = []; let i = 0; for (let z = z0; z <= z1; z += dz) for (let x = xa; x <= x1; x += dx, i++) if (ok(x, z)) L.push([art, x + Math.sin(i * 7.3) * 0.05, z + Math.cos(i * 5.1) * 0.05, k * (0.85 + 0.3 * Math.abs(Math.sin(i * 3.7)))]); return L; };
-/** Feldfrüchte stehen neben dem Haus in den Furchen des Modells */
-const FELD = { mill: saat('korn', 1.75, 0.27, -1.75, 1.8, 0.35, (x, z) => x > 0.5 || z > 0.65, 0.6, -1.75), plantation: saat('baumwolle', 1.7, 0.42, -1.7, 1.75, 0.46, (x, z) => x > 0.35 || z > 0.35, 0.75, -1.6) };
+/** Gemüsegarten neben dem Haus: [Form, x, z, Höhe] in den Furchen des Modells */
+const GARTEN = { mill: [['kohl_h', -1.2, 1.3], ['karotte_h', -0.2, 1.3], ['kohl_r', 0.8, 1.3], ['kartoffel_h', 1.2, 0.3], ['karotte_h', 1.2, -0.7]], plantation: [['kartoffel_h', -1.2, 1.2], ['karotte_h', -0.2, 1.2], ['kohl_h', 0.8, 1.2], ['kohl_r', 1.15, 0.2], ['kartoffel_h', 1.15, -0.8]] };
 /** Modell eines Gebäudes. Ist seine Datei noch unterwegs, steht `warte` dabei; ein Wohnhaus zeigt solange die nächstliegende Bauart. */
 export function blenderModell(type, age, b, fein = true) {
-  const stufe = bauart(type, age, b), H = type === 'house' && hausArt(stufe, b?.look ?? b?.id ?? 1, b?.id ?? 1), datei = H ? `house${Math.min(4, Math.max(0, stufe))}` : type, r = { smoke: [], flag: null, teile: [], feld: [], mass: EINS, farbe: null };
+  const stufe = bauart(type, age, b), H = type === 'house' && hausArt(stufe, b?.look ?? b?.id ?? 1, b?.id ?? 1), datei = H ? `house${Math.min(4, Math.max(0, stufe))}` : type, r = { smoke: [], flag: null, teile: [], garten: [], mass: EINS, farbe: null };
   let S = da.get(datei); if (!S) { r.warte = holeBau(datei); if (H) { const n = [0, 1, 2, 3, 4].filter((e) => da.has(`house${e}`)).sort((x, y) => Math.abs(x - stufe) - Math.abs(y - stufe))[0]; if (n != null) S = da.get(`house${n}`); } if (!S) return { ...r, geo: leer }; }
   const st = H ? Object.keys(S).find((k) => k.endsWith(`v${H.form}`)) : stilVon(S, stufe), q = S[st], sp = H ? H.spiegel : WENDBAR.has(type) && b?.id % 2 === 1, m = sp ? -1 : 1, [sx, sy, sz] = H ? H.mass : EINS, um = ([x, y, z, ...w]) => [x * sx * m, y * sy, z * sz, ...w];
-  return { ...r, geo: fein ? q.a : q.b, smoke: q.rauch.map(um), flag: q.fahne && um(q.fahne), teile: q.teile, feld: (FELD[type] || []).map(([art, x, z, k]) => [art, x * m, z, k]), mass: [sx * m, sy, sz], farbe: H ? H.farbe : null, stil: st, blender: true };
+  return { ...r, geo: fein ? q.a : q.b, smoke: q.rauch.map(um), flag: q.fahne && um(q.fahne), teile: q.teile, garten: (GARTEN[type] || []).map(([art, x, z]) => [art, x * m, z]), mass: [sx * m, sy, sz], farbe: H ? H.farbe : null, stil: st, blender: true };
 }
 /** Was in jeder Partie sofort zu sehen ist, vorab; die Häuser späterer Zeitalter folgen im Hintergrund */
 export const ladeGrund = async () => { await Promise.all([lade('gebaeude/wall'), lade('gebaeude/gate'), ...['towncenter', 'house0', 'house1'].map(holeBau)]); for (const e of [2, 3, 4]) holeBau(`house${e}`).catch(() => {}); };

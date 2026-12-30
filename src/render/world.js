@@ -1,4 +1,5 @@
 // Gelände, Wasser, Vegetation, Rohstoffe, Kriegsnebel und Bodenspuren.
+import { mitte } from '../sim/feld.js';
 import * as THREE from 'three';
 import { N } from '../sim/data.js';
 import { rng, fbm } from '../sim/map.js';
@@ -33,7 +34,9 @@ export class World {
   /** Grafikstufe: Bodenmaterial, Dichte der Wiese */
   stufe(q, pflanzen = q) { this.q = pflanzen; this.wiese.stufe = pflanzen; this.wald.dirty = true; if (this.bm !== q) { this.bm = q; this.terrain.material.dispose(); this.terrain.material = bodenMat(q); } }
   /** Bauplätze in Kanal 3: dort wächst nichts, der Boden ist festgetreten. Wald in Kanal 2: Laub und Nadeln liegen am Boden */
-  bauten() { const W = this.WS, d = this.wear; for (let i = 3; i < d.length; i += 4) d[i] = 0; const put = (x, z, a, r) => { for (let b = Math.max(0, Math.floor((z - a - r) * 2)); b <= Math.min(W - 1, (z + a + r) * 2); b++) for (let c = Math.max(0, Math.floor((x - a - r) * 2)); c <= Math.min(W - 1, (x + a + r) * 2); c++) { const e = Math.max(Math.abs((c + 0.5) / 2 - x), Math.abs((b + 0.5) / 2 - z)) - a, k = Math.max(0, Math.min(1, 1 - e / r)) * 255, i = (b * W + c) * 4 + 3; if (k > d[i]) d[i] = k; } }; for (const b of this.sim.buildings) if (b.cells) for (const [x, z] of b.cells) put(x, z, 0.35, 0.5); else put(b.x, b.z, b.size / 2 - 0.15, 0.9); this.wearDirty = true; }
+  bauten() { const W = this.WS, d = this.wear; for (let i = 3; i < d.length; i += 4) d[i] = 0; const put = (x, z, a, r, voll = 255) => { for (let b = Math.max(0, Math.floor((z - a - r) * 2)); b <= Math.min(W - 1, (z + a + r) * 2); b++) for (let c = Math.max(0, Math.floor((x - a - r) * 2)); c <= Math.min(W - 1, (x + a + r) * 2); c++) { const e = Math.max(Math.abs((c + 0.5) / 2 - x), Math.abs((b + 0.5) / 2 - z)) - a, k = Math.max(0, Math.min(1, 1 - e / r)) * voll, i = (b * W + c) * 4 + 3; if (k > d[i]) d[i] = k; } }; for (const b of this.sim.buildings) if (b.cells) for (const [x, z] of b.cells) put(x, z, 0.35, 0.5); else { put(b.x, b.z, b.size / 2 - 0.15, 0.9); if (b.feld) b.feld.s.forEach((q, i) => { if (q !== -1) put(...mitte(b.feld, i), 0.45, 0.4, 170); }); } this.wearDirty = true; this.raeumen(); }
+  /** Auf Äckern stehen weder Farne noch Steine */
+  raeumen() { const A = this.sim.acker, an = (x, z) => [-0.4, 0.4].some((a) => [-0.4, 0.4].some((b) => A[((z + b) | 0) * N + ((x + a) | 0)])); for (const d of this.unterholz || []) d.weg = an(d.x, d.z); for (const m of this.steine || []) m.weg = m.at.map((q) => an(q[0], q[1])); this.wald.dirty = true; this.siebAlt = null; }
   makeMaps() {
     this.fogData = new Uint8Array(F * F); this.fogCur = new Float32Array(F * F);
     this.fogTex = new THREE.DataTexture(this.fogData, F, F, THREE.RedFormat); this.fogTex.magFilter = this.fogTex.minFilter = THREE.LinearFilter;
@@ -115,7 +118,7 @@ export class World {
   /** Nur Steine im Bild (samt Schattenwurf ins Bild) an die Grafikkarte geben; neu, sobald sich Kamera oder Boden ändern */
   siebe(cam, fr) {
     const e = cam.matrixWorld.elements, key = e[12] + e[13] * 3 + e[14] * 7 + e[8] * 11 + e[9] * 13; if (key === this.siebAlt) return; this.siebAlt = key; const b = (this.kugel ||= new THREE.Sphere(new THREE.Vector3(), 4)), sx = (-SUN.x / SUN.y) * 0.7, sz = (-SUN.z / SUN.y) * 0.7;
-    for (const m of this.steine) { const L = m.lage, a = m.instanceMatrix.array, f = m.instanceColor?.array; let n = 0; for (let i = 0; i < m.at.length; i++) { const o = i * 16; if (!L[o + 5]) continue; /* verdeckt von einer Straße */ b.center.set(L[o + 12] + sx, L[o + 13] + 0.7, L[o + 14] + sz); if (!fr.intersectsSphere(b)) continue; for (let k = 0; k < 16; k++) a[n * 16 + k] = L[o + k]; if (f) { const c = m.at[i][3]; f[n * 3] = c.r; f[n * 3 + 1] = c.g; f[n * 3 + 2] = c.b; } n++; } m.count = n; m.visible = n > 0; if (n) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true; if (f) { m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, n * 3); m.instanceColor.needsUpdate = true; } } }
+    for (const m of this.steine) { const L = m.lage, a = m.instanceMatrix.array, f = m.instanceColor?.array; let n = 0; for (let i = 0; i < m.at.length; i++) { const o = i * 16; if (!L[o + 5] || m.weg?.[i]) continue; /* verdeckt von einer Straße */ b.center.set(L[o + 12] + sx, L[o + 13] + 0.7, L[o + 14] + sz); if (!fr.intersectsSphere(b)) continue; for (let k = 0; k < 16; k++) a[n * 16 + k] = L[o + k]; if (f) { const c = m.at[i][3]; f[n * 3] = c.r; f[n * 3 + 1] = c.g; f[n * 3 + 2] = c.b; } n++; } m.count = n; m.visible = n > 0; if (n) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true; if (f) { m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, n * 3); m.instanceColor.needsUpdate = true; } } }
   }
   waldboden(t) { this.paint(t.x, t.z, 2.1, 2, 95); }
 

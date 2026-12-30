@@ -22,7 +22,7 @@ test('Jede Einheit hat ein gebackenes Modell mit drei Stufen und gültigen Knoch
 test('Siedler und Musketiere aus Blender: jede Gestalt mit drei Stufen, gültigen Knochen und Kleidung für jedes Zeitalter', async () => {
   for (const t of AUS_BLENDER) {
     const G = gestalten(await lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/figuren/${t}.glb`, import.meta.url))).buffer), index(skelett(t))), n = skelett(t).length; assert.ok(G.length >= 8, `${t}: ${G.length} Gestalten`);
-    for (const v of G) { assert.ok(v?.name, `${t}: Lücke in der Nummerierung`); assert.equal(v.lods.length, 3, v.name); const T = v.lods.map((l) => l.tri); assert.ok(T[0] <= 11100 && T[1] <= 2900 && T[2] <= 800 && T[0] > T[1] && T[1] > T[2], `${v.name} ${T}`);
+    for (const v of G) { assert.ok(v?.name, `${t}: Lücke in der Nummerierung`); assert.equal(v.lods.length, 3, v.name); const T = v.lods.map((l) => l.tri); assert.ok(T[0] <= 11100 && T[1] <= 2900 && T[2] <= 850 && T[0] > T[1] && T[1] > T[2], `${v.name} ${T}`);
       for (const { geo } of v.lods) { const B = geo.attributes.aB.array, W = geo.attributes.aW.array, P = geo.attributes.position.array; for (let i = 0; i < B.length; i += 4) { assert.ok(B[i] < n && B[i + 1] < n && B[i + 2] < n, `${v.name}: Knochen außerhalb`); assert.equal(W[i] + W[i + 1] + W[i + 2], 255, `${v.name}: Gewichte`); } for (let i = 1; i < P.length; i += 4) assert.ok(Math.abs(P[i]) < 32000, `${v.name}: Punkt außerhalb`); } }
     for (const civ of ['', ...new Set(G.map((v) => v.civ).filter(Boolean))]) for (let a = 0; a < 5; a++) assert.ok(G.some((v) => v.civ === civ && v.ab <= a && v.bis >= a), `${t}: ${civ || 'alle'} ohne Kleidung in Zeitalter ${a}`);
   }

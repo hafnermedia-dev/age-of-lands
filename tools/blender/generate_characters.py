@@ -9,7 +9,7 @@ import bpy, numpy as np, lib
 from figur import *
 
 STAHL, MESSING, HOLZ, LEDER, SCHWARZ, WEISS, LEINEN = 0xb9bdc0, 0xc79a45, 0x7a4a28, 0x5a3a22, 0x2b2624, 0xe6dfcf, 0xddd2b8
-ZEUG = ['axt', 'hacke', 'hammer', 'korb', 'gewehr']
+ZEUG = ['axt', 'hacke', 'hammer', 'korb', 'gewehr', 'sense', 'beutel', 'kanne', 'garbe']
 
 
 # ---------- Kopf ----------
@@ -264,7 +264,25 @@ def werkzeug():
     k = Hart().dreh([[-0.09, 0], [-0.09, 0.115], [-0.06, 0.135], [0, 0.152], [0.07, 0.16], [0.075, 0.168], [0.088, 0.166], [0.088, 0.152], [0, 0.138], [-0.075, 0.11], [-0.075, 0]], 14, achse='y').zug([[math.cos(t) * 0.16, 0.08 + math.sin(t) * 0.17, 0] for t in np.linspace(0, math.pi, 9)], [[math.cos(i * 1.2566) * 0.009, math.sin(i * 1.2566) * 0.009] for i in range(5)], up=(0, 0, 1))
     def fr(x, y, z): return np.min([hyp(x - math.cos(i * 2.4) * 0.028 * math.sqrt(i), y - 0.045 - (i % 3) * 0.008, z - math.sin(i * 2.4) * 0.028 * math.sqrt(i)) - 0.028 for i in range(15)], 0)
     r += zeug([(k, 'stroh', 0xb98d4e, 0, 1.6, 9)], 'korb') + [Teil(fr, 'schlicht', lambda x, y, z: np.where((noise(x * 28, 1, z * 28) > 0)[:, None], [0.62, 0.2, 0.12], [0.55, 0.5, 0.2]), w='korb', cell=0.011, ao=False, bb=(-0.16, 0, -0.16, 0.16, 0.12, 0.16))]
-    return r + gewehr('gewehr', 0.95, False)
+    return r + feldgeraet() + gewehr('gewehr', 0.95, False)
+def feldgeraet():
+    # Sense: Baum entlang z, Blatt nach +y, zwei Griffe zum Mäher (+x). Das Blatt liegt waagerecht, wenn der Baum schräg steht
+    st = lambda P, q: Hart().zug(P, lambda t, i: oval(*q[i])); w = np.array([0.8, 0, -0.6]); n = np.array([-0.6, 0, -0.8]); T = np.linspace(0, 1, 9)
+    bl = lambda t, i: [[-0.0012, -0.004 - 0.036 * (1 - t) ** 0.45], [0.0012, -0.004 - 0.036 * (1 - t) ** 0.45], [0.0028, 0.012 * (1 - t) + 0.002], [-0.0028, 0.012 * (1 - t) + 0.002]]
+    r = zeug([(st([[0.03, 0, -0.74], [0.012, 0, -0.45], [0, 0, 0], [0, 0, 0.45], [0, 0.0, 0.73]], [[0.014, 0.014], [0.015, 0.015], [0.016, 0.016], [0.0155, 0.0155], [0.017, 0.017]]).zug([[0.02, 0, -0.62], [0.07, 0, -0.62], [0.165, 0, -0.62]], oval(0.0135, 0.0135)).zug([[0.005, 0, -0.24], [0.07, 0, -0.24], [0.165, 0, -0.24]], oval(0.0135, 0.0135)), 'holz', 0x9a7044, 0, 1.6, 9),
+        (Hart().zug([w * (0.0 - 0.24 * t * t + 0.05 * t) + n * -0.004 + np.array([0, 0.03 + 0.68 * t, 0.725]) for t in T], bl, up=tuple(-w)).dreh([[0.66, 0.0], [0.66, 0.0205], [0.69, 0.0215], [0.735, 0.0205], [0.735, 0]], 8).klotz([0, 0.02, 0.722], [0.012, 0.03, 0.012], 0.003), 'metall', 0xaab0b4, 0, 2, 9)], 'sense')
+    # Saatbeutel an der linken Hüfte mit Gurt über die rechte Schulter
+    gurt = [[0.225, 1.03, 0.06], [0.13, 1.2, 0.165], [0.0, 1.36, 0.175], [-0.1, 1.475, 0.1], [-0.115, 1.51, -0.01], [-0.08, 1.44, -0.12], [0.03, 1.3, -0.165], [0.16, 1.12, -0.12], [0.235, 1.02, -0.02]]
+    r += zeug([(Hart().dreh([[0.80, 0.0], [0.805, 0.06], [0.85, 0.105], [0.93, 0.115], [1.0, 0.098], [1.035, 0.104], [1.04, 0.09], [1.0, 0.082], [0.99, 0]], 12, (0.235, 0, 0.12), 'y').zug(gurt, [[-0.02, -0.003], [0.02, -0.003], [0.02, 0.003], [-0.02, 0.003]], up=(-0.6, 0.3, 0.2)), 'stoff', 0xcbb88f, 0, 1.4, 9), (Hart().dreh([[0.992, 0.0], [1.012, 0.05], [1.0, 0.088], [0.98, 0.088]], 10, (0.235, 0, 0.12), 'y'), 'schlicht', 0xd6b25e, 0, 1, 9)], 'beutel')
+    # Gießkanne aus Kupferblech: Bügel oben entlang z, Tülle nach vorn
+    r += zeug([(Hart().dreh([[-0.14, 0], [-0.14, 0.092], [-0.13, 0.098], [0.07, 0.088], [0.085, 0.092], [0.09, 0.05], [0.09, 0]], 14, achse='y').zug([[0, -0.1, 0.07], [0, -0.03, 0.2], [0, 0.09, 0.33]], lambda t, i: oval(0.021 - 0.008 * t, 0.021 - 0.008 * t)).dreh([[0.335, 0.012], [0.36, 0.044], [0.366, 0.044], [0.368, 0]], 10, (0, 0.105, 0)).zug([[0, 0.06, -0.09], [0, 0.17, -0.1], [0, 0.215, -0.03], [0, 0.2, 0.05], [0, 0.09, 0.075]], oval(0.009, 0.0075)), 'metall', 0xb0744a, 0, 1.6, 9)], 'kanne')
+    # Garbe: Halme längs z, in der Mitte gebunden, Ähren bei +z
+    halme = Hart().dreh([[-0.46, 0], [-0.45, 0.1], [-0.2, 0.088], [0.0, 0.07], [0.2, 0.095], [0.36, 0.12], [0.37, 0]], 13)
+    for i in range(22): a, q = i * 2.4, 0.075 + 0.035 * (i % 3) / 2; c, s = math.cos(a), math.sin(a); halme.zug([[c * q * 1.15, s * q * 1.15, -0.47 - 0.02 * (i % 3)], [c * 0.074, s * 0.074, 0], [c * q * 1.5, s * q * 1.5, 0.4 + 0.03 * (i % 4)]], [[-0.006, -0.004], [0.006, -0.004], [0, 0.007]])
+    aehren = Hart()
+    for i in range(30): a, q = i * 2.4, 0.13 * math.sqrt((i + 0.5) / 30); c, s = math.cos(a), math.sin(a); z = 0.36 + 0.03 * (i % 4); aehren.zug([[c * q, s * q, z], [c * q * 1.12, s * q * 1.12, z + 0.05], [c * q * 1.25, s * q * 1.25, z + 0.12]], lambda t, i: oval(0.017 * (1 - 0.75 * t), 0.014 * (1 - 0.75 * t)))
+    r += zeug([(halme, 'stroh', 0xd2ab58, 0, 1.4, 9), (aehren, 'stroh', 0xdcae4c, 0, 1.2, 9), (Hart().dreh([[-0.025, 0.07], [-0.02, 0.08], [0.02, 0.08], [0.025, 0.07]], 13), 'stroh', 0xa07c3c, 0, 1, 9)], 'garbe')
+    return r
 
 
 # ---------- Uniformen ----------
@@ -347,11 +365,11 @@ TYPEN = {
         fuesilier1=('', 3, 4, lambda: fuesilier(dict(haar='kurz', bart='backen', iris=0x4a6070), tschako())), fuesilier2=('', 3, 4, lambda: fuesilier(dict(haar='kurz', bart='schnauz', **FM), tschako())),
         nordmark_s=('nordmark', 3, 4, lambda: fuesilier(dict(haar='kurz', bart='schnauz', breit=1.03, kinn=1.05, iris=0x5a7080), spitzhelm(), 0xa83428, 0x5a5c60, reihen=(0.0,), epau=None)), sahran_s=('sahran', 3, 4, lambda: fuesilier(dict(haar='kurz', bart='voll', nase=1.15, brau=1.3), fes(0x9a2c22, 0.115, True), 0xc93a2a, 0xb9a47c, epau=0xd9a53a))),
 }
-SCHAU = {'settler': [('Idle_01', 0.1), ('Walk', 0.12), ('ChopWood', 0.35), ('Mining', 0.3), ('Hammering', 0.4), ('Harvest', 0.3), ('Digging', 0.1), ('Planting', 0.4), ('PullCart', 0.1), ('Victory', 0.3)], 'musketeer': [('Idle_01', 0.1), ('March', 0.12), ('Run', 0.1), ('Aim', 0.0), ('Reload', 0.4), ('BayonetAttack', 0.38), ('Death_02', 1.0), ('Victory', 0.3)]}
+SCHAU = {'settler': [('Idle_01', 0.1), ('Walk', 0.12), ('ChopWood', 0.35), ('Mining', 0.3), ('Hammering', 0.4), ('Gather', 0.3), ('Digging', 0.3), ('Planting', 0.3), ('Harvest_Scythe', 0.28), ('Harvest_Scythe', 0.02), ('Watering', 0.5), ('LiftBasket', 0.55), ('CarrySheaf', 0.12), ('CarryBasket', 0.12), ('PullCart', 0.1), ('Victory', 0.3)], 'musketeer': [('Idle_01', 0.1), ('March', 0.12), ('Run', 0.1), ('Aim', 0.0), ('Reload', 0.4), ('BayonetAttack', 0.38), ('Death_02', 1.0), ('Victory', 0.3)]}
 
 
 def main():
-    typ, posen, *wahl = lib.argumente(); lib.leer(); P = json.load(open(posen, encoding='utf8'))[typ]; sk = P['skelett']; G = TYPEN[typ]; namen = wahl or list(G); arm = skelett(typ, sk); obs = {}
+    typ, posen, *wahl = lib.argumente(); alle_posen = '--posen' in wahl; wahl = [w for w in wahl if w != '--posen']; lib.leer(); P = json.load(open(posen, encoding='utf8'))[typ]; sk = P['skelett']; G = TYPEN[typ]; namen = wahl or list(G); arm = skelett(typ, sk); obs = {}
     for n in namen:
         volk, ab_, bis, bau = G[n]; t = bau() + (werkzeug() if typ == 'settler' else []); obs[n] = figur(n, t, sk, arm, extra=dict(volk=volk, ab=ab_, bis=bis, nr=list(G).index(n)))
     for n, c in P['clips'].items(): aktion(arm, n, sk, c['bilder'], c['bps'], c['schleife'])
@@ -365,8 +383,9 @@ def main():
     if not wahl: lib.tafel(bilder, f'{ziel}{typ}.jpg', 5 if len(namen) > 8 else 4); bilder = []
     for n in namen: bild(sch[n], 'Idle_01', 0.1, (0, 1.62, 0), 1.5, -0.45, 0.05, 340, 340, 75)
     if not wahl: lib.tafel(bilder, f'{ziel}{typ}_koepfe.jpg', 5 if len(namen) > 8 else 4); bilder = []
-    L = SCHAU[typ]
-    if wahl and '--posen' not in sys.argv: L = L[:4]
+    L = SCHAU[typ]; nur = os.environ.get('POSEN')
+    if nur: L = [(c, float(k)) for c, k in (q.split(':') for q in nur.split(','))]
+    if wahl and not alle_posen and not nur: L = L[:4]
     for i, (c, k) in enumerate(L): bild(sch[namen[i % len(namen)]], c, k, (0, 0.95, 0.1), 6.2, -0.75, 0.15, 440, 520)
     if wahl: print('PROBE ' + ' '.join(bilder)); return
     lib.tafel(bilder, f'{ziel}{typ}_posen.jpg', 5 if len(L) > 8 else 4)

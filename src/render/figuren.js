@@ -58,14 +58,14 @@ export const hash = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; 
 // ---------- Zustand je Einheit ----------
 const LANGSAM = { mensch: [2.9], reit: [2.6, 5.2], wild: [1.6, 3.6] };
 /** Wählt Clip und Bildzeile. st = { clip, ph, … } gehört der Einheit, weg = zurückgelegte Strecke in Spieleinheiten */
-export function bewege(st, typ, anim, t, seed, weg, dt, time) {
+export function bewege(st, typ, anim, t, seed, weg, dt, time, trag = null) {
   const C = D.clips[typ], gr = D.typen[typ].gross; let n = anim;
-  if (anim === 'walk') { const v = weg / Math.max(1e-3, dt) / gr; st.v = st.v == null ? v : st.v + (v - st.v) * Math.min(1, dt * 6); const w = st.v; if (C.gang) n = 'gang'; else if (C.galopp) { const [a, b] = C.idle2 ? LANGSAM.wild : LANGSAM.reit; n = w < a ? 'schritt' : w < b ? 'trab' : 'galopp'; if (st.clip === 'trab' && n === 'schritt' && w > a * 0.85) n = 'trab'; if (st.clip === 'galopp' && n === 'trab' && w > b * 0.9) n = 'galopp'; } else n = w < LANGSAM.mensch[0] && !(st.clip === 'lauf' && w > 2.5) ? 'geh' : 'lauf'; } else st.v = null;
+  if (anim === 'walk') { const v = weg / Math.max(1e-3, dt) / gr; st.v = st.v == null ? v : st.v + (v - st.v) * Math.min(1, dt * 6); const w = st.v; if (C.gang) n = 'gang'; else if (C.galopp) { const [a, b] = C.idle2 ? LANGSAM.wild : LANGSAM.reit; n = w < a ? 'schritt' : w < b ? 'trab' : 'galopp'; if (st.clip === 'trab' && n === 'schritt' && w > a * 0.85) n = 'trab'; if (st.clip === 'galopp' && n === 'trab' && w > b * 0.9) n = 'galopp'; } else if (trag && C[trag]) n = trag; else n = w < LANGSAM.mensch[0] && !(st.clip === 'lauf' && w > 2.5) ? 'geh' : 'lauf'; } else st.v = null;
   if (n === 'idle' && C.idle2) { const h = hash(seed * 7 + Math.floor((time + seed * 9) / 21)); n = h < 0.3 ? 'idle2' : h < 0.5 ? (C.idle3 ? 'idle3' : 'idle2') : n; }
-  if (n === 'farm') { const h = hash(seed * 5 + Math.floor((time + seed * 11) / 18)); n = !C.farm || h < 0.25 ? 'gather' : h < 0.5 && C.saeen ? 'saeen' : n; } // auf dem Feld wechseln Hacken, Säen und Ernten if (!C[n]) n = C.aim && anim === 'aim' ? 'aim' : 'idle';
-  let c = C[n], neu = 0; if (c.offen && t > c.d + 0.02 && !n.startsWith('tod')) { n = n === 'melee' || n === 'deploy' ? (C.aim && typ !== 'settler' ? 'aim' : 'idle') : C.aim ? 'aim' : 'idle'; c = C[n]; }
+  if (!C[n]) n = C.aim && anim === 'aim' ? 'aim' : 'idle';
+  let c = C[n], neu = 0; if (c.offen && t > c.d + 0.02 && !n.startsWith('tod')) { n = n.startsWith('heben') ? 'idle' : n === 'melee' || n === 'deploy' ? (C.aim && typ !== 'settler' ? 'aim' : 'idle') : C.aim ? 'aim' : 'idle'; c = C[n]; }
   if (st.clip !== n || (c.offen && t < (st.t ?? 0) - 0.05)) { if (st.clip) { st.von = st.zeile; st.u = 1; st.ud = n === 'fire' || n === 'melee' || n.startsWith('tod') ? 0.09 : c.weg && C[st.clip]?.weg ? 0.28 : 0.22; } if (c.weg && C[st.clip]?.weg) neu = 1; st.clip = n; } st.t = t; void neu;
-  if (c.weg) { st.ph = ((st.ph ?? seed) + weg / (c.weg * gr)) % 1000; st.zeile = c.y + (st.ph % 1) * c.n; } else if (c.hieb) st.zeile = c.y + ((t * c.hieb + (c.hieb < 0.6 ? seed / 6.283 : seed)) % 1) * c.n; // Phase wie der Klang in audio/world.js
+  if (c.weg) { st.ph = ((st.ph ?? seed) + weg / (c.weg * gr)) % 1000; st.zeile = c.y + (st.ph % 1) * c.n; } else if (c.hieb) st.zeile = c.y + ((Math.max(0, t) * c.hieb + (c.fest ? 0 : c.hieb < 0.6 ? seed / 6.283 : seed)) % 1) * c.n; // Phase wie der Klang in audio/world.js
    else if (c.offen) st.zeile = c.y + cl(t / c.d) * c.n; else st.zeile = c.y + ((time / c.d + seed * 0.618) % 1) * c.n;
   if (st.u > 0) st.u = Math.max(0, st.u - dt / st.ud); return st;
 }
@@ -93,8 +93,8 @@ export class Figuren {
     a[o + 12] = st.zeile + 0.5; a[o + 13] = (st.von ?? st.zeile) + 0.5; a[o + 14] = st.u || 0; a[o + 15] = treffer; const c = TEAM[owner] || TEAM[8]; a[o + 16] = c.r; a[o + 17] = c.g; a[o + 18] = c.b; a[o + 19] = hash(seed + 1); this.tri += g.tri; this.n++;
   }
   /** Bequemer Weg für Einheiten: berechnet Strecke, Bewegung und zeichnet; Geschütze und Wagen bringen ihre Leute mit */
-  zeige(id, typ, anim, t, seed, M, owner, treffer = 0) {
-    if (!D.typen) return null; const st = this.zustand(id), e = M.elements, x = e[12], z = e[14], s = Math.hypot(e[0], e[1], e[2]) || 1; let weg = st.x == null ? 0 : Math.hypot(x - st.x, z - st.z) / s; if (weg > 3) weg = 0; st.x = x; st.z = z; bewege(st, typ, anim, t, seed, weg, this.dt, this.time); this.setze(typ, M, st, seed, owner, treffer); if (typ === 'falconet' || typ === 'mortar') this.mannschaft(id, typ, anim, t, seed, M, owner, weg); else if (typ === 'wagon' && !anim.startsWith('tod')) this.kutscher(id, seed, M, owner); return st;
+  zeige(id, typ, anim, t, seed, M, owner, treffer = 0, trag = null) {
+    if (!D.typen) return null; const st = this.zustand(id), e = M.elements, x = e[12], z = e[14], s = Math.hypot(e[0], e[1], e[2]) || 1; let weg = st.x == null ? 0 : Math.hypot(x - st.x, z - st.z) / s; if (weg > 3) weg = 0; st.x = x; st.z = z; bewege(st, typ, anim, t, seed, weg, this.dt, this.time, trag); this.setze(typ, M, st, seed, owner, treffer); if (typ === 'falconet' || typ === 'mortar') this.mannschaft(id, typ, anim, t, seed, M, owner, weg); else if (typ === 'wagon' && !anim.startsWith('tod')) this.kutscher(id, seed, M, owner); return st;
   }
   mannschaft(id, typ, anim, t, seed, M, owner, weg) {
     const w = anim === 'walk', f = anim === 'fire', m = typ === 'mortar', tot = anim.startsWith('tod'), P = w ? [[-0.42, -0.98, 0], [0.42, -0.98, 0], [0, -1.62, 0]] : [[-0.86, 1.22, f && t > 1.3 ? 0 : 0], [0.98, -0.3, -1.35], [-0.95, -0.75, 0.85]];

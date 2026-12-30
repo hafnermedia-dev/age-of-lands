@@ -43,10 +43,8 @@ export class BuildingView {
     this.pole = new THREE.Mesh(pg.build(), simple()); this.pole.position.set(f[0], f[1], f[2]); this.g.add(this.pole);
     flagGeo ||= new THREE.PlaneGeometry(1, 0.6, 8, 2).translate(0.5, 0, 0);
     this.flag = new THREE.Mesh(flagGeo.clone(), fahnenTuch(b.owner)); if (!this.flag.geometry.attributes.aMat) { const n = this.flag.geometry.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c[i * 3] = c[i * 3 + 2] = 1; this.flag.geometry.setAttribute('color', new THREE.BufferAttribute(c, 3)); this.flag.geometry.setAttribute('aMat', new THREE.BufferAttribute(new Uint8Array(n).fill(STOFF), 1)); }
-    this.flag.position.set(f[0], f[1] + 1.2 * f[3] - 0.34 * f[3], f[2]); this.flag.scale.setScalar(f[3]); this.flag.castShadow = true; this.g.add(this.flag); this.saat();
+    this.flag.position.set(f[0], f[1] + 1.2 * f[3] - 0.34 * f[3], f[2]); this.flag.scale.setScalar(f[3]); this.flag.castShadow = true; this.g.add(this.flag);
   }
-  /** Feldfrüchte stehen als Pflanzen im Wald-Zeichner und wachsen mit dem Bau */
-  saat() { const w = this.view.world.wald, b = this.b; for (const k of this.pfl || []) w.del(k); this.pfl = []; const L = this.m.feld, c = Math.cos(this.g.rotation.y), s = Math.sin(this.g.rotation.y); L.forEach(([klein, x, z, k], i) => { const d = { klein, x: b.x + x * c + z * s, y: b.y + 0.05, z: b.z - x * s + z * c, ry: i * 2.4, s: k, sy: k, k0: k, c: [1, 1, 1], ph: (i * 0.37) % 1, haus: this.g }; this.pfl.push(`f${b.id}_${i}`); w.add(`f${b.id}_${i}`, d); }); this.reif = null; }
   /** Nah alle Einzelheiten, fern dieselben Umrisse mit einem Bruchteil der Dreiecke */
   stufe() { const v = this.view, b = this.b, d = v.cam.position.distanceTo(this.g.position), nah = d < [17, 27, 44, 70][v.q] * (this.nah ? 1.08 : 1); if (nah === this.nah) return; if (!nah) this.fernGeo ||= blenderModell(b.type, this.age, b, false); this.nah = nah; this.mesh.geometry = this.vor.geometry = nah ? this.m.geo : this.fernGeo.geo; }
   update(dt, fx, visible) {
@@ -57,7 +55,7 @@ export class BuildingView {
     const ger = !b.done || !!b.umbau || this.wait != null; if (visible && this.sc && !ger) { this.g.remove(this.sc); this.sc = null; } else if (visible && !this.sc && ger && !b.def.wall) { this.sc = new THREE.Mesh(scaffold(b.size, b.def.h * 0.75), simple()); this.sc.castShadow = true; this.g.add(this.sc); }
     if (this.teile.length) { this.lauf = (this.lauf ?? 0) + ((b.done ? (b.def.jobs || b.def.strom || b.def.wasser ? b.eff || 0 : 1) : 0) - (this.lauf ?? 0)) * Math.min(1, dt * 1.5); this.lt = (this.lt || 0) + dt * this.lauf; for (const { m, q, gross } of this.teile) { m.visible = this.nah || gross; if (m.visible) bewege(m, q, this.lt); } }
     this.flag.visible = this.pole.visible = b.done;
-    if (!this.g.visible) return; this.stufe(); const reif = b.done ? 1 : Math.max(0.02, b.prog * 0.5); if (this.pfl.length && this.reif !== reif) { this.reif = reif; for (const k of this.pfl) { const d = this.view.world.wald.d.get(k); if (d) d.s = d.sy = d.k0 * reif; } this.view.world.wald.dirty = true; }
+    if (!this.g.visible) return; this.stufe();
     const p = this.flag.geometry.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(this.t * 6 - x * 7) * 0.13 * x); } p.needsUpdate = true;
     const dmg = b.done ? 1 - b.hp / b.maxHp : 0; this.u.uBurn.value = Math.max(0, dmg - 0.2) * 0.9; this.u.uSchad.value = dmg > 0.2 ? dmg : 0; this.vor.visible = b.done && dmg <= 0.2 && !b.def.wall && this.u.uBuild.value === 99 && this.u.uPhase.value === 2;
@@ -67,5 +65,5 @@ export class BuildingView {
       if (dmg > 0.35) for (let i = 0; i < dmg * 7; i++) { const x = b.x + (Math.sin(i * 4 + b.id) * b.size) / 3, z = b.z + (Math.cos(i * 7 + b.id) * b.size) / 3; fx.fire(x, b.y + b.def.h * (0.3 + 0.35 * ((i * 0.37) % 1)), z); if (i % 2) fx.smoke(x, b.y + b.def.h * 0.75, z, 0.7, 0.12, 0.6); }
     }
   }
-  dispose() { this.weg = true; for (const k of this.pfl) this.view.world.wald.del(k); this.view.scene.remove(this.g); this.mat.dispose(); }
+  dispose() { this.weg = true; this.view.scene.remove(this.g); this.mat.dispose(); }
 }

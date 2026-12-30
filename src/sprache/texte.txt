@@ -1593,3 +1593,27 @@ Kamerafahrt beim Aufstieg|Camera move on advancing|Vuelo de cámara al avanzar|R
 {#} neue Gebäude, {#} neue Einheiten, {#} neue Forschungen|{} new buildings, {} new units, {} new technologies|{} edificios nuevos, {} unidades nuevas, {} tecnologías nuevas|{} nuovi edifici, {} nuove unità, {} nuove tecnologie|Новых построек: {}, войск: {}, исследований: {}
 R beim Bauen|R while building|R al construir|R durante la costruzione|R при строительстве
 Gebäude drehen|Rotate building|Girar el edificio|Ruota l’edificio|Повернуть постройку
+Großes Feld für bis zu 10 Siedler, das jedes Jahr neu trägt.|A large field for up to 10 settlers that bears a new crop every year.|Gran campo para hasta 10 colonos que da cosecha cada año.|Un grande campo per un massimo di 10 coloni che dà raccolto ogni anno.|Большое поле для 10 поселенцев, которое каждый год даёт новый урожай.
+Bringt mit bis zu 10 Siedlern Münzen von einem eigenen Feld.|Yields coin from its own field with up to 10 settlers.|Produce monedas con hasta 10 colonos en su propio campo.|Produce monete con un massimo di 10 coloni nel proprio campo.|Приносит монеты со своего поля, до 10 поселенцев.
+Feldfrucht wählen|Choose crop|Elegir cultivo|Scegli coltura|Выбрать культуру
+Bestimmt, was als Nächstes ausgesät wird.|Sets what is sown next.|Decide qué se siembra a continuación.|Decide cosa si semina dopo.|Определяет, что посеют следующим.
+Bleibt nach der Ernte stehen und braucht keine neue Aussaat.|Stays standing after the harvest and needs no new sowing.|Permanece tras la cosecha y no necesita nueva siembra.|Resta in piedi dopo il raccolto e non richiede nuova semina.|Остаётся после сбора урожая и не требует нового посева.
+Wird mit der Sense geschnitten und in Garben gebunden.|Cut with the scythe and bound into sheaves.|Se corta con guadaña y se ata en gavillas.|Si taglia con la falce e si lega in covoni.|Срезают косой и вяжут в снопы.
+Wird von Hand geerntet und im Korb getragen.|Harvested by hand and carried in baskets.|Se cosecha a mano y se lleva en cestas.|Si raccoglie a mano e si porta in ceste.|Собирают вручную и носят в корзинах.
+Reift in {#} s, Ertrag {#} %|Ripens in {} s, yield {}%|Madura en {} s, rendimiento {} %|Matura in {} s, resa {}%|Созревает за {} с, урожай {} %
+Schließt die Auswahl.|Closes the selection.|Cierra la selección.|Chiude la selezione.|Закрывает выбор.
+Reif: {#} %|Ripe: {}%|Maduro: {} %|Maturo: {}%|Созрело: {} %
+Weizen|Wheat|Trigo|Frumento|Пшеница
+Roggen|Rye|Centeno|Segale|Рожь
+Gerste|Barley|Cebada|Orzo|Ячмень
+Mais|Maize|Maíz|Mais|Кукуруза
+Kartoffeln|Potatoes|Patatas|Patate|Картофель
+Karotten|Carrots|Zanahorias|Carote|Морковь
+Kohl|Cabbage|Col|Cavolo|Капуста
+Kürbisse|Pumpkins|Calabazas|Zucche|Тыквы
+Baumwolle|Cotton|Algodón|Cotone|Хлопок
+Tabak|Tobacco|Tabaco|Tabacco|Табак
+Zuckerrohr|Sugar cane|Caña de azúcar|Canna da zucchero|Сахарный тростник
+Tee|Tea|Té|Tè|Чай
+Kaffee|Coffee|Café|Caffè|Кофе
+Wein|Vines|Vid|Vite|Виноград

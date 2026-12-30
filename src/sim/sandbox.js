@@ -4,6 +4,7 @@ import * as Mh from './mathe.js';
 import { N, RES, UNITS, BUILDINGS, RESOURCES, TECHS, AGES, CIVS, LEVELS, NEUTRAL, COLORS } from './data.js';
 import { AI } from './ai.js';
 import { generateMap } from './map.js';
+import { belege, feldAnlegen } from './feld.js';
 
 export const MAX_SIDES = 8, W = N + 1;
 const M = N / 2, FOREVER = 1e9;
@@ -162,7 +163,7 @@ const land0 = (s) => { if (s.rec && !s.rec.map) s.rec.map = { h: s.map.h.slice()
 function detach(s, e) {
   if (!s.ents.has(e.id)) return; s.ents.delete(e.id);
   const l = { unit: s.units, building: s.buildings, res: s.res, treasure: s.treasures }[e.kind], i = l.indexOf(e); if (i >= 0) l.splice(i, 1);
-  if (e.kind === 'building') { if (e.cells) s.setCells(e, 0); else s.block(e.x, e.z, e.size, 0); s.emit('swap', { id: e.id }); }
+  if (e.kind === 'building') { if (e.cells) s.setCells(e, 0); else s.block(e.x, e.z, e.size, 0); if (e.feld) belege(s, e, 0); s.emit('swap', { id: e.id }); }
   if (e.kind === 'res') { if (e.type === 'mine') s.block(e.x, e.z, 2, 0); else if (s.occ[(e.z | 0) * N + (e.x | 0)] === e.id) s.occ[(e.z | 0) * N + (e.x | 0)] = 0; s.emit('resx', { id: e.id }); }
   if (e.kind === 'treasure') s.emit('resx', { id: e.id, chest: true });
 }
@@ -172,6 +173,7 @@ function attach(s, q) {
   else if (e.kind === 'unit') s.units.push(e);
   else if (e.kind === 'treasure') s.treasures.push(e);
   else { if (e.type === 'mine') s.block(e.x, e.z, 2, e.id); else if (e.type !== 'deer' && e.type !== 'crate') { const i = (e.z | 0) * N + (e.x | 0); if (s.occ[i]) return; s.occ[i] = e.id; } s.res.push(e); }
+  if (e.def?.feld) { if (e.feld) belege(s, e, e.id); else feldAnlegen(s, e); }
   s.ents.set(e.id, e); if (e.kind === 'building') s.emit('building+', { id: e.id }); if (e.kind === 'res') s.emit('res+', { id: e.id }); if (e.kind === 'treasure') s.emit('chest+', { id: e.id });
 }
 function turnBack(s, from, to) {
@@ -214,7 +216,7 @@ export function canPut(s, type, x, z) {
 }
 function put(s, c) {
   const d = BUILDINGS[c.type]; if (!d || !s.players[c.owner] || c.type === 'gate' || !canPut(s, c.type, c.x, c.z)) return false; const [x, z] = c.type === 'post' && s.sb.loose ? [Math.round(c.x), Math.round(c.z)] : s.snap(c.type, c.x, c.z); if (!clearFor(s, c.type, x, z)) return false;
-  const b = made(s, s.addBuilding(c.type, c.owner, x, z, c.done !== false)); b.rot = (c.rot | 0) % 4; if (c.hp) b.hp = b.maxHp * clamp(num(c.hp, 1), 0.02, 1); if (c.done === false) b.auto = true; if (c.god) b.god = true; s.players[c.owner].out = false; s.emit('swap', { id: b.id }); s.emit('building+', { id: b.id }); return b;
+  const b = made(s, s.addBuilding(c.type, c.owner, x, z, c.done !== false, null, null, c.rot | 0)); b.rot = (c.rot | 0) % 4; if (c.hp) b.hp = b.maxHp * clamp(num(c.hp, 1), 0.02, 1); if (c.done === false) b.auto = true; if (c.god) b.god = true; s.players[c.owner].out = false; s.emit('swap', { id: b.id }); s.emit('building+', { id: b.id }); return b;
 }
 const spots = {
   block: (n, i) => { const w = Math.ceil(Math.sqrt(n * 1.8)); return [(i % w) - (w - 1) / 2, -((i / w) | 0)]; }, linie: (n, i) => { const w = Math.ceil(n / 2); return [(i % w) - (w - 1) / 2, -((i / w) | 0)]; },
@@ -396,7 +398,7 @@ export function sandboxCmd(s, c) {
     case 'walls': { if (!s.players[c.owner]) return false; const keep = s.players[c.owner].wood; s.players[c.owner].wood = 1e9; const pl = s.wallPlan(c.owner, c.x, c.z, c.x1, c.z1); s.players[c.owner].wood = keep; let n = 0; for (const k of pl.cells) if ((k.place || sb.loose) && clearFor(s, 'wall', k.x, k.z, [[k.x, k.z]])) { made(s, s.addBuilding('wall', c.owner, k.x, k.z, true)); n++; } if (n) s.players[c.owner].out = false; r = n; break; }
     case 'gear': for (const e of es) { touch(s, e); if (e.kind === 'unit') { gear(s, e, c); if (c.life != null) e.hp = Math.max(1, e.maxHp * clamp(num(c.life, 1), 0.01, 1)); } else if (e.kind === 'building') { if (c.life != null) { e.hp = Math.max(1, e.maxHp * clamp(num(c.life, 1), 0.01, 1)); if (!e.done && c.life >= 1) s.raise(e, 1); } if (c.god != null) e.god = !!c.god; if (c.rot != null) { e.rot = (c.rot | 0) % 4; s.emit('swap', { id: e.id }); s.emit('building+', { id: e.id }); } } else if (e.kind === 'res' && c.amount != null) { e.amount = clamp(num(c.amount, 100), 1, 1e6); e.max = Math.max(e.max, e.amount); } } break;
     case 'owner': if (c.to !== NEUTRAL && !s.players[c.to]) return false; for (const e of es) { touch(s, e); own(s, e, c.to); } break;
-    case 'move': { const l = es.filter((e) => e.kind === 'unit'), b = es.find((e) => e.kind === 'building' && !e.cells); if (b) { const q = strip(b), [x, z] = s.snap(b.type, c.x, c.z); touch(s, b); detach(s, b); if (canPut(s, b.type, x, z)) { q.x = x; q.z = z; q.rally = null; attach(s, q); regrid(s, x | 0, z | 0, x | 0, z | 0); } else { attach(s, q); r = false; } break; }
+    case 'move': { const l = es.filter((e) => e.kind === 'unit'), b = es.find((e) => e.kind === 'building' && !e.cells); if (b) { const q = strip(b), [x, z] = s.snap(b.type, c.x, c.z); touch(s, b); detach(s, b); if (canPut(s, b.type, x, z)) { q.x = x; q.z = z; q.rally = null; const art = q.feld?.art; delete q.feld; attach(s, q); const n = s.ents.get(q.id); if (art && n?.feld) { n.feld.art = art; n.feld.c.fill(art); } regrid(s, x | 0, z | 0, x | 0, z | 0); } else { attach(s, q); r = false; } break; }
       if (!l.length) return false; const cx = l.reduce((a, u) => a + u.x, 0) / l.length, cz = l.reduce((a, u) => a + u.z, 0) / l.length; for (const u of l) { touch(s, u); s.path.who = u.owner; const f = s.path.nearestFree(clamp(c.x + u.x - cx, 3, N - 3), clamp(c.z + u.z - cz, 3, N - 3)); if (f) { u.x = u.px = f[0]; u.z = u.pz = f[1]; u.rx = u.rz = undefined; s.setOrder(u, null); u.queue = []; u.post = null; if (u.home) u.home = [u.x, u.z]; } } break; }
     case 'clone': { const l = es.filter((e) => e.kind === 'unit'), b = es.find((e) => e.kind === 'building' && !e.cells), ids = []; if (b) { r = put(s, { type: b.type, owner: b.owner, x: c.x, z: c.z, rot: b.rot, god: b.god })?.id || false; break; } if (!l.length) return false; const cx = l.reduce((a, u) => a + u.x, 0) / l.length, cz = l.reduce((a, u) => a + u.z, 0) / l.length; for (const u of l) for (const n of troop(s, { [u.type]: 1 }, u.owner, c.x + u.x - cx, c.z + u.z - cz, 'block', u.dir, u.mod)) { n.hp = n.maxHp * (u.hp / u.maxHp); ids.push(n.id); } r = ids; break; }
     case 'del': for (const e of es) { touch(s, e); detach(s, e); } break;

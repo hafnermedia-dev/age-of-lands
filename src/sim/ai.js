@@ -4,6 +4,7 @@ import * as Mh from './mathe.js';
 import { UNITS, BUILDINGS, AGES, CARDS, TECHS, TRAITS, NEUTRAL, N } from './data.js';
 
 import { planWirtschaft } from './planer.js';
+import { feldPlan } from './feld.js';
 const CAP = [17, 28, 38, 46, 52];
 const SPLIT = [{ food: 0.65, wood: 0.35, coin: 0 }, { food: 0.42, wood: 0.3, coin: 0.28 }, { food: 0.42, wood: 0.18, coin: 0.4 }, { food: 0.42, wood: 0.16, coin: 0.42 }, { food: 0.42, wood: 0.18, coin: 0.4 }];
 const COUNTER = { heavy: 'skirmisher', cav: 'pikeman', light: 'hussar', artillery: 'hussar', lightcav: 'skirmisher' };
@@ -223,11 +224,11 @@ export class AI {
       const q = this.s.sites.filter((o) => this.s.canPlace('post', o.x, o.z) && !this.s.closed(this.id, o.x, o.z) && !this.s.units.some((u) => this.s.hostile(this.id, u.owner) && Mh.hypot(u.x - o.x, u.z - o.z) < 14)).sort((a, b) => Mh.hypot(a.x - tc.x, a.z - tc.z) - Mh.hypot(b.x - tc.x, b.z - tc.z))[0];
       return q ? [q.x, q.z] : null;
     }
-    const s = this.s, front = Mh.atan2(N / 2 - tc.x, N / 2 - tc.z), mil = ['barracks', 'stable', 'tower', 'foundry'].includes(type), r0 = type === 'house' ? 8 : 7;
+    let ersatz = null; const s = this.s, front = Mh.atan2(N / 2 - tc.x, N / 2 - tc.z), mil = ['barracks', 'stable', 'tower', 'foundry'].includes(type), r0 = type === 'house' ? 8 : 7;
     for (let r = r0; r < 30; r += 1.5) for (let k = 0; k < 14; k++) {
       const a = front + (mil ? 0 : Math.PI) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.42, [x, z] = s.snap(type, tc.x + Mh.sin(a) * r, tc.z + Mh.cos(a) * r);
-      if (s.canPlace(type, x, z, 1) && !s.buildings.some((b) => b.type === 'gate' && Mh.hypot(b.x - x, b.z - z) < BUILDINGS[type].size / 2 + 4)) return [x, z];
+      if (s.canPlace(type, x, z, 1) && !s.buildings.some((b) => b.type === 'gate' && Mh.hypot(b.x - x, b.z - z) < BUILDINGS[type].size / 2 + 4)) { const f = BUILDINGS[type].feld; if (!f || feldPlan(s, type, x, z).frei >= f[0] * f[1] * 0.75) return [x, z]; ersatz ||= [x, z]; } // Höfe dorthin, wo Platz für das ganze Feld ist
     }
-    return null;
+    return ersatz;
   }
 }

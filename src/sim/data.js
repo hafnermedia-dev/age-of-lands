@@ -157,7 +157,7 @@ export const BUILDINGS = {
     name: 'Wachturm', desc: 'Beschießt Feinde in der Umgebung.', size: 2, h: 4.8, hold: 6, cost: { wood: 250 }, time: 30, hp: 1500, los: 18, age: 1, limit: 7,
     atk: { type: 'ranged', dmg: 36, range: 16, cd: 2.2, mult: { cav: 1.2 } },
   },
-  mill: { name: 'Mühle', desc: 'Unerschöpfliche Nahrung für bis zu 10 Siedler.', size: 4, h: 4.4, cost: { wood: 400 }, time: 30, hp: 1200, los: 8, age: 1, gather: 'food' },
+  mill: { name: 'Mühle', desc: 'Großes Feld für bis zu 10 Siedler, das jedes Jahr neu trägt.', size: 4, h: 4.4, cost: { wood: 400 }, time: 30, hp: 1200, los: 8, age: 1, gather: 'food', feld: [10, 5] },
   foundry: { name: 'Geschützgießerei', desc: 'Fertigt Artillerie.', size: 4, h: 3.4, cost: { wood: 300 }, time: 34, hp: 1800, los: 9, age: 2, trains: ['falconet', 'mortar'] },
   post: {
     name: 'Handelsposten', desc: 'Nur auf Handelsplätzen. Liefert laufend Erfahrung oder Rohstoffe. Drei von vier Plätzen ermöglichen ab der Festungszeit das Handelsmonopol.', size: 3, h: 3.2,
@@ -166,7 +166,7 @@ export const BUILDINGS = {
   // Mauern belegen einzelne Felder, Tore entstehen nur durch Umwandlung
   wall: { name: 'Mauer', desc: 'Hält Feinde auf. Mit gedrückter Maustaste als Linie ziehen.', size: 1, h: 1.4, cost: { wood: 5 }, time: 3, hp: 1200, los: 3, age: 0, wall: true },
   gate: { name: 'Tor', desc: 'Öffnet sich für eigene Einheiten und bleibt Feinden verschlossen.', size: 1, h: 2.4, cost: { wood: 30 }, time: 1, hp: 2600, los: 5, age: 0, wall: true },
-  plantation: { name: 'Plantage', desc: 'Unerschöpfliche Münzen für bis zu 10 Siedler.', size: 4, h: 3, cost: { wood: 600 }, time: 34, hp: 1200, los: 8, age: 2, gather: 'coin' },
+  plantation: { name: 'Plantage', desc: 'Bringt mit bis zu 10 Siedlern Münzen von einem eigenen Feld.', size: 4, h: 3, cost: { wood: 600 }, time: 34, hp: 1200, los: 8, age: 2, gather: 'coin', feld: [10, 5] },
 };
 for (const k in ALTE) BUILDINGS[k].kat = ALTE[k];
 Object.assign(BUILDINGS, NEU);

@@ -1,5 +1,7 @@
 // Szene, Kamera, Licht; übersetzt Simulationszustand und Ereignisse in Bilder.
 import * as THREE from 'three';
+import { Felder } from './felder.js';
+import { FRUCHT } from '../sim/feld.js';
 import { N, NEUTRAL, UNITS, BUILDINGS } from '../sim/data.js';
 import { World } from './world.js';
 import { BuildingView } from './buildings.js';
@@ -31,7 +33,7 @@ export class View {
     this.k = new Kamera({ boden: (x, z) => sim.h(x, z), bauten: () => this.steht || [], N, weite: sim.sb ? [2.2, 170] : [2.6, 90] }); this.look = this.k.look; this.shake = 0; this.loecher = []; // k: Steuerung, look: ihr Zustand
     const sun = (this.sun = new THREE.DirectionalLight(0xffdfae, 3.5)); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035; sun.shadow.intensity = 0.88; this.scene.add(sun, sun.target);
     this.hemi = new THREE.HemisphereLight(0xaec6e0, 0x6b5a3c, 0.5); this.scene.add(this.hemi); this.scene.environment = this.himmel.tex(SUN); this.scene.environmentIntensity = 0.62;
-    this.world = new World(this.scene, sim, r); this.fx = new FX(this.scene, (x, z) => sim.h(x, z)); this.units = new Figuren(this.scene); this.units.civ = sim.players.map((p) => p.civ);
+    this.world = new World(this.scene, sim, r); this.felder = new Felder(this); this.fx = new FX(this.scene, (x, z) => sim.h(x, z)); this.units = new Figuren(this.scene); this.units.civ = sim.players.map((p) => p.civ);
     this.walls = new Walls(this); this.b = new Map(); this.corpses = []; this.collapsing = []; this.seenB = new Set();
     this.leben = new Leben(this); if (sim.sb || sim.natur) this.sky = new Sky(this); if (sim.sb) { this.bl = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(72 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xffe7a0, depthTest: false, transparent: true, fog: false })); this.bl.frustumCulled = false; this.bl.renderOrder = 7; this.bl.visible = false; this.scene.add(this.bl); }
     this.kuppel = new Kuppel(this.scene); this.stimmung = [1, 0, 0]; this.makeRings(); this.sel = new Set(); this.hover = 0; this.markers = [];
@@ -137,14 +139,14 @@ export class View {
   /** Pinselkreis, der dem Gelände folgt */
   brush(x, z, r, c = 0xffe7a0) { const b = this.bl; if (!b) return; b.visible = x != null; if (x == null) return; const p = b.geometry.attributes.position; for (let i = 0; i < 72; i++) { const a = (i / 72) * 6.2832, q = x + Math.cos(a) * r, w = z + Math.sin(a) * r; p.setXYZ(i, q, Math.max(0, this.sim.h(q, w)) + 0.12, w); } p.needsUpdate = true; b.material.color.set(c); }
   setGhost(type, owner = 0, rot = 0) {
-    if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostType = null; } if (!type) return;
+    if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostType = null; } this.felder.plan(null); if (!type) return;
     const p = this.sim.players[owner], b = { look: 1 + this.sim.buildings.reduce((n, b) => (b.owner === owner && b.look > n ? b.look : n), 0), id: this.sim.nextId }, m = blenderModell(type, p.age, b), s = BUILDINGS[type].size, g = new THREE.Group();
     g.mat = new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.42, depthWrite: false }); g.add(new THREE.Mesh(m.geo, g.mat)); g.children[0].scale.set(...m.mass);
     const f = new THREE.Mesh(new THREE.PlaneGeometry(s, s).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.35, depthTest: false })); f.position.y = 0.12; g.f = f; g.add(f);
     if (m.warte) m.warte.then(() => { if (this.ghost === g) { const c = g.children[0], n = blenderModell(type, p.age, b); c.geometry = n.geo; c.scale.set(...n.mass); } }, () => {});
     g.rotation.y = (rot * Math.PI) / 2; this.ghost = g; this.ghostType = type; this.scene.add(g);
   }
-  moveGhost(x, z, ok, free) { const g = this.ghost, p = free ? [Math.round(x), Math.round(z)] : this.sim.snap(this.ghostType, x, z); g.position.set(p[0], this.sim.h(p[0], p[1]) + 0.05, p[1]); const c = ok ? 0x9dffa8 : 0xff5a45; g.mat.color.set(c); g.f.material.color.set(c); }
+  moveGhost(x, z, ok, free) { const g = this.ghost, p = free ? [Math.round(x), Math.round(z)] : this.sim.snap(this.ghostType, x, z); g.position.set(p[0], this.sim.h(p[0], p[1]) + 0.05, p[1]); const c = ok ? 0x9dffa8 : 0xff5a45; g.mat.color.set(c); g.f.material.color.set(c); this.felder.plan(this.ghostType, p[0], p[1], Math.round(g.rotation.y / (Math.PI / 2)), ok); }
   mark(x, z, atk) { this.markers.push({ x, z, t: 0, atk }); }
 
   // ---------- Ereignisse ----------
@@ -207,7 +209,7 @@ export class View {
       if (!this.shown(u)) continue;
       const x = u.px + (u.x - u.px) * alpha, z = u.pz + (u.z - u.pz) * alpha, y = Math.max(-0.4, s.h(x, z)); u.rx = x; u.rz = z; sph.center.set(x, y, z); if (!this.frustum.intersectsSphere(sph)) continue;
       u.rd ??= u.dir; let d = u.dir - u.rd; d = Math.atan2(Math.sin(d), Math.cos(d)); u.rd += d * Math.min(1, dt * 12);
-      M.makeRotationY(u.rd); if (u.mod?.scale) M.scale(V.setScalar(u.mod.scale)); M.setPosition(x, y, z); const t = (s.tick - u.at + alpha) / 20; { const a = s.over?.winners.includes(u.owner) && u.anim === 'idle' && R.hat(u.type, 'jubel') ? 'jubel' : u.anim, st = R.zeige(u.id, u.type, a, t, (u.id * 1.7) % 6.28, M, u.owner); if (st) { u.ph = st.ph; u.gang = st.clip; } }
+      M.makeRotationY(u.rd); if (u.mod?.scale) M.scale(V.setScalar(u.mod.scale)); M.setPosition(x, y, z); const t = (s.tick - u.at + alpha) / 20; { const a = s.over?.winners.includes(u.owner) && u.anim === 'idle' && R.hat(u.type, 'jubel') ? 'jubel' : u.anim, korb = this.korb(u), st = R.zeige(u.id, u.type, korb && a !== 'walk' && R.hat(u.type, a + 'k') ? a + 'k' : a, t, (u.id * 1.7) % 6.28, M, u.owner, 0, u.trag ? (korb ? 'tragk' : 'trag') : null); if (st) { u.ph = st.ph; u.gang = st.clip; } }
       this.workFx(u, t, dt, x, y, z);
       if (this.sel.has(u.id)) this.ring(x, z, u.r + 0.22, WHITE); else if (this.hover === u.id) this.ring(x, z, u.r + 0.22, s.hostile(s.me, u.owner) ? RED : WHITE); else if (u.owner !== s.me) this.ring(x, z, u.r + 0.1, TEAM[u.owner]);
     }
@@ -217,7 +219,7 @@ export class View {
       const sink = Math.max(0, c.t - 11) * 0.2, n = ['tod', 'tod2', 'tod3'][c.seed % 3]; let up = 0; if (c.blast && c.t < 0.7) { c.x += c.vx * dt; c.z += c.vz * dt; up = Math.sin((c.t / 0.7) * Math.PI) * 1.1; }
       M.makeRotationY(c.rd ?? c.dir).setPosition(c.x, s.h(c.x, c.z) + up - sink, c.z); R.zeige(c.seed, c.type, R.hat(c.type, n) ? n : 'tod', c.t, (c.seed * 1.7) % 6.28, M, c.o);
     }
-    (this.fuhren ||= new Fuhren(this)).update(alpha, R); R.end();
+    (this.fuhren ||= new Fuhren(this)).update(alpha, R); R.end(); this.felder.update(dt, time);
     for (const id of new Set([...this.sel, this.hover])) { const e = s.get(id); if (!e || e.kind === 'unit' || e.type === 'deer') continue; this.ring(e.x, e.z, e.kind === 'building' ? (e.type === 'gate' ? 1.9 : e.size * 0.68) : (e.r || 0.5) + 0.35, e.kind !== 'building' ? GOLD : s.friend(s.me, e.owner) ? WHITE : RED); if (e.rally && this.sel.has(id)) this.ring(e.rally.x, e.rally.z, 0.5 + Math.sin(time * 5) * 0.08, TEAM[0]); }
     if (hl) this.ring(hl.x, hl.z, hl.r, TEAM[hl.by ?? hl.p ?? NEUTRAL]); if (s.sc) for (const [x, z] of s.sc.marks) this.ring(x, z, 3 + Math.sin(time * 3) * 0.25, GOLD);
     for (let i = this.markers.length - 1; i >= 0; i--) { const m = this.markers[i]; m.t += dt; if (m.t > 0.55) { this.markers.splice(i, 1); continue; } this.ring(m.x, m.z, 0.9 * (1 - m.t / 0.6), m.atk ? RED : GREEN); this.ring(m.x, m.z, 0.5 * (1 - m.t / 0.6), m.atk ? RED : GREEN); }
@@ -227,12 +229,25 @@ export class View {
     this.late?.();
     this.r.info.reset(); this.post.render(this.scene, this.cam); this.measure(dt);
   }
+  /** Trägt oder hebt der Siedler Früchte im Korb statt einer Garbe? */
+  korb(u) { const c = u.trag?.c || (u.anim === 'heben' && this.sim.ents.get(u.order?.id)?.feld?.c[u.order.f?.i]); return !!c && FRUCHT[c]?.ernte !== 'sense'; }
+  /** Feldarbeit: Teilchen und Klang genau dann, wenn Blatt, Hacke oder Hand treffen */
+  feldFx(u, t, dt, x, y, z, f, g) {
+    const fx = this.fx, d = { sense: 1.3, farm: 2.1, pflueck: 2.1, saeen: 1.05, giessen: 2.4 }[u.anim], ph = (t / d) % 1, k = Math.floor(t / d), auf = (p) => ph >= p && u.fxk !== u.at + k && (u.fxk = u.at + k, true), art = this.sim.ents.get(u.order?.id)?.feld?.c[u.order.f?.i];
+    if (u.anim === 'sense') { if (auf(0.16)) this.sound?.at('sichel', x, z); if (ph > 0.17 && ph < 0.46 && Math.random() < dt * 34) { const w = 0.95 - ((ph - 0.14) / 0.32) * 1.85, a = u.dir - w, q = 0.75 + Math.random() * 0.25, gr = art === 'zucker'; fx.add(x + Math.sin(a) * q, y + 0.1 + Math.random() * 0.35, z + Math.cos(a) * q, g * 0.7 + (Math.random() - 0.5) * 0.6, 0.5 + Math.random() * 0.7, -f * 0.7 + (Math.random() - 0.5) * 0.6, 0.7, 0.05, 0.03, gr ? 0.36 : 0.62, gr ? 0.5 : 0.47, 0.18, 0.95, 4); if (Math.random() < 0.18) fx.dust(x + Math.sin(a) * q, y + 0.15, z + Math.cos(a) * q, 0.3); } }
+    else if (u.anim === 'farm') { if (auf(0.33)) { this.sound?.at('hoe', x, z); for (let i = 0; i < 7; i++) fx.add(x + f * 0.45 + (Math.random() - 0.5) * 0.25, y + 0.06, z + g * 0.45 + (Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.9 - f * 0.3, 0.7 + Math.random() * 0.8, (Math.random() - 0.5) * 0.9 - g * 0.3, 0.55, 0.06, 0.05, 0.2, 0.13, 0.08, 1, 6); fx.dust(x + f * 0.45, y + 0.1, z + g * 0.45, 0.35); } }
+    else if (u.anim === 'pflueck') { if (auf(0.3)) this.sound?.at('rustle', x, z); }
+    else if (u.anim === 'saeen') { if (auf(0.5)) { this.sound?.at('rustle', x, z, 0.6); for (let i = 0; i < 9; i++) { const w = u.dir + 0.5 - i * 0.16; fx.add(x + f * 0.32, y + 0.76, z + g * 0.32, Math.sin(w) * (0.8 + Math.random()), 0.3, Math.cos(w) * (0.8 + Math.random()), 0.5, 0.032, 0.028, 0.62, 0.48, 0.22, 1, 5); } } }
+    else if (ph > 0.24 && ph < 0.84) { if (auf(0.24)) this.sound?.at('pour_can', x, z); if (Math.random() < dt * 40) { const s = Math.sin(ph * 12.566) * 0.2; fx.add(x + f * 0.5 + g * (s - 0.12), y + 0.42, z + g * 0.5 - f * (s - 0.12), f * 0.55 + (Math.random() - 0.5) * 0.25, 0.05, g * 0.55 + (Math.random() - 0.5) * 0.25, 0.36, 0.035, 0.03, 0.62, 0.74, 0.85, 0.75, 7); } }
+  }
   workFx(u, t, dt, x, y, z) {
     this.scape?.unit(u, t, x, z); const fx = this.fx; if (u.krank && Math.random() < dt * 2.2) fx.add(x + (Math.random() - 0.5) * 0.4, y + 1.1, z + (Math.random() - 0.5) * 0.4, 0, 0.45, 0, 1.1, 0.07, 0.16, 0.5, 0.68, 0.16, 0.55, 0); const f = Math.sin(u.dir), g = Math.cos(u.dir);
     if (u.anim === 'walk') { if (Math.random() < dt * (u.def.mounted ? 5 : u.def.pop > 2 ? 3 : 0.8)) y < -0.02 ? fx.add(x, 0.05, z, (Math.random() - 0.5) * 0.8, 1.1, (Math.random() - 0.5) * 0.8, 0.5, 0.12, 0.3, 0.7, 0.78, 0.78, 0.6, 5) : fx.dust(x, y + 0.08, z, 0.45); if (Math.random() < dt * 0.5) this.world.paint(x, z, 0.8, 0, 9); }
+    else if (u.order?.f && FELDARBEIT.has(u.anim)) this.feldFx(u, t, dt, x, y, z, f, g);
     else if (u.anim === 'chop' || u.anim === 'mine' || u.anim === 'build') { const sp = u.anim === 'build' ? 1.7 : 0.95, k = Math.floor(t * sp + ((u.id * 1.7) % 6.28) + 0.22); if (u.fxk !== k) { u.fxk = k; const c = u.anim === 'mine' ? ORE_CHIP : TREE_CHIP; fx.chips(x + f * 0.65, y + 0.75, z + g * 0.65, ...c); if (u.anim === 'build') fx.dust(x + f * 0.6, y + 0.3, z + g * 0.6, 0.5); this.sound?.at(u.anim === 'chop' ? 'chop' : u.anim === 'mine' ? 'pick' : k % 9 === 4 ? 'saw' : 'hammer', x, z); if (u.anim === 'chop') this.world.hieb(u.order?.id); if (u.anim === 'chop' && k % 14 === 9) this.sound?.at('creak', x, z); } }
   }
 }
+const FELDARBEIT = new Set(['sense', 'farm', 'pflueck', 'saeen', 'giessen']);
 const WHITE = new THREE.Color(0xf6efd8), RED = new THREE.Color(0xff4a35), GREEN = new THREE.Color(0x9dff8a), GOLD = new THREE.Color(0xffcf5a);
 
 /** Automatik beginnt auf eingebauter Grafik mit Mittel, sonst mit Hoch */
