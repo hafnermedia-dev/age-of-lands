@@ -119,6 +119,9 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 
 - Vorausplanung des Gegners: 321 Tests, Build, Startprobe. 18 Partien über 15 Minuten gegen die Fassung 0.2.35 mit getauschten Seiten: 9 zu 9 nach Bevölkerung, 10 zu 8 nach Punkten, also gleich stark. In sechs Gegnerpartien über 25 Minuten je Gegner ein bis zwei Viertel, auf zwei Karten Wiederaufbau nach Angriffen, insgesamt zwei Umzüge: Anlass dazu gibt es selten, weil die Betriebe meist schon nah am Lager stehen. Im Spiel ein Viertel angesehen, Wiederaufbau und Umzug nur in Tests und Rechenpartien
 
+
+- Silhouette im Sandkasten: `sandbox.js: frame` blendete sie ohne Werkzeug in jedem Bild aus; betroffen waren Bauen über Siedler und Versetzen. Im Spiel mit denselben Klicks nachgestellt und nach der Reparatur angesehen, `tests/sandkasten-silhouette.test.js`
+
 ## Bekannte Mängel
 - Seefahrt: Fregatten baut der Gegner erst spät, oft nur eine oder zwei. Seine Kolonien liegen oft ungeschützt und werden überrannt, er baut sie dann neu.
 - Ereignisse: Untätige Siedler löschen erst auf Befehl.

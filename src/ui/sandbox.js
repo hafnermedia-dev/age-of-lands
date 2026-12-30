@@ -165,7 +165,7 @@ export class SandboxUI {
   // ---------- Bild ----------
   frame(dt) {
     const g = this.g, m = g.mouse, t = this.tool, v = this.view; this.camera(dt); const p = (this.at = t && m.over ? v.ground(m.x, m.y) : null), r = this.radius(); v.brush(p && r ? p.x : null, p?.z, r, t?.t === 'erase' || t?.t === 'disaster' ? 0xff6a4a : 0xffe7a0);
-    if (t?.t === 'place' && p) v.moveGhost(p.x, p.z, canPut(this.sim, t.type, p.x, p.z), this.sim.sb.loose && t.type === 'post'); if (v.ghost) v.ghost.visible = !!p;
+    if (t?.t === 'place' && p) v.moveGhost(p.x, p.z, canPut(this.sim, t.type, p.x, p.z), this.sim.sb.loose && t.type === 'post'); if (t && v.ghost) v.ghost.visible = !!p; // ohne Sandkasten-Werkzeug gehört die Silhouette dem gewöhnlichen Bauen und Versetzen
     if (t?.t === 'walls' && p) { const f = this.from || p, w = this.sim.players[this.side()], k = w.wood, L = w.w.lager, st = L.stone; w.wood = L.stone = 1e9; const l = this.sim.wallPlan(this.side(), f.x, f.z, p.x, p.z, t.art); w.wood = k; if (st == null) delete L.stone; else L.stone = st; v.walls.ghost(l.cells); } if ((t?.t === 'bridge' || t?.t === 'road') && this.from && p) { const f = this.from, n = Math.ceil(Math.hypot(p.x - f.x, p.z - f.z)) || 1; v.walls.ghost(Array.from({ length: Math.min(200, n + 1) }, (_, q) => ({ x: f.x + ((p.x - f.x) * q) / n, z: f.z + ((p.z - f.z) * q) / n, ok: true }))); }
     if (this.paint && p && t && !this.from && (this.pt = (this.pt || 0) - dt) <= 0) { this.pt = 0.06; this.apply(p, false); }
     if (this.sim.tick - this.shots[this.shots.length - 1].tick >= 2400) this.shot(); if ((this.ot = (this.ot || 0) - dt) <= 0) { this.ot = 1; this.overlay(); } if (this.redo && (this.rt = (this.rt || 0) - dt) <= 0) { this.rt = 0.4; this.redo = false; g.map.redraw(); }

@@ -1,3 +1,7 @@
+## Silhouette im Sandkasten
+- Wer im Sandkasten Siedler anwählt und ein Gebäude setzt oder versetzt, sieht wieder die Silhouette, wo es stehen wird.
+- Wählt Ihr ein Gebäude zum Bauen, wird ein noch aktives Sandkasten-Werkzeug weggelegt und fängt Eure Klicks nicht mehr ab.
+
 ## Computergegner planen voraus
 - Computergegner bauen ihre Häuser jetzt in kleinen Vierteln: zwei Reihen an einem Weg, die Türen zueinander.
 - Was Ihr ihnen zerstört, bauen sie an derselben Stelle wieder auf, sobald Eure Truppen abgezogen sind und das Holz reicht.
