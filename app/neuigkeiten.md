@@ -1,3 +1,7 @@
+## Das Spiel lädt wieder
+- Im Windows-Programm fehlten die neuen Modelle, deshalb blieb das Spiel beim Laden stehen. Das ist behoben.
+- Jede neue Fassung muss jetzt vor der Veröffentlichung selbst starten und eine Partie beginnen.
+
 ## Wirtschaft und 46 neue Gebäude
 - Von der Jagdhütte bis zum Großkraftwerk: 46 neue Gebäude über alle fünf Zeitalter, jedes in Blender modelliert, mit Bauphasen und sichtbaren Schäden.
 - Echte Warenwege: Getreide wird zu Mehl und Brot, Wolle zu Garn, Stoff und Kleidung, Erz und Kohle zu Eisen, Stahl und Maschinen. Karren bringen die Waren von Betrieb zu Betrieb.

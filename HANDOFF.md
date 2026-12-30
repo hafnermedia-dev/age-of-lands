@@ -33,6 +33,9 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Im Spiel: Warenketten bis Brot, Möbelholz und Automobil, Karren, Arbeiter zuweisen, Ausbau des Dorfzentrums, Bauphasen, Schäden, Zeitaltertafel. Nur in der Sandbox und mit dem ersten Volk angesehen; eine ganze Partie über alle Zeitalter von Hand steht aus
 - Im laufenden Spiel: dieselbe Siedlung aus acht Richtungen, flach und senkrecht; Tasten, Zoom, Perspektiven, alle neun Kinomodi
 
+- Startprobe (`npm run startprobe`): öffnet das gepackte Programm, kommt ins Menü und in eine Partie. Sie läuft auch vor jeder Veröffentlichung.
+- Fehlgeschlagen: 0.2.7 lud im Windows-Programm nicht, weil `glb` in `ART` (`server/dienst.mjs`) fehlte. Der Entwicklungsserver nutzt diese Liste nicht, eine Prüfung nur im Browser genügt daher nicht. Neue Dateiarten dort eintragen.
+
 ## Bekannte Mängel
 - Im Winter tragen einzelne Laubbäume noch wenige grüne Blattkarten.
 - Strg + W schließt in Browsern den Tab; dafür geht Alt als Langsam-Taste. Im Windows-Programm gibt es das Problem nicht.

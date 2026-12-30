@@ -9,7 +9,7 @@ import { annehmen } from './ws.mjs';
 import { verbinde, putzen } from './raeume.mjs';
 
 const packe = promisify(gzip), KLEINER = new Set(['html', 'js', 'css', 'json', 'bin', 'svg']);
-export const ART = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', woff: 'font/woff', bin: 'application/octet-stream', svg: 'image/svg+xml', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav' };
+export const ART = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', woff: 'font/woff', bin: 'application/octet-stream', glb: 'model/gltf-binary', svg: 'image/svg+xml', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav' };
 /** Pfad einer Datei unterhalb von wurzel oder null, wenn sie nicht ausgeliefert werden darf */
 export function suche(wurzel, p) {
   try { p = decodeURIComponent(p); } catch { return null; } const datei = path.join(wurzel, p === '/' ? 'index.html' : p), ext = path.extname(datei).slice(1);

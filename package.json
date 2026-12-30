@@ -15,7 +15,8 @@
     "assets:validate": "node tools/blender/build.mjs validate",
     "assets:build": "node tools/blender/build.mjs",
     "app": "vite build && electron .",
-    "installer": "vite build && electron-builder --win --publish never"
+    "installer": "vite build && electron-builder --win --publish never",
+    "startprobe": "node tools/startprobe.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
