@@ -5,6 +5,7 @@ import { UNITS, BUILDINGS, AGES, CARDS, TECHS, TRAITS, NEUTRAL, N } from './data
 
 import { istTor, istTurm, treppenSeite, steigt, gangPlaetze } from './burg.js';
 import { planWirtschaft } from './planer.js';
+import { seePlan } from './seeplan.js';
 import { feldPlan } from './feld.js';
 import { verwalte } from './buerger.js';
 import { ereignisPlan } from './ereignis.js';
@@ -19,7 +20,7 @@ const RING = 14; // halbe Seitenlänge der Stadtmauer
 const HOFBAU = ['burghof', 'burgbrunnen', 'bergfried', 'waffenkammer', 'vorratskeller', 'schatzkammer', 'burgkueche', 'gesindehaus', 'burgkapelle', 'kerker', 'ritterquartier', 'burgstall', 'burggarten', 'festsaal', 'herrenhaus', 'thronsaal', 'burgverwaltung'];
 
 export class AI {
-  constructor(sim, id, level) { this.s = sim; this.id = id; const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.holz = false; this.stark = false; this.wege = []; this.zu = {}; this.dicht = {}; this.warte = null; this.attack = new Set(); this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
+  constructor(sim, id, level) { this.s = sim; this.id = id; const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.holz = false; this.meer = false; this.stark = false; this.wege = []; this.zu = {}; this.dicht = {}; this.warte = null; this.attack = new Set(); this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
   gift(p, n) { this.like[p] += n / 100; }
   grudge(p, n) { this.like[p] -= n; }
   /** Nimmt die KI ein Bündnis an? Zählt Geschenke und Angriffe; gegen den Stärksten verbündet man sich gern, mit ihm nur gegen Tribut. */
@@ -30,8 +31,8 @@ export class AI {
     this.like[a.id] = Math.max(-3, this.like[a.id] - 0.15); // Dankbarkeit verblasst
     if (this.n - this.pact > 360 && s.score(a) > s.score(s.players[this.id]) * 1.4 && this.like[a.id] < 1) this.do({ c: 'break', to: a.id });
   }
-  save() { return { wege: [...this.wege], attack: [...this.attack], threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, holz: this.holz, stark: this.stark, zu: { ...this.zu }, dicht: { ...this.dicht }, warte: this.warte && { ...this.warte }, trocken: this.sides?.map((q) => !!q.trocken), core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
-  load(d) { Object.assign(this, { wege: d.wege ? [...d.wege] : [], attack: new Set(d.attack), threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, holz: !!d.holz, stark: !!d.stark, zu: { ...d.zu }, dicht: { ...d.dicht }, warte: d.warte ? { ...d.warte } : null, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; if (d.trocken?.[i]) this.sides[i].trocken = true; }); } }
+  save() { return { wege: [...this.wege], attack: [...this.attack], threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, holz: this.holz, meer: this.meer, stark: this.stark, zu: { ...this.zu }, dicht: { ...this.dicht }, warte: this.warte && { ...this.warte }, trocken: this.sides?.map((q) => !!q.trocken), core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
+  load(d) { Object.assign(this, { wege: d.wege ? [...d.wege] : [], attack: new Set(d.attack), threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, holz: !!d.holz, meer: !!d.meer, stark: !!d.stark, zu: { ...d.zu }, dicht: { ...d.dicht }, warte: d.warte ? { ...d.warte } : null, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; if (d.trocken?.[i]) this.sides[i].trocken = true; }); } }
   /** Einmalige Ansprache des Anführers */
   say(i) { this.said ||= {}; if (this.said[i]) return; this.said[i] = true; this.s.emit('say', { p: this.id, text: this.T.say[i] }); }
   makeSides(cx, cz) {
@@ -39,7 +40,7 @@ export class AI {
     this.sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort((a, b) => (b[0] - a[0]) * (m - cx) + (b[1] - a[1]) * (m - cz)).map(([nx, nz]) => ({ nx, nz, at: (i, out = 0) => [cx + nx * (RING + out) + nz * i, cz + nz * (RING + out) + nx * i] }));
   }
   /** Wartet ein Betrieb auf Holz und steht genug Heer bereit, bleiben hölzerne Truppen und Türme so lange zurück */
-  spart(c) { if (!this.holz || this.threat || !this.stark) return false; return (c.c === 'build' && (c.type === 'tower' || c.type === 'foundry')) || (c.c === 'train' && UNITS[c.type]?.cost.wood > 0); }
+  spart(c) { if (!(this.holz || this.meer) || this.threat || !this.stark) return false; return (c.c === 'build' && (c.type === 'tower' || c.type === 'foundry')) || (c.c === 'train' && UNITS[c.type]?.cost.wood > 0); }
   do(c) { return this.spart(c) ? false : this.s.cmd(this.id, c); }
   attacked(t, by) {
     const h = this.home(); if (by.owner < NEUTRAL) this.grudge(by.owner, 0.004);
@@ -52,13 +53,13 @@ export class AI {
     if (s.rules.diplo) this.diplomacy();
     if (!tc) { const l = s.units.filter((u) => u.owner === this.id && !u.def.tags.includes('civil') && !u.order && !u.eng).map((u) => u.id); if (l.length && this.n % 5 === 0 && s.tick >= s.rules.treaty * 1200) this.march(l); return; }
     const mine = s.units.filter((u) => u.owner === this.id), settlers = mine.filter((u) => u.type === 'settler');
-    const army = mine.filter((u) => !u.def.tags.includes('civil') && u.type !== 'explorer' && !u.o && !u.order?.o); // die Wache auf der Mauer bleibt dort
+    const army = mine.filter((u) => !u.def.tags.includes('civil') && u.type !== 'explorer' && !u.def.see && !u.o && !u.order?.o); // die Wache auf der Mauer bleibt dort
     const blds = s.buildings.filter((b) => b.owner === this.id), has = (t) => blds.filter((b) => b.type === t).length;
     const time = s.tick / 20, cap = Math.round(CAP[p.age] * this.L.cap);
     const nextAge = s.nextAge(p), crew = settlers.length + blds.reduce((n, b) => n + b.inside.filter((u) => u.type === 'settler').length, 0), saving = nextAge && !p.aging && crew >= cap * 0.85 && (p.age === 0 || army.length >= 6 + p.age * 3);
 
     // Alarm, wenn feindliche Truppen in der Stadt stehen und das eigene Heer nicht reicht
-    const foes = s.units.filter((u) => s.foe(this.id, u.owner) && !u.def.tags.includes('civil') && Mh.hypot(u.x - tc.x, u.z - tc.z) < (p.alarm ? 22 : 15)).length;
+    const foes = s.units.filter((u) => s.foe(this.id, u.owner) && !u.def.see && !u.def.tags.includes('civil') && Mh.hypot(u.x - tc.x, u.z - tc.z) < (p.alarm ? 22 : 15)).length;
     const guard = army.filter((u) => Mh.hypot(u.x - tc.x, u.z - tc.z) < 25).length;
     if (p.alarm ? !foes || guard > foes * 1.5 : foes >= 4 && guard < foes) this.do({ c: 'alarm' });
     if (p.alarm) return this.military(p, tc, army, blds, saving, time);
@@ -102,8 +103,9 @@ export class AI {
     }
 
     this.stark = army.length >= 8 + p.age * 4;
-    planWirtschaft(this, p, tc, settlers, blds.filter((b) => !b.cells), unfinished.length < 2 && !saving && !this.threat && (p.age < 1 || (has('barracks') > 0 && army.length >= 5 + p.age * 2)));
+    planWirtschaft(this, p, tc, settlers, blds.filter((b) => !b.cells), unfinished.length < 2 && !saving && !this.threat && !this.meer && (p.age < 1 || (has('barracks') > 0 && army.length >= 5 + p.age * 2)));
 
+    seePlan(this, p, tc, settlers, blds.filter((b) => !b.cells), unfinished.length < 2 && !saving && !this.threat);
     if (this.L.walls && p.age >= 2 && has('barracks') && has('stable') && !this.threat && this.n % 3 === 0) this.walls(p, tc, settlers, blds);
     if (p.age >= 2 && this.sides && !this.walling && this.n % 3 === 1) this.burg(p, tc, blds, army);
 
@@ -112,7 +114,7 @@ export class AI {
     for (const u of settlers) if (u.order?.t === 'gather') { const e = s.get(u.order.id), r = e?.res || e?.def?.gather; if (r) { cnt[r]++; by[r].push(u); } }
     const split = { ...SPLIT[p.age] };
     if (saving) { split.wood *= 0.4; if (!nextAge.cost.coin) split.coin *= 0.3; }
-    if (this.walling) split.wood += 0.1; if (this.holz && !saving) split.wood += 0.14; // ein Betrieb wartet auf Holz
+    if (this.walling) split.wood += 0.1; if ((this.holz || this.meer) && !saving) split.wood += 0.14; // ein Betrieb wartet auf Holz
     if (p.wood > 900) split.wood *= 0.4; if (p.food > 2600) split.food *= 0.5; if (p.coin > 2600) split.coin *= 0.5;
     const total = Math.max(1, settlers.length), sum = split.food + split.wood + split.coin;
     const need = (r) => (split[r] / sum) * total - cnt[r];
@@ -142,7 +144,7 @@ export class AI {
   }
 
   military(p, tc, army, blds, saving, time) {
-    const s = this.s, foe = s.units.filter((u) => s.foe(this.id, u.owner) && !u.def.tags.includes('civil'));
+    const s = this.s, foe = s.units.filter((u) => s.foe(this.id, u.owner) && !u.def.see && !u.def.tags.includes('civil'));
     const m = N / 2, rally = { x: tc.x + (m - tc.x) * 0.24, z: tc.z + (m - tc.z) * 0.24 };
     // Konter zur sichtbaren Truppenmischung des Gegners
     const w = { musketeer: 2, hussar: 1.2, pikeman: 0.6, skirmisher: p.age > 1 ? 1.5 : 0, dragoon: p.age > 1 ? 0.8 : 0, falconet: p.age > 1 ? 0.5 : 0, mortar: p.age > 2 ? 0.25 : 0, crossbow: p.age < 2 ? 1.2 : 0.3, grenadier: p.age > 1 ? 0.8 : 0 };
@@ -150,7 +152,7 @@ export class AI {
     for (const t in this.T.w) w[t] *= this.T.w[t];
     for (const u of foe) for (const t of u.def.tags) if (COUNTER[t]) w[COUNTER[t]] += 0.18;
     const have = {}; for (const u of army) have[u.type] = (have[u.type] || 0) + 1;
-    if (!saving || this.threat) for (const b of blds) if (b.done && b.def.trains && b.type !== 'towncenter' && b.queue.length < 1) {
+    if (!saving || this.threat) for (const b of blds) if (b.done && b.def.trains && !b.def.werft && b.type !== 'towncenter' && b.queue.length < 1) {
       const c = b.def.trains.filter((t) => p.age >= UNITS[t].age).sort((x, y) => w[y] / (1 + (have[y] || 0)) - w[x] / (1 + (have[x] || 0)));
       for (const t of c) if (this.do({ c: 'train', b: b.id, type: t, n: UNITS[t].pop > 3 ? 1 : 5 })) break;
       if (!b.rally) this.do({ c: 'rally', b: b.id, x: rally.x, z: rally.z });

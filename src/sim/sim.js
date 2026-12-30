@@ -14,6 +14,7 @@ import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, able
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
 import { sorte, verlust, stadtBefehl } from './buerger.js';
 import { ereignisBefehl, laeuft } from './ereignis.js';
+import { fahrwasser, raster, kaiFinden, segle, routeSchritt, routeBefehl, seeTick, versenkt, heuert, erstesSchiff, zaehltSee } from './see.js';
 import { STRASSE, wegArt, strasseBauen, strassenPlan, unterbau, neuesNetz } from './strasse.js';
 import { SCENARIOS } from './scenarios.js';
 import { istTor, ZIEHBAR, gangFelder, stuerze, hoehe, reichweite, deckung, oben, aufMauer, burgBefehl } from './burg.js';
@@ -136,11 +137,10 @@ export class Sim {
 
   // ---------- Objekte ----------
   addUnit(type, owner, x, z) {
-    const f = this.path.nearestFree(x, z) || [x, z];
-    const d = UNITS[type], hp = this.maxHp(type, this.players[owner]);
+    const d = UNITS[type], f = (d.see ? fahrwasser(this).nearestFree(x, z, 40) : this.path.nearestFree(x, z)) || [x, z], hp = this.maxHp(type, this.players[owner]);
     const u = {
       id: this.nextId++, kind: 'unit', type, owner, x: f[0], z: f[1], px: f[0], pz: f[1], dir: 0, hp, maxHp: hp, def: d,
-      r: d.tags.includes('artillery') ? 0.7 : d.mounted ? 0.5 : 0.32, order: null, queue: [], path: null, pi: 0, key: '', cd: 0, anim: 'idle', at: this.tick,
+      r: d.see ? 1.3 : d.tags.includes('artillery') ? 0.7 : d.mounted ? 0.5 : 0.32, order: null, queue: [], path: null, pi: 0, key: '', cd: 0, anim: 'idle', at: this.tick,
       eng: 0, stuck: 0, repath: 0, snare: 0, deploy: 0, stance: 'aggressive', moving: false, last: null,
     };
     this.ents.set(u.id, u); this.units.push(u);
@@ -176,7 +176,7 @@ export class Sim {
       if (cx < 2 || cz < 2 || cx > N - 3 || cz > N - 3 || this.map.terrain[cz * N + cx] || this.occ[cz * N + cx] || (!post && this.siteCell[cz * N + cx]) || (this.acker[cz * N + cx] && !BUILDINGS[type].wall)) return false;
       const h = this.h(cx + 0.5, cz + 0.5); lo = Math.min(lo, h); hi = Math.max(hi, h);
     }
-    return lo > 0.15 && hi - lo < 1.3 && (!BUILDINGS[type].feld || genug(type, feldPlan(this, type, x, z)));
+    return lo > 0.15 && hi - lo < 1.3 && (!BUILDINGS[type].kueste || !!kaiFinden(this, type, x, z)) && (!BUILDINGS[type].feld || genug(type, feldPlan(this, type, x, z)));
   }
   capOf(b) { return (b.def.pop || 0) + (stufe(b).pop || 0); }
   addCap(p, n) { if (n) p.popCap = Math.min(this.sb?.noPop ? 9999 : MAX_POP, p.popCap + n); }
@@ -193,6 +193,7 @@ export class Sim {
     if (type === 'house') b.look = 1 + this.buildings.reduce((m, o) => (o.owner === owner && o.look > m ? o.look : m), 0); // Nummer fürs Aussehen
     this.ents.set(b.id, b); this.buildings.push(b);
     if (d.wall) { b.cells = cells || [[x, z]]; b.axis = axis; if (d.gang && b.cells.length > 1) b.y = Math.max(...b.cells.map(([p, q]) => this.h(p, q))); if (d.grab) for (const [p, q] of b.cells) unterbau(this, p, q, 1); this.setCells(b, b.id); } else { unterbau(this, x, z, d.size); this.block(x, z, d.size, b.id); }
+    if (d.kueste) { b.kai = kaiFinden(this, type, x, z, b.id); rot = b.kai?.rot || 0; }
     if (rot) b.rot = rot & 3; if (d.feld) feldAnlegen(this, b);
     if (done) this.addCap(p, this.capOf(b));
     this.emit('building+', { id: b.id });
@@ -242,10 +243,11 @@ export class Sim {
   // ---------- Befehle ----------
   mine(p, ids, f) { return (ids || []).map((i) => this.ents.get(i)).filter((u) => u && u.kind === 'unit' && u.owner === p && (!f || f(u))); }
   give(u, o, q) {
+    if (u.fern) return; // auf hoher See, außerhalb der Karte
     if (q && u.order) { u.queue.push(o); return; }
     u.queue = []; u.post = null; u.resume = null; this.setOrder(u, o);
   }
-  setOrder(u, o) { u.order = o; u.path = null; u.key = ''; u.eng = 0; u.stuck = 0; u.tries = 0; }
+  setOrder(u, o) { if (u.fern) return; u.order = o; u.path = null; u.key = ''; u.eng = 0; u.stuck = 0; u.tries = 0; }
   // ---------- Einquartierung ----------
   room(b) { return (b.def.hold || 0) - b.inside.length; }
   sendIn(u, b, q) {
@@ -279,6 +281,7 @@ export class Sim {
       case 'smart': {
         const us = this.mine(pid, c.ids);
         if (!t) return this.cmd(pid, { ...c, c: 'move' });
+        if (t.owner === pid && t.def?.hafen && t.done) for (const u of us) if (u.def.laden && zaehltSee(this)) heuert(this, p, u); // zurück auf die Route
         const settlers = us.filter((u) => u.type === 'settler'), rest = us.filter((u) => u.type !== 'settler');
         const mv = (list) => list.length && this.cmd(pid, { c: 'move', ids: list.map((u) => u.id), x: c.x, z: c.z, q: c.q });
         if (t.kind === 'res') { settlers.forEach((u) => this.give(u, { t: 'gather', id: t.id }, c.q)); mv(rest); }
@@ -388,6 +391,7 @@ export class Sim {
       }
       case 'ausbau': return !!b && b.owner === pid && ausbauStart(this, p, b, c.ids);
       case 'stadt': return stadtBefehl(this, p, c);
+      case 'route': return routeBefehl(this, p, c);
       case 'ereignis': return ereignisBefehl(this, p, c);
       case 'pause': if (!b || b.owner !== pid || !b.def.jobs) return false; b.pause = !b.pause; return true;
       case 'ware': return handle(this, p, c.g, Math.min(100, Math.floor(c.n)), !!c.buy);
@@ -441,6 +445,7 @@ export class Sim {
 
   /** Verteilt eine Gruppe auf Formationsplätze: Nahkämpfer vorn, Schützen dahinter, Geschütze hinten. */
   formation(us, c) {
+    const S = us.filter((u) => u.def.see); if (S.length) { us = us.filter((u) => !u.def.see); const F = fahrwasser(this), m = F.nearestFree(c.x, c.z, 14); if (m) S.forEach((u, k) => { const a = k * 2.4, r = k ? 1.9 * Math.sqrt(k) + 1 : 0, f = F.nearestFree(m[0] + Mh.sin(a) * r, m[1] + Mh.cos(a) * r, 6) || m; this.give(u, { t: c.c, x: f[0], z: f[1], dir: null, ...(c.c === 'patrol' && { bx: u.x, bz: u.z, bo: 0 }) }, c.q); }); }
     if (us.length && c.o && oben(this, c.x, c.z) === 1) us = aufMauer(this, us, c);
     if (!us.length) return;
     const t = c.c;
@@ -472,7 +477,7 @@ export class Sim {
   // ---------- Bewegung ----------
   rebuildHash() {
     for (const c of this.hash) c.length = 0;
-    for (const u of this.units) this.hash[((u.z / CELL) | 0) * HN + ((u.x / CELL) | 0)].push(u);
+    for (const u of this.units) if (!u.fern) this.hash[((u.z / CELL) | 0) * HN + ((u.x / CELL) | 0)].push(u);
   }
   near(x, z, r, fn) {
     const x0 = Math.max(0, ((x - r) / CELL) | 0), x1 = Math.min(HN - 1, ((x + r) / CELL) | 0), z0 = Math.max(0, ((z - r) / CELL) | 0), z1 = Math.min(HN - 1, ((z + r) / CELL) | 0);
@@ -483,8 +488,8 @@ export class Sim {
     if (u.key !== key || (!u.path && u.repath <= 0) || (goalId && u.repath <= 0 && this.ents.get(goalId)?.kind === 'unit')) {
       if (this.budget > 0) {
                 const g = goalId && this.ents.get(goalId);
-        u.path = this.path.find(u.x, u.z, x, z, g && g.kind !== 'unit' && g.type !== 'deer' && g.type !== 'crate' && g.kind !== 'treasure' ? goalId : 0, u.o || 0, nach);
-        this.budget -= 1 + (this.path.cost || 0) / 1000; // weite Suchen zählen mehr: höchstens eine über die ganze Karte je Takt
+        u.path = raster(this, u).find(u.x, u.z, x, z, g && g.kind !== 'unit' && g.type !== 'deer' && g.type !== 'crate' && g.kind !== 'treasure' ? goalId : 0, u.o || 0, nach);
+        this.budget -= 1 + (raster(this, u).cost || 0) / 1000; // weite Suchen zählen mehr: höchstens eine über die ganze Karte je Takt
         if (u.path?.partial && this.breach(u, g)) return false;
         u.pi = 0; u.key = key; u.repath = 1;
       }
@@ -493,13 +498,14 @@ export class Sim {
   }
   /** Ist das Ziel eingemauert, wird das nächste feindliche Mauerstück am Wegende angegriffen. */
   breach(u, goal) {
-    const o = u.order; if (!o || !['attack', 'amove', 'patrol'].includes(o.t) || goal?.cells || !(u.def.s || u.def.m)) return false;
+    const o = u.order; if (!o || u.def.see || !['attack', 'amove', 'patrol'].includes(o.t) || goal?.cells || !(u.def.s || u.def.m)) return false;
     const e = u.path[u.path.length - 1] || [u.x, u.z]; let best = null, bd = 5;
     for (const b of this.buildings) if (b.cells && this.hostile(u.owner, b.owner)) { const d = Mh.hypot(b.x - e[0], b.z - e[1]); if (d < bd) { bd = d; best = b; } }
     if (!best) return false;
     u.eng = u.breach = best.id; u.path = null; u.key = ''; u.stuck = 0; return true;
   }
   follow(u, speed) {
+    if (u.def.see) return segle(this, u, speed);
     const w = u.path && u.path[u.pi];
     if (!w) { u.path = null; return true; }
     let s = (speed || u.def.speed) * DT; if (u.o || w[2]) return this.steige(u, w, s);
@@ -521,7 +527,7 @@ export class Sim {
     if (k === 1) { u.pi++; if (u.pi >= u.path.length) { u.path = null; return true; } } return false;
   }
   step(u, dx, dz) {
-    const P = this.path; P.who = u.owner;
+    const P = raster(this, u); P.who = u.owner;
     if (u.o) { const x = u.x + dx, z = u.z + dz, fx = x - (x | 0) - 0.5, fz = z - (z | 0) - 0.5; if ((x | 0) !== (u.x | 0) || (z | 0) !== (u.z | 0) || Math.abs(fx) > 0.3 || Math.abs(fz) > 0.3) return false; u.x = x; u.z = z; return true; }
     // nicht durch die Ecke zwischen zwei diagonalen Mauerstücken schlüpfen
     if ((u.x | 0) !== ((u.x + dx) | 0) && (u.z | 0) !== ((u.z + dz) | 0) && P.freeAt(u.x, u.z) && !P.freeAt(u.x + dx, u.z) && !P.freeAt(u.x, u.z + dz)) return false;
@@ -534,12 +540,12 @@ export class Sim {
   separate() {
     const busy = (u) => !u.moving && (u.order?.t === 'gather' || u.order?.t === 'build');
     for (const u of this.units) {
-      if (u.o && (u.moving || u.path || u.order)) continue; // auf Treppe und Wehrgang geht man hintereinander, ohne sich zurückzuschieben
+      if (u.fern) continue; if (u.o && (u.moving || u.path || u.order)) continue; // auf Treppe und Wehrgang geht man hintereinander, ohne sich zurückzuschieben
       const work = busy(u);
       if ((work && u.order.t === 'gather' && (!u.order.on || u.order.f || u.order.p != null)) || (!u.moving && u.def.tags.includes('artillery'))) continue;
       let ax = 0, az = 0;
-      this.near(u.x, u.z, 1.4, (o) => {
-        if (o === u || (o.o || 0) !== (u.o || 0)) return;
+      this.near(u.x, u.z, u.def.see ? 2.8 : 1.4, (o) => {
+        if (o === u || !o.def.see !== !u.def.see || (o.o || 0) !== (u.o || 0)) return;
         let dx = u.x - o.x, dz = u.z - o.z; const m = u.r + o.r, q = dx * dx + dz * dz;
         if (q >= m * m) return;
         if (work && !busy(o)) return;
@@ -557,6 +563,7 @@ export class Sim {
   attackFor(u, t) {
     const d = u.def;
     if (t.kind === 'building') return u.o ? d.r || null : d.s || d.r || d.m;
+    if (t.def.see && !d.see) return d.r && d.r.range >= 2 ? d.r : null; // an ein Schiff kommt nur heran, wer schießt
     if ((t.o || 0) !== (u.o || 0)) return d.r && d.r.range >= 2 ? d.r : null; // Nahkampf nur auf gleicher Höhe
     if (d.m && (!d.r || this.gap(u, t) < 1)) return d.m;
     return d.r || null;
@@ -565,7 +572,7 @@ export class Sim {
     if (!u.def.r && !u.def.m && !u.def.s) return null; if (u.o && u.def.r) range = Math.max(range, reichweite(this, u, u.def.r));
     let best = null, bs = 1e9;
     this.near(u.x, u.z, range, (o) => {
-      if (!this.isEnemy(u, o) || o.hp <= 0) return;
+      if (!this.isEnemy(u, o) || o.hp <= 0) return; if (!o.def.see !== !u.def.see && Mh.hypot(o.x - u.x, o.z - u.z) > ((o.def.see ? u.def.r : u.def.r || u.def.s)?.range || 0)) return; // zwischen Land und Wasser nur, was schon in Reichweite ist
       if (u.owner !== NEUTRAL && o.owner === NEUTRAL && u.type !== 'explorer') return;
       const d = Mh.hypot(o.x - u.x, o.z - u.z); if (d > range) return;
       const a = this.attackFor(u, o); if (!a) return;
@@ -580,19 +587,19 @@ export class Sim {
     return best;
   }
   fight(u, t, chase = true) {
-    if (!this.isEnemy(u, t)) return false; if (u.o && u.order?.t !== 'attack') chase = false; // wer die Mauer hält, bleibt oben
+    if (!this.isEnemy(u, t) || t.fern) return false; if (u.o && u.order?.t !== 'attack') chase = false; // wer die Mauer hält, bleibt oben
     const a = this.attackFor(u, t);
     if (!a) return false;
     const g = this.gap(u, t);
     if (g > reichweite(this, u, a) + (u.path ? 0 : 0.25)) {
       if (!chase) return false;
-      const direct = t.kind === 'unit' && !u.o && !t.o && g < 7 && this.path.clear(u.x, u.z, t.x, t.z);
-      if (direct) { u.path = [[t.x, t.z]]; u.pi = 0; u.key = 'd'; this.follow(u); u.path = null; } else this.goto(u, t.x, t.z, t.id);
+      const direct = t.kind === 'unit' && !u.o && !t.o && g < 7 && !u.def.see && !t.def.see && this.path.clear(u.x, u.z, t.x, t.z);
+      if (direct) { u.path = [[t.x, t.z]]; u.pi = 0; u.key = 'd'; this.follow(u); u.path = null; } else { const F = u.def.see || (t.kind === 'unit' && t.def.see) ? raster(this, u).nearestFree(t.x, t.z, 20) : null; if (F ? this.goto(u, F[0], F[1], 0) && ++u.tries > 6 : u.def.see) return false; if (!F) this.goto(u, t.x, t.z, t.id); } // zwischen Land und Wasser: bis ans Ufer, dann aufgeben
       this.setAnim(u, 'walk');
       return true;
     }
     if (a.min && g < a.min) return false;
-    u.path = null; this.turn(u, Mh.atan2(t.x - u.x, t.z - u.z), 0.3);
+    u.path = null; const w = Mh.atan2(t.x - u.x, t.z - u.z); if (u.def.see) { const l = Mh.sin(w - u.dir) >= 0 ? -1.5707963 : 1.5707963; this.turn(u, w + l, 0.05); } else this.turn(u, w, 0.3); // Schiffe zeigen dem Ziel die Breitseite
     if (a.deploy && u.deploy < a.deploy) { u.deploy += DT; this.setAnim(u, 'deploy'); return true; }
     if (u.cd <= 0) {
       u.cd = a.cd; this.setAnim(u, a.type === 'melee' || (a.type === 'siege' && a.range < 2) ? 'melee' : 'fire', true);
@@ -612,7 +619,7 @@ export class Sim {
     const d = Mh.hypot(t.x - u.x, t.z - u.z), mortar = a.proj === 'shell', nade = a.proj === 'grenade';
     const dur = nade ? 0.5 + d * 0.04 : mortar ? 1.2 + d * 0.05 : 0.15 + d / 34;
     this.projectiles.push({ id: this.nextId++, kind: a.proj, x: u.x, z: u.z, y: hoehe(this, u) + 0.7, tx: t.x, tz: t.z, ty: (t.kind === 'unit' ? hoehe(this, t) : this.h(t.x, t.z)) + (t.kind === 'building' ? 1 : 0.4), t: 0, dur, arc: nade ? 1.6 : mortar ? 9 : d * 0.05, a, dmg, o: u.owner, uid: u.id, target: t.id });
-    if (!nade) this.emit('cannon', { x: u.x, z: u.z, dir: u.dir, id: u.id });
+    if (!nade) this.emit('cannon', { x: u.x, z: u.z, dir: u.def.see ? Mh.atan2(t.x - u.x, t.z - u.z) : u.dir, id: u.id });
   }
   hurt(t, dmg, a, by) {
     if (this.sb && (this.sb.god || t.god || t.mod?.god || (this.sb.godOwn && t.owner === 0))) return;
@@ -630,7 +637,7 @@ export class Sim {
     if (t.hp <= 0) t.kind === 'unit' ? this.kill(t, by, a) : this.destroy(t, by);
   }
   kill(u, by, a) {
-    u.hp = 0; this.removeEnt(u, this.units);
+    u.hp = 0; this.removeEnt(u, this.units); if (u.def.see) versenkt(this, u, by);
     const p = this.players[u.owner], k = by && this.players[by.owner];
     if (p) { p.pop -= u.def.pop; p.stats.lost++; if (by) verlust(this, p); if (u.type === 'settler') p.stats.civil++; if (u.type === 'explorer') this.respawn.push({ p: p.id, t: 60 }); }
     if (k) { k.stats.kills++; this.xp(k, 8 + RES.reduce((s, r) => s + (u.def.cost[r] || 0), 0) * 0.12); }
@@ -729,6 +736,7 @@ export class Sim {
       return;
     }
     switch (o.t) {
+      case 'route': return routeSchritt(this, u, o);
       case 'move': case 'amove': case 'patrol': {
         if (o.t !== 'move' && slow) { const t = this.acquire(u, u.def.los); if (t) { u.eng = t.id; u.key = ''; return; } }
         const d = Mh.hypot(o.x - u.x, o.z - u.z);
@@ -773,7 +781,7 @@ export class Sim {
     if (slow) {
       let best = null, bs = 1; u.pat = 0;
       this.near(u.x, u.z, u.order ? HEAL.range : HEAL.seek, (t) => {
-        if (t === u || t.owner !== u.owner || t.hp >= t.maxHp || t.def.tags.includes('artillery')) return;
+        if (t === u || t.owner !== u.owner || t.hp >= t.maxHp || t.def.see || t.def.tags.includes('artillery')) return;
         const d = Mh.hypot(t.x - u.x, t.z - u.z); if (d > (u.order ? HEAL.range : HEAL.seek)) return;
         const s = t.hp / t.maxHp + d * 0.03 - 0.5; if (s < bs) { bs = s; best = t; }
       });
@@ -860,7 +868,7 @@ export class Sim {
     b.prog += k; b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.9 * k);
     if (b.prog < 1) return;
     b.prog = 1; b.done = true; if (b.def.gang) gangFelder(this, b, true); if (b.feld) feldBestellt(b); this.addCap(p, this.capOf(b));
-    this.xp(p, RES.reduce((s, r) => s + (b.def.cost[r] || 0), 0) * 0.2); this.emit('built', { id: b.id, p: b.owner, wall: !!b.cells });
+    this.xp(p, RES.reduce((s, r) => s + (b.def.cost[r] || 0), 0) * 0.2); this.emit('built', { id: b.id, p: b.owner, wall: !!b.cells }); if (b.def.hafen) erstesSchiff(this, p, b);
     b.vor = 0; // schon verteilte Arbeitsplätze
     for (const w of this.units) if (w.order?.t === 'build' && w.order.id === b.id) {
       if (w.queue.length) { this.next(w); continue; }
@@ -875,6 +883,7 @@ export class Sim {
   // ---------- Gebäude ----------
   spawnFrom(b, type) {
     const r = b.rally, a = r ? Mh.atan2(r.x - b.x, r.z - b.z) : b.owner ? Math.PI : 0, d = b.size / 2 + 0.9;
+    if (UNITS[type].see) { const k = b.kai || b, u = this.addUnit(type, b.owner, k.x, k.z); u.dir = ((b.rot || 0) * Math.PI) / 2; this.players[b.owner].stats.trained++; if (r) this.formation([u], { c: 'move', x: r.x, z: r.z }); else if (u.def.laden) heuert(this, this.players[b.owner], u); this.emit('stapellauf', { p: b.owner, id: u.id, b: b.id }); return u; }
     const u = this.addUnit(type, b.owner, b.x + Mh.sin(a) * d * 1.2 + (this.rand() - 0.5) * 2, b.z + Mh.cos(a) * d * 1.2 + (this.rand() - 0.5) * 2);
     this.players[b.owner].stats.trained++;
     if (r) {
@@ -935,7 +944,7 @@ export class Sim {
         for (let a = x0; a <= x1; a++) { v[b * F + a] = 1; e[b * F + a] = 1; }
       }
     };
-    for (const u of this.units) if (this.friend(this.me, u.owner)) mark(u.x, u.z, u.def.los);
+    for (const u of this.units) if (!u.fern && this.friend(this.me, u.owner)) mark(u.x, u.z, u.def.los);
     for (const b of this.buildings) if (this.friend(this.me, b.owner)) mark(b.x, b.z, b.done ? b.def.los + b.size / 2 : 5);
   }
   /** Wechselt den Blickwinkel auf Seite i; schau: Zuschauer sehen alles */
@@ -973,7 +982,7 @@ export class Sim {
       const list = []; this.near(p.tx, p.tz, p.a.aoe, (o) => { if (o !== t && this.hostile(p.o, o.owner) && Mh.hypot(o.x - p.tx, o.z - p.tz) < p.a.aoe) list.push(o); });
       for (const o of list.slice(0, 7)) this.hurt(o, p.dmg * 0.55, p.a, by);
     }
-    wirtTick(this);
+    wirtTick(this); if (this.tick % 20 === 0) seeTick(this);
     this.path.who = NEUTRAL;
     for (const d of this.res) if (d.type === 'deer' && !d.dead) { // Wild streift umher
       d.px = d.x; d.pz = d.z;

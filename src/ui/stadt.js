@@ -8,6 +8,7 @@ import { SCHICHTEN, dingName, liste as bedarfe } from '../sim/schichten.js';
 import { aktiv, rang, wohnraum, RATIONEN, bedarf } from '../sim/buerger.js';
 import { LAST, VORRANG, bilanz, regel } from '../sim/arbeit.js';
 import { Einwohner } from './einwohner.js';
+import { Routen } from './routen.js';
 import { WEGE, bau } from './versorgung.js';
 import { DIENST, ANBIETER, plaetze, zaehltWeg } from '../sim/dienst.js';
 import { SCHOEN, schmutz, hausWert, zaehltReiz } from '../sim/reiz.js';
@@ -75,13 +76,13 @@ export class Stadt {
   }
   // ---------- Übersicht ----------
   wirtschaft(an = this.wirt.hidden) {
-    this.wirt.hidden = !an; this.sig = null; if (!an) return; this.bau.hidden = true; const mit = aktiv(this.g.sim); if (!mit) this.blatt = 'waren';
-    if (!this.leute) { this.wirt.innerHTML = `<header><h2>Wirtschaft</h2><nav><button class="mini" data-blatt="leute">Einwohner</button><button class="mini" data-blatt="waren">Waren und Betriebe</button></nav><button class="btn alt" data-zu="1">Schließen</button></header><div class="leuteblatt"></div><div class="warenblatt"></div>`; this.leute = new Einwohner(this.wirt.querySelector('.leuteblatt'), this.g); }
-    this.wirt.querySelector('nav').hidden = !mit; this.blaettere(this.blatt || 'leute');
+    this.wirt.hidden = !an; this.sig = null; if (!an) return; this.bau.hidden = true; const mit = aktiv(this.g.sim); if (!mit && this.blatt !== 'routen') this.blatt = 'waren';
+    if (!this.leute) { this.wirt.innerHTML = `<header><h2>Wirtschaft</h2><nav><button class="mini" data-blatt="leute">Einwohner</button><button class="mini" data-blatt="waren">Waren und Betriebe</button><button class="mini" data-blatt="routen">Handelsrouten</button></nav><button class="btn alt" data-zu="1">Schließen</button></header><div class="leuteblatt"></div><div class="warenblatt"></div><div class="routenblatt"></div>`; this.routen = new Routen(this.wirt.querySelector('.routenblatt'), this.g); this.leute = new Einwohner(this.wirt.querySelector('.leuteblatt'), this.g); }
+    this.wirt.querySelector('[data-blatt=leute]').hidden = !mit; this.blaettere(this.blatt || 'leute');
   }
-  blaettere(k) { this.blatt = k; for (const b of this.wirt.querySelectorAll('nav button')) b.classList.toggle('act', b.dataset.blatt === k); this.wirt.querySelector('.leuteblatt').hidden = k !== 'leute'; this.wirt.querySelector('.warenblatt').hidden = k === 'leute'; this.sig = null; this.takt(); }
+  blaettere(k) { this.blatt = k; for (const b of this.wirt.querySelectorAll('nav button')) b.classList.toggle('act', b.dataset.blatt === k); this.wirt.querySelector('.leuteblatt').hidden = k !== 'leute'; this.wirt.querySelector('.warenblatt').hidden = k !== 'waren'; this.wirt.querySelector('.routenblatt').hidden = k !== 'routen'; this.sig = null; this.takt(); }
   takt() {
-    if (this.wirt.hidden) return; const g = this.g, p = g.p, w = p.w, s = g.sim, sek = (s.tick / 20) | 0; if (this.sig === sek || this.druck) return; this.sig = sek; if (this.blatt === 'leute') return this.leute.zeige(); const el = this.wirt.querySelector('.warenblatt'), stadt = aktiv(s) && w.stadt; const B = s.buildings.filter((b) => b.owner === p.id && b.done && b.def.jobs), markt = s.buildings.some((b) => b.owner === p.id && b.done && b.def.trade), pro = (x) => `${Math.round(x * 100)} %`;
+    if (this.wirt.hidden) return; const g = this.g, p = g.p, w = p.w, s = g.sim, sek = (s.tick / 20) | 0; if (this.sig === sek || this.druck) return; this.sig = sek; if (this.blatt === 'leute') return this.leute.zeige(); if (this.blatt === 'routen') return this.routen.zeige(); const el = this.wirt.querySelector('.warenblatt'), stadt = aktiv(s) && w.stadt; const B = s.buildings.filter((b) => b.owner === p.id && b.done && b.def.jobs), markt = s.buildings.some((b) => b.owner === p.id && b.done && b.def.trade), pro = (x) => `${Math.round(x * 100)} %`;
     const da = WARE.filter((q) => w.lager[q] > 0 || w.gemacht[q] || (WAREN[q].bedarf && p.age >= WAREN[q].ab)), leute = B.reduce((n, b) => n + b.workers, 0), plaetze = B.reduce((n, b) => n + b.def.jobs, 0), fuhren = s.fuhren.filter((f) => f.p === p.id).length;
     const roll = this.wirt.querySelector('.rolle')?.scrollTop || 0, rollt = el.scrollTop, engpass = B.filter((b) => b.not && b.not !== 'umbau');
     el.innerHTML = `<div class="werte">${[['Zufriedenheit', stadt ? Math.round(stadt.zuf) : pro(w.zuf)], ['Arbeiter', `${leute} / ${plaetze}`], ['Fuhren', `${fuhren} / ${w.karren}`], ['Wasser', `${Math.round(w.wasser[0])} / ${Math.round(w.wasser[1])}`, w.wasser[0] > w.wasser[1]], ['Strom', `${Math.round(w.strom[0])} / ${Math.round(w.strom[1])}`, w.strom[0] > w.strom[1]], ['Lagerplatz je Ware', w.kap], [stadt ? 'Bank und Verwaltung' : 'Steuern je Minute', Math.round(w.steuer * p.pop)], ['Unterhalt je Minute', Math.round(w.unterhalt)]].map(([a, b, rot]) => `<div class="${rot ? 'rot' : ''}"><span>${a}</span><b class="num">${b}</b></div>`).join('')}</div>
@@ -125,6 +126,7 @@ export class Stadt {
   }
   /** Befehle für den Ausbau und das Anhalten */
   befehle(b, out) {
+    if (b.def.hafen) out[0] = { icon: 'ship', name: 'Handelsrouten', desc: 'Legt fest, welche Waren Eure Schiffe nach Übersee bringen und was sie zurückholen.', fn: () => { this.blatt = 'routen'; this.wirtschaft(true); } };
     const g = this.g, n = naechste(b), v = g.p.w.stadt; if (b.def.spart && v && aktiv(g.sim)) { for (const [i, k, name, badge] of [[10, -1, 'Ration senken', '−'], [11, 1, 'Ration erhöhen', '+']]) { const R = RATIONEN[v.ration + k]; out[i] = { icon: 'food', badge, name, desc: R ? R.name : 'Mehr geht nicht.', more: R ? `Zufriedenheit: ${R.zuf > 0 ? '+' : ''}${R.zuf}` : '', why: R ? '' : 'Grenze erreicht', fn: () => { if (g.cmd({ c: 'stadt', k: 'ration', v: v.ration + k })) g.sound.play('click'); } }; } out[12] = { icon: 'pop', name: 'Einwohner ansehen', desc: 'Öffnet Steuern, Rationen und Zufriedenheit.', fn: () => { this.blatt = 'leute'; this.wirtschaft(true); } }; }
     if (b.feld) out[10] = { pic: bildFrucht(b.feld.art), name: 'Feldfrucht wählen', desc: 'Bestimmt, was als Nächstes ausgesät wird.', fn: () => { g.page = 'frucht'; } }; if (b.def.jobs) out[12] = { icon: b.pause ? 'play' : 'stop', name: b.pause ? 'Betrieb fortsetzen' : 'Betrieb anhalten', desc: 'Angehaltene Betriebe verbrauchen nichts.', act: b.pause, fn: () => g.cmd({ c: 'pause', b: b.id }) };
     if (b.def.jobs) {

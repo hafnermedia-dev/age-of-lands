@@ -15,6 +15,8 @@ import { SandboxUI } from './sandbox.js';
 import { Kino, ARTEN } from './kino.js';
 import { PERSPEKTIVEN, GRAD } from '../render/kamera.js';
 import { Stadt, liste } from './stadt.js';
+import { schiffText, seeBefehle } from './routen.js';
+import { kaiFinden } from '../sim/see.js';
 import { nameVon, baubar } from '../sim/wirtschaft.js';
 import { aktiv } from '../sim/buerger.js';
 import { ruestplan, sperre, soldat, abgabe, gilt, freieLeute } from '../sim/ruestung.js';
@@ -139,7 +141,7 @@ export class Game {
   /** Antwort der Auswahl: Einheiten sprechen, Pferde schnauben, Gebäude klingen nach ihrem Handwerk */
   voice(kind) {
     const e = this.ents()[0], S = this.sound; if (!e) return; if (e.kind === 'building') { const n = { towncenter: 'bell', market: 'coins', barracks: 'sig_drum', stable: 'neigh', foundry: 'anvil', mill: 'rustle', plantation: 'rustle', tower: 'flag', gate: 'lock', wall: 'hit_stone', post: 'crate' }[e.type] || 'door'; return S.play(e.done ? n : 'hammer', 0.6); }
-    if (e.kind !== 'unit') return S.play(e.type === 'tree' ? 'rustle' : e.type === 'mine' ? 'debris' : e.type === 'deer' ? 'deer' : 'rustle', 0.6); if (e.type === 'wolf') return S.play('growl'); if (e.owner !== this.me) return S.play('ui_wood'); if (e.def.mounted && Math.random() < 0.5) S.play('snort'); if (e.def.tags.includes('artillery') || e.type === 'wagon') S.play('wheel', 0.7); S.say(kind, this.p.civ, e.x, e.z);
+    if (e.kind !== 'unit') return S.play(e.type === 'tree' ? 'rustle' : e.type === 'mine' ? 'debris' : e.type === 'deer' ? 'deer' : 'rustle', 0.6); if (e.type === 'wolf') return S.play('growl'); if (e.owner !== this.me) return S.play('ui_wood'); if (e.def.mounted && Math.random() < 0.5) S.play('snort'); if (e.def.tags.includes('artillery') || e.type === 'wagon') S.play('wheel', 0.7); if (e.def.see) return S.play('ship', 0.4); S.say(kind, this.p.civ, e.x, e.z);
   }
   click(x, y, add, all) {
     const e = this.view.pick(x, y), now = performance.now(), dbl = e && this.lastC === e.id && now - this.lastCT < 330; this.lastC = e?.id; this.lastCT = now;
@@ -170,7 +172,7 @@ export class Game {
   modeClick(mx, my, q) { const g = this.view.ground(mx, my); if (g) this.modeAt(g, this.view.pick(mx, my), q); }
   modeAt(g, e, q) {
     const m = this.mode;
-    if (m.t === 'build') { const why = this.buildWhy(m.type) || (this.sim.canPlace(m.type, ...this.sim.snap(m.type, g.x, g.z)) ? '' : m.type === 'post' ? 'Handelsposten stehen nur auf Handelsplätzen (goldene Rauten auf der Übersichtskarte).' : 'Hier ist kein Platz für dieses Gebäude.'); if (why) { this.sound.play('error'); return this.log(why, 1); } this.cmd({ c: 'build', ids: this.sel, type: m.type, x: g.x, z: g.z, rot: m.rot, q: q && m.used }); m.used = true; this.sound.play('build'); if (!q) { this.setMode(null); this.page = null; } return; }
+    if (m.t === 'build') { const why = this.buildWhy(m.type) || (this.sim.canPlace(m.type, ...this.sim.snap(m.type, g.x, g.z)) ? '' : m.type === 'post' ? 'Handelsposten stehen nur auf Handelsplätzen (goldene Rauten auf der Übersichtskarte).' : BUILDINGS[m.type]?.kueste && !kaiFinden(this.sim, m.type, ...this.sim.snap(m.type, g.x, g.z)) ? 'Dieses Gebäude steht nur am Ufer. Der Steg muss tiefes Wasser erreichen.' : 'Hier ist kein Platz für dieses Gebäude.'); if (why) { this.sound.play('error'); return this.log(why, 1); } this.cmd({ c: 'build', ids: this.sel, type: m.type, x: g.x, z: g.z, rot: m.rot, q: q && m.used }); m.used = true; this.sound.play('build'); if (!q) { this.setMode(null); this.page = null; } return; }
     if (m.t === 'garrison') { if (e?.owner !== this.me || !e.def?.hold || !e.done) { this.sound.play('error'); return this.log('Nur Stadtzentrum und Wachturm nehmen Einheiten auf.', 1); } if (this.sim.room(e) <= 0) { this.sound.play('error'); return this.log('Dieses Gebäude ist voll besetzt.', 1); } this.cmd({ c: 'garrison', ids: this.sel, t: e.id, q }); this.view.mark(e.x, e.z); this.sound.play('order'); if (!q) this.setMode(null); return; }
     if (e?.done && e.def?.gang === 1 && !this.isFoe(e)) g = { x: e.x, z: e.z, o: 1 };
     if (m.t === 'amove' && this.isFoe(e) && e.id > 0) this.cmd({ c: 'attack', ids: this.sel, t: e.id, q }); else this.cmd({ c: m.t, ids: this.sel, x: g.x, z: g.z, o: g.o, q }); this.view.mark(g.x, g.z, m.t === 'amove'); this.sound.play('order'); this.voice(m.t === 'amove' ? 'atk' : 'go'); if (!q) this.setMode(null);
@@ -204,7 +206,7 @@ export class Game {
       if (l.some((u) => canHide(u.def))) out[8] = { icon: 'garrison', name: 'Einquartieren', desc: 'Schickt Siedler und Infanterie in ein Stadtzentrum oder einen Wachturm. Sie heilen dort und verstärken den Beschuss.', act: this.mode?.t === 'garrison', fn: () => this.setMode({ t: 'garrison' }) };
       if (!S && l.some((u) => !u.def.tags.includes('civil'))) { const st = (s) => () => this.cmd({ c: 'stance', ids: this.sel, s }); out[10] = { icon: 'aggressive', name: 'Angriffslustig', desc: 'Greift Feinde in Sichtweite an und verfolgt sie bis zur Leine ihres Postens.', act: !hold && !def, fn: st('aggressive') }; out[11] = { icon: 'hold', name: 'Defensiv', desc: 'Bekämpft nur nahe Feinde.', act: def, fn: st('defensive') }; out[12] = { icon: 'stand', name: 'Stellung halten', desc: 'Bewegt sich nicht vom Fleck.', act: hold, fn: st('hold') }; }
       const Sold = l.filter((u) => soldat(u.type)); if (Sold.length) { const nah = Sold.filter((u) => !u.eng && abgabe(this.sim, u)); out[13] = { icon: 'eject', name: 'Ins Zivilleben entlassen', desc: 'Die Soldaten werden wieder Einwohner, ihre Ausrüstung kommt ins Lager.', why: nah.length ? '' : 'Nur nahe einer eigenen Kaserne und außerhalb des Gefechts', fn: () => this.cmd({ c: 'entlassen', ids: nah.map((u) => u.id) }) }; }
-      out[14] = { icon: 'delete', name: 'Entlassen', desc: 'Entfernt die erste gewählte Einheit.', fn: () => this.del() }; return out;
+      seeBefehle(this, l, out); out[14] = { icon: 'delete', name: 'Entlassen', desc: 'Entfernt die erste gewählte Einheit.', fn: () => this.del() }; return out;
     }
     if (e.kind !== 'building') return out; if (!e.done) { out[14] = { icon: 'delete', name: 'Bau abbrechen', desc: 'Erstattet 75 % der Kosten.', fn: () => this.del() }; return out; }
     if (e.type === 'towncenter') out[10] = { icon: 'bell', name: p.alarm ? 'Entwarnung (N)' : 'Alarm läuten (N)', desc: p.alarm ? 'Alle Siedler kehren an ihre Arbeit zurück.' : 'Alle Siedler suchen Schutz in Stadtzentrum und Wachtürmen.', act: p.alarm, fn: () => this.alarm() };
@@ -283,6 +285,10 @@ export class Game {
       case 'hunger': if (e.p === this.me) { this.sound.play('alert'); this.log('Die Einwohner hungern! Beschafft Nahrung oder senkt die Ration.', 1); } break;
       case 'streik': if (e.p === this.me) { this.sound.play('bell'); this.log('Streik! Betriebe stehen still, bis die Stimmung steigt.', 1); } break;
       case 'entlassen': if (e.p === this.me) this.sound.play('done'); break;
+      case 'erstesschiff': if (e.p === this.me) { this.sound.play('ship'); this.log('Der Hafen ist fertig, das erste Handelsschiff liegt am Kai. Legt unter Wirtschaft eine Handelsroute an.', 0, this.sim.get(e.id)); } break;
+      case 'stapellauf': if (e.p === this.me) { this.sound.play('ship'); this.log('Ein neues Schiff läuft vom Stapel.', 0, this.sim.get(e.id)); } break;
+      case 'gelandet': if (e.p === this.me && (e.coin || e.n)) this.sound.play('coins', 0.6); break;
+      case 'gekapert': if (e.p === this.me) { this.sound.play('coins'); this.log(`Schiff aufgebracht. Beute: ${e.n} Münzen`, 0, e); } else if (e.von === this.me) { this.sound.play('alert'); this.log('Eines unserer Handelsschiffe wurde aufgebracht!', 1, e); } break;
       case 'lagerweg': if (e.p === this.me) this.log(`Mit dem Lager gingen Vorräte verloren: ${e.n}`, 1, e); break;
       case 'aufruhr': if (e.p === this.me) { this.sound.play('alert'); this.log(`Aufruhr! Plünderer rauben ${e.n} Münzen.`, 1); } break;
       case 'alert': this.map.ping(e.x, e.z); this.sound.play('alert'); this.log('Wir werden angegriffen! Zum Ort springen', 1, e); break;
@@ -380,7 +386,7 @@ export class Game {
       if (e.done && d.post) x += `<div class="stats"><span>Ertrag <b>${(POST_RATE[e.give || 'xp'] * 60).toLocaleString(sprache())} ${GAIN[e.give || 'xp']}</b> pro Minute</span></div>`;
       if (e.done && mine) x = (d.jobs || d.stapel || e.umbau ? x.replace(`<p>${d.desc}</p>`, '') : x) + this.stadt.feld(e);
       if (e.done && d.gather) x += `<p>Siedler: <b>${e.workers}/10</b></p>`; if (e.done && mine && e.feld) x += this.stadt.acker(e); }
-    this.set('sel', el, `<div class="port"><img src="${this.pics[e.type]}" alt=""></div><div class="info"><h2>${e.kind === 'unit' && this.sim.players[e.owner] && !d.tags.includes('civil') && e.type !== 'explorer' ? TIER[this.sim.players[e.owner].tier] : ''}${e.kind === 'building' ? nameVon(e) : d.name}</h2>${bar(e.hp, e.maxHp)}${e.krank ? '<p><b>Krank.</b> Ein Feldscher in der Nähe heilt schneller.</p>' : ''}${x}</div>`);
+    this.set('sel', el, `<div class="port"><img src="${this.pics[e.type]}" alt=""></div><div class="info"><h2>${e.kind === 'unit' && this.sim.players[e.owner] && !d.tags.includes('civil') && e.type !== 'explorer' ? TIER[this.sim.players[e.owner].tier] : ''}${e.kind === 'building' ? nameVon(e) : d.name}</h2>${bar(e.hp, e.maxHp)}${e.kind === 'unit' ? schiffText(this, e) : ''}${e.krank ? '<p><b>Krank.</b> Ein Feldscher in der Nähe heilt schneller.</p>' : ''}${x}</div>`);
   }
   tipFor(e) {
     const c = e.target.closest?.('.c[data-i]'), t = e.target.closest?.('[data-tip]'), el = this.el.tip; let h = '';
@@ -391,7 +397,7 @@ export class Game {
   overlay() {
     const c = this.ov, v = this.view, s = this.sim, m = this.mouse; c.clearRect(0, 0, innerWidth, innerHeight);
     const bar = (e, y, w) => { const p = v.project(e.rx ?? e.x, y, e.rz ?? e.z); if (p[2] > 1) return; const k = Math.max(0, e.hp / e.maxHp), x = p[0] - w / 2; const y0 = Math.round(p[1]), x0 = Math.round(x); c.fillStyle = '#b0843c'; c.fillRect(x0 - 2, y0 - 2, w + 4, 8); c.fillStyle = '#1a0a04'; c.fillRect(x0 - 1, y0 - 1, w + 2, 6); c.fillStyle = s.friend(this.me, e.owner) ? (k > 0.6 ? '#76b83c' : k > 0.3 ? '#e0a92e' : '#dc4a28') : '#cf3425'; c.fillRect(x0, y0, w * k, 4); c.fillStyle = '#ffffff55'; c.fillRect(x0, y0, w * k, 1); };
-    for (const u of s.units) if ((v.sel.has(u.id) || v.hover === u.id || s.tick - (u.hit || -999) < 60) && v.shown(u) && u.rx != null) bar(u, (u.fuss ?? s.h(u.rx, u.rz)) + (u.def.mounted ? 2.2 : 1.55), u.def.pop > 1 ? 34 : 25);
+    for (const u of s.units) if ((v.sel.has(u.id) || v.hover === u.id || s.tick - (u.hit || -999) < 60) && v.shown(u) && u.rx != null) bar(u, (u.fuss ?? s.h(u.rx, u.rz)) + (u.def.see ? 3.2 : u.def.mounted ? 2.2 : 1.55), u.def.pop > 1 ? 34 : 25);
     for (const q of v.b.values()) if (q.g.visible && (v.sel.has(q.b.id) || v.hover === q.b.id || s.tick - (q.b.hit || -999) < 60)) bar(q.b, q.b.y + q.b.def.h + 0.4, 64);
     c.font = "800 15px 'Alegreya Sans'"; c.textAlign = 'center'; // Besatzungsstärke über dem Gebäude
     for (const b of s.buildings) if (b.owner === this.me && b.inside.length) { const q = v.project(b.x, b.y + b.def.h + 0.9, b.z); if (q[2] > 1) continue; const t = `${b.inside.length}/${b.def.hold}`, w = c.measureText(t).width + 14; c.fillStyle = '#1e0d07e6'; c.fillRect(q[0] - w / 2, q[1] - 22, w, 20); c.strokeStyle = '#c99b48'; c.lineWidth = 1; c.strokeRect(q[0] - w / 2, q[1] - 22, w, 20); c.fillStyle = '#f4e6c3'; c.fillText(t, q[0], q[1] - 7); }
@@ -399,7 +405,7 @@ export class Game {
   }
   frame(dt) {
     this.camera(dt); this.kino.frame(dt); this.sb?.frame(dt); const m = this.mouse;
-    if (this.mode?.t === 'build') { const g = this.view.ground(m.x, m.y); if (g) this.view.moveGhost(g.x, g.z, !this.buildWhy(this.mode.type) && this.sim.canPlace(this.mode.type, ...this.sim.snap(this.mode.type, g.x, g.z))); }
+    if (this.mode?.t === 'build') { const g = this.view.ground(m.x, m.y); if (g && BUILDINGS[this.mode.type]?.kueste) { const k = kaiFinden(this.sim, this.mode.type, ...this.sim.snap(this.mode.type, g.x, g.z)); if (k) this.view.ghost.rotation.y = (k.rot * Math.PI) / 2; } if (g) this.view.moveGhost(g.x, g.z, !this.buildWhy(this.mode.type) && this.sim.canPlace(this.mode.type, ...this.sim.snap(this.mode.type, g.x, g.z))); }
     if (this.mode?.t === 'strasse') { const g = this.view.ground(m.x, m.y); if (g) this.versorgung.strasse(this.mode, g); }
     if (this.mode?.t === 'wall') {
       const g = this.view.ground(m.x, m.y); if (g) { const a = this.mode.from || g; if (this.mode.from) this.mode.to = g; const p = this.sim.wallPlan(this.me, a.x, a.z, g.x, g.z, this.mode.type); this.view.walls.ghost(p.cells); if (this.mode.from) { const short = p.cells.some((c) => c.place && !c.ok); this.hint(`${p.n} ${this.mode.type === 'graben' ? (p.n === 1 ? 'Grabenstück' : 'Grabenstücke') : p.n === 1 ? 'Mauerstück' : 'Mauerstücke'}, ${p.wood} Holz${p.stone ? `, ${p.stone} Stein` : ''}${short ? (p.stone || this.mode.type === 'burgmauer' ? '. Für den gelben Teil fehlt Baustoff.' : '. Für den gelben Teil fehlt Holz.') : ''}`); } else this.hint(this.mode.type === 'graben' ? GRABEN_HINT : WALL_HINT); }

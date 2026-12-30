@@ -16,9 +16,13 @@ import { UNITS, BUILDINGS } from '../src/sim/data.js';
 const ort = (w) => (w ? (Array.isArray(w) ? w.slice(0, 3) : w.p || w.o) : null);
 
 test('Jede Einheit hat ein gebackenes Modell mit drei Stufen und gültigen Knochen', () => {
-  const da = new Set(readdirSync('public/modelle').map((f) => f.replace('.bin', ''))); for (const t of [...Object.keys(UNITS), 'deer', 'gunner']) assert.ok(da.has(t) !== AUS_BLENDER.includes(t), `Modell ${t} fehlt oder liegt doppelt vor`);
+  const da = new Set(readdirSync('public/modelle').map((f) => f.replace('.bin', ''))); for (const t of [...Object.keys(UNITS).filter((t) => !UNITS[t].see), 'deer', 'gunner']) assert.ok(da.has(t) !== AUS_BLENDER.includes(t), `Modell ${t} fehlt oder liegt doppelt vor`);
   for (const t of da) { const b = readFileSync(`public/modelle/${t}.bin`), m = lesen(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), n = skelett(t).length; assert.ok(m.k.varianten.length >= 1);
     for (const v of m.k.varianten) { assert.equal(v.lods.length, 3, t); const T = v.lods.map((l) => l.ni / 3); assert.ok(T[0] > T[1] && T[1] > T[2], `${t} ${T}`); for (const l of v.lods) { const d = new Uint8Array(m.buf, m.v0 + l.v * 24, l.nv * 24); for (let i = 0; i < l.nv; i += 7) for (let k = 0; k < 4; k++) assert.ok(d[i * 24 + 16 + k] < n || !d[i * 24 + 20 + k], `${t}: Knochen außerhalb`); } } }
+});
+test('Schiffe aus Blender: Rumpf mit Bauphasen, gesetzte und geborgene Segel, je zwei Stufen; Stege und Fischerboot', async () => {
+  const o = await lese(new Uint8Array(readFileSync(new URL('../public/assets/models/landschaft/schiffe.glb', import.meta.url))).buffer), dreiecke = (n) => (assert.ok(o[n], n), o[n].geometry.index.count / 3); for (const n of ['steg', 'stegkopf', 'fischerboot']) assert.ok(dreiecke(n) < 3500, n);
+  for (const t in UNITS) if (UNITS[t].see) { for (const s of ['', '_segel', '_gerefft']) assert.ok(dreiecke(t + s) > dreiecke(`${t}${s}_b`) * 1.5, t + s); assert.ok(dreiecke(t) < 11500, t); const g = bauGeo(o[t]), P = Object.entries(g.attributes).find(([k]) => /vs/i.test(k))?.[1]; assert.ok(P, Object.keys(g.attributes).join()); const w = new Set(); for (let i = 0; i < P.count; i++) w.add(Math.round(P.getX(i) * 20)); assert.ok(w.size > 8, `${t}: ${w.size} Bauphasen`); }
 });
 test('Siedler und Musketiere aus Blender: jede Gestalt mit drei Stufen, gültigen Knochen und Kleidung für jedes Zeitalter', async () => {
   for (const t of AUS_BLENDER) {

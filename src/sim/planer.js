@@ -36,7 +36,7 @@ export function wunsch(s, p, B, m, jobs, zu = {}, heer = 0) {
   const n = (t) => B.filter((b) => b.type === t).length; let best = null, bw = 0.25;
   for (const k in NEU) {
     const d = NEU[k]; if (!d.ki || !s.aged(p, d.age) || !baubar(s, p, k) || (d.jobs || 0) > jobs + (d.kat === 'militaer' ? heer : 0) || zu[k]) continue;
-    const da = n(k); if (d.limit && da >= d.limit) continue; let w = 0;
+    if (d.kueste) continue; /* plant seeplan.js */ const da = n(k); if (d.limit && da >= d.limit) continue; let w = 0;
     if (d.aus) { for (const g in d.aus) w = Math.max(w, (m[g] || 0) / (1 + da * 1.5)); if (da && B.some((b) => b.type === k && b.not !== '' && b.not !== 'umbau')) w = 0; } // erst den vorhandenen Betrieb zum Laufen bringen
     else if (d.gibt?.strom) w = p.w.strom[0] > p.w.strom[1] || (!da && B.some((b) => b.def.strom)) || (!da && B.some((b) => b.type === 'steelworks')) ? 1.4 : 0;
     else if (d.gibt?.wasser) w = p.w.wasser[0] > p.w.wasser[1] ? 1.3 : 0;

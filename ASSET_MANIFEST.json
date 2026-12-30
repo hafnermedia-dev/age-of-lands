@@ -3327,6 +3327,152 @@
     }
    ]
   },
+  "schiffe_flotte": {
+   "gruppe": "schiffe",
+   "skript": "tools/blender/generate_schiffe.py",
+   "marke": "2e02d89cfb1acc5c",
+   "quelle": "blender/props/schiffe.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/landschaft/schiffe.glb",
+     "bytes": 810404
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "schiffe",
+     "netze": 15,
+     "dreiecke": {
+      "handelsschiff": 7378,
+      "handelsschiff_b": 1365,
+      "handelsschiff_segel": 502,
+      "handelsschiff_segel_b": 74,
+      "handelsschiff_gerefft": 466,
+      "handelsschiff_gerefft_b": 166,
+      "fregatte": 10154,
+      "fregatte_b": 2265,
+      "fregatte_segel": 898,
+      "fregatte_segel_b": 118,
+      "fregatte_gerefft": 790,
+      "fregatte_gerefft_b": 274,
+      "fischerboot": 2984,
+      "steg": 476,
+      "stegkopf": 2419
+     },
+     "bytes": 810404,
+     "bewegt": 0
+    }
+   ]
+  },
+  "schiffe_hafen": {
+   "gruppe": "schiffe",
+   "skript": "tools/blender/generate_schiffe.py",
+   "marke": "7f3cf61fa09d631d",
+   "quelle": "blender/buildings/hafen.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/hafen.glb",
+     "bytes": 833128
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "hafen",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 14401,
+      "1_b": 3974,
+      "3_a": 14153,
+      "3_b": 3454
+     },
+     "bytes": 833128,
+     "bewegt": 0
+    }
+   ]
+  },
+  "schiffe_werft": {
+   "gruppe": "schiffe",
+   "skript": "tools/blender/generate_schiffe.py",
+   "marke": "e45d9f66e966e7ea",
+   "quelle": "blender/buildings/werft.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/werft.glb",
+     "bytes": 503032
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "werft",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 8577,
+      "1_b": 2130,
+      "3_a": 7289,
+      "3_b": 1802
+     },
+     "bytes": 503032,
+     "bewegt": 0
+    }
+   ]
+  },
+  "schiffe_fischerei": {
+   "gruppe": "schiffe",
+   "skript": "tools/blender/generate_schiffe.py",
+   "marke": "9b9909d61493b7d0",
+   "quelle": "blender/buildings/fischerei.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/fischerei.glb",
+     "bytes": 343224
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "fischerei",
+     "netze": 4,
+     "dreiecke": {
+      "0_a": 5046,
+      "0_b": 1442,
+      "2_a": 5850,
+      "2_b": 1238
+     },
+     "bytes": 343224,
+     "bewegt": 0
+    }
+   ]
+  },
+  "schiffe_leuchtturm": {
+   "gruppe": "schiffe",
+   "skript": "tools/blender/generate_schiffe.py",
+   "marke": "a1dc5ec23784b565",
+   "quelle": "blender/buildings/leuchtturm.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/leuchtturm.glb",
+     "bytes": 389432
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "leuchtturm",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 6624,
+      "1_b": 2244,
+      "3_a": 5528,
+      "3_b": 1964
+     },
+     "bytes": 389432,
+     "bewegt": 0
+    }
+   ]
+  },
   "amt_feuerwache": {
    "gruppe": "amt",
    "skript": "tools/blender/generate_amt.py",
@@ -5860,10 +6006,55 @@
     }
    ]
   },
+  "bild_schiffe": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_icons.py",
+   "marke": "bf4d27891f300c78",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/hafen.webp",
+     "bytes": 7788
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/werft.webp",
+     "bytes": 6736
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/fischerei.webp",
+     "bytes": 7090
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/leuchtturm.webp",
+     "bytes": 4964
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/hafen",
+     "bytes": 7788
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/werft",
+     "bytes": 6736
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/fischerei",
+     "bytes": 7090
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/leuchtturm",
+     "bytes": 4964
+    }
+   ]
+  },
   "bild_amt": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "d642795ce0174d5a",
+   "marke": "8f2e3a015e9ef386",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/feuerwache.webp",

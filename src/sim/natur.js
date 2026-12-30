@@ -25,7 +25,7 @@ export function ausloesen(s, k) {
   // Krankheit: Jedes Volk mit genug Leuten trifft es gleichzeitig, damit niemand allein benachteiligt wird
   for (const p of s.players) { const L = p.out ? [] : s.units.filter((u) => u.owner === p.id && steckbar(s, u)); if (L.length < 8) continue; const a = L[(s.rand() * L.length) | 0]; const nah = L.sort((q, w) => Mh.hypot(q.x - a.x, q.z - a.z) - Mh.hypot(w.x - a.x, w.z - a.z) || q.id - w.id).slice(0, 2 + ((L.length / 12) | 0)); for (const u of nah) u.krank = KRANK; sag(s, 'Eine Krankheit ist unter Euren Leuten ausgebrochen. Feldschere in der Nähe heilen sie.', { p: p.id, x: a.x, z: a.z, bad: true }); }
 }
-const steckbar = (s, u) => u.owner !== NEUTRAL && !u.krank && !(u.immun > s.tick) && !u.def.tags.includes('artillery') && u.type !== 'wagon' && u.type !== 'regent' && u.type !== 'explorer';
+const steckbar = (s, u) => u.owner !== NEUTRAL && !u.krank && !u.def.see && !(u.immun > s.tick) && !u.def.tags.includes('artillery') && u.type !== 'wagon' && u.type !== 'regent' && u.type !== 'explorer';
 export function naturTick(s) {
   const n = s.natur; for (let i = n.jobs.length - 1; i >= 0; i--) if (n.jobs[i].at <= s.tick) runJob(s, n.jobs.splice(i, 1)[0]);
   if (s.tick % 10 === 0 && n.fires.length) burn(s); if (s.tick % 20) return;

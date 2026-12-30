@@ -2036,3 +2036,79 @@ Löschwagen und Eimerkette rücken über Wege zu brennenden Gebäuden aus.|Pump 
 {} Münzen|{} coin|{} monedas|{} monete|{} монет
 Kosten:|Cost:|Coste:|Costo:|Цена:
 1 Monat|1 month|1 mes|1 mese|1 мес.
+Angehalten|Paused|Detenida|Ferma|Остановлен
+Auflösen|Dissolve|Disolver|Sciogli|Удалить
+Ausfuhr|Exports|Exportación|Esportazione|Вывоз
+Einfuhr|Imports|Importación|Importazione|Ввоз
+Baut Handelsschiffe und Fregatten und bessert Schiffe aus, die am Kai liegen.|Builds merchant ships and frigates and repairs ships lying at the quay.|Construye mercantes y fragatas y repara los barcos atracados en el muelle.|Costruisce mercantili e fregate e ripara le navi ormeggiate al molo.|Строит торговые суда и фрегаты, чинит корабли у причала.
+Baut in der Werft ein Handelsschiff.|Build a merchant ship at the shipyard.|Construid un mercante en el astillero.|Costruite un mercantile nel cantiere navale.|Постройте торговое судно на верфи.
+Baut zuerst einen Hafen am Ufer.|Build a harbour on the shore first.|Construid primero un puerto en la orilla.|Costruite prima un porto sulla riva.|Сначала постройте порт на берегу.
+Das Schiff fährt leer hin.|The ship sails out empty.|El barco zarpa vacío.|La nave parte vuota.|Туда судно идёт пустым.
+Das Schiff fährt von selbst auf der Route mit den wenigsten Schiffen.|The ship sails on its own along the route with the fewest ships.|El barco navega solo por la ruta con menos barcos.|La nave percorre da sola la rotta con meno navi.|Судно само ходит по маршруту, где меньше всего кораблей.
+Das Schiff kommt nur mit Münzen zurück.|The ship returns with coin only.|El barco vuelve solo con monedas.|La nave torna solo con monete.|Обратно судно везёт только монеты.
+Der Seehandel ist in dieser Partie abgeschaltet.|Sea trade is switched off in this match.|El comercio marítimo está desactivado en esta partida.|Il commercio marittimo è disattivato in questa partita.|Морская торговля в этой партии отключена.
+Drei Leute fahren mit dem Boot hinaus und bringen Fisch an Land.|Three people sail out by boat and bring fish ashore.|Tres personas salen en barca y traen pescado a tierra.|Tre persone escono in barca e portano il pesce a riva.|Три человека выходят на лодке и привозят рыбу.
+Ein neues Schiff läuft vom Stapel.|A new ship is launched.|Se bota un barco nuevo.|Una nuova nave scende in mare.|Новый корабль спущен на воду.
+Eines unserer Handelsschiffe wurde aufgebracht!|One of our merchant ships has been captured!|¡Han apresado uno de nuestros mercantes!|Uno dei nostri mercantili è stato catturato!|Одно из наших торговых судов захвачено!
+Schiff aufgebracht. Beute: {} Münzen|Ship captured. Loot: {} coin|Barco apresado. Botín: {} monedas|Nave catturata. Bottino: {} monete|Судно захвачено. Добыча: {} монет
+Einkauf|Purchases|Compras|Acquisti|Закупки
+Erlös|Revenue|Ingresos|Ricavi|Выручка
+Fahrten|Voyages|Viajes|Viaggi|Рейсы
+Fahrzeit|Voyage time|Duración del viaje|Durata del viaggio|Время в пути
+Ferne Inseln im warmen Süden. Lange Fahrt, beste Preise.|Distant islands in the warm south. Long voyage, best prices.|Islas lejanas en el cálido sur. Viaje largo, los mejores precios.|Isole lontane nel caldo sud. Viaggio lungo, prezzi migliori.|Далёкие острова на тёплом юге. Долгий путь, лучшие цены.
+Fischer und Bergleute im kalten Norden.|Fishermen and miners in the cold north.|Pescadores y mineros en el frío norte.|Pescatori e minatori nel freddo nord.|Рыбаки и горняки на холодном севере.
+Fischerei|Fishery|Pesquería|Pescheria|Рыбацкий двор
+Fregatte|Frigate|Fragata|Fregata|Фрегат
+Fregatten|Frigates|Fragatas|Fregate|Фрегаты
+Freibeuter sperren die Seewege|Privateers block the sea lanes|Los corsarios bloquean las rutas marítimas|I corsari bloccano le rotte|Каперы перекрыли морские пути
+Freibeuter sperren die Seewege.|Privateers block the sea lanes.|Los corsarios bloquean las rutas marítimas.|I corsari bloccano le rotte.|Каперы перекрыли морские пути.
+{} Fregatten vertreiben sie.|{} frigates will drive them off.|{} fragatas los ahuyentan.|{} fregate li scacciano.|Их прогонят фрегаты: {}.
+Fährt selbsttätig auf Euren Handelsrouten nach Übersee, bringt Waren hin und holt andere. Unbewaffnet.|Sails your trade routes overseas on its own, delivers goods and fetches others. Unarmed.|Navega solo por vuestras rutas de ultramar, lleva mercancías y trae otras. Desarmado.|Percorre da solo le vostre rotte d'oltremare, porta merci e ne riporta altre. Disarmato.|Само ходит по вашим торговым маршрутам за море, отвозит одни товары и привозит другие. Безоружно.
+Hafen|Harbour|Puerto|Porto|Порт
+Häfen|Harbours|Puertos|Porti|Порты
+Handelsrouten|Trade routes|Rutas comerciales|Rotte commerciali|Торговые пути
+Handelsschiff|Merchant ship|Mercante|Mercantile|Торговое судно
+Handelsschiffe|Merchant ships|Mercantes|Mercantili|Торговые суда
+Junge Kolonie, die alles zum Bauen verkauft und Verpflegung sucht.|Young colony that sells everything for building and needs provisions.|Colonia joven que vende materiales de construcción y busca víveres.|Giovane colonia che vende tutto per costruire e cerca viveri.|Молодая колония: продаёт всё для стройки и ищет припасы.
+Kein Hafen|No harbour|Sin puerto|Nessun porto|Нет порта
+Kein Schiff zugeteilt|No ship assigned|Ningún barco asignado|Nessuna nave assegnata|Судно не назначено
+Keine Ware gewählt|No goods chosen|Ninguna mercancía elegida|Nessuna merce scelta|Товар не выбран
+Legt Handelsrouten nach Übersee an. Handelsschiffe laden und löschen am Kai. Das erste Handelsschiff gehört dazu. Lagert zusätzlich Waren und steht am Ufer von Meer oder Strom.|Sets up trade routes overseas. Merchant ships load and unload at the quay. The first merchant ship is included. Also stores goods and stands on the shore of a sea or river.|Abre rutas comerciales a ultramar. Los mercantes cargan y descargan en el muelle. El primer mercante está incluido. También almacena mercancías y se alza en la orilla del mar o de un río.|Apre rotte commerciali oltremare. I mercantili caricano e scaricano al molo. Il primo mercantile è incluso. Conserva anche merci e sorge in riva al mare o a un fiume.|Открывает торговые пути за море. Суда грузятся и разгружаются у причала. Первое торговое судно входит в постройку. Также хранит товары; стоит на берегу моря или реки.
+Legt fest, welche Waren Eure Schiffe nach Übersee bringen und was sie zurückholen.|Decides which goods your ships take overseas and what they bring back.|Decide qué mercancías llevan vuestros barcos a ultramar y qué traen de vuelta.|Stabilisce quali merci le navi portano oltremare e cosa riportano.|Определяет, какие товары суда везут за море и что привозят обратно.
+Legt unter Wirtschaft, Handelsrouten eine an.|Create one under Economy, Trade routes.|Cread una en Economía, Rutas comerciales.|Createne una in Economia, Rotte commerciali.|Создайте его в разделе «Хозяйство», «Торговые пути».
+Legt zuerst eine Handelsroute an|Set up a trade route first|Cread primero una ruta comercial|Create prima una rotta commerciale|Сначала создайте торговый путь
+Leuchtturm|Lighthouse|Faro|Faro|Маяк
+Merinbucht|Merin Bay|Bahía de Merin|Baia di Merin|Бухта Мерин
+Nordhaven|Nordhaven|Nordhaven|Nordhaven|Нордхавен
+Sankt Alda|Saint Alda|Santa Alda|Sant'Alda|Санкт-Альда
+Zimtinseln|Cinnamon Isles|Islas de la Canela|Isole della Cannella|Коричные острова
+Nichts|Nothing|Nada|Niente|Ничего
+Ohne Route|Without route|Sin ruta|Senza rotta|Без маршрута
+Ohne Route.|Without route.|Sin ruta.|Senza rotta.|Без маршрута.
+Reiche Handelsstadt mit Werkstätten und Märkten.|Rich trading city with workshops and markets.|Rica ciudad mercantil con talleres y mercados.|Ricca città mercantile con botteghe e mercati.|Богатый торговый город с мастерскими и рынками.
+Route anlegen|Set up route|Crear ruta|Crea rotta|Создать маршрут
+Route aufnehmen|Take up route|Tomar la ruta|Prendi la rotta|Выйти на маршрут
+Schiff zuteilen|Assign ship|Asignar barco|Assegna nave|Назначить судно
+Schiff abziehen|Withdraw ship|Retirar barco|Ritira nave|Отозвать судно
+Schiffe|Ships|Barcos|Navi|Суда
+Schnelles Kriegsschiff mit Breitseiten. Schützt Eure Handelsschiffe, bringt fremde auf und beschießt die Küste. Zwei Fregatten halten Freibeuter fern.|Fast warship with broadsides. Protects your merchant ships, captures others and shells the coast. Two frigates keep privateers away.|Buque de guerra rápido con andanadas. Protege vuestros mercantes, apresa los ajenos y bombardea la costa. Dos fragatas alejan a los corsarios.|Veloce nave da guerra con bordate. Protegge i vostri mercantili, cattura quelli altrui e bombarda la costa. Due fregate tengono lontani i corsari.|Быстрый военный корабль с бортовыми залпами. Защищает ваши суда, захватывает чужие и обстреливает берег. Два фрегата отпугивают каперов.
+Seehandel mit Übersee|Overseas trade|Comercio de ultramar|Commercio d'oltremare|Заморская торговля
+Sucht|Wants|Busca|Cerca|Ищет
+Bietet|Offers|Ofrece|Offre|Предлагает
+Unterwegs|Under way|En camino|In viaggio|В пути
+Auf hoher See|On the high seas|En alta mar|In alto mare|В открытом море
+Versenkt|Sunk|Hundidos|Affondate|Потоплено
+Wartet: Einfuhr hat den Höchstbestand erreicht|Waiting: imports have reached maximum stock|Espera: la importación alcanzó la reserva máxima|In attesa: importazione alla scorta massima|Ждёт: ввоз достиг макс. запаса
+Wartet: Vorrat zu klein zum Ausfahren|Waiting: too little stock to sail|Espera: reservas insuficientes para zarpar|In attesa: scorte insufficienti per salpare|Ждёт: мало товара для отплытия
+Wartet: zu wenig Münzen für den Einkauf|Waiting: too little coin for purchases|Espera: pocas monedas para comprar|In attesa: poche monete per gli acquisti|Ждёт: мало монет на закупку
+Weist den Weg: weite Sicht über die Küste, und Handelsschiffe kehren schneller heim.|Shows the way: wide view over the coast, and merchant ships return faster.|Señala el rumbo: amplia vista de la costa, y los mercantes vuelven antes.|Indica la via: ampia vista sulla costa, e i mercantili tornano prima.|Указывает путь: далёкий обзор берега, суда быстрее возвращаются домой.
+Werft|Shipyard|Astillero|Cantiere navale|Верфь
+Ziel|Destination|Destino|Destinazione|Цель
+Zielhafen|Destination port|Puerto de destino|Porto di destinazione|Порт назначения
+Öffnet das Blatt mit allen Routen, Kursen und Erlösen.|Opens the sheet with all routes, prices and revenues.|Abre la hoja con todas las rutas, precios e ingresos.|Apre il foglio con tutte le rotte, i prezzi e i ricavi.|Открывает лист со всеми маршрутами, ценами и выручкой.
+Überseehäfen|Overseas ports|Puertos de ultramar|Porti d'oltremare|Заморские порты
+Zeigen|Show|Mostrar|Mostra|Показать
+Anhalten|Pause|Detener|Ferma|Остановить
+{} s|{} s|{} s|{} s|{} с
+Dieses Gebäude steht nur am Ufer. Der Steg muss tiefes Wasser erreichen.|This building only stands on the shore. The pier must reach deep water.|Este edificio solo se alza en la orilla. El muelle debe llegar a aguas profundas.|Questo edificio sorge solo a riva. Il pontile deve raggiungere acque profonde.|Это здание ставят только на берегу. Причал должен доходить до глубокой воды.
+Der Hafen ist fertig, das erste Handelsschiff liegt am Kai. Legt unter Wirtschaft eine Handelsroute an.|The harbour is finished and the first merchant ship lies at the quay. Set up a trade route under Economy.|El puerto está terminado y el primer mercante espera en el muelle. Cread una ruta comercial en Economía.|Il porto è pronto e il primo mercantile è al molo. Create una rotta commerciale in Economia.|Порт готов, первое торговое судно стоит у причала. Создайте торговый путь в разделе «Хозяйство».

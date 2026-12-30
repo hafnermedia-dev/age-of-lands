@@ -9,6 +9,7 @@ import { bewege, wohnraum, SCHICHTEN } from './schichten.js';
 const MONAT = 1200, AB = 5; // Ticks je Monat; in den ersten Monaten bleibt es ruhig
 /** Häufigkeit: Aussicht je Monat auf ein Ereignis der Stadt und auf eines im ganzen Land */
 export const HAEUFIGKEIT = { aus: { name: 'Keine', stadt: 0, land: 0 }, selten: { name: 'Selten', stadt: 0.12, land: 0.05 }, normal: { name: 'Normal', stadt: 0.24, land: 0.1 }, oft: { name: 'Oft', stadt: 0.45, land: 0.2 } };
+const fregatten = (s, p) => s.units.filter((u) => u.owner === p.id && u.type === 'fregatte').length; // zwei halten die Seewege frei
 const hat = (B, ...t) => B.some((b) => b.done && t.includes(b.type)), betriebe = (B) => B.filter((b) => b.done && b.def.jobs), haeuser = (B) => B.filter((b) => b.done && wohnraum(b));
 const essen = (p) => (p.w.stadt.n > 0 ? p.food / Math.max(1, p.w.stadt.n * 0.4) : 99); // Monate, die der Vorrat bei normaler Ration reicht
 
@@ -22,7 +23,7 @@ export const EREIGNIS = {
   brand: { name: 'Stadtbrand', text: 'Ein Gebäude steht in Flammen! Feuerwache, Brunnen und Siedler helfen beim Löschen.', wer: 'stadt', schlecht: 1, dauer: 0, ruhe: 5, wirkt: {}, wann: (s, p, B) => (haeuser(B).length + betriebe(B).length < 7 ? 0 : hat(B, 'feuerwache') ? 0.6 : 1.4) },
   ernteausfall: { name: 'Ernteausfall', text: 'Mehltau befällt die Felder, die Ernte halbiert sich.', wer: 'stadt', schlecht: 1, dauer: 1.5, ruhe: 9, wirkt: { ernte: 0.5 }, wann: (s, p, B) => (B.some((b) => b.done && b.feld) ? 0.8 : 0) },
   seuche: { name: 'Krankheit', text: 'Ein Fieber geht um. Medizin, Badehaus und sauberes Wasser helfen.', wer: 'stadt', schlecht: 1, dauer: 2, ruhe: 9, wirkt: { betrieb: 0.85 }, wann: (s, p) => { const v = p.w.stadt; return v.n < 35 ? 0 : 1.6 * (1 - 0.4 * (v.da.medizin || 0) - 0.3 * (v.da.hygiene || 0) - 0.2 * v.nass); } },
-  blockade: { name: 'Handelsblockade', text: 'Freibeuter sperren die Seewege: kein Handel am Markt, Lieferungen aus der Heimat warten.', wer: 'stadt', schlecht: 1, dauer: 2, ruhe: 10, wirkt: {}, frage: { ja: 'Lösegeld zahlen', nein: 'Aussitzen' }, wann: (s, p, B) => (p.age > 0 && hat(B, 'market') ? 0.6 : 0) },
+  blockade: { name: 'Handelsblockade', text: 'Freibeuter sperren die Seewege: kein Handel am Markt, Lieferungen aus der Heimat warten.', wer: 'stadt', schlecht: 1, dauer: 2, ruhe: 10, wirkt: {}, frage: { ja: 'Lösegeld zahlen', nein: 'Aussitzen' }, wann: (s, p, B) => (p.age > 0 && hat(B, 'market', 'hafen') && fregatten(s, p) < 2 ? 0.6 : 0) },
   fluechtlinge: { name: 'Flüchtlinge', text: 'Familien bitten um Aufnahme. Sie brauchen Wohnraum und Nahrung.', wer: 'stadt', dauer: 0.6, ruhe: 6, wirkt: {}, frage: { ja: 'Aufnehmen', nein: 'Abweisen' }, wann: (s, p) => (p.w.stadt.raum - p.w.stadt.n > 4 ? 0.9 : 0) },
   haendler: { name: 'Händlerbesuch', text: 'Ein fahrender Händler bietet Waren unter dem Marktpreis an.', wer: 'stadt', dauer: 0.75, ruhe: 5, wirkt: {}, frage: { ja: 'Kaufen', nein: 'Weiterschicken' }, wann: (s, p) => (p.age > 0 ? 1 : 0) },
   goldfund: { name: 'Goldfund', text: 'Bergleute stoßen auf eine reiche Ader.', wer: 'stadt', dauer: 0, ruhe: 12, wirkt: {}, wann: (s, p) => (s.units.some((u) => u.owner === p.id && u.order?.t === 'gather' && s.ents.get(u.order.id)?.type === 'mine') ? 0.6 : 0) },
@@ -113,7 +114,7 @@ export function ereignisTick(s, p, B) {
     const E = EREIGNIS[e.k];
     if (e.k === 'seuche') { const hilft = v.da.medizin || 0; bewege(v, (-v.n * 0.07 * (1 - hilft)) / 60); e.bis -= Math.round(20 * hilft); }
     if (e.k === 'flut') for (const id of e.b) { const b = s.ents.get(id); if (b && b.hp > b.maxHp * 0.25) b.hp -= (b.maxHp * 0.22) / (E.dauer * 60); }
-    const vorbei = E.dauer && s.tick >= e.bis; if (e.frage && vorbei) antwort(s, p, e, false); else if (vorbei || (e.k === 'notstand' && essen(p) > 2) || (e.k === 'steueraufstand' && v.steuer <= 5) || (e.k === 'arbeiteraufstand' && v.zuf >= 25) || (e.k === 'buergerkrieg' && !e.r.some((id) => s.ents.has(id)))) ende(s, p, e);
+    const vorbei = E.dauer && s.tick >= e.bis; if (e.frage && vorbei) antwort(s, p, e, false); else if (vorbei || (e.k === 'blockade' && fregatten(s, p) > 1) || (e.k === 'notstand' && essen(p) > 2) || (e.k === 'steueraufstand' && v.steuer <= 5) || (e.k === 'arbeiteraufstand' && v.zuf >= 25) || (e.k === 'buergerkrieg' && !e.r.some((id) => s.ents.has(id)))) ende(s, p, e);
   }
   const darf = (k) => !(er.ruhe[k] > s.tick) && !laeuft(p, k); if (v.n > 20 && essen(p) < 1 && !v.hunger && s.tick > 2 * MONAT && darf('notstand')) starte(s, p, 'notstand', B);
   if (Math.floor(s.tick / MONAT) === Math.floor((s.tick - 20) / MONAT) || s.tick < AB * MONAT) return;

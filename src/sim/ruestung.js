@@ -9,7 +9,7 @@ import { zaehle } from './arbeit.js';
 /** Was ein Mann oder ein Geschütz braucht */
 export const AUSRUESTUNG = {
   crossbow: { bows: 1 }, pikeman: { pikes: 1, armor: 1 }, musketeer: { muskets: 1, ammo: 1, uniforms: 1 }, skirmisher: { muskets: 1, ammo: 1, uniforms: 1 }, grenadier: { muskets: 1, ammo: 4, uniforms: 1 }, medic: { uniforms: 1 },
-  hussar: { horses: 1, swords: 1, uniforms: 1 }, dragoon: { horses: 1, muskets: 1, ammo: 1, uniforms: 1 }, falconet: { cannons: 1, ammo: 8, uniforms: 2 }, mortar: { cannons: 1, ammo: 10, uniforms: 2 },
+  hussar: { horses: 1, swords: 1, uniforms: 1 }, dragoon: { horses: 1, muskets: 1, ammo: 1, uniforms: 1 }, falconet: { cannons: 1, ammo: 8, uniforms: 2 }, mortar: { cannons: 1, ammo: 10, uniforms: 2 }, fregatte: { cannons: 1, ammo: 4, uniforms: 1 },
 };
 /** Zukaufspreis je Stück. Für keine Truppe darf die Summe über ihrem Preis liegen (tests/ruestung.test.js). */
 export const ZUKAUF = { bows: { wood: 24 }, pikes: { wood: 14 }, armor: { wood: 24 }, swords: { coin: 20 }, muskets: { coin: 14 }, ammo: { coin: 3 }, uniforms: { coin: 8 }, horses: { food: 30, coin: 30 }, cannons: { wood: 60, coin: 180 } };

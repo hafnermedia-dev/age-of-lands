@@ -32,6 +32,7 @@ export function stuerze(s, b, by) {
 }
 /** Höhe der Füße über null. Auf der Treppe steigt sie stetig an. */
 export function hoehe(s, u, x = u.x, z = u.z) {
+  if (u.def?.see) return 0; // Schiffe schwimmen auf dem Wasserspiegel
   const h = s.h(x, z); if (!u.o) { if (!s.path.gate[feld(x, z)]) return h; const b = bauAt(s, x, z); return b?.type === 'zugbruecke' ? Math.max(h, b.y + BOHLE) : h; } const b = bauAt(s, x, z), g = oben(s, x, z); if (!b || !g) return h;
   if (g === 1) return b.y + BURGWERT.hoch;
   const [ax, az] = b.axis, m = b.cells[0], w = bauAt(s, m[0] - ax, m[1] - az), t = Math.max(0, Math.min(1, ((x - m[0]) * ax + (z - m[1]) * az + 0.5) / 2)); // 0 an der Mauer, 1 am Fuß

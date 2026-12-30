@@ -117,6 +117,15 @@ export const UNITS = {
     cost: { wood: 150, coin: 400 }, pop: 4, time: 50, hp: 220, speed: 2.2, los: 28, armor: { ranged: 0.75 }, age: 3,
     s: siege(330, 30, 5.5, { proj: 'shell', aoe: 2, deploy: 2, min: 5 }),
   },
+  handelsschiff: {
+    name: 'Handelsschiff', desc: 'Fährt selbsttätig auf Euren Handelsrouten nach Übersee, bringt Waren hin und holt andere. Unbewaffnet.', tags: ['civil', 'schiff'],
+    cost: { wood: 160, coin: 60 }, pop: 1, time: 40, hp: 650, speed: 3.6, los: 14, armor: { ranged: 0.55, melee: 0.9 }, age: 1, see: 1, laden: 60, wende: 0.045,
+  },
+  fregatte: {
+    name: 'Fregatte', desc: 'Schnelles Kriegsschiff mit Breitseiten. Schützt Eure Handelsschiffe, bringt fremde auf und beschießt die Küste. Zwei Fregatten halten Freibeuter fern.', tags: ['schiff'],
+    cost: { wood: 260, coin: 200 }, pop: 3, time: 55, hp: 1500, speed: 4.2, los: 20, armor: { ranged: 0.7, melee: 0.9 }, age: 2, see: 1, wende: 0.04,
+    r: ranged(80, 15, 4, { schiff: 1.7, cav: 0.5, lightcav: 0.5 }, { proj: 'ball', aoe: 1.4 }), s: siege(110, 15, 4, { proj: 'ball', aoe: 1 }),
+  },
   regent: {
     name: 'Regent', desc: 'Oberhaupt der Kolonie. Kämpft nicht. Fällt der Regent, ist die Partie verloren. Im Stadtzentrum ist er am sichersten.', tags: ['civil', 'royal'],
     cost: {}, pop: 0, time: 1, hp: 700, speed: 3.5, los: 12, armor: { ranged: 0.3, melee: 0.3 }, age: 9,
@@ -223,7 +232,7 @@ export const CARDS = {
 export const SHIP_TIME = 25;
 // Einquartierung: Zusatzschaden je Schuss und Heilung pro Sekunde
 export const GARRISON = { civil: 4, inf: 8, heal: 4 };
-export const canHide = (def) => !def.tags.includes('wagon') && (def.tags.includes('civil') || def.tags.includes('inf'));
+export const canHide = (def) => !def.see && !def.tags.includes('wagon') && (def.tags.includes('civil') || def.tags.includes('inf'));
 
 // Spielweise des gegnerischen Anführers. w: Gewichtung der Truppen
 export const TRAITS = {

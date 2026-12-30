@@ -88,7 +88,8 @@ export function stadtTick(s, p, B, geld) {
   let zug = q.zug * Math.max(1, v.raum / 100) / 60; if (v.n > v.raum) zug = Math.min(zug, -Math.max(6, (v.n - v.raum) * 0.5) / 60); if (zug > 0) zug = Math.min(zug, v.raum - v.n); else zug = -Math.min(-zug, Math.max(0, v.n - v.raum * KERN));
   bewege(v, zug); if (zug > 0) M.zu += zug; else M.ab -= zug;
   p.w.zuf = q.arbeit;
-  if (q !== alt && s.tick > 200) s.emit('stimmung', { p: p.id, name: q.name, auf: q.ab > alt.ab });
+  // Gemeldet wird eine Stufe erst, wenn sie deutlich erreicht ist; an der Grenze springt sonst jede Sekunde die Meldung
+  v.sagt ??= alt.ab; if (q.ab !== v.sagt && (q.ab > v.sagt ? v.zuf >= q.ab + 2 : v.zuf < v.sagt - 2)) { const auf = q.ab > v.sagt; v.sagt = q.ab; if (s.tick > 200) s.emit('stimmung', { p: p.id, name: q.name, auf }); }
   if (v.hunger >= 0.3 && v.alarm !== 1) { v.alarm = 1; s.emit('hunger', { p: p.id }); } else if (!v.hunger) v.alarm = 0;
   // Monatsende: Steuern und Bericht
   if (Math.floor(s.tick / MONAT) !== Math.floor((s.tick - 20) / MONAT) && s.tick >= MONAT) {

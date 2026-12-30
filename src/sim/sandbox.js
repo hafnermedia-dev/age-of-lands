@@ -36,7 +36,7 @@ export const goalText = (s, g, who) => ({ zerstoeren: `Zerstört alle Gebäude: 
 
 /* 0 = aus, 1 = nur eigene Seite, 2 = alle Seiten */
 const BASIS = {
-  free: 0, build: 0, train: 0, tech: 0, unlock: 0, noPop: false, maxPop: 200, infinite: false, regen: false, income: 0, gather: 1, consume: false, buerger: true, ruestung: true, reichweite: true, reiz: true, ereignisse: true, god: false, godOwn: false, reveal: false, loose: false,
+  free: 0, build: 0, train: 0, tech: 0, unlock: 0, noPop: false, maxPop: 200, infinite: false, regen: false, income: 0, gather: 1, consume: false, buerger: true, ruestung: true, reichweite: true, reiz: true, ereignisse: true, seehandel: true, god: false, godOwn: false, reveal: false, loose: false,
   regrow: false, wild: false, refound: false, revolt: false, clash: false,
   weather: 'klar', autoWeather: false, season: 1, yearMin: 0, hour: 11, dayMin: 0, wind: 0.6, windDir: 0.6, haze: 0,
 };
@@ -243,7 +243,7 @@ export function regrid(s, x0 = 0, z0 = 0, x1 = N - 1, z1 = N - 1) {
   const { h, terrain: t, deck } = s.map; x0 = Math.max(0, x0); z0 = Math.max(0, z0); x1 = Math.min(N - 1, x1); z1 = Math.min(N - 1, z1);
   for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const i = z * W + x, a = h[i], b = h[i + 1], c = h[i + W], d = h[i + W + 1], lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d), edge = x < 2 || z < 2 || x > N - 3 || z > N - 3; t[z * N + x] = edge || (!deck[z * N + x] && (lo < -0.32 || hi - lo > 0.85)) ? 1 : 0; }
   for (const b of s.buildings) if (b.x > x0 - 4 && b.x < x1 + 4 && b.z > z0 - 4 && b.z < z1 + 4) { let y = -9; for (const a of [-1, 0, 1]) for (const c of [-1, 0, 1]) y = Math.max(y, s.h(b.x + (a * b.size) / 2, b.z + (c * b.size) / 2)); b.y = y; }
-  for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (t[z * N + x]) s.weg[z * N + x] = 0; neuesNetz(s); // im Wasser und am Steilhang hält keine Straße
+  for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (t[z * N + x]) s.weg[z * N + x] = 0; neuesNetz(s); s.seeAlt = true; // im Wasser und am Steilhang hält keine Straße
   s.emit('land', { x0, z0, x1, z1 });
 }
 function drown(s, x0, z0, x1, z1) { for (const r of [...s.res]) if (r.x >= x0 && r.x <= x1 + 1 && r.z >= z0 && r.z <= z1 + 1 && s.map.heightAt(r.x, r.z) < -0.05) { touch(s, r); detach(s, r); } }
@@ -327,7 +327,7 @@ export function sandboxTick(s) {
   if (sb.weather === 'duerre' && s.rand() < 0.012 && s.res.length) ignite(s, s.res[(s.rand() * s.res.length) | 0]);
   sync(s);
   // Wer im Wasser oder in einer Steilwand steckt, ertrinkt bei Flut oder rettet sich ans Ufer
-  const flood = sb.jobs.some((j) => j.k === 'flut'); for (const u of [...s.units]) if (s.map.terrain[(u.z | 0) * N + (u.x | 0)]) { s.path.who = u.owner; const f = s.path.nearestFree(u.x, u.z, 14); if (f && Mh.hypot(f[0] - u.x, f[1] - u.z) < (flood ? 2 : 20)) { u.x = u.px = f[0]; u.z = u.pz = f[1]; u.path = null; u.key = ''; } else strike(s, u, 28); }
+  const flood = sb.jobs.some((j) => j.k === 'flut'); for (const u of [...s.units]) if (!u.def.see && s.map.terrain[(u.z | 0) * N + (u.x | 0)]) { s.path.who = u.owner; const f = s.path.nearestFree(u.x, u.z, 14); if (f && Mh.hypot(f[0] - u.x, f[1] - u.z) < (flood ? 2 : 20)) { u.x = u.px = f[0]; u.z = u.pz = f[1]; u.path = null; u.key = ''; } else strike(s, u, 28); }
   if (flood) for (const b of [...s.buildings]) if (s.map.heightAt(b.x, b.z) < -0.2) strike(s, b, b.maxHp * 0.045);
   for (const p of s.players) if (!p.out) { if (sb.income) for (const r of RES) p[r] += sb.income / 60; if (sb.consume) { p.food = Math.max(0, p.food - p.pop * 0.02); if (!p.food && n % 15 === 0) { const u = s.units.find((q) => q.owner === p.id && q.type === 'settler'); if (u) strike(s, u, 60); } } }
   for (const [a, b] of sb.trade) if (relation(s, a, b) !== 'krieg') { const m = (i) => s.buildings.filter((q) => q.owner === i && q.done && (q.def.trade || q.def.post)).length, k = Math.min(4, 0.5 + Math.min(m(a), m(b)) * 0.8); for (const i of [a, b]) if (s.players[i] && !s.players[i].out) s.players[i].coin += k; }
@@ -386,7 +386,7 @@ export function chronicle(s, e, d) {
 }
 
 // ---------- Befehle ----------
-const TOGGLES = ['noPop', 'infinite', 'regen', 'consume', 'buerger', 'ruestung', 'reichweite', 'reiz', 'ereignisse', 'god', 'godOwn', 'reveal', 'loose', 'regrow', 'wild', 'refound', 'revolt', 'clash', 'autoWeather'], SCOPES = ['free', 'build', 'train', 'tech', 'unlock'];
+const TOGGLES = ['noPop', 'infinite', 'regen', 'consume', 'buerger', 'ruestung', 'reichweite', 'reiz', 'ereignisse', 'seehandel', 'god', 'godOwn', 'reveal', 'loose', 'regrow', 'wild', 'refound', 'revolt', 'clash', 'autoWeather'], SCOPES = ['free', 'build', 'train', 'tech', 'unlock'];
 const RANGE = { maxPop: [10, 1000], income: [0, 5000], gather: [0.1, 20], season: [0, 3.99], yearMin: [0, 120], hour: [0, 23.99], dayMin: [0, 60], wind: [0, 3], windDir: [-10, 10], haze: [0, 1] };
 export function sandboxCmd(s, c) {
   const sb = s.sb, es = (c.ids || []).map((i) => s.ents.get(i)).filter(Boolean), P = s.players[c.p]; let r = true;

@@ -1,3 +1,13 @@
+## Seefahrt und Handelsrouten
+- Vier Gebäude am Ufer: Hafen, Werft, Fischerei und Leuchtturm. Sie drehen sich beim Platzieren von selbst zum Wasser und bekommen einen Steg.
+- Zum ersten Hafen gehört gleich ein Handelsschiff. Weitere entstehen sichtbar auf der Helling, laufen vom Stapel und fahren selbsttätig zu vier Häfen in Übersee.
+- Neues Blatt Handelsrouten unter Wirtschaft: Zielhafen, Ausfuhr und Einfuhr, Mindestbestand und Höchstbestand, Zahl der Schiffe, Erlös und Bilanz. Bleibt ein Schiff im Hafen, steht dort der Grund.
+- Die Preise in Übersee sinken, wenn Ihr viel von einer Ware liefert, und erholen sich mit der Zeit.
+- Fregatten schützen Eure Schiffe mit Breitseiten, bringen fremde Handelsschiffe auf und beschießen die Küste. Zwei Fregatten halten Freibeuter fern.
+- Fischerboote fahren hinaus, der Leuchtturm schickt nachts sein Licht über die Küste und lässt Schiffe schneller heimkehren.
+- Die Computergegner bauen Häfen und Schiffe und handeln ebenfalls. Im Sandkasten lässt sich der Seehandel abschalten.
+- Die Stimmung der Stadt wird nicht mehr im Sekundentakt gemeldet, wenn sie zwischen zwei Stufen schwankt.
+
 ## Brände, Hochwasser und Feste
 - In Euren Städten geschieht jetzt etwas: 19 Ereignisse, von Dürre, Überschwemmung und Krankheit über Steueraufstand und Bürgerkrieg bis zu Goldfund, Erntedank und Aufschwung.
 - Neu: die Feuerwache. Bei einem Brand rückt die Handspritze mit drei Leuten über Eure Wege aus und löscht. Auch Brunnen, Bürger mit Eimern und Siedler helfen: einfach mit Rechtsklick auf das brennende Haus schicken.
