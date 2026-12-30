@@ -22,6 +22,8 @@ import { Sky } from './sky.js';
 import { Leben } from './leben.js';
 import { Kuppel } from './kuppel.js';
 import { Reichweite } from './reichweite.js';
+import { Plaene } from './plaene.js';
+import { Vorschau } from './vorschau.js';
 import { ANLAGE, pflanze } from './anlagen.js';
 import { Kamera, NORMAL } from './kamera.js';
 
@@ -43,7 +45,7 @@ export class View {
     this.leben = new Leben(this); if (sim.sb || sim.natur) this.sky = new Sky(this); if (sim.sb) { this.bl = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(72 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xffe7a0, depthTest: false, transparent: true, fog: false })); this.bl.frustumCulled = false; this.bl.renderOrder = 7; this.bl.visible = false; this.scene.add(this.bl); }
     this.kuppel = new Kuppel(this.scene); this.stimmung = [1, 0, 0]; this.makeRings(); this.sel = new Set(); this.hover = 0; this.markers = [];
     for (const b of sim.buildings) this.addB(b);
-    this.frustum = new THREE.Frustum(); this.r.shadowMap.autoUpdate = false; this.quality('auto');
+    this.plaene = new Plaene(this); this.vorschau = new Vorschau(this); this.frustum = new THREE.Frustum(); this.r.shadowMap.autoUpdate = false; this.quality('auto');
   }
   /** Grafikstufe 0 (niedrig) bis 3 (ultra); 'auto' senkt erst die Auflösung, dann die Stufe, bis die Bildrate stimmt. */
   quality(q) { this.auto = q === 'auto'; this.qSet = q; const s = this.auto ? startStufe(this.r) : +q; this.skala = this.auto && s < 2 ? 0.85 : 1; this.applyQ(s); /* eingebaute Grafik beginnt etwas gröber und steigt, wenn Luft ist */ this.ft = this.fn = this.warm = 0; this.zuvor = null; }
@@ -145,15 +147,15 @@ export class View {
   // ---------- Bauvorschau ----------
   /** Pinselkreis, der dem Gelände folgt */
   brush(x, z, r, c = 0xffe7a0) { const b = this.bl; if (!b) return; b.visible = x != null; if (x == null) return; const p = b.geometry.attributes.position; for (let i = 0; i < 72; i++) { const a = (i / 72) * 6.2832, q = x + Math.cos(a) * r, w = z + Math.sin(a) * r; p.setXYZ(i, q, Math.max(0, this.sim.h(q, w)) + 0.12, w); } p.needsUpdate = true; b.material.color.set(c); }
-  setGhost(type, owner = 0, rot = 0) {
+  setGhost(type, owner = 0, rot = 0, wie = null) {
     if (this.ghost) { for (const id of this.ghost.gruen || []) this.world.wald.del(id); this.scene.remove(this.ghost); this.ghost = null; this.ghostType = null; } this.felder.plan(null); if (!type) return;
-    const p = this.sim.players[owner], b = { look: 1 + this.sim.buildings.reduce((n, b) => (b.owner === owner && b.look > n ? b.look : n), 0), id: this.sim.nextId, ...(type === 'house' && { st: 0 }) }, m = blenderModell(type, p.age, b), s = BUILDINGS[type].size, g = new THREE.Group();
+    const p = this.sim.players[owner], b = { look: 1 + this.sim.buildings.reduce((n, b) => (b.owner === owner && b.look > n ? b.look : n), 0), id: this.sim.nextId, ...(type === 'house' && { st: 0 }), ...(wie && { look: wie.look, id: wie.id, st: wie.st }) }, m = blenderModell(type, p.age, b), s = BUILDINGS[type].size, g = new THREE.Group();
     g.mat = new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.42, depthWrite: false }); g.add(new THREE.Mesh(m.geo, g.mat)); g.children[0].scale.set(...m.mass);
     const f = new THREE.Mesh(new THREE.PlaneGeometry(s, s).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.35, depthTest: false })); f.position.y = 0.12; g.f = f; g.add(f);
     if (m.warte) m.warte.then(() => { if (this.ghost === g) { const c = g.children[0], n = blenderModell(type, p.age, b); c.geometry = n.geo; c.scale.set(...n.mass); } }, () => {});
     g.rotation.y = (rot * Math.PI) / 2; this.ghost = g; this.ghostType = type; this.scene.add(g);
   }
-  moveGhost(x, z, ok, free) { const g = this.ghost, p = free ? [Math.round(x), Math.round(z)] : this.sim.snap(this.ghostType, x, z); g.position.set(p[0], this.sim.h(p[0], p[1]) + 0.05, p[1]); if (ANLAGE[this.ghostType]) g.gruen = pflanze(this.world.wald, 'plan', this.ghostType, this.sim.nextId, p[0], g.position.y, p[1], g.rotation.y); const c = ok ? 0x9dffa8 : 0xff5a45; g.mat.color.set(c); g.f.material.color.set(c); this.felder.plan(this.ghostType, p[0], p[1], Math.round(g.rotation.y / (Math.PI / 2)), ok); }
+  moveGhost(x, z, ok, free) { const g = this.ghost, p = free ? [Math.round(x), Math.round(z)] : this.sim.snap(this.ghostType, x, z); g.position.set(p[0], this.sim.h(p[0], p[1]) + 0.05, p[1]); if (ANLAGE[this.ghostType]) g.gruen = pflanze(this.world.wald, 'plan', this.ghostType, this.sim.nextId, p[0], g.position.y, p[1], g.rotation.y); const c = ok === 'plan' ? 0x8fc8ff : ok ? 0x9dffa8 : 0xff5a45; g.mat.color.set(c); g.f.material.color.set(c); this.felder.plan(this.ghostType, p[0], p[1], Math.round(g.rotation.y / (Math.PI / 2)), ok); }
   mark(x, z, atk) { this.markers.push({ x, z, t: 0, atk }); }
 
   // ---------- Ereignisse ----------
@@ -169,6 +171,7 @@ export class View {
       case 'clash': if (vis) { fx.blood(ev.x, s.h(ev.x, ev.z) + 0.7, ev.z); snd(s.occ[(ev.z | 0) * N + (ev.x | 0)] > 0 ? 'hit_wood' : 'clash'); if (Math.random() < 0.4) snd('stab'); } break;
       case 'boom': if (vis) { fx.boom(ev.x, ev.y, ev.z, ev.big, ev.small); snd(ev.small ? 'nade' : 'boom', ev.big ? 1.15 : 0.85); snd(ev.y - s.h(ev.x, ev.z) > 0.7 ? 'debris' : 'hit_dirt', 1); this.kick(ev, ev.small ? 0.06 : 0.25); for (let i = 0; i < 6; i++) fx.chunk(ev.x, ev.y + 0.2, ev.z, (Math.random() - 0.5) * 5, 3 + Math.random() * 3, (Math.random() - 0.5) * 5, 0.1, 0.08, 0.12, 0x5a452f, 6); } this.world.paint(ev.x, ev.z, 1.2, 1, 90); break;
       case 'die': { const u = ev.u; if (u.def.see) { this.schiffe.sinkt(u); if (vis) { snd('crack', 1.2); snd('boom', 0.7); } break; } if (u.tief) break; if (this.shown(u) && s.visible(u.x, u.z)) { const a = ev.blast ? Math.atan2(u.x - (ev.bx ?? u.x), u.z - (ev.bz ?? u.z)) : 0; this.corpses.push({ type: u.type, o: u.owner, x: u.x, z: u.z, dir: u.dir, rd: u.rd, t: 0, seed: u.id, blast: ev.blast, vx: Math.sin(a) * 2.4, vz: Math.cos(a) * 2.4, side: u.id % 2 ? 1 : -1 }); fx.blood(u.x, s.h(u.x, u.z) + 0.6, u.z); const S = this.sound; if (u.type === 'wolf') S?.at('growl', u.x, u.z); else if (u.def.tags.includes('artillery') || u.type === 'wagon') S?.at('crack', u.x, u.z); else { S?.at(u.id % 3 ? 'death' : 'pain', u.x, u.z); if (u.def.mounted) S?.at('neigh', u.x, u.z, 1.2); } S?.at('body', u.x, u.z, u.def.mounted ? 1.6 : 1); } break; }
+      case 'versetzt': { const b = s.get(ev.id), v = this.b.get(ev.id); if (!b || !v) break; const da = v.g.visible; v.dispose(); this.b.delete(ev.id); this.addB(b); this.b.get(ev.id).g.visible = da; this.world.bautenAlt = true; if (da) { for (let i = 0; i < 16; i++) fx.dust(ev.vx + (Math.random() - 0.5) * b.size, s.h(ev.vx, ev.vz) + Math.random(), ev.vz + (Math.random() - 0.5) * b.size, 1.2); this.sound?.at('logs', b.x, b.z, 1); } break; }
       case 'collapse': this.collapse(ev.b); this.world.bautenAlt = true; break;
       case 'building+': { const b = s.get(ev.id); if (b) { this.addB(b); this.world.bautenAlt = true; if (this.shown(b)) this.sound?.at(b.done ? 'place' : 'logs', b.x, b.z, b.cells ? 0.5 : 1); } break; }
       case 'swap': { const w = this.b.get(ev.id); if (w) { this.b.delete(ev.id); w.dispose(); this.world.bautenAlt = true; } break; }
@@ -239,7 +242,7 @@ export class View {
     fx.drawBalls(s.projectiles, alpha, dt); fx.update(dt); this.world.update(dt, fx, this); this.sky?.update(dt, alpha); this.leben.update(dt, time);
     this.fr = (this.fr || 0) + 1; if (this.q >= 2 || this.fr % (3 - this.q) === 0) this.r.shadowMap.needsUpdate = true; // Schatten auf schwachen Geräten seltener
     this.late?.();
-    this.r.info.reset(); this.post.render(this.scene, this.cam); this.measure(dt);
+    this.plaene.update(dt); this.r.info.reset(); this.vorschau.frame(dt); this.post.render(this.scene, this.cam); this.measure(dt);
   }
   /** Trägt oder hebt der Siedler Früchte im Korb statt einer Garbe? */
   korb(u) { const c = u.trag?.c || (u.anim === 'heben' && this.sim.ents.get(u.order?.id)?.feld?.c[u.order.f?.i]); return !!c && FRUCHT[c]?.ernte !== 'sense'; }

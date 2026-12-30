@@ -1,3 +1,12 @@
+## Bauwerkzeuge und Baupläne
+- Neue Werkzeugleiste (F7): Abreißen, Versetzen, Ausbauen, Kopieren und Planen.
+- Abreißen: Ein Klick genügt. Mit einem Rahmen markiert Ihr mehrere Gebäude und bestätigt mit der Eingabetaste.
+- Versetzen: Für ein Viertel des Preises baut die Belegschaft ihr Gebäude an einem neuen Ort wieder auf. Höfe nehmen ihr Feld mit.
+- Ausbauen: Fahrt mit gedrückter Maustaste über Eure Gebäude, und sie werden der Reihe nach verbessert.
+- Kopieren: Ein Klick auf ein Gebäude, und Ihr baut noch eines davon.
+- Planen: Zeichnet Häuser, Mauern und Straßen als blauen Bauplan, auch für spätere Zeitalter. Auf Euren Befehl bauen freie Siedler die Pläne der Reihe nach, sobald die Mittel reichen.
+- Im Baumenü dreht sich jedes Gebäude jetzt als bewegtes 3D-Modell und wächst dabei vor Euren Augen in die Höhe.
+
 ## Neue Oberfläche und Statistik
 - Aufgeräumte Anzeige: oben eine schmale Leiste mit Münzen, Monatsbilanz, Datum, Tempo, Nahrung, Holz, Stein, Eisen, Bevölkerung, freien Siedlern, Zufriedenheit und Zeitalter. Das Auswahlfeld erscheint nur noch, wenn Ihr etwas ausgewählt habt.
 - Neues Baumenü unten in der Mitte (F8): zwölf Kategorien mit Unterkategorien, Lieblinge, zuletzt Gebautes, Suche, Kosten und Warenweg.

@@ -55,11 +55,12 @@ export class Versorgung {
   /** Vorschau unter dem Zeiger, neu gerechnet, sobald er ein anderes Feld erreicht */
   strasse(m, p) {
     const g = this.g, a = m.from || p; if (m.from) m.to = p; const sig = [m.art, a.x | 0, a.z | 0, p.x | 0, p.z | 0, g.sim.netzV, (g.sim.tick / 10) | 0].join(); if (sig === m.sig) return; m.sig = sig;
-    const plan = (m.plan = g.sim.strassenPlan(g.me, m.art, a.x, a.z, p.x, p.z)); g.view.reich.strasse(plan.cells); if (!m.from) return g.hint(this.hinweis(m.art)); if (plan.weit) return g.hint('Zu weit. Zieht die Straße in Abschnitten.'); if (!plan.cells.length) return g.hint('Hier führt kein Weg hindurch.');
+    const plan = (m.plan = g.sim.strassenPlan(g.me, m.art, a.x, a.z, p.x, p.z)); if (g.planen) for (const c of plan.cells) c.ok = c.neu; g.view.reich.strasse(plan.cells); if (!m.from) return g.hint(this.hinweis(m.art)); if (plan.weit) return g.hint('Zu weit. Zieht die Straße in Abschnitten.'); if (!plan.cells.length) return g.hint('Hier führt kein Weg hindurch.');
+    if (g.planen) return g.hint(`${plan.cells.filter((c) => c.neu).length} Felder Straße einplanen`);
     const kurz = plan.cells.some((c) => c.neu && !c.ok), K = plan.kosten; g.hint(`${plan.n === 1 ? '1 Feld' : `${plan.n} Felder`}${K.wood ? `, ${K.wood} Holz` : ''}${K.coin ? `, ${K.coin} Münzen` : ''}${K.stone ? `, ${K.stone} Stein` : ''}${kurz ? '. Für den gelben Teil fehlen Mittel.' : ''}`);
   }
   lege() {
-    const g = this.g, m = g.mode, a = m.from, b = m.to || a, plan = m.plan; m.from = m.to = null; m.sig = ''; const n = g.cmd({ c: 'strasse', art: m.art, x: a.x, z: a.z, x1: b.x, z1: b.z }, true); if (n) return g.sound.play('build');
+    const g = this.g, m = g.mode, a = m.from, b = m.to || a, plan = m.plan; m.from = m.to = null; m.sig = ''; const n = g.planen ? g.cmd({ c: 'plan', type: m.type || `weg${m.art}`, x: a.x, z: a.z, x1: b.x, z1: b.z }, true) : g.cmd({ c: 'strasse', art: m.art, x: a.x, z: a.z, x1: b.x, z1: b.z }, true); if (n) return g.sound.play('build');
     g.sound.play('error'); g.log(plan?.weit ? 'Zu weit. Zieht die Straße in Abschnitten.' : plan?.cells.some((c) => c.neu) ? 'Dafür fehlen die Mittel.' : m.art ? 'Hier lässt sich keine Straße bauen.' : 'Hier liegt keine Straße.', 1);
   }
 }

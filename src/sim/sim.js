@@ -17,6 +17,7 @@ import { ereignisBefehl, laeuft } from './ereignis.js';
 import { fahrwasser, raster, kaiFinden, segle, routeSchritt, routeBefehl, seeTick, versenkt, heuert, erstesSchiff, zaehltSee } from './see.js';
 import { einschiffen, ausschiffen, bordSchritt, ladeSchritt, landeSchritt, mitgerissen, land, getrennt, anDenStrand } from './landung.js';
 import { STRASSE, wegArt, strasseBauen, strassenPlan, unterbau, neuesNetz } from './strasse.js';
+import { versetzen, planen, planWeg, planBau, planTick } from './planung.js';
 import { SCENARIOS } from './scenarios.js';
 import { istTor, ZIEHBAR, gangFelder, stuerze, hoehe, reichweite, deckung, oben, aufMauer, burgBefehl } from './burg.js';
 import { initNatur, naturTick } from './natur.js';
@@ -433,6 +434,10 @@ export class Sim {
       }
       case 'resign': if (this.sb) return false; this.defeat(p, 'aufgabe'); return true;
       case 'entlassen': return entlassen(this, p, this.mine(pid, c.ids)) > 0;
+      case 'versetzen': return !!b && versetzen(this, p, b, c);
+      case 'plan': return planen(this, p, c);
+      case 'planweg': return planWeg(this, p, c);
+      case 'planbau': return planBau(this, p, c);
       case 'ruestung': p.w.nurEigen = !!c.v; return true;
       case 'delete': {
         if (t && t.owner === pid) {
@@ -877,7 +882,7 @@ export class Sim {
     b.prog += k; b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.9 * k);
     if (b.prog < 1) return;
     b.prog = 1; b.done = true; if (b.def.gang) gangFelder(this, b, true); if (b.feld) feldBestellt(b); this.addCap(p, this.capOf(b));
-    this.xp(p, RES.reduce((s, r) => s + (b.def.cost[r] || 0), 0) * 0.2); this.emit('built', { id: b.id, p: b.owner, wall: !!b.cells }); if (b.def.hafen) erstesSchiff(this, p, b);
+    if (b.umzug) delete b.umzug; else this.xp(p, RES.reduce((s, r) => s + (b.def.cost[r] || 0), 0) * 0.2); this.emit('built', { id: b.id, p: b.owner, wall: !!b.cells }); if (b.def.hafen) erstesSchiff(this, p, b);
     b.vor = 0; // schon verteilte Arbeitsplätze
     for (const w of this.units) if (w.order?.t === 'build' && w.order.id === b.id) {
       if (w.queue.length) { this.next(w); continue; }
@@ -991,7 +996,7 @@ export class Sim {
       const list = []; this.near(p.tx, p.tz, p.a.aoe, (o) => { if (o !== t && this.hostile(p.o, o.owner) && Mh.hypot(o.x - p.tx, o.z - p.tz) < p.a.aoe) list.push(o); });
       for (const o of list.slice(0, 7)) this.hurt(o, p.dmg * 0.55, p.a, by);
     }
-    wirtTick(this); if (this.tick % 20 === 0) seeTick(this);
+    wirtTick(this); planTick(this); if (this.tick % 20 === 0) seeTick(this);
     this.path.who = NEUTRAL;
     for (const d of this.res) if (d.type === 'deer' && !d.dead) { // Wild streift umher
       d.px = d.x; d.pz = d.z;

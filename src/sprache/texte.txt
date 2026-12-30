@@ -2292,5 +2292,46 @@ In der letzten Minute wurde nichts verbraucht.|Nothing was used in the last minu
 Einnahmen|Income|Ingresos|Entrate|Доходы
 Ausgaben|Expenses|Gastos|Uscite|Расходы
 Dienste|Services|Servicios|Servizi|Службы
-F8, F9|F8, F9|F8, F9|F8, F9|F8, F9
-Baumenü, Statistik|Build menu, statistics|Menú de construcción, estadísticas|Menu di costruzione, statistiche|Меню строительства, статистика
+F7, F8, F9|F7, F8, F9|F7, F8, F9|F7, F8, F9|F7, F8, F9
+Bauwerkzeuge, Baumenü, Statistik|Building tools, build menu, statistics|Herramientas de construcción, menú de construcción, estadísticas|Strumenti di costruzione, menu di costruzione, statistiche|Инструменты, меню строительства, статистика
+Bauwerkzeuge|Building tools|Herramientas de construcción|Strumenti di costruzione|Строительные инструменты
+Ausbauen|Upgrade|Mejorar|Amplia|Улучшить
+Planen|Plan|Planificar|Pianifica|Планировать
+Pläne bauen|Build plans|Construir planos|Costruisci i progetti|Строить по планам
+Pläne verwerfen|Discard plans|Descartar planos|Scarta i progetti|Удалить планы
+Ein Klick reißt ein Gebäude ab. Ein Rahmen markiert mehrere.|One click demolishes a building. A frame marks several.|Un clic demuele un edificio. Un recuadro marca varios.|Un clic demolisce un edificio. Un riquadro ne segna diversi.|Щелчок сносит здание. Рамка отмечает несколько.
+Das Gebäude wird für ein Viertel des Preises an einem anderen Ort wieder aufgebaut.|The building is rebuilt elsewhere for a quarter of its price.|El edificio se reconstruye en otro lugar por un cuarto de su precio.|L'edificio viene ricostruito altrove per un quarto del prezzo.|Здание отстраивается на новом месте за четверть цены.
+Baut alles aus, worüber Ihr mit gedrückter Maustaste fahrt.|Upgrades everything you sweep over with the mouse button held.|Mejora todo lo que recorráis con el botón del ratón pulsado.|Amplia tutto ciò su cui passate tenendo premuto il tasto del mouse.|Улучшает всё, по чему вы проведёте с нажатой кнопкой мыши.
+Übernimmt Art und Drehung eines Gebäudes.|Copies the type and rotation of a building.|Copia el tipo y la orientación de un edificio.|Copia il tipo e la rotazione di un edificio.|Копирует вид и поворот здания.
+Legt Baupläne ab. Sie kosten nichts, bis Ihr sie bauen lasst.|Places blueprints. They cost nothing until you have them built.|Coloca planos. No cuestan nada hasta que los mandéis construir.|Posiziona progetti. Non costano nulla finché non li fate costruire.|Размещает планы. Они ничего не стоят, пока вы не начнёте строить.
+Freie Siedler errichten die Pläne der Reihe nach, sobald die Mittel reichen.|Idle settlers build the plans in order as soon as resources suffice.|Los colonos libres construyen los planos por orden en cuanto alcanzan los recursos.|I coloni liberi costruiscono i progetti in ordine appena bastano le risorse.|Свободные поселенцы строят планы по порядку, как только хватает средств.
+Entfernt alle Baupläne.|Removes all blueprints.|Elimina todos los planos.|Rimuove tutti i progetti.|Удаляет все планы.
+Gebäude anklicken, um es abzureißen, oder mehrere mit einem Rahmen markieren. Rechtsklick: beenden.|Click a building to demolish it, or mark several with a frame. Right-click: finish.|Haced clic en un edificio para demolerlo o marcad varios con un recuadro. Clic derecho: terminar.|Fate clic su un edificio per demolirlo o segnatene diversi con un riquadro. Clic destro: fine.|Щёлкните здание, чтобы снести его, или отметьте несколько рамкой. Правая кнопка: закончить.
+Gebäude anklicken, das an einen anderen Ort soll. Rechtsklick: beenden.|Click the building you want to move. Right-click: finish.|Haced clic en el edificio que queráis mover. Clic derecho: terminar.|Fate clic sull'edificio da spostare. Clic destro: fine.|Щёлкните здание, которое нужно переместить. Правая кнопка: закончить.
+Mit gedrückter Maustaste über Gebäude fahren, um sie auszubauen. Rechtsklick: beenden.|Hold the mouse button and sweep over buildings to upgrade them. Right-click: finish.|Mantened pulsado el botón y pasad sobre los edificios para mejorarlos. Clic derecho: terminar.|Tenete premuto il tasto e passate sugli edifici per ampliarli. Clic destro: fine.|Проведите по зданиям с нажатой кнопкой, чтобы улучшить их. Правая кнопка: закончить.
+Gebäude anklicken, um noch eines davon zu bauen. Rechtsklick: beenden.|Click a building to build another one like it. Right-click: finish.|Haced clic en un edificio para construir otro igual. Clic derecho: terminar.|Fate clic su un edificio per costruirne un altro uguale. Clic destro: fine.|Щёлкните здание, чтобы построить ещё одно такое же. Правая кнопка: закончить.
+Neuen Ort wählen. R: drehen. Rechtsklick: abbrechen.|Choose the new site. R: rotate. Right-click: cancel.|Elegid el nuevo lugar. R: girar. Clic derecho: cancelar.|Scegliete il nuovo posto. R: ruota. Clic destro: annulla.|Выберите новое место. R: повернуть. Правая кнопка: отмена.
+Planungsmodus: Was Ihr jetzt setzt, wird nur gezeichnet.|Planning mode: whatever you place now is only drawn.|Modo de planificación: lo que coloquéis ahora solo se dibuja.|Modalità progetto: ciò che posizionate ora viene solo disegnato.|Режим планирования: всё, что вы ставите, только чертится.
+Es gibt noch keine Baupläne.|There are no blueprints yet.|Aún no hay planos.|Non ci sono ancora progetti.|Планов пока нет.
+Alle Pläne zusammen|All plans together|Todos los planos juntos|Tutti i progetti insieme|Все планы вместе
+1 Plan hat keinen Platz mehr.|1 plan no longer has room.|1 plano ya no tiene sitio.|1 progetto non ha più spazio.|Для 1 плана больше нет места.
+{#} Pläne haben keinen Platz mehr.|{} plans no longer have room.|{} planos ya no tienen sitio.|{} progetti non hanno più spazio.|Планов без места: {}.
+{} markiert. Eingabe oder Klick auf eine Markierung: abreißen. Rechtsklick: verwerfen.|{} marked. Enter or click a marked one: demolish. Right-click: discard.|{} marcados. Intro o clic en uno marcado: demoler. Clic derecho: descartar.|{} segnati. Invio o clic su uno segnato: demolisci. Clic destro: annulla.|Отмечено: {}. Enter или щелчок по отмеченному: снести. Правая кнопка: отменить.
+{} abreißen. Es gibt keine Erstattung.|Demolish {}. There is no refund.|Demoler {}. No hay reembolso.|Demolire {}. Nessun rimborso.|Снести: {}. Без возмещения.
+{} abreißen. 75 % der Kosten kommen zurück.|Demolish {}. 75 % of the cost is refunded.|Demoler {}. Se devuelve el 75 % del coste.|Demolire {}. Viene restituito il 75 % del costo.|Снести: {}. Возвращается 75 % стоимости.
+{} versetzen: {}|Move {}: {}|Mover {}: {}|Sposta {}: {}|Переместить {}: {}
+Ausbau: {}. {}|Upgrade: {}. {}|Mejora: {}. {}|Ampliamento: {}. {}|Улучшение: {}. {}
+{} einplanen. R: drehen. Rechtsklick: beenden.|Plan {}. R: rotate. Right-click: finish.|Planificar {}. R: girar. Clic derecho: terminar.|Pianificare {}. R: ruota. Clic destro: fine.|Запланировать: {}. R: повернуть. Правая кнопка: закончить.
+{#} Mauerstücke einplanen|Plan {} wall sections|Planificar {} tramos de muralla|Pianificare {} tratti di muro|Запланировать участков стены: {}
+{#} Felder Straße einplanen|Plan {} road tiles|Planificar {} casillas de camino|Pianificare {} caselle di strada|Запланировать клеток дороги: {}
+Hier ist kein Platz für diesen Plan.|There is no room for this plan here.|Aquí no hay sitio para este plano.|Qui non c'è spazio per questo progetto.|Здесь нет места для этого плана.
+Lässt sich nicht einplanen|Cannot be planned|No se puede planificar|Non si può pianificare|Нельзя запланировать
+Einplanen|Plan|Planificar|Pianifica|Запланировать
+Alle Baupläne sind in Arbeit.|All blueprints are under way.|Todos los planos están en marcha.|Tutti i progetti sono in lavorazione.|Все планы в работе.
+Das ist nicht Euer Gebäude.|This is not your building.|Este edificio no es vuestro.|Questo edificio non è vostro.|Это не ваше здание.
+Mauern, Stadtzentrum und Handelsposten lassen sich nicht versetzen.|Walls, the town centre and trading posts cannot be moved.|Las murallas, el centro urbano y los puestos comerciales no se pueden mover.|Mura, centro cittadino ed empori non si possono spostare.|Стены, центр города и торговые посты нельзя переместить.
+Gebäude am Ufer lassen sich nicht versetzen.|Buildings on the shore cannot be moved.|Los edificios de la orilla no se pueden mover.|Gli edifici sulla riva non si possono spostare.|Здания на берегу нельзя переместить.
+Hier wird noch gebaut.|Construction is still under way here.|Aquí todavía se está construyendo.|Qui si sta ancora costruendo.|Здесь ещё идёт стройка.
+Das Gebäude brennt.|The building is on fire.|El edificio está en llamas.|L'edificio è in fiamme.|Здание горит.
+Erst müssen Ausbildung und Forschung enden.|Training and research must finish first.|Primero deben terminar el adiestramiento y la investigación.|Prima devono finire addestramento e ricerca.|Сначала должны закончиться обучение и исследования.
+Erst müssen alle das Gebäude verlassen.|Everyone must leave the building first.|Primero todos deben salir del edificio.|Prima tutti devono uscire dall'edificio.|Сначала все должны покинуть здание.
