@@ -17,7 +17,7 @@ const lauf = (s, sek) => { for (let i = 0; i < sek * 20; i++) s.step1(); };
 test('Tabellen: keine fehlenden Waren, keine Kreise, alles erreichbar', () => { assert.deepEqual(pruefe(BUILDINGS), []); assert.equal(Object.keys(KATEGORIEN).length, 20); });
 test('Prüfung erkennt Kreise und fehlende Hersteller', () => {
   const k = structuredClone(NEU); k.farm.ein = { bread: 1 }; assert.ok(pruefe(BUILDINGS, k).some((f) => f.startsWith('farm')));
-  const h = structuredClone(NEU); delete h.coalmine; assert.ok(pruefe(BUILDINGS, h).some((f) => f.startsWith('coal: kein Hersteller')));
+  const h = structuredClone(NEU); delete h.coalmine; delete h.charcoal; assert.ok(pruefe(BUILDINGS, h).some((f) => f.startsWith('coal: kein Hersteller')));
 });
 test('Brotkette: vom Feld bis zum Einwohner', () => {
   const [s, p, tc] = welt(1); setze(s, 'house', tc).st = 1; // Brot kaufen erst die Arbeiter

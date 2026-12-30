@@ -7,13 +7,13 @@ import { planWirtschaft } from './planer.js';
 import { feldPlan } from './feld.js';
 import { verwalte } from './buerger.js';
 const CAP = [17, 28, 38, 46, 52];
-const SPLIT = [{ food: 0.65, wood: 0.35, coin: 0 }, { food: 0.42, wood: 0.3, coin: 0.28 }, { food: 0.42, wood: 0.18, coin: 0.4 }, { food: 0.42, wood: 0.16, coin: 0.42 }, { food: 0.42, wood: 0.18, coin: 0.4 }];
+const SPLIT = [{ food: 0.65, wood: 0.35, coin: 0 }, { food: 0.4, wood: 0.35, coin: 0.25 }, { food: 0.38, wood: 0.3, coin: 0.32 }, { food: 0.38, wood: 0.27, coin: 0.35 }, { food: 0.38, wood: 0.27, coin: 0.35 }];
 const COUNTER = { heavy: 'skirmisher', cav: 'pikeman', light: 'hussar', artillery: 'hussar', lightcav: 'skirmisher' };
 
 const RING = 14; // halbe Seitenlänge der Stadtmauer
 
 export class AI {
-  constructor(sim, id, level) { this.s = sim; this.id = id; const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.attack = new Set(); this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
+  constructor(sim, id, level) { this.s = sim; this.id = id; const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.holz = false; this.stark = false; this.zu = {}; this.attack = new Set(); this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
   gift(p, n) { this.like[p] += n / 100; }
   grudge(p, n) { this.like[p] -= n; }
   /** Nimmt die KI ein Bündnis an? Zählt Geschenke und Angriffe; gegen den Stärksten verbündet man sich gern, mit ihm nur gegen Tribut. */
@@ -24,15 +24,17 @@ export class AI {
     this.like[a.id] = Math.max(-3, this.like[a.id] - 0.15); // Dankbarkeit verblasst
     if (this.n - this.pact > 360 && s.score(a) > s.score(s.players[this.id]) * 1.4 && this.like[a.id] < 1) this.do({ c: 'break', to: a.id });
   }
-  save() { return { attack: [...this.attack], threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
-  load(d) { Object.assign(this, { attack: new Set(d.attack), threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; }); } }
+  save() { return { attack: [...this.attack], threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, holz: this.holz, stark: this.stark, zu: { ...this.zu }, core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
+  load(d) { Object.assign(this, { attack: new Set(d.attack), threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, holz: !!d.holz, stark: !!d.stark, zu: { ...d.zu }, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; }); } }
   /** Einmalige Ansprache des Anführers */
   say(i) { this.said ||= {}; if (this.said[i]) return; this.said[i] = true; this.s.emit('say', { p: this.id, text: this.T.say[i] }); }
   makeSides(cx, cz) {
     const m = N / 2; this.core = [cx, cz];
     this.sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort((a, b) => (b[0] - a[0]) * (m - cx) + (b[1] - a[1]) * (m - cz)).map(([nx, nz]) => ({ nx, nz, at: (i, out = 0) => [cx + nx * (RING + out) + nz * i, cz + nz * (RING + out) + nx * i] }));
   }
-  do(c) { return this.s.cmd(this.id, c); }
+  /** Wartet ein Betrieb auf Holz und steht genug Heer bereit, bleiben hölzerne Truppen und Türme so lange zurück */
+  spart(c) { if (!this.holz || this.threat || !this.stark) return false; return (c.c === 'build' && (c.type === 'tower' || c.type === 'foundry')) || (c.c === 'train' && UNITS[c.type]?.cost.wood > 0); }
+  do(c) { return this.spart(c) ? false : this.s.cmd(this.id, c); }
   attacked(t, by) {
     const h = this.home(); if (by.owner < NEUTRAL) this.grudge(by.owner, 0.004);
     if (h && Mh.hypot(t.x - h.x, t.z - h.z) < 34) this.threat = { x: by.x ?? t.x, z: by.z ?? t.z, until: this.s.tick + 160 };
@@ -92,7 +94,8 @@ export class AI {
       if (t && (t === want[0] || p.wood > 500)) { const at = this.spot(t, tc); if (at) { const w = this.pick(settlers, at[0], at[1], t === 'house' ? 1 : 3); if (w.length) this.do({ c: 'build', ids: w, type: t, x: at[0], z: at[1] }); } }
     }
 
-    planWirtschaft(this, p, tc, settlers, blds.filter((b) => !b.cells), unfinished.length < 2 && !saving && !this.threat && (p.age < 1 || (has('barracks') > 0 && army.length >= 5 + p.age * 4)));
+    this.stark = army.length >= 8 + p.age * 4;
+    planWirtschaft(this, p, tc, settlers, blds.filter((b) => !b.cells), unfinished.length < 2 && !saving && !this.threat && (p.age < 1 || (has('barracks') > 0 && army.length >= 5 + p.age * 2)));
 
     if (this.L.walls && p.age >= 2 && has('barracks') && has('stable') && !this.threat && this.n % 3 === 0) this.walls(p, tc, settlers, blds);
 
@@ -101,7 +104,7 @@ export class AI {
     for (const u of settlers) if (u.order?.t === 'gather') { const e = s.get(u.order.id), r = e?.res || e?.def?.gather; if (r) { cnt[r]++; by[r].push(u); } }
     const split = { ...SPLIT[p.age] };
     if (saving) { split.wood *= 0.4; if (!nextAge.cost.coin) split.coin *= 0.3; }
-    if (this.walling) split.wood += 0.1;
+    if (this.walling) split.wood += 0.1; if (this.holz && !saving) split.wood += 0.14; // ein Betrieb wartet auf Holz
     if (p.wood > 900) split.wood *= 0.4; if (p.food > 2600) split.food *= 0.5; if (p.coin > 2600) split.coin *= 0.5;
     const total = Math.max(1, settlers.length), sum = split.food + split.wood + split.coin;
     const need = (r) => (split[r] / sum) * total - cnt[r];
@@ -227,8 +230,9 @@ export class AI {
       return q ? [q.x, q.z] : null;
     }
     let ersatz = null; const s = this.s, front = Mh.atan2(N / 2 - tc.x, N / 2 - tc.z), mil = ['barracks', 'stable', 'tower', 'foundry'].includes(type), r0 = type === 'house' ? 8 : 7;
-    for (let r = r0; r < 30; r += 1.5) for (let k = 0; k < 14; k++) {
-      const a = front + (mil ? 0 : Math.PI) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.42, [x, z] = s.snap(type, tc.x + Mh.sin(a) * r, tc.z + Mh.cos(a) * r);
+    const weit = BUILDINGS[type].kat && !mil && type !== 'house' ? 46 : 30; // Betriebe dürfen weiter hinaus, dort mit engeren Winkeln
+    for (let r = r0; r < weit; r += 1.5) for (let k = 0, n = r < 20 ? 14 : 26; k < n; k++) {
+      const a = front + (mil ? 0 : Math.PI) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (r < 20 ? 0.42 : 0.24), [x, z] = s.snap(type, tc.x + Mh.sin(a) * r, tc.z + Mh.cos(a) * r);
       if (s.canPlace(type, x, z, 1) && !s.buildings.some((b) => b.type === 'gate' && Mh.hypot(b.x - x, b.z - z) < BUILDINGS[type].size / 2 + 4)) { const f = BUILDINGS[type].feld; if (!f || feldPlan(s, type, x, z).frei >= f[0] * f[1] * 0.75) return [x, z]; ersatz ||= [x, z]; } // Höfe dorthin, wo Platz für das ganze Feld ist
     }
     return ersatz;

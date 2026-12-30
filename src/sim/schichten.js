@@ -10,10 +10,10 @@ export const DINGE = {
 /** zahlt: Vielfaches der Steuer. Der Rang entspricht der Ausbaustufe des Hauses. */
 export const SCHICHTEN = [
   { name: 'Bauern', zahlt: 1, grund: ['nahrung', 'wasser', 'markt'], luxus: ['beer', 'taverne', 'kirche'] },
-  { name: 'Arbeiter', zahlt: 1.3, grund: ['nahrung', 'wasser', 'bread', 'clothes'], luxus: ['beer', 'kirche', 'furniture', 'taverne'] },
-  { name: 'Handwerker', zahlt: 1.7, grund: ['bread', 'clothes', 'furniture', 'schule', 'medizin'], luxus: ['tools', 'beer', 'theater'] },
-  { name: 'Gelehrte', zahlt: 2.2, grund: ['bread', 'clothes', 'medizin', 'universitaet', 'strom'], luxus: ['furniture', 'theater', 'tools'] },
-  { name: 'Wohlhabende Bürger', zahlt: 3, grund: ['clothes', 'furniture', 'medizin', 'universitaet', 'sicherheit', 'strom'], luxus: ['cars', 'theater', 'kirche'] },
+  { name: 'Arbeiter', zahlt: 1.3, grund: ['nahrung', 'wasser', 'bread', 'clothes'], luxus: ['beer', 'cheese', 'kirche', 'furniture', 'taverne'] },
+  { name: 'Handwerker', zahlt: 1.7, grund: ['bread', 'clothes', 'furniture', 'schule', 'medizin'], luxus: ['tools', 'beer', 'cheese', 'wine', 'theater'] },
+  { name: 'Gelehrte', zahlt: 2.2, grund: ['bread', 'clothes', 'medizin', 'universitaet', 'strom'], luxus: ['furniture', 'theater', 'wine', 'jewelry'] },
+  { name: 'Wohlhabende Bürger', zahlt: 3, grund: ['clothes', 'furniture', 'medizin', 'universitaet', 'sicherheit', 'strom'], luxus: ['cars', 'theater', 'wine', 'jewelry', 'kirche'] },
 ];
 export const GENUG = 0.6, DAUER = 30; // so weit und so viele Sekunden am Stück müssen Grundbedürfnisse erfüllt sein, damit ein Haus aufsteigen darf
 const MENGE = 1.5; // Einwohner kaufen mehr als früher die Siedler, weil nicht jede Schicht jede Ware will

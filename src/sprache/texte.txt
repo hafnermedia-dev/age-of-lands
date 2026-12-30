@@ -1751,3 +1751,30 @@ Fehlendes einkaufen|Buy what is missing|Comprar lo que falta|Acquista ciò che m
 Zum Handeln fehlt ein Markt.|You need a market to trade.|Falta un mercado para comerciar.|Per commerciare serve un mercato.|Для торговли нужен рынок.
 Keiner gebaut.|None built.|Ninguno construido.|Nessuno costruito.|Не построено.
 Nur Bauten|Construction only|Solo construcciones|Solo costruzioni|Только стройки
+Lehm|Clay|Arcilla|Argilla|Глина
+Ziegel|Bricks|Ladrillos|Mattoni|Кирпич
+Glas|Glass|Vidrio|Vetro|Стекло
+Milch|Milk|Leche|Latte|Молоко
+Käse|Cheese|Queso|Formaggio|Сыр
+Trauben|Grapes|Uvas|Uva|Виноград
+Schmuck|Jewellery|Joyas|Gioielli|Украшения
+Köhlerei|Charcoal Burner|Carbonera|Carbonaia|Углежогня
+Brennt Holz in Meilern zu Kohle, lange vor der ersten Kohlemine.|Burns wood into charcoal in clamps, long before the first coal mine.|Convierte madera en carbón en carboneras, mucho antes de la primera mina de carbón.|Trasforma il legno in carbone nelle carbonaie, molto prima della prima miniera di carbone.|Пережигает дерево в уголь задолго до первой угольной шахты.
+Lehmgrube|Clay Pit|Barrera|Cava d’argilla|Глиняный карьер
+Sticht Lehm für die Ziegelei.|Digs clay for the brickworks.|Extrae arcilla para el tejar.|Estrae argilla per la fornace.|Добывает глину для кирпичного завода.
+Ziegelei|Brickworks|Tejar|Fornace|Кирпичный завод
+Brennt Lehm mit Holz zu Ziegeln für große Häuser.|Fires clay with wood into bricks for large houses.|Cuece arcilla con madera para hacer ladrillos para casas grandes.|Cuoce l’argilla con la legna in mattoni per le grandi case.|Обжигает глину на дровах в кирпич для больших домов.
+Sandgrube|Sand Pit|Arenero|Cava di sabbia|Песчаный карьер
+Siebt Sand für die Glashütte.|Sieves sand for the glassworks.|Criba arena para la vidriería.|Setaccia la sabbia per la vetreria.|Просеивает песок для стекольного завода.
+Milchfarm|Dairy Farm|Granja lechera|Fattoria da latte|Молочная ферма
+Hält Kühe und liefert Milch für die Käserei.|Keeps cows and supplies milk to the cheese dairy.|Cría vacas y suministra leche a la quesería.|Alleva mucche e fornisce latte al caseificio.|Держит коров и поставляет молоко сыроварне.
+Käserei|Cheese Dairy|Quesería|Caseificio|Сыроварня
+Macht aus Milch Käse, den Arbeiter und Handwerker gern kaufen.|Turns milk into cheese, which workers and craftsmen like to buy.|Convierte la leche en queso, que obreros y artesanos compran con gusto.|Trasforma il latte in formaggio, che operai e artigiani comprano volentieri.|Делает из молока сыр, который охотно покупают рабочие и ремесленники.
+Weingut|Vineyard|Viñedo|Vigneto|Виноградник
+Zieht Trauben für die Kelterei.|Grows grapes for the winery.|Cultiva uvas para la bodega.|Coltiva uva per la cantina.|Выращивает виноград для винодельни.
+Kelterei|Winery|Bodega|Cantina|Винодельня
+Presst Trauben und lässt sie zu Wein reifen.|Presses grapes and lets them mature into wine.|Prensa las uvas y las deja madurar hasta que son vino.|Pigia l’uva e la lascia maturare in vino.|Давит виноград и выдерживает из него вино.
+Glashütte|Glassworks|Vidriería|Vetreria|Стекольный завод
+Schmilzt Sand mit Kohle zu Glas.|Melts sand with coal into glass.|Funde arena con carbón para hacer vidrio.|Fonde la sabbia con il carbone in vetro.|Плавит песок на угле в стекло.
+Goldschmiede|Goldsmith|Orfebrería|Oreficeria|Ювелирная мастерская
+Macht aus Münzen und Glas Schmuck für Gelehrte und Wohlhabende Bürger.|Turns coins and glass into jewellery for scholars and wealthy citizens.|Convierte monedas y vidrio en joyas para eruditos y ciudadanos ricos.|Trasforma monete e vetro in gioielli per studiosi e cittadini benestanti.|Делает из монет и стекла украшения для учёных и состоятельных горожан.

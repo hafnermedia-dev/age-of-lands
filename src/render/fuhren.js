@@ -4,7 +4,7 @@ import { N } from '../sim/data.js';
 import { Geo, HOLZ, PLANK } from './geo.js';
 import { plast } from './stoff.js';
 
-const FARBE = { grain: 0xd2ae5a, flour: 0xeee6d2, bread: 0xb97a3c, stone: 0xa9a294, planks: 0xc99f63, wood: 0x7d6248, furniture: 0x7a4d2a, wool: 0xebe5d6, yarn: 0xc77f5a, cloth: 0x44698a, clothes: 0x7b2f3a, beer: 0x8a6238, ore: 0x9a5a3c, coal: 0x1b1a1a, iron: 0x6b6e72, tools: 0x8d9094, steel: 0x9aa0a6, machines: 0x3f5a4c, oil: 0x15130f, fuel: 0x8a2a22, cars: 0x223c5a, food: 0xc9a552, coin: 0xe0b548 };
+const FARBE = { grain: 0xd2ae5a, flour: 0xeee6d2, bread: 0xb97a3c, stone: 0xa9a294, planks: 0xc99f63, wood: 0x7d6248, furniture: 0x7a4d2a, wool: 0xebe5d6, yarn: 0xc77f5a, cloth: 0x44698a, clothes: 0x7b2f3a, beer: 0x8a6238, ore: 0x9a5a3c, coal: 0x1b1a1a, iron: 0x6b6e72, tools: 0x8d9094, steel: 0x9aa0a6, machines: 0x3f5a4c, oil: 0x15130f, fuel: 0x8a2a22, cars: 0x223c5a, clay: 0xa9683f, bricks: 0xa8513a, sand: 0xdcc48c, glass: 0x86b7c4, milk: 0xc9ccca, cheese: 0xe0ac45, grapes: 0x5a2a57, wine: 0x6d3a2c, jewelry: 0x6b4326, food: 0xc9a552, coin: 0xe0b548 };
 const M = new THREE.Matrix4(), C = new THREE.Color(), MAX = 160;
 /** Leerer Handkarren; die Ladung wird getrennt gezeichnet */
 function karren(g) {

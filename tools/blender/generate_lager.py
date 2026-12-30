@@ -106,7 +106,33 @@ def nahrung(b, n):
         x, z, y = (i % 2 - 0.5) * 0.46, (i // 2 % 2 - 0.5) * 0.46, (i // 4) * 0.25; _kasten(b, x, z, y); c, r = F[(i + i // 4) % 4]
         if not b.fein: b.kasten(0.38, 0.05, 0.38, x, y + 0.225, z, c, SACK, 0); continue
         for k in range(14 if r < 0.08 else 6): a = k * 2.4; d = 0.155 * math.sqrt((k + 0.4) / (14 if r < 0.08 else 6)); b.kugel(r, x + math.cos(a) * d, y + 0.17 + 0.03 * (k < 4), z + math.sin(a) * d, b.ton(c, 0.14), SACK)
-STAPEL = {f.__name__: f for f in (holz, bretter, stein, barren, stahl, erz, kohle, korn, mehl, brot, fass, oel, wolle, stoff, kiste, nahrung)}
+def lehm(b, n): b.haufen(0, 0, 0.26 + 0.09 * n, 0.2 + 0.15 * n, 0xa9683f)
+def sand(b, n): b.haufen(0, 0, 0.27 + 0.09 * n, 0.2 + 0.15 * n, 0xdcc48c, M['schlicht'])
+def ziegel(b, n):
+    for j in range(3 * n + 3):
+        if not b.fein: b.kasten(0.88, 0.085, 0.76, 0, 0.045 + j * 0.088, 0, b.ton(0xa8513a, 0.08), ZIEGEL, 0); continue
+        for i in range(12): b.kasten(0.205, 0.08, 0.24, (i % 4 - 1.5) * 0.222, 0.045 + j * 0.088, (i // 4 - 1) * 0.255, b.ton(0xa8513a, 0.14), 0, 0)
+def glas(b, n):
+    for i in range((2, 4, 8)[n]):
+        x, z, y = (i % 2 - 0.5) * 0.45, (i // 2 % 2 - 0.5) * 0.45, (i // 4) * 0.34; _kasten(b, x, z, y, h=0.2)
+        for k in range(4 if b.fein else 2): c = (0x5f9a86, 0x86b7c4, 0x9a7a3c)[(i + k) % 3]; b.dreh([[0.06, 0.03], [0.065, 0.19], [0.022, 0.25], [0.02, 0.31], [0.002, 0.31]], x + (k % 2 - 0.5) * 0.18, y, z + (k // 2 - 0.5) * 0.18 if b.fein else z, c, GLAS, 8 if b.fein else 5)
+def kanne(b, n):
+    for i in range((4, 9, 13)[n]): x, z, y = ((i % 3 - 1) * 0.29, (i // 3 - 1) * 0.29, 0) if i < 9 else (((i - 9) % 2 - 0.5) * 0.29, ((i - 9) // 2 - 0.5) * 0.29, 0.43); b.dreh([[0.11, 0], [0.125, 0.02], [0.125, 0.25], [0.07, 0.34], [0.07, 0.39], [0.095, 0.42], [0.002, 0.42]], x, y, z, b.ton(0xb4b9bc, 0.06), METALL, 12 if b.fein else 7)
+def kaese(b, n):
+    for j in range(2 * n + 2):
+        for i in range(4): b.dreh([[0.002, 0], [0.2, 0], [0.215, 0.025], [0.215, 0.1], [0.2, 0.125], [0.002, 0.125]], (i % 2 - 0.5) * 0.45 + b.r(-0.012, 0.012), j * 0.127, (i // 2 - 0.5) * 0.45, b.ton((0xe0ac45, 0xc9803a, 0xe9cf86)[(i + j // 2) % 3], 0.08), SACK, 14 if b.fein else 8)
+def trauben(b, n):
+    for i in range((2, 4, 8)[n]):
+        x, z, y = (i % 2 - 0.5) * 0.46, (i // 2 % 2 - 0.5) * 0.46, (i // 4) * 0.25; _kasten(b, x, z, y); c = (0x5a2a57, 0x7f9a3c)[(i + i // 4) % 2]
+        if not b.fein: b.kasten(0.38, 0.05, 0.38, x, y + 0.225, z, c, 0, 0); continue
+        for k in range(13): a = k * 2.4; d = 0.155 * math.sqrt((k + 0.4) / 13); b.kugel(0.055, x + math.cos(a) * d, y + 0.18 + 0.04 * (k < 4), z + math.sin(a) * d, b.ton(c, 0.2), 0)
+def truhe(b, n):
+    for i in range((1, 3, 6)[n]):
+        x, z, y = ((0, 0, 0), (-0.24, 0.26, 0), (0.26, 0.24, 0), (0.1, -0.29, 0), (-0.33, -0.2, 0), (0.0, 0.18, 0.27))[i if n else 0]
+        with b.bei(x, y, z, b.r(-0.12, 0.12)):
+            b.kasten(0.4, 0.2, 0.26, 0, 0.1, 0, b.ton(0x6b4326, 0.1), HOLZ, 0.012); b.dreh([[0.13, -0.2], [0.13, 0.2]], 0, 0.195, 0, b.ton(0x6b4326, 0.1), HOLZ, 12 if b.fein else 8, rz=PI / 2); [b.kasten(0.035, 0.21, 0.275, t * 0.13, 0.105, 0, 0xc9a052, METALL, 0) for t in (-1, 1)]; b.kasten(0.07, 0.08, 0.02, 0, 0.17, 0.135, 0xe6b63c, METALL, 0)
+# Neue Stapel hinten anfügen: die Stelle bestimmt den Zufall der übrigen
+STAPEL = {f.__name__: f for f in (holz, bretter, stein, barren, stahl, erz, kohle, korn, mehl, brot, fass, oel, wolle, stoff, kiste, nahrung, lehm, sand, ziegel, glas, kanne, kaese, trauben, truhe)}
 ZIEL = 1500
 
 def stapel():
@@ -119,10 +145,10 @@ def stapel():
                 lib.verschatte(o, 0.3, 32 if art == 'a' else 16); lib.verwittere(o, 0.0, 0.2); O.append(o)
     tri = {o.name: lib.dreiecke(o) for o in O}; pfad = os.path.join(lib.MODELLE, 'landschaft', 'stapel.glb'); gr = lib.ausgeben(O, pfad); V = os.path.join(lib.BILDER, 'landschaft')
     for o in O:
-        k = list(STAPEL).index(o.name[:-3]); lib.bekleide(o); o.location = ((k % 8 - 3.5) * 1.25, 4.2 - (k // 8) * 4.2 - int(o.name[-3]) * 1.25, 0)
+        k = list(STAPEL).index(o.name[:-3]); lib.bekleide(o); o.location = ((k % 8 - 3.5) * 1.25, 5.0 - (k // 8) * 3.9 - int(o.name[-3]) * 1.25, 0)
         if o.name.endswith('_b'): o.location.x += 40
     lib.studio(); bpy.context.scene.cycles.samples = 12
-    lib.tafel([lib.schau((dx, 0.2, 0.0), 15.5, 0.0, 0.75, V + f'/_stapel{q}.png', 1300, 1000, 50) for q, dx in enumerate((0, 40))], V + '/stapel.jpg', 1); haus.sichern(os.path.join(lib.QUELLEN, 'props', 'stapel.blend')); lib.melden('landschaft', 'stapel', datei=os.path.relpath(pfad, lib.WURZEL).replace('\\', '/'), bytes=gr, dreiecke=tri, stufen=2, varianten=3)
+    lib.tafel([lib.schau((dx, 0.2, 0.0), 18.5, 0.0, 0.8, V + f'/_stapel{q}.png', 1300, 1000, 50) for q, dx in enumerate((0, 40))], V + '/stapel.jpg', 1); haus.sichern(os.path.join(lib.QUELLEN, 'props', 'stapel.blend')); lib.melden('landschaft', 'stapel', datei=os.path.relpath(pfad, lib.WURZEL).replace('\\', '/'), bytes=gr, dreiecke=tri, stufen=2, varianten=3)
 
 def gebaeude(name):
     s, stile, fn = BAU[name]; lib.leer(); O = []; zahl = {}

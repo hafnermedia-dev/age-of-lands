@@ -1,3 +1,12 @@
+## Zehn neue Betriebe
+- Lehmgrube und Ziegelei: Ziegel braucht Ihr für Mietshäuser, Universität und Krankenhaus.
+- Sandgrube und Glashütte: Glas steckt in Luxuswohnhäusern, Krankenhaus, Kathedrale und im Schmuck.
+- Milchfarm und Käserei, Weingut und Kelterei: Käse und Wein machen Arbeiter, Handwerker und die höheren Schichten zufriedener.
+- Goldschmiede: Schmuck für Gelehrte und Wohlhabende Bürger, auch am Markt viel wert.
+- Köhlerei: Kohle aus Holz, schon ein Zeitalter vor der ersten Kohlemine.
+- Alle neuen Waren liegen sichtbar im Vorratsplatz und im Kornspeicher.
+- Die Computergegner schlagen mehr Holz, finden auch weiter draußen Bauplätze und bauen dadurch mehr Betriebe.
+
 ## Betriebe führen
 - Warenbilanz: Die Wirtschaftsübersicht zählt für jede Ware, was in der letzten Minute erzeugt und verbraucht wurde. Ein Klick auf eine Ware zeigt Hersteller, Abnehmer, ihre Auslastung und den Grund, wenn es stockt.
 - Mindest- und Höchstbestand je Ware: Der Mindestbestand bleibt für Eure Bauten liegen, beim Höchstbestand ruht die Fertigung. Auf Wunsch kauft der Markt Fehlendes ein und verkauft den Überschuss.

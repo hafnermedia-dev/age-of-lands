@@ -79,8 +79,28 @@ def cars(b):
         for z in (-0.32, 0.36): b.dreh([[0.002, -0.03], [0.1, -0.03], [0.16, -0.035], [0.165, 0], [0.16, 0.035], [0.1, 0.03], [0.002, 0.03]], t * 0.27, 0.165, z, 0x1c1b1b, METALL, 18, rz=PI / 2); b.dreh([[0.002, 0], [0.1, 0.004]], t * 0.27 + t * 0.034, 0.165, z, 0xc9a052, METALL, 14, rz=-t * PI / 2)
         b.dreh([[0.002, 0], [0.05, 0.0], [0.055, 0.03]], t * 0.17, 0.36, 0.52, 0xf5e7b0, METALL, 12, rx=PI / 2)
 
+def clay(b): brocken(b, 0xa9683f, 0, 10); b.kasten(0.26, 0.15, 0.19, 0.1, 0.42, 0, 0xb87a4c, 0, 0.03, ry=0.4)
+def bricks(b):
+    for j in range(4):
+        for i in range(3 if j < 3 else 2): q = (i - (1 if j < 3 else 0.5)) * 0.24; b.kasten(0.22 if j % 2 == 0 else 0.44, 0.115, 0.46 if j % 2 == 0 else 0.22, q if j % 2 == 0 else 0, 0.06 + j * 0.122, 0 if j % 2 == 0 else q, b.ton(0xb0563c, 0.14), 0, 0.014)
+def sand(b): b.haufen(0, 0, 0.42, 0.34, 0xe0c98f, 0); b.stange(0.12, 0.2, 0.1, 0.36, 0.78, -0.1, 0.02); b.kasten(0.17, 0.2, 0.03, 0.09, 0.16, 0.13, EISEN, METALL, 0.01, rz=-0.4)
+def glass(b): [b.dreh([[r * 0.8, 0], [r, 0.02], [r, h * 0.5], [r * 0.4, h * 0.72], [r * 0.34, h * 0.95], [r * 0.48, h], [0.002, h]], x, 0, z, c, 20, 18) for x, z, r, h, c in ((-0.17, 0, 0.14, 0.62, 0x4f9a80), (0.16, -0.06, 0.12, 0.72, 0x6fb0c4), (0.03, 0.2, 0.1, 0.4, 0xb08a3c))]
+def milk(b): b.dreh([[0.19, 0], [0.2, 0.02], [0.2, 0.42], [0.11, 0.56], [0.11, 0.64], [0.15, 0.68], [0.14, 0.7], [0.002, 0.7]], 0, 0, 0, 0xc3c8ca, METALL, 22); [b.rohr([[t * 0.19, 0.36, 0, 0.018], [t * 0.28, 0.42, 0, 0.018], [t * 0.26, 0.54, 0, 0.018], [t * 0.13, 0.57, 0, 0.018]], 0x9a9fa2, METALL, 7) for t in (-1, 1)]; b.dreh([[0.09, 0], [0.11, 0.14], [0.1, 0.14], [0.09, 0.12], [0.002, 0.12]], 0.3, 0, 0.2, 0x9a7044, HOLZ, 14); b.dreh([[0.098, 0.128], [0.002, 0.13]], 0.3, 0, 0.2, 0xfbf8ee, 0, 14)
+def cheese(b):
+    n = 26; a = np.linspace(0.55, 2 * PI - 0.35, n); r, h = 0.36, 0.26; V = [(0, 0, 0), (0, h, 0)]; [V.extend([(r * math.sin(q), 0, r * math.cos(q)), (r * math.sin(q), h, r * math.cos(q))]) for q in a]
+    F = [(2 + 2 * i, 4 + 2 * i, 5 + 2 * i, 3 + 2 * i) for i in range(n - 1)]; b.netz(V, F, 0xd9952f, SACK); b.netz(V, [(1, 3 + 2 * i, 5 + 2 * i) for i in range(n - 1)], 0xe6ae45, SACK); b.netz(V, [(0, 2, 3, 1), (0, 1, 3 + 2 * (n - 1), 2 + 2 * (n - 1))], 0xf6dd8c, SACK)
+    b.kasten(0.8, 0.04, 0.8, 0, -0.02, 0, 0x8f6238, HOLZ, 0.015)
+def grapes(b):
+    for j, k in enumerate((1, 3, 5, 7, 7, 4)):
+        for i in range(k): q = i / k * 2 * PI + j * 0.5; d = 0.0 if k == 1 else 0.05 + 0.022 * k; b.kugel(0.075, math.cos(q) * d, 0.08 + j * 0.105, math.sin(q) * d, b.ton(0x6a2f68, 0.22), METALL)
+    b.rohr([[0, 0.62, 0, 0.018], [0.02, 0.8, 0, 0.022]], 0x6b4b2a, HOLZ, 7)
+    for q in (0.4, 2.3): b.netz([(0, 0.72, 0), (math.cos(q) * 0.16 - math.sin(q) * 0.13, 0.76, math.sin(q) * 0.16 + math.cos(q) * 0.13), (math.cos(q) * 0.36, 0.7, math.sin(q) * 0.36), (math.cos(q) * 0.16 + math.sin(q) * 0.13, 0.76, math.sin(q) * 0.16 - math.cos(q) * 0.13)], [(0, 1, 2, 3), (3, 2, 1, 0)], 0x5f8a30, 0)
+def wine(b): b.dreh([[0.12, 0], [0.13, 0.02], [0.13, 0.4], [0.05, 0.54], [0.045, 0.74], [0.002, 0.74]], -0.1, 0, 0, 0x23412c, 20, 20); b.dreh([[0.132, 0.12], [0.132, 0.32]], -0.1, 0, 0, 0xf0e4c6, SACK, 20); b.dreh([[0.05, 0.66], [0.052, 0.76], [0.002, 0.765]], -0.1, 0, 0, 0x7b1f2a, METALL, 14); b.dreh([[0.09, 0], [0.085, 0.012], [0.014, 0.025], [0.014, 0.2], [0.07, 0.25], [0.1, 0.33], [0.09, 0.44], [0.085, 0.44]], 0.22, 0, 0.12, 0xcfe0e4, 20, 18); b.dreh([[0.075, 0.27], [0.094, 0.33], [0.093, 0.37], [0.002, 0.37]], 0.22, 0, 0.12, 0x7b1f33, METALL, 18)
+def jewelry(b):
+    b.rohr([[0.24 * math.cos(a), 0.27 + 0.24 * math.sin(a), 0, 0.042] for a in np.linspace(0, 2 * PI, 37)], 0xe8b83a, METALL, 10, False); b.dreh([[0.05, -0.02], [0.085, 0.03], [0.07, 0.04]], 0, 0.54, 0, 0xe8b83a, METALL, 12); b.dreh([[0.002, 0], [0.12, 0.12], [0.085, 0.18], [0.002, 0.185]], 0, 0.54, 0, 0x4fc0dc, METALL, 8)
 
-KOHLE_M = 19; WAREN = [grain, flour, bread, stone, planks, furniture, wool, yarn, cloth, clothes, beer, ore, coal, iron, tools, steel, machines, oil, fuel, cars]
+
+KOHLE_M = 19; WAREN = [grain, flour, bread, stone, planks, furniture, wool, yarn, cloth, clothes, beer, ore, coal, iron, tools, steel, machines, oil, fuel, cars, clay, bricks, sand, glass, milk, cheese, grapes, wine, jewelry]
 A = lib.argumente()
 if A[0] == 'gebaeude':
     for n in A[1:]: gebaeude(n)

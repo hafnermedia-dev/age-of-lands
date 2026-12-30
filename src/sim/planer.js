@@ -23,10 +23,10 @@ export function mangel(s, p, B) {
 }
 
 /** Nächstes Gebäude für die Stadt oder null. jobs: Arbeitsplätze, die die Bevölkerung noch hergibt */
-export function wunsch(s, p, B, m, jobs) {
+export function wunsch(s, p, B, m, jobs, zu = {}) {
   const n = (t) => B.filter((b) => b.type === t).length; let best = null, bw = 0.25;
   for (const k in NEU) {
-    const d = NEU[k]; if (!d.ki || !s.aged(p, d.age) || !baubar(s, p, k) || (d.jobs || 0) > jobs) continue;
+    const d = NEU[k]; if (!d.ki || !s.aged(p, d.age) || !baubar(s, p, k) || (d.jobs || 0) > jobs || zu[k]) continue;
     const da = n(k); if (d.limit && da >= d.limit) continue; let w = 0;
     if (d.aus) { for (const g in d.aus) w = Math.max(w, (m[g] || 0) / (1 + da * 1.5)); if (da && B.some((b) => b.type === k && b.not !== '' && b.not !== 'umbau')) w = 0; } // erst den vorhandenen Betrieb zum Laufen bringen
     else if (d.gibt?.strom) w = p.w.strom[0] > p.w.strom[1] || (!da && B.some((b) => b.def.strom)) || (!da && B.some((b) => b.type === 'steelworks')) ? 1.4 : 0;
@@ -55,12 +55,12 @@ export function planWirtschaft(ai, p, tc, settlers, B, frei) {
   }
   const m = ai.n % 4 && ai.n % 3 !== 1 ? null : mangel(s, p, B);
   if (ai.n % 3 === 1) { const c = werkPlan(p, fertig, m, aktiv(s) && p.w.stadt ? p.w.stadt.zuf : 50); if (c) ai.do(c); }
-  if (!frei || ai.n % 4) return;
-  const t = wunsch(s, p, B, m, quote - stellen + 1); ai.mangel = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 3);
+  if (ai.n % 4) return; if (!frei) { ai.holz = false; return; }
+  const t = wunsch(s, p, B, m, quote - stellen + 1, ai.zu); for (const k in ai.zu) if (--ai.zu[k] <= 0) delete ai.zu[k]; ai.holz = !!t && p.wood < Math.max(150, NEU[t].cost.wood || 0); ai.mangel = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 3);
   // Jedes zweite Wohnhaus steigt auf, sobald seine Bewohner reif sind: mehr Platz und höhere Steuern für wenig Holz
   const haus = fertig.filter((b) => b.type === 'house'), auf = haus.filter((b) => b.st).length;
   if (haus.length > 3 && auf * 2 < haus.length && p.wood > 150 && !B.some((b) => b.umbau)) { const h = haus.filter((b) => !ausbauGrund(s, p, b)).sort((a, c) => (a.st || 0) - (c.st || 0) || a.id - c.id)[0]; if (h && ai.do({ c: 'ausbau', b: h.id })) return; }
-  if (t && p.wood > 150 && s.can(p, s.cost(p, t)) && hatWaren(p, NEU[t].waren)) { const at = ai.spot(t, tc); if (at) { const w = ai.pick(settlers, at[0], at[1], 2); if (w.length && ai.do({ c: 'build', ids: w, type: t, x: at[0], z: at[1] })) return; } }
+  if (t && p.wood > 150 && s.can(p, s.cost(p, t)) && hatWaren(p, NEU[t].waren)) { const at = ai.spot(t, tc); if (at) { const w = ai.pick(settlers, at[0], at[1], 2); if (w.length && ai.do({ c: 'build', ids: w, type: t, x: at[0], z: at[1] })) return; } else ai.zu[t] = 8; } // kein Bauplatz: erst einmal etwas anderes versuchen
   // Ausbau: Betriebe mit Engpass zuerst, dann Wohnraum und der Rest
   if (B.some((b) => b.umbau) || p.wood < 350) return;
   const rang = (b) => (b.def.aus && Object.keys(b.def.aus).some((g) => m[g] > 0.5) ? 3 : 0) + (b.type === 'house' && p.popCap < 200 ? 2 : 0) + (b.type === 'towncenter' ? 1 : 0) - (b.st || 0) * 0.5;

@@ -1912,12 +1912,12 @@
   "stapel": {
    "gruppe": "lager",
    "skript": "tools/blender/generate_lager.py",
-   "marke": "b31284af8f3e4d50",
+   "marke": "e03e2b08ea012caa",
    "quelle": "blender/props/stapel.blend",
    "dateien": [
     {
      "pfad": "public/assets/models/landschaft/stapel.glb",
-     "bytes": 1622652
+     "bytes": 2362480
     }
    ],
    "eintraege": [
@@ -1925,7 +1925,7 @@
      "typ": "landschaft",
      "name": "stapel",
      "datei": "public/assets/models/landschaft/stapel.glb",
-     "bytes": 1622652,
+     "bytes": 2362480,
      "dreiecke": {
       "holz0_a": 300,
       "holz0_b": 180,
@@ -2022,7 +2022,55 @@
       "nahrung1_a": 1424,
       "nahrung1_b": 96,
       "nahrung2_a": 1800,
-      "nahrung2_b": 192
+      "nahrung2_b": 192,
+      "lehm0_a": 402,
+      "lehm0_b": 100,
+      "lehm1_a": 402,
+      "lehm1_b": 100,
+      "lehm2_a": 402,
+      "lehm2_b": 100,
+      "sand0_a": 402,
+      "sand0_b": 100,
+      "sand1_a": 402,
+      "sand1_b": 100,
+      "sand2_a": 402,
+      "sand2_b": 100,
+      "ziegel0_a": 432,
+      "ziegel0_b": 36,
+      "ziegel1_a": 864,
+      "ziegel1_b": 72,
+      "ziegel2_a": 1296,
+      "ziegel2_b": 108,
+      "glas0_a": 1050,
+      "glas0_b": 196,
+      "glas1_a": 1425,
+      "glas1_b": 392,
+      "glas2_a": 1799,
+      "glas2_b": 600,
+      "kanne0_a": 616,
+      "kanne0_b": 252,
+      "kanne1_a": 1386,
+      "kanne1_b": 429,
+      "kanne2_a": 1799,
+      "kanne2_b": 599,
+      "kaese0_a": 1050,
+      "kaese0_b": 260,
+      "kaese1_a": 1424,
+      "kaese1_b": 430,
+      "kaese2_a": 1800,
+      "kaese2_b": 600,
+      "trauben0_a": 1050,
+      "trauben0_b": 48,
+      "trauben1_a": 1424,
+      "trauben1_b": 96,
+      "trauben2_a": 1800,
+      "trauben2_b": 192,
+      "truhe0_a": 124,
+      "truhe0_b": 64,
+      "truhe1_a": 372,
+      "truhe1_b": 192,
+      "truhe2_a": 744,
+      "truhe2_b": 384
      },
      "stufen": 2,
      "varianten": 3
@@ -2032,7 +2080,7 @@
   "lager_stapelplatz": {
    "gruppe": "lager",
    "skript": "tools/blender/generate_lager.py",
-   "marke": "d3765ed308bb3ee2",
+   "marke": "ccf9bb5d406025f1",
    "quelle": "blender/buildings/stapelplatz.blend",
    "dateien": [
     {
@@ -2061,7 +2109,7 @@
   "lager_granary": {
    "gruppe": "lager",
    "skript": "tools/blender/generate_lager.py",
-   "marke": "90ca1f2502e78e3a",
+   "marke": "60beb776c9f58880",
    "quelle": "blender/buildings/granary.blend",
    "dateien": [
     {
@@ -2083,6 +2131,278 @@
       "3_b": 2326
      },
      "bytes": 912668,
+     "bewegt": 0
+    }
+   ]
+  },
+  "betrieb_claypit": {
+   "gruppe": "betriebe",
+   "skript": "tools/blender/generate_betriebe.py",
+   "marke": "d50753bb96c30406",
+   "quelle": "blender/buildings/claypit.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/claypit.glb",
+     "bytes": 296728
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "claypit",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 3095,
+      "1_b": 858,
+      "3_a": 5291,
+      "3_b": 1722
+     },
+     "bytes": 296728,
+     "bewegt": 0
+    }
+   ]
+  },
+  "betrieb_charcoal": {
+   "gruppe": "betriebe",
+   "skript": "tools/blender/generate_betriebe.py",
+   "marke": "fae07a3546a0511b",
+   "quelle": "blender/buildings/charcoal.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/charcoal.glb",
+     "bytes": 249204
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "charcoal",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 2723,
+      "1_b": 1213,
+      "3_a": 3543,
+      "3_b": 1577
+     },
+     "bytes": 249204,
+     "bewegt": 0
+    }
+   ]
+  },
+  "betrieb_brickworks": {
+   "gruppe": "betriebe",
+   "skript": "tools/blender/generate_betriebe.py",
+   "marke": "f3e53462d5102b4f",
+   "quelle": "blender/buildings/brickworks.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/brickworks.glb",
+     "bytes": 441052
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "brickworks",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 7636,
+      "1_b": 1498,
+      "3_a": 7384,
+      "3_b": 1614
+     },
+     "bytes": 441052,
+     "bewegt": 0
+    }
+   ]
+  },
+  "betrieb_sandpit": {
+   "gruppe": "betriebe",
+   "skript": "tools/blender/generate_betriebe.py",
+   "marke": "fbab1d683aa02642",
+   "quelle": "blender/buildings/sandpit.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/sandpit.glb",
+     "bytes": 298280
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "sandpit",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 3797,
+      "1_b": 1183,
+      "3_a": 4289,
+      "3_b": 1275
+     },
+     "bytes": 298280,
+     "bewegt": 0
+    }
+   ]
+  },
+  "betrieb_glassworks": {
+   "gruppe": "betriebe",
+   "skript": "tools/blender/generate_betriebe.py",
+   "marke": "ad3c9fccb0e9697f",
+   "quelle": "blender/buildings/glassworks.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/glassworks.glb",
+     "bytes": 500876
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "glassworks",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 8592,
+      "1_b": 2298,
+      "3_a": 7980,
+      "3_b": 2342
+     },
+     "bytes": 500876,
+     "bewegt": 0
+    }
+   ]
+  },
+  "betrieb_dairy": {
+   "gruppe": "betriebe",
+   "skript": "tools/blender/generate_betriebe.py",
+   "marke": "7f7ff4141e6e978a",
+   "quelle": "blender/buildings/dairy.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/dairy.glb",
+     "bytes": 567228
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "dairy",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 9494,
+      "1_b": 2920,
+      "3_a": 8726,
+      "3_b": 2956
+     },
+     "bytes": 567228,
+     "bewegt": 0
+    }
+   ]
+  },
+  "betrieb_cheesery": {
+   "gruppe": "betriebe",
+   "skript": "tools/blender/generate_betriebe.py",
+   "marke": "c6e04ae9fccf256e",
+   "quelle": "blender/buildings/cheesery.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/cheesery.glb",
+     "bytes": 542248
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "cheesery",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 9892,
+      "1_b": 2618,
+      "3_a": 9472,
+      "3_b": 2742
+     },
+     "bytes": 542248,
+     "bewegt": 0
+    }
+   ]
+  },
+  "betrieb_vineyard": {
+   "gruppe": "betriebe",
+   "skript": "tools/blender/generate_betriebe.py",
+   "marke": "006665ab047cea5f",
+   "quelle": "blender/buildings/vineyard.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/vineyard.glb",
+     "bytes": 1263504
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "vineyard",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 13756,
+      "1_b": 5450,
+      "3_a": 12928,
+      "3_b": 5278
+     },
+     "bytes": 1263504,
+     "bewegt": 0
+    }
+   ]
+  },
+  "betrieb_winery": {
+   "gruppe": "betriebe",
+   "skript": "tools/blender/generate_betriebe.py",
+   "marke": "b14ab96e1a697db8",
+   "quelle": "blender/buildings/winery.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/winery.glb",
+     "bytes": 461904
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "winery",
+     "netze": 6,
+     "dreiecke": {
+      "1_a": 7192,
+      "1_t0": 138,
+      "1_b": 2038,
+      "3_a": 6000,
+      "3_t0": 138,
+      "3_b": 1762
+     },
+     "bytes": 461904,
+     "bewegt": 2
+    }
+   ]
+  },
+  "betrieb_goldsmith": {
+   "gruppe": "betriebe",
+   "skript": "tools/blender/generate_betriebe.py",
+   "marke": "d80f38922278fc6d",
+   "quelle": "blender/buildings/goldsmith.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/goldsmith.glb",
+     "bytes": 431868
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "goldsmith",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 8070,
+      "1_b": 2130,
+      "3_a": 7182,
+      "3_b": 1802
+     },
+     "bytes": 431868,
      "bewegt": 0
     }
    ]
@@ -2921,7 +3241,7 @@
   "bild_waren": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "704cbf4995186b2b",
+   "marke": "1e8688e214e55eed",
    "dateien": [
     {
      "pfad": "public/assets/icons/waren/grain.webp",
@@ -3002,6 +3322,42 @@
     {
      "pfad": "public/assets/icons/waren/cars.webp",
      "bytes": 2460
+    },
+    {
+     "pfad": "public/assets/icons/waren/clay.webp",
+     "bytes": 2568
+    },
+    {
+     "pfad": "public/assets/icons/waren/bricks.webp",
+     "bytes": 2332
+    },
+    {
+     "pfad": "public/assets/icons/waren/sand.webp",
+     "bytes": 1874
+    },
+    {
+     "pfad": "public/assets/icons/waren/glass.webp",
+     "bytes": 2164
+    },
+    {
+     "pfad": "public/assets/icons/waren/milk.webp",
+     "bytes": 1900
+    },
+    {
+     "pfad": "public/assets/icons/waren/cheese.webp",
+     "bytes": 1884
+    },
+    {
+     "pfad": "public/assets/icons/waren/grapes.webp",
+     "bytes": 2596
+    },
+    {
+     "pfad": "public/assets/icons/waren/wine.webp",
+     "bytes": 1714
+    },
+    {
+     "pfad": "public/assets/icons/waren/jewelry.webp",
+     "bytes": 2484
     }
    ],
    "eintraege": [
@@ -3104,13 +3460,58 @@
      "typ": "bild",
      "name": "waren/cars",
      "bytes": 2460
+    },
+    {
+     "typ": "bild",
+     "name": "waren/clay",
+     "bytes": 2568
+    },
+    {
+     "typ": "bild",
+     "name": "waren/bricks",
+     "bytes": 2332
+    },
+    {
+     "typ": "bild",
+     "name": "waren/sand",
+     "bytes": 1874
+    },
+    {
+     "typ": "bild",
+     "name": "waren/glass",
+     "bytes": 2164
+    },
+    {
+     "typ": "bild",
+     "name": "waren/milk",
+     "bytes": 1900
+    },
+    {
+     "typ": "bild",
+     "name": "waren/cheese",
+     "bytes": 1884
+    },
+    {
+     "typ": "bild",
+     "name": "waren/grapes",
+     "bytes": 2596
+    },
+    {
+     "typ": "bild",
+     "name": "waren/wine",
+     "bytes": 1714
+    },
+    {
+     "typ": "bild",
+     "name": "waren/jewelry",
+     "bytes": 2484
     }
    ]
   },
   "bild_haus1": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "04a6386125376dee",
+   "marke": "f74d78c02d37411e",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/lumber.webp",
@@ -3227,7 +3628,7 @@
   "bild_haus2": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "0c8e30ab6500fe4d",
+   "marke": "a3f70fc44042583d",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/hunter.webp",
@@ -3344,7 +3745,7 @@
   "bild_haus3": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "5f953c0df6ecf395",
+   "marke": "834b7ae3619d77a3",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/prospect.webp",
@@ -3452,7 +3853,7 @@
   "bild_haus4": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "301582afa72a494a",
+   "marke": "1c007efe2d133f21",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/well.webp",
@@ -3560,7 +3961,7 @@
   "bild_lager": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "6019994561f4c5fe",
+   "marke": "a43a61765c2f0280",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/stapelplatz.webp",
@@ -3584,10 +3985,109 @@
     }
    ]
   },
+  "bild_betriebe": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_icons.py",
+   "marke": "c7e55c893955c817",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/claypit.webp",
+     "bytes": 4840
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/charcoal.webp",
+     "bytes": 3620
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/brickworks.webp",
+     "bytes": 6758
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/sandpit.webp",
+     "bytes": 5314
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/glassworks.webp",
+     "bytes": 7112
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/dairy.webp",
+     "bytes": 6878
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/cheesery.webp",
+     "bytes": 7812
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/vineyard.webp",
+     "bytes": 6760
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/winery.webp",
+     "bytes": 7378
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/goldsmith.webp",
+     "bytes": 7878
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/claypit",
+     "bytes": 4840
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/charcoal",
+     "bytes": 3620
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/brickworks",
+     "bytes": 6758
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/sandpit",
+     "bytes": 5314
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/glassworks",
+     "bytes": 7112
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/dairy",
+     "bytes": 6878
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/cheesery",
+     "bytes": 7812
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/vineyard",
+     "bytes": 6760
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/winery",
+     "bytes": 7378
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/goldsmith",
+     "bytes": 7878
+    }
+   ]
+  },
   "bild_grund": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "103244c003907359",
+   "marke": "98d4a2970ff70822",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/towncenter.webp",
