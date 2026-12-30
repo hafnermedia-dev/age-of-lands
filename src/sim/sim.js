@@ -669,7 +669,7 @@ export class Sim {
   }
   destroy(b, by) {
     b.hp = 0; this.removeEnt(b, this.buildings); if (b.cells) { this.setCells(b, 0); stuerze(this, b, by); } else this.block(b.x, b.z, b.size, 0); if (b.feld) belege(this, b, 0);
-    const p = this.players[b.owner]; this.leave(b); if (by) lagerVerlust(this, b);
+    const p = this.players[b.owner]; this.leave(b); if (by) lagerVerlust(this, b); if ((by && by.owner !== b.owner) || b.brand) this.ais[b.owner]?.verloren(b);
     if (b.done) p.popCap = Math.min(MAX_POP, this.buildings.reduce((s, o) => s + (o.owner === b.owner && o.done ? this.capOf(o) : 0), this.rules.popStart));
     for (const q of b.queue) { if (q.age) p.aging = false; if (q.tech) p.techs.delete(q.tech + '?'); }
     if (by && this.players[by.owner]) { const k = this.players[by.owner]; if (b.cells) this.xp(k, 3); else { k.stats.razed++; this.xp(k, 60); } }

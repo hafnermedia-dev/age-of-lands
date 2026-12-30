@@ -55,6 +55,9 @@ Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 
 - **Sichtbare Ladung** (`src/render/ladung.js`): dieselben Stapel wie in den Lagern, verkleinert auf Karren und Schiffsdeck. Karren be- und entladen mit Knecht (`fuhren.js`), Träger auf dem Steg (`schiffe.js: kailadung`). Schiffe liegen dafür 130 Takte am Kai (`SEEWERT.laden`).
 - **Arbeitsunfälle** (`src/sim/unfall.js`, alle Werte in `UNFALL`, `GEFAHR`, `LASTEN`): Gefahr je Arbeitersekunde nach Art des Betriebs, Erschöpfung und Überstunden. Verletzte (`u.wund`) stürzen, humpeln zum Arzt (Spital, Apotheke) oder nach Hause, genesen und nehmen ihren Auftrag wieder auf. Im Sandkasten abschaltbar mit `unfaelle`. Der Gegner verzichtet nach drei Unfällen im Monat auf Überstunden und baut eher eine Apotheke.
 
+
+- **Vorausplanung des Gegners** (`src/sim/bauplan.js`, Werte in `VORAUS`): Er nutzt dieselben Befehle wie der Mensch (`plan`, `planweg`, `planbau`, `versetzen`). `viertel` trägt drei bis vier Häuser mit Feldweg ein, `verloren` merkt sich zerstörte Gebäude (`ai.ruinen`) und plant sie neu, wenn keine Feinde mehr in der Nähe stehen, `vorausplanen` gibt den Bau frei und stellt Leute ab, `umziehen` versetzt Betriebe ab 16 Feldern Lagerweg. Wichtig: Ein geplantes Haus hält das Holz zurück, sonst fehlt Wohnraum und der Gegner wird spürbar schwächer.
+
 ## Befehle
 Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, sonst Umgebungsvariable `BLENDER`.
 - `npm run assets:build` baut nur Geändertes und prüft (`-- --alles` baut alles, etwa 6 Minuten)
@@ -112,6 +115,9 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 
 
 - Leben in der Stadt: insgesamt 161 GLB, 1235 Netze, 3.929.136 Dreiecke, 0 Fehler. 316 Tests, Build, Startprobe. Im Spiel angesehen: Einwohner aller Schichten auf den Wegen, Karren mit Brettern, Ziegeln und Eisen, Träger mit Korb auf dem Steg, Ladung an Deck, Sturz, Humpeln und Statuszeile, Oberfläche russisch. 31 Einwohner im Bild: 7,1 und 6,4 ms Rechenzeit je Bild, ohne sie 6,8 ms. Gegnerpartien über 20 Minuten: 6 bis 8 Unfälle bei 12 bis 19 Arbeitern, Wirtschaft wie in 0.2.33
+
+
+- Vorausplanung des Gegners: 321 Tests, Build, Startprobe. 18 Partien über 15 Minuten gegen die Fassung 0.2.35 mit getauschten Seiten: 9 zu 9 nach Bevölkerung, 10 zu 8 nach Punkten, also gleich stark. In sechs Gegnerpartien über 25 Minuten je Gegner ein bis zwei Viertel, auf zwei Karten Wiederaufbau nach Angriffen, insgesamt zwei Umzüge: Anlass dazu gibt es selten, weil die Betriebe meist schon nah am Lager stehen. Im Spiel ein Viertel angesehen, Wiederaufbau und Umzug nur in Tests und Rechenpartien
 
 ## Bekannte Mängel
 - Seefahrt: Fregatten baut der Gegner erst spät, oft nur eine oder zwei. Seine Kolonien liegen oft ungeschützt und werden überrannt, er baut sie dann neu.

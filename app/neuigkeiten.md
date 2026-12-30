@@ -1,3 +1,8 @@
+## Computergegner planen voraus
+- Computergegner bauen ihre Häuser jetzt in kleinen Vierteln: zwei Reihen an einem Weg, die Türen zueinander.
+- Was Ihr ihnen zerstört, bauen sie an derselben Stelle wieder auf, sobald Eure Truppen abgezogen sind und das Holz reicht.
+- Liegt ein Betrieb weit vom nächsten Lager entfernt, versetzen sie ihn näher heran. Sie zahlen dafür denselben Preis wie Ihr.
+
 ## Leben auf den Straßen
 - Eure Einwohner sind jetzt zu sehen: Bauern, Arbeiter, Handwerksmeister, Gelehrte und reiche Bürger gehen in eigener Kleidung von ihren Häusern zu Markt, Brunnen, Schenke und Kirche und mit vollem Korb wieder heim. In Sahran tragen sie ihre eigene Tracht.
 - Neue Bewohner kommen zu Fuß oder vom Hafen in die Stadt, Auswanderer verlassen sie sichtbar.

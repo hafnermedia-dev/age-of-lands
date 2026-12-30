@@ -42,7 +42,8 @@ export function versetzen(s, p, b, c) {
 
 // ---------- Baupläne ----------
 const groesse = (t) => (WEGPLAN[t] ? 1 : BUILDINGS[t].size);
-const trifft = (q, t, x, z) => { const w = (groesse(q.t) + groesse(t)) / 2 - 0.01; return Math.abs(q.x - x) < w && Math.abs(q.z - z) < w; };
+/** Überschneidet sich der Plan q mit einem Bau der Art t an dieser Stelle? */
+export const trifft = (q, t, x, z) => { const w = (groesse(q.t) + groesse(t)) / 2 - 0.01; return Math.abs(q.x - x) < w && Math.abs(q.z - z) < w; };
 const feldNr = (x, z) => (z | 0) * N + (x | 0);
 const steht = (s, q) => (WEGPLAN[q.t] ? s.weg[feldNr(q.x, q.z)] >= WEGPLAN[q.t] : false);
 export const planbar = (t) => !!WEGPLAN[t] || (Object.hasOwn(BUILDINGS, t) && t !== 'towncenter' && t !== 'gate' && (!BUILDINGS[t].wall || Object.hasOwn(ZIEHBAR, t)));

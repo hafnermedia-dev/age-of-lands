@@ -47,12 +47,12 @@ const frei = (s, x, z) => {
 const lage = (f, i) => { const l = i % f.w, k = (i / f.w) | 0; return [f.x + f.ux * l + f.vx * k, f.z + f.uz * l + f.vz * k]; };
 export const mitte = lage;
 
-/** Bestes Feld neben einem Gebäude: zuerst die Seite, in die das Haus zeigt, sonst die mit dem meisten freien Land */
-export function feldPlan(s, type, x, z, rot = 0) {
+/** Bestes Feld neben einem Gebäude: zuerst die Seite, in die das Haus zeigt, sonst die mit dem meisten freien Land. plan: Baupläne, deren Grund frei bleiben soll */
+export function feldPlan(s, type, x, z, rot = 0, plan = null) {
   const d = BUILDINGS[type], [w, t] = d.feld, h = d.size / 2 + ABSTAND + 0.5; let best = null;
   for (let q = 0; q < 4; q++) for (const v of [0, 2, -2]) {
     const [vx, vz] = SEITE[(rot + q) % 4], ux = vz, uz = -vx, l = v - (w - 1) / 2, f = { x: x + vx * h + ux * l, z: z + vz * h + uz * l, ux, uz, vx, vz, w, d: t, frei: 0, ok: [] };
-    for (let i = 0; i < w * t; i++) { const [a, b] = lage(f, i), o = frei(s, a, b); f.ok.push(o); if (o) f.frei++; }
+    for (let i = 0; i < w * t; i++) { const [a, b] = lage(f, i), o = frei(s, a, b) && !plan?.some((g) => { const m = (BUILDINGS[g.t]?.size || 1) / 2; return Math.abs(g.x - a) < m && Math.abs(g.z - b) < m; }); f.ok.push(o); if (o) f.frei++; }
     if (f.frei >= w * t * 0.8) { if (!best || best.frei < w * t * 0.8) return f; } if (!best || f.frei > best.frei) best = f;
   }
   return best;
@@ -64,7 +64,7 @@ export const genug = (type, f) => f.frei >= Math.min(12, (BUILDINGS[type].feld[0
 function guete(s, x, z) { const a = ((x | 0) * 73 + (z | 0) * 151 + ((x | 0) >> 2) * 37 + ((z | 0) >> 2) * 59) % 17, h = s.h(x, z); return 0.92 + a * 0.008 + (h < 1.2 ? 0.05 : 0); }
 
 export function feldAnlegen(s, b) {
-  const p = feldPlan(s, b.type, b.x, b.z, b.rot || 0), n = p.w * p.d, L = fruechte(b.type), art = L[b.id % Math.min(3, L.length)];
+  const p = feldPlan(s, b.type, b.x, b.z, b.rot || 0, s.ais?.[b.owner] && s.players[b.owner].w?.plan), n = p.w * p.d, L = fruechte(b.type), art = L[b.id % Math.min(3, L.length)];
   const f = (b.feld = { x: p.x, z: p.z, ux: p.ux, uz: p.uz, vx: p.vx, vz: p.vz, w: p.w, d: p.d, art, s: [], a: [], g: [], p: [], r: [], c: [], q: [], n: 0 });
   for (let i = 0; i < n; i++) { f.s.push(p.ok[i] ? BRACHE : TOT); f.a.push(0); f.g.push(0); f.p.push(0); f.r.push(0); f.q.push(0); f.c.push(art); }
   belege(s, b, b.id); if (b.done) feldBestellt(b);

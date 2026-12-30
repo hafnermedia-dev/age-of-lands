@@ -9,6 +9,7 @@ import { AUSRUESTUNG, gilt } from './ruestung.js';
 import { DIENST, ANBIETER, zaehltWeg, bewohner } from './dienst.js';
 import { SCHOEN, hausWert, zaehltReiz } from './reiz.js';
 import { wohnraum, rang as schichtVon, SCHICHTEN } from './schichten.js';
+import { geplant } from './bauplan.js';
 import { naechste, ausbauGrund, hatWaren, vorrat, baubar } from './wirtschaft.js';
 
 const ERZEUGER = {}; for (const k in NEU) for (const g in NEU[k].aus) (ERZEUGER[g] ||= []).push(k);
@@ -108,6 +109,7 @@ export function planWirtschaft(ai, p, tc, settlers, B, frei) {
   if (ai.n % 3 === 1) { const c = werkPlan(p, fertig, m, aktiv(s) && p.w.stadt ? p.w.stadt.zuf : 50); if (c) ai.do(c); }
   if (ai.n % 20 === 6) strassen(ai, p, tc, B); if (ai.n % 600 === 599) ai.wege = []; // überbaute Stücke wieder schließen
   if (ai.n % 4) return; if (!frei) { ai.holz = false; return; }
+  for (const t of geplant(p)) if (NEU[t]) ai.zu[t] = Math.max(ai.zu[t] || 0, 2); // steht schon als Bauplan auf der Karte
   const ge = gewerbeWunsch(s, p, B, quote - stellen + 2), t = ge && !ai.zu[ge] ? ge : wunsch(s, p, B, m, quote - stellen + 1, ai.zu, heer - Math.min(heer, werk)); for (const k in ai.zu) if (--ai.zu[k] <= 0) delete ai.zu[k]; ai.holz = !!t && p.wood < Math.max(150, NEU[t].cost.wood || 0); ai.mangel = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 3);
   // Jedes zweite Wohnhaus steigt auf, sobald seine Bewohner reif sind: mehr Platz und höhere Steuern für wenig Holz
   const haus = fertig.filter((b) => b.type === 'house'), auf = haus.filter((b) => b.st).length;
