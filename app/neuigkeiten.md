@@ -1,3 +1,13 @@
+## Echte Ausrüstung für Eure Truppen
+- Jeder Soldat braucht jetzt Ausrüstung: Musketen, Munition, Uniformen, Armbrüste, Piken, Harnische, Säbel, Kriegspferde oder Geschützrohre.
+- Was in Euren Lagern liegt, bekommt der Rekrut, und die Truppe kostet entsprechend weniger. Fehlendes kauft die Kaserne zu, dann gilt der gewohnte Preis.
+- Acht neue Werkstätten: Gestüt, Bognerei, Uniformschneiderei, Waffenschmiede, Rüstungsschmiede, Büchsenmacherei, Pulvermühle und Rohrgießerei.
+- Rekruten sind echte Einwohner. Sie laufen vom Wohnhaus zur Kaserne und fehlen danach in der Stadt. Sind keine frei, kommen Söldner, deren Ausbildung etwas länger dauert.
+- Soldaten lassen sich nahe einer Kaserne ins Zivilleben entlassen. Ihre Ausrüstung kommt zurück ins Lager.
+- Neuer Knopf an der Kaserne: nur eigene Ausrüstung verwenden.
+- Waffenständer, Harnische, Kugeln, Sättel und Rohre liegen sichtbar im Vorratsplatz. Die Waffenkammer dient zusätzlich als Lager.
+- Im Sandkasten lässt sich das Ganze abschalten.
+
 ## Burggebäude, Graben und Zugbrücke
 - 17 neue Burggebäude ab der Festungszeit, alle mit eigener Wirkung. Ihr findet sie im Bauverzeichnis unter Burg.
 - Bergfried, Burghof, Waffenkammer, Burgstall und Ritterquartier stärken Euer Heer.

@@ -1854,3 +1854,41 @@ Grabenstück|moat piece|tramo de foso|tratto di fossato|участок рва
 Grabenstücke|moat pieces|tramos de foso|tratti di fossato|участков рва
 Graben mit gedrückter Maustaste ziehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Drag the moat with the mouse button held. Shift: several. Right click: cancel.|Traza el foso manteniendo pulsado el botón del ratón. Mayús: varios. Clic derecho: cancelar.|Traccia il fossato tenendo premuto il pulsante del mouse. Maiusc: più tratti. Clic destro: annulla.|Протяните ров с нажатой кнопкой мыши. Shift: несколько. Правая кнопка: отмена.
 Graben mit gedrückter Maustaste ziehen.|Hold the mouse button to draw a moat.|Mantén pulsado para trazar el foso.|Tieni premuto per tracciare il fossato.|Протяните ров с зажатой кнопкой мыши.
+Armbrüste|Crossbows|Ballestas|Balestre|Арбалеты
+Piken|Pikes|Picas|Picche|Пики
+Säbel|Sabres|Sables|Sciabole|Сабли
+Harnische|Armour|Armaduras|Armature|Доспехи
+Musketen|Muskets|Mosquetes|Moschetti|Мушкеты
+Munition|Ammunition|Munición|Munizioni|Боеприпасы
+Uniformen|Uniforms|Uniformes|Uniformi|Мундиры
+Kriegspferde|Warhorses|Caballos de guerra|Cavalli da guerra|Боевые кони
+Geschützrohre|Gun barrels|Tubos de cañón|Canne di cannone|Орудийные стволы
+Gestüt|Stud Farm|Yeguada|Allevamento di cavalli|Конный завод
+Zieht Kriegspferde für die Reiterei.|Breeds warhorses for the cavalry.|Cría caballos de guerra para la caballería.|Alleva cavalli da guerra per la cavalleria.|Разводит боевых коней для конницы.
+Bognerei|Bowyer|Taller de ballestas|Bottega del balestraio|Мастерская арбалетов
+Baut Armbrüste samt Bolzen aus Brettern.|Builds crossbows and bolts from planks.|Fabrica ballestas y virotes con tablones.|Costruisce balestre e dardi con le assi.|Делает арбалеты и болты из досок.
+Uniformschneiderei|Uniform Tailor|Sastrería militar|Sartoria militare|Мундирная мастерская
+Näht Uniformen aus Stoff.|Sews uniforms from cloth.|Cose uniformes con tela.|Cuce uniformi di stoffa.|Шьёт мундиры из ткани.
+Waffenschmiede|Weaponsmith|Armería|Fabbro d'armi|Оружейная кузница
+Schmiedet Säbel und Piken aus Eisen und Brettern.|Forges sabres and pikes from iron and planks.|Forja sables y picas con hierro y tablones.|Forgia sciabole e picche con ferro e assi.|Куёт сабли и пики из железа и досок.
+Rüstungsschmiede|Armourer|Taller de armaduras|Armaiolo|Бронная мастерская
+Treibt Harnische und Helme aus Eisen.|Beats armour and helmets from iron.|Forja armaduras y cascos de hierro.|Batte armature ed elmi di ferro.|Выковывает доспехи и шлемы из железа.
+Büchsenmacherei|Gunsmith|Taller de mosquetes|Bottega dell'archibugiere|Ружейная мастерская
+Fertigt Musketen aus Eisen und Brettern.|Makes muskets from iron and planks.|Fabrica mosquetes con hierro y tablones.|Fabbrica moschetti con ferro e assi.|Делает мушкеты из железа и досок.
+Pulvermühle|Powder Mill|Molino de pólvora|Polverificio|Пороховая мельница
+Mischt Pulver aus Kohle und gießt Kugeln.|Mixes powder from coal and casts shot.|Mezcla pólvora con carbón y funde balas.|Miscela polvere dal carbone e fonde palle.|Готовит порох из угля и льёт пули.
+Gießt Rohre für Feldgeschütze und Mörser.|Casts barrels for field guns and mortars.|Funde tubos para cañones de campaña y morteros.|Fonde canne per cannoni da campo e mortai.|Отливает стволы для полевых пушек и мортир.
+Aus dem Lager|From storage|Del almacén|Dal magazzino|Со склада
+Zugekauft, im Preis enthalten|Bought in, included in the price|Comprado, incluido en el precio|Acquistato, incluso nel prezzo|Докупается, входит в цену
+Eigene Ausrüstung fehlt|Own equipment missing|Falta equipo propio|Manca equipaggiamento proprio|Нет своего снаряжения
+Ins Zivilleben entlassen|Discharge to civilian life|Licenciar a la vida civil|Congeda alla vita civile|Уволить в запас
+Die Soldaten werden wieder Einwohner, ihre Ausrüstung kommt ins Lager.|The soldiers become residents again and their equipment goes into storage.|Los soldados vuelven a ser habitantes y su equipo pasa al almacén.|I soldati tornano abitanti e il loro equipaggiamento va in magazzino.|Солдаты снова становятся жителями, их снаряжение поступает на склад.
+Nur nahe einer eigenen Kaserne und außerhalb des Gefechts|Only near your own barracks and out of combat|Solo cerca de un cuartel propio y fuera de combate|Solo vicino a una propria caserma e fuori dal combattimento|Только рядом со своей казармой и вне боя
+Zukauf erlauben|Allow buying in|Permitir compras|Consenti acquisti|Разрешить закупку
+Nur eigene Ausrüstung|Own equipment only|Solo equipo propio|Solo equipaggiamento proprio|Только своё снаряжение
+Fehlende Waffen und Uniformen kauft die Kaserne wieder bei Händlern zu.|The barracks again buys missing weapons and uniforms from traders.|El cuartel vuelve a comprar a mercaderes las armas y uniformes que falten.|La caserma compra di nuovo dai mercanti armi e uniformi mancanti.|Казарма снова докупает недостающее оружие и мундиры у торговцев.
+Die Kaserne nimmt nur Rekruten auf, deren Ausrüstung schon im Lager liegt.|The barracks only accepts recruits whose equipment is already in storage.|El cuartel solo admite reclutas cuyo equipo ya está en el almacén.|La caserma accetta solo reclute il cui equipaggiamento è già in magazzino.|Казарма берёт только новобранцев, чьё снаряжение уже есть на складе.
+Truppen brauchen Ausrüstung und Einwohner|Troops need equipment and residents|Las tropas necesitan equipo y habitantes|Le truppe richiedono equipaggiamento e abitanti|Войскам нужны снаряжение и жители
+Rohrgießerei|Barrel Foundry|Fundición de tubos|Fonderia di canne|Литейная стволов
+Keine freien Einwohner.|No free residents.|No hay habitantes libres.|Nessun abitante libero.|Нет свободных жителей.
+Söldner brauchen 15 % länger.|Mercenaries take 15% longer.|Los mercenarios tardan un 15 % más.|I mercenari impiegano il 15 % in più.|Наёмники готовятся на 15 % дольше.

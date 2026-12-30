@@ -32,10 +32,20 @@ export const WAREN = {
   grapes: { name: 'Trauben', preis: 4 },
   wine: { name: 'Wein', preis: 15, bedarf: 0.04, ab: 2 },
   jewelry: { name: 'Schmuck', preis: 60, bedarf: 0.01, ab: 2 },
+  // Ausrüstung (ruestung.js): Abnehmer sind die Truppen
+  bows: { name: 'Armbrüste', preis: 10, truppe: true },
+  pikes: { name: 'Piken', preis: 8, truppe: true },
+  swords: { name: 'Säbel', preis: 16, truppe: true },
+  armor: { name: 'Harnische', preis: 14, truppe: true },
+  muskets: { name: 'Musketen', preis: 14, truppe: true },
+  ammo: { name: 'Munition', preis: 3, truppe: true },
+  uniforms: { name: 'Uniformen', preis: 8, truppe: true },
+  horses: { name: 'Kriegspferde', preis: 34, truppe: true },
+  cannons: { name: 'Geschützrohre', preis: 150, truppe: true },
 };
 export const WARE = Object.keys(WAREN);
 /** Aussehen des Stapels je Ware (tools/blender/generate_lager.py) */
-export const STAPEL = { food: 'nahrung', wood: 'holz', grain: 'korn', flour: 'mehl', bread: 'brot', stone: 'stein', planks: 'bretter', furniture: 'kiste', wool: 'wolle', yarn: 'stoff', cloth: 'stoff', clothes: 'stoff', beer: 'fass', ore: 'erz', coal: 'kohle', iron: 'barren', tools: 'kiste', steel: 'stahl', machines: 'kiste', oil: 'oel', fuel: 'oel', cars: 'kiste', clay: 'lehm', bricks: 'ziegel', sand: 'sand', glass: 'glas', milk: 'kanne', cheese: 'kaese', grapes: 'trauben', wine: 'fass', jewelry: 'truhe' };
+export const STAPEL = { food: 'nahrung', wood: 'holz', grain: 'korn', flour: 'mehl', bread: 'brot', stone: 'stein', planks: 'bretter', furniture: 'kiste', wool: 'wolle', yarn: 'stoff', cloth: 'stoff', clothes: 'stoff', beer: 'fass', ore: 'erz', coal: 'kohle', iron: 'barren', tools: 'kiste', steel: 'stahl', machines: 'kiste', oil: 'oel', fuel: 'oel', cars: 'kiste', clay: 'lehm', bricks: 'ziegel', sand: 'sand', glass: 'glas', milk: 'kanne', cheese: 'kaese', grapes: 'trauben', wine: 'fass', jewelry: 'truhe', bows: 'waffen', pikes: 'waffen', swords: 'waffen', armor: 'harnisch', muskets: 'waffen', ammo: 'kugeln', uniforms: 'stoff', horses: 'sattel', cannons: 'rohr' };
 const ESSBAR = ['food', 'grain', 'flour', 'bread', 'beer', 'milk', 'cheese', 'grapes', 'wine'];
 
 export const KATEGORIEN = {
@@ -101,6 +111,9 @@ export const NEU = {
   pharmacy: Z('Apotheke', 'Verwundete erholen sich im weiten Umkreis.', 'heil', 1, 3, 3, { wood: 160, coin: 60 }, 22, 900, { kreis: 12, gibt: { heil: 2.5 }, unterhalt: 4 }),
   tavern: Z('Taverne', 'Hebt die Zufriedenheit der Einwohner.', 'spass', 1, 3, 3.2, { wood: 200 }, 24, 1000, { gibt: { zufrieden: 5 }, unterhalt: 3, limit: 2, ki: 2 }),
   warehouse: Z('Handelslager', 'Vergrößert das Lager deutlich und stellt vier Karren.', 'logistik', 1, 4, 3.4, { wood: 260 }, 28, 1500, { lager: 250, karren: 4, ki: 4 }),
+  stud: Z('Gestüt', 'Zieht Kriegspferde für die Reiterei.', 'militaer', 1, 4, 3, { wood: 180, food: 100 }, 24, 1000, { jobs: 2, ein: { grain: 6 }, aus: { horses: 1 }, t: 20, wasser: 1, anim: 'gather', braucht: 'farm', ki: 5 }),
+  bowyer: Z('Bognerei', 'Baut Armbrüste samt Bolzen aus Brettern.', 'militaer', 1, 3, 3, { wood: 150 }, 20, 900, { jobs: 2, ein: { planks: 3 }, aus: { bows: 2 }, t: 18, anim: 'build', braucht: 'sawmill', ki: 5 }),
+  uniformer: Z('Uniformschneiderei', 'Näht Uniformen aus Stoff.', 'militaer', 1, 3, 3, { wood: 160 }, 22, 900, { jobs: 2, ein: { cloth: 2 }, aus: { uniforms: 4 }, t: 18, anim: 'build', braucht: 'weaver', ki: 5 }),
   // ---------- III Festungszeit ----------
   ironmine: Z('Eisenmine', 'Fördert Eisenerz.', 'rohstoff', 2, 4, 3, { wood: 260 }, 28, 1300, { waren: { planks: 20 }, jobs: 4, aus: { ore: 5 }, t: 16, anim: 'mine', ki: 7 }),
   coalmine: Z('Kohlemine', 'Fördert Kohle für Schmelze und Kraftwerk.', 'rohstoff', 2, 4, 3, { wood: 260 }, 28, 1300, { waren: { planks: 20 }, jobs: 4, aus: { coal: 6 }, t: 16, anim: 'mine', ki: 8 }),
@@ -109,6 +122,11 @@ export const NEU = {
   winery: Z('Kelterei', 'Presst Trauben und lässt sie zu Wein reifen.', 'essen', 2, 3, 3, { wood: 200, coin: 40 }, 24, 1000, { jobs: 2, ein: { grapes: 5 }, aus: { wine: 3 }, t: 18, anim: 'build', braucht: 'vineyard', ki: 3 }),
   glassworks: Z('Glashütte', 'Schmilzt Sand mit Kohle zu Glas.', 'handwerk', 2, 4, 3.4, { wood: 240, coin: 80 }, 28, 1200, { waren: { bricks: 20 }, jobs: 3, ein: { sand: 4, coal: 2 }, aus: { glass: 3 }, t: 18, anim: 'build', braucht: 'sandpit', rauch: 3, ki: 4 }),
   goldsmith: Z('Goldschmiede', 'Macht aus Münzen und Glas Schmuck für Gelehrte und Wohlhabende Bürger.', 'handwerk', 2, 3, 3.4, { wood: 200, coin: 160 }, 26, 1000, { waren: { bricks: 15, glass: 4 }, jobs: 2, ein: { coin: 20, glass: 1 }, aus: { jewelry: 1 }, t: 20, anim: 'build', braucht: 'glassworks', rauch: 1, ki: 2 }),
+  weaponsmith: Z('Waffenschmiede', 'Schmiedet Säbel und Piken aus Eisen und Brettern.', 'militaer', 2, 3, 3, { wood: 220, coin: 60 }, 26, 1100, { waren: { stone: 15 }, jobs: 3, ein: { iron: 2, planks: 2 }, aus: { swords: 1, pikes: 2 }, t: 18, anim: 'build', braucht: 'smelter', rauch: 1, ki: 5 }),
+  armorer: Z('Rüstungsschmiede', 'Treibt Harnische und Helme aus Eisen.', 'militaer', 2, 3, 3, { wood: 220, coin: 60 }, 26, 1100, { waren: { stone: 15 }, jobs: 2, ein: { iron: 2, coal: 1 }, aus: { armor: 3 }, t: 18, anim: 'build', braucht: 'smelter', rauch: 1, ki: 4 }),
+  gunsmith: Z('Büchsenmacherei', 'Fertigt Musketen aus Eisen und Brettern.', 'militaer', 2, 3, 3.2, { wood: 240, coin: 80 }, 28, 1100, { waren: { stone: 15 }, jobs: 3, ein: { iron: 2, planks: 2 }, aus: { muskets: 3 }, t: 18, anim: 'build', braucht: 'smelter', rauch: 1, ki: 6 }),
+  powdermill: Z('Pulvermühle', 'Mischt Pulver aus Kohle und gießt Kugeln.', 'militaer', 2, 3, 3.2, { wood: 220, coin: 60 }, 26, 700, { waren: { stone: 20 }, jobs: 2, ein: { coal: 3 }, aus: { ammo: 10 }, t: 16, wasser: 1, anim: 'gather', ki: 6 }),
+  gunfoundry: Z('Rohrgießerei', 'Gießt Rohre für Feldgeschütze und Mörser.', 'militaer', 2, 4, 3.8, { wood: 300, coin: 140 }, 32, 1500, { waren: { stone: 30 }, jobs: 3, ein: { iron: 6, coal: 4 }, aus: { cannons: 1 }, t: 26, anim: 'build', braucht: 'smelter', rauch: 2, ki: 4 }),
   bank: Z('Bank', 'Jeder Einwohner zahlt Steuern.', 'handel', 2, 4, 3.8, { wood: 300, coin: 200 }, 34, 1500, { waren: { stone: 30 }, gibt: { steuer: 1.5 }, limit: 1, ki: 5 }),
   aqueduct: Z('Aquädukt', 'Versorgt die Stadt mit viel Wasser.', 'infra', 2, 4, 4, { wood: 160, coin: 120 }, 30, 1600, { waren: { stone: 40 }, gibt: { wasser: 20, zufrieden: 3 }, unterhalt: 6 }),
   university: Z('Universität', 'Forschung geht 20 % schneller.', 'bildung', 2, 4, 4.4, { wood: 360, coin: 260 }, 38, 1600, { waren: { stone: 20, bricks: 20 }, gibt: { forschung: 0.2 }, unterhalt: 10, limit: 1, braucht: 'school', ki: 3 }),
@@ -129,7 +147,7 @@ export const NEU = {
   burggarten: Z('Burggarten', 'Verschönert das Stadtbild.', 'burg', 2, 3, 1.4, { wood: 80, coin: 80 }, 18, 600, { waren: { stone: 10 }, gibt: { zufrieden: 3 }, limit: 1, ki: 3 }),
   gesindehaus: Z('Gesindehaus', 'Wohnraum für sechzehn einfache Leute und ein Karren für den Warenverkehr.', 'burg', 2, 3, 3.6, { wood: 200 }, 24, 1500, { waren: { stone: 10 }, karren: 1, pop: 5, limit: 2, ki: 3 }),
   ritterquartier: Z('Ritterquartier', 'Bildet Reiterei innerhalb der Burg aus.', 'burg', 2, 4, 4.4, { wood: 260, coin: 100 }, 32, 2400, { waren: { stone: 30 }, trains: ['hussar', 'dragoon'], limit: 2, ki: 3 }),
-  waffenkammer: Z('Waffenkammer', 'Gut gewartete Waffen: Alle Truppen richten 6 % mehr Schaden an.', 'burg', 2, 3, 3, { wood: 160, coin: 80 }, 26, 2000, { waren: { stone: 25, iron: 6 }, gibt: { waffen: 0.06 }, unterhalt: 4, limit: 1, ki: 5 }),
+  waffenkammer: Z('Waffenkammer', 'Gut gewartete Waffen: Alle Truppen richten 6 % mehr Schaden an.', 'burg', 2, 3, 3, { wood: 160, coin: 80 }, 26, 2000, { waren: { stone: 25, iron: 6 }, gibt: { waffen: 0.06 }, lager: 60, unterhalt: 4, limit: 1, ki: 5 }),
   burgbrunnen: Z('Burgbrunnen', 'Tiefer Brunnen mit reichlich Wasser.', 'burg', 2, 2, 2.6, { wood: 40 }, 14, 1200, { waren: { stone: 15 }, gibt: { wasser: 14 }, limit: 2, ki: 4 }),
   burgstall: Z('Burgstall', 'Reiterei wird überall weitere 25 % schneller ausgebildet.', 'burg', 2, 4, 2.8, { wood: 220, food: 100 }, 26, 1700, { waren: { stone: 15 }, gibt: { reiter: 0.25 }, limit: 1, ki: 3 }),
   kerker: Z('Kerker', 'Hält Ordnung: Der Unmut über Steuern sinkt um ein Viertel.', 'burg', 2, 3, 3.8, { wood: 100, coin: 60 }, 26, 2600, { waren: { stone: 35, iron: 2 }, gibt: { ordnung: 0.25 }, unterhalt: 3, limit: 1, braucht: 'bergfried', ki: 3 }),
@@ -180,7 +198,7 @@ export function pruefe(alle, neu = NEU, grund = ['food', 'wood', 'coin']) {
   }
   for (const g of WARE) {
     if (!macht[g]) f.push(`${g}: kein Hersteller`);
-    if (!WAREN[g].bedarf && !Object.values(neu).some((d) => d.ein?.[g] || d.waren?.[g])) f.push(`${g}: kein Abnehmer`);
+    if (!WAREN[g].bedarf && !WAREN[g].truppe && !Object.values(neu).some((d) => d.ein?.[g] || d.waren?.[g])) f.push(`${g}: kein Abnehmer`);
   }
   // Zeitalter für Zeitalter freischalten: was nie baubar oder versorgbar wird, hängt in einem Kreis
   const letztes = Math.max(...Object.values(neu).map((d) => d.age));

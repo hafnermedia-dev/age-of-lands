@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np, lib
 from mathutils import Vector
 from haus import Haus, HOLZ, BRETT, METALL, SACK, QUADER, EISEN, KOHLE
+import waffen as W
 
 PI = math.pi
 
@@ -100,7 +101,19 @@ def jewelry(b):
     b.rohr([[0.24 * math.cos(a), 0.27 + 0.24 * math.sin(a), 0, 0.042] for a in np.linspace(0, 2 * PI, 37)], 0xe8b83a, METALL, 10, False); b.dreh([[0.05, -0.02], [0.085, 0.03], [0.07, 0.04]], 0, 0.54, 0, 0xe8b83a, METALL, 12); b.dreh([[0.002, 0], [0.12, 0.12], [0.085, 0.18], [0.002, 0.185]], 0, 0.54, 0, 0x4fc0dc, METALL, 8)
 
 
-KOHLE_M = 19; WAREN = [grain, flour, bread, stone, planks, furniture, wool, yarn, cloth, clothes, beer, ore, coal, iron, tools, steel, machines, oil, fuel, cars, clay, bricks, sand, glass, milk, cheese, grapes, wine, jewelry]
+def _an(b, x, y, z, rx, fn, ry=0, rz=0): b.stapel.append(b.stapel[-1] @ lib.lage(x, y, z, rx, ry, rz)); fn(b); b.stapel.pop()
+def bows(b): _an(b, 0.0, 0.92, -0.2, 1.15, lambda q: W.armbrust(q, 0.95), 0.35); [b.rohr([[0.24 + i * 0.07, 0.0, 0.2, 0.014], [0.34 + i * 0.07, 0.42, 0.12, 0.014]], 0xc9a672, HOLZ, 5) for i in range(3)]
+def pikes(b): [_an(b, x, 0, 0, 0, lambda q: W.pike(q, 0.78), 0, a) for x, a in ((-0.3, -0.42), (0.02, 0.0), (0.33, 0.42))]
+def swords(b): [_an(b, x, 0.05, z, a, lambda q: W.saebel(q, 0.92), PI / 2) for x, z, a in ((-0.3, 0.03, 0.5), (0.3, -0.03, -0.72))]
+def armor(b): _an(b, 0, 0, 0, 0, lambda q: W.harnisch(q, True), 0.35)
+def muskets(b): [_an(b, x, 0, z, a, lambda q: W.muskete(q, 1.05), PI / 2) for x, z, a in ((-0.34, 0.04, 0.62), (0.34, -0.04, -0.62))]
+def ammo(b): b.fass(-0.17, -0.08, 0.5, 0.2, 0); _an(b, 0.24, 0, 0.18, 0, lambda q: W.kugelhaufen(q, 0.09, 2))
+def uniforms(b): _an(b, 0, 0, 0, 0, lambda q: W.uniform(q), 0.3)
+def horses(b): _an(b, -0.05, 0, -0.05, 0, lambda q: W.pferd(q, sattel=True), 1.15)
+def cannons(b): _an(b, -0.4, 0.05, -0.2, -0.12, lambda q: W.kanonenrohr(q, 1.0, 0.17), 1.05)
+
+
+KOHLE_M = 19; WAREN = [grain, flour, bread, stone, planks, furniture, wool, yarn, cloth, clothes, beer, ore, coal, iron, tools, steel, machines, oil, fuel, cars, clay, bricks, sand, glass, milk, cheese, grapes, wine, jewelry, bows, pikes, swords, armor, muskets, ammo, uniforms, horses, cannons]
 A = lib.argumente()
 if A[0] == 'gebaeude':
     for n in A[1:]: gebaeude(n)

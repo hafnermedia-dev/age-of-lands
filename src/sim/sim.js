@@ -8,6 +8,7 @@ import { AI } from './ai.js';
 import { BASE, MODES, STARTS, PACKS, MILESTONES, TRUCE, packCost } from './modes.js';
 import { neuesKonto, wirtTick, betrieb, stufe, zug, hatWaren, zahlWaren, preisVon, baubar, mitStufe, ausbauStart, ausbauSchritt, lagerVerlust, handle } from './wirtschaft.js';
 import { regelBefehl, werkBefehl } from './arbeit.js';
+import { ruestplan, sperre, einberufen, abbrechen, entlassen } from './ruestung.js';
 import { WAREN } from './bau.js';
 import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, ablegen, genug, fruechte } from './feld.js';
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
@@ -344,21 +345,21 @@ export class Sim {
       }
       case 'train': {
         if (!b || b.owner !== pid || !b.done || !b.def.trains?.includes(c.type)) return false;
-        const d = UNITS[c.type], cost = this.cost(p, c.type); let n = 0;
+        const d = UNITS[c.type]; let n = 0;
         if (!this.aged(p, d.age)) return false;
         for (let i = 0; i < (c.n || 1); i++) {
-          if (!this.can(p, cost)) break;
+          const plan = ruestplan(this, p, c.type); if (!this.can(p, plan.cost) || sperre(p, plan)) break; // mit jedem Mann wird das Lager leerer
           const last = b.queue[b.queue.length - 1];
           if (last && last.unit === c.type && last.n < 5 && last.t === 0) last.n++;
           else if (b.queue.length < 6) b.queue.push({ unit: c.type, n: 1, t: 0, total: this.trainTime(p, c.type) });
           else break;
-          this.pay(p, cost); n++;
+          this.pay(p, plan.cost); einberufen(this, p, b, b.queue[b.queue.length - 1], c.type, plan); n++;
         }
         return n > 0;
       }
       case 'cancel': {
         const q = b && b.owner === pid && b.queue[c.i]; if (!q) return false;
-        if (q.unit) this.pay(p, this.cost(p, q.unit), -q.n);
+        if (q.unit) abbrechen(this, p, q);
         if (q.tech) { this.pay(p, TECHS[q.tech].cost, -1); p.techs.delete(q.tech + '?'); }
         if (q.age) { this.pay(p, AGES[q.age].cost, -1); p.aging = false; }
         b.queue.splice(c.i, 1); return true;
@@ -415,6 +416,8 @@ export class Sim {
         p[c.res] -= c.n; o[c.res] += c.n * 0.9; this.ais[c.to]?.gift(pid, c.n); this.emit('tribute', { from: pid, p: c.to, res: c.res, n: Math.round(c.n * 0.9) }); return true;
       }
       case 'resign': if (this.sb) return false; this.defeat(p, 'aufgabe'); return true;
+      case 'entlassen': return entlassen(this, p, this.mine(pid, c.ids)) > 0;
+      case 'ruestung': p.w.nurEigen = !!c.v; return true;
       case 'delete': {
         if (t && t.owner === pid) {
           if (t.kind === 'building') { if (!t.done && !t.free) { this.pay(p, this.cost(p, t.type), -0.75); if (t.def.waren && !this.gratis(p)) for (const g in t.def.waren) p.w.lager[g] = (p.w.lager[g] || 0) + Math.floor(t.def.waren[g] * 0.75); } this.destroy(t, null); } else if (t.type !== 'explorer' && t.type !== 'regent') this.kill(t, null);

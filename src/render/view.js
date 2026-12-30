@@ -157,6 +157,7 @@ export class View {
   handle(ev) {
     const s = this.sim, fx = this.fx, vis = ev.x == null || s.visible(ev.x, ev.z), snd = (n, v = 1) => { if (vis) this.sound?.at(n, ev.x, ev.z, v); };
     switch (ev.e) {
+      case 'rekrut': case 'entlassen': this.fuhren?.rekrut(ev.p, ev.b, ev.e === 'entlassen'); break;
       case 'shot': if (vis) { const y = ev.b ? (this.b.get(ev.b)?.b.y || 0) + (s.get(ev.b)?.cells ? 1.4 : 3) : this.fuss(ev.id, ev.x, ev.z) + (UNITS[s.get(ev.id)?.type]?.mounted ? 1.5 : 0.95), k = ev.b ? 1.2 : 0.95; fx.muzzle(ev.x + Math.sin(ev.dir) * k, y, ev.z + Math.cos(ev.dir) * k, ev.dir, false); fx.dust(ev.tx, s.h(ev.tx, ev.tz) + 0.4, ev.tz, 0.35); snd(UNITS[s.get(ev.id)?.type]?.mounted ? 'pistol' : 'musket'); this.scape?.impact(ev.tx, ev.tz); } break;
       case 'bolt': if (vis) { fx.dust(ev.tx, s.h(ev.tx, ev.tz) + 0.4, ev.tz, 0.3); for (let i = 1; i < 6; i++) { const k = i / 6, x = ev.x + (ev.tx - ev.x) * k, z = ev.z + (ev.tz - ev.z) * k; fx.add(x, s.h(x, z) + 0.95 - k * 0.3, z, 0, 0, 0, 0.14, 0.1, 0.03, 0.85, 0.8, 0.65, 0.7); } snd('bow'); this.scape?.impact(ev.tx, ev.tz); } break;
       case 'heal': if (vis) fx.heal(ev.x, s.h(ev.x, ev.z), ev.z); break;

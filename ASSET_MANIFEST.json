@@ -1912,12 +1912,12 @@
   "stapel": {
    "gruppe": "lager",
    "skript": "tools/blender/generate_lager.py",
-   "marke": "e03e2b08ea012caa",
+   "marke": "f8caa0c69ba60a01",
    "quelle": "blender/props/stapel.blend",
    "dateien": [
     {
      "pfad": "public/assets/models/landschaft/stapel.glb",
-     "bytes": 2362480
+     "bytes": 2996320
     }
    ],
    "eintraege": [
@@ -1925,7 +1925,7 @@
      "typ": "landschaft",
      "name": "stapel",
      "datei": "public/assets/models/landschaft/stapel.glb",
-     "bytes": 2362480,
+     "bytes": 2996320,
      "dreiecke": {
       "holz0_a": 300,
       "holz0_b": 180,
@@ -2070,7 +2070,37 @@
       "truhe1_a": 372,
       "truhe1_b": 192,
       "truhe2_a": 744,
-      "truhe2_b": 384
+      "truhe2_b": 384,
+      "waffen0_a": 598,
+      "waffen0_b": 218,
+      "waffen1_a": 1372,
+      "waffen1_b": 430,
+      "waffen2_a": 1800,
+      "waffen2_b": 600,
+      "harnisch0_a": 670,
+      "harnisch0_b": 227,
+      "harnisch1_a": 1424,
+      "harnisch1_b": 429,
+      "harnisch2_a": 1799,
+      "harnisch2_b": 599,
+      "kugeln0_a": 918,
+      "kugeln0_b": 259,
+      "kugeln1_a": 1424,
+      "kugeln1_b": 428,
+      "kugeln2_a": 1800,
+      "kugeln2_b": 600,
+      "sattel0_a": 352,
+      "sattel0_b": 158,
+      "sattel1_a": 1160,
+      "sattel1_b": 430,
+      "sattel2_a": 1740,
+      "sattel2_b": 600,
+      "rohr0_a": 652,
+      "rohr0_b": 190,
+      "rohr1_a": 1424,
+      "rohr1_b": 430,
+      "rohr2_a": 1799,
+      "rohr2_b": 600
      },
      "stufen": 2,
      "varianten": 3
@@ -2080,7 +2110,7 @@
   "lager_stapelplatz": {
    "gruppe": "lager",
    "skript": "tools/blender/generate_lager.py",
-   "marke": "ccf9bb5d406025f1",
+   "marke": "517abdb20e6f16fc",
    "quelle": "blender/buildings/stapelplatz.blend",
    "dateien": [
     {
@@ -2109,7 +2139,7 @@
   "lager_granary": {
    "gruppe": "lager",
    "skript": "tools/blender/generate_lager.py",
-   "marke": "60beb776c9f58880",
+   "marke": "799075ccb6673558",
    "quelle": "blender/buildings/granary.blend",
    "dateien": [
     {
@@ -3052,6 +3082,226 @@
     }
    ]
   },
+  "waffen_stud": {
+   "gruppe": "waffen",
+   "skript": "tools/blender/generate_waffen.py",
+   "marke": "dc61020cdda0df60",
+   "quelle": "blender/buildings/stud.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/stud.glb",
+     "bytes": 589352
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "stud",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 9504,
+      "1_b": 2962,
+      "3_a": 8508,
+      "3_b": 3006
+     },
+     "bytes": 589352,
+     "bewegt": 0
+    }
+   ]
+  },
+  "waffen_bowyer": {
+   "gruppe": "waffen",
+   "skript": "tools/blender/generate_waffen.py",
+   "marke": "0b9fa4ac39d8db7f",
+   "quelle": "blender/buildings/bowyer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/bowyer.glb",
+     "bytes": 450452
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "bowyer",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 6974,
+      "1_b": 1820,
+      "3_a": 6610,
+      "3_b": 1968
+     },
+     "bytes": 450452,
+     "bewegt": 0
+    }
+   ]
+  },
+  "waffen_uniformer": {
+   "gruppe": "waffen",
+   "skript": "tools/blender/generate_waffen.py",
+   "marke": "fe0d493d64399347",
+   "quelle": "blender/buildings/uniformer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/uniformer.glb",
+     "bytes": 600268
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "uniformer",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 11834,
+      "1_b": 2240,
+      "3_a": 11702,
+      "3_b": 2332
+     },
+     "bytes": 600268,
+     "bewegt": 0
+    }
+   ]
+  },
+  "waffen_weaponsmith": {
+   "gruppe": "waffen",
+   "skript": "tools/blender/generate_waffen.py",
+   "marke": "38a948da27f2e982",
+   "quelle": "blender/buildings/weaponsmith.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/weaponsmith.glb",
+     "bytes": 513716
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "weaponsmith",
+     "netze": 6,
+     "dreiecke": {
+      "1_a": 8400,
+      "1_t0": 242,
+      "1_b": 2128,
+      "3_a": 7708,
+      "3_t0": 242,
+      "3_b": 2252
+     },
+     "bytes": 513716,
+     "bewegt": 2
+    }
+   ]
+  },
+  "waffen_armorer": {
+   "gruppe": "waffen",
+   "skript": "tools/blender/generate_waffen.py",
+   "marke": "88c28672f757e52e",
+   "quelle": "blender/buildings/armorer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/armorer.glb",
+     "bytes": 517692
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "armorer",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 8960,
+      "1_b": 2388,
+      "3_a": 8732,
+      "3_b": 2480
+     },
+     "bytes": 517692,
+     "bewegt": 0
+    }
+   ]
+  },
+  "waffen_gunsmith": {
+   "gruppe": "waffen",
+   "skript": "tools/blender/generate_waffen.py",
+   "marke": "eac54de8e92a802d",
+   "quelle": "blender/buildings/gunsmith.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/gunsmith.glb",
+     "bytes": 505996
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "gunsmith",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 7786,
+      "1_b": 2010,
+      "3_a": 7646,
+      "3_b": 2110
+     },
+     "bytes": 505996,
+     "bewegt": 0
+    }
+   ]
+  },
+  "waffen_powdermill": {
+   "gruppe": "waffen",
+   "skript": "tools/blender/generate_waffen.py",
+   "marke": "b324dbf04823d42b",
+   "quelle": "blender/buildings/powdermill.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/powdermill.glb",
+     "bytes": 464540
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "powdermill",
+     "netze": 6,
+     "dreiecke": {
+      "1_a": 7738,
+      "1_t0": 1276,
+      "1_b": 2190,
+      "3_a": 6678,
+      "3_t0": 1276,
+      "3_b": 2274
+     },
+     "bytes": 464540,
+     "bewegt": 2
+    }
+   ]
+  },
+  "waffen_gunfoundry": {
+   "gruppe": "waffen",
+   "skript": "tools/blender/generate_waffen.py",
+   "marke": "34dc740b827ba102",
+   "quelle": "blender/buildings/gunfoundry.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/gunfoundry.glb",
+     "bytes": 527600
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "gunfoundry",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 8642,
+      "1_b": 2602,
+      "3_a": 10698,
+      "3_b": 3138
+     },
+     "bytes": 527600,
+     "bewegt": 0
+    }
+   ]
+  },
   "grund_towncenter": {
    "gruppe": "buildings",
    "skript": "tools/blender/generate_grund.py",
@@ -3886,7 +4136,7 @@
   "bild_waren": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "1e8688e214e55eed",
+   "marke": "3ebf808543d5fd90",
    "dateien": [
     {
      "pfad": "public/assets/icons/waren/grain.webp",
@@ -4003,6 +4253,42 @@
     {
      "pfad": "public/assets/icons/waren/jewelry.webp",
      "bytes": 2484
+    },
+    {
+     "pfad": "public/assets/icons/waren/bows.webp",
+     "bytes": 2306
+    },
+    {
+     "pfad": "public/assets/icons/waren/pikes.webp",
+     "bytes": 1882
+    },
+    {
+     "pfad": "public/assets/icons/waren/swords.webp",
+     "bytes": 1926
+    },
+    {
+     "pfad": "public/assets/icons/waren/armor.webp",
+     "bytes": 2240
+    },
+    {
+     "pfad": "public/assets/icons/waren/muskets.webp",
+     "bytes": 2032
+    },
+    {
+     "pfad": "public/assets/icons/waren/ammo.webp",
+     "bytes": 2070
+    },
+    {
+     "pfad": "public/assets/icons/waren/uniforms.webp",
+     "bytes": 1912
+    },
+    {
+     "pfad": "public/assets/icons/waren/horses.webp",
+     "bytes": 2510
+    },
+    {
+     "pfad": "public/assets/icons/waren/cannons.webp",
+     "bytes": 2138
     }
    ],
    "eintraege": [
@@ -4150,13 +4436,58 @@
      "typ": "bild",
      "name": "waren/jewelry",
      "bytes": 2484
+    },
+    {
+     "typ": "bild",
+     "name": "waren/bows",
+     "bytes": 2306
+    },
+    {
+     "typ": "bild",
+     "name": "waren/pikes",
+     "bytes": 1882
+    },
+    {
+     "typ": "bild",
+     "name": "waren/swords",
+     "bytes": 1926
+    },
+    {
+     "typ": "bild",
+     "name": "waren/armor",
+     "bytes": 2240
+    },
+    {
+     "typ": "bild",
+     "name": "waren/muskets",
+     "bytes": 2032
+    },
+    {
+     "typ": "bild",
+     "name": "waren/ammo",
+     "bytes": 2070
+    },
+    {
+     "typ": "bild",
+     "name": "waren/uniforms",
+     "bytes": 1912
+    },
+    {
+     "typ": "bild",
+     "name": "waren/horses",
+     "bytes": 2510
+    },
+    {
+     "typ": "bild",
+     "name": "waren/cannons",
+     "bytes": 2138
     }
    ]
   },
   "bild_haus1": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "f74d78c02d37411e",
+   "marke": "6d84ef757224b27c",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/lumber.webp",
@@ -4273,7 +4604,7 @@
   "bild_haus2": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "a3f70fc44042583d",
+   "marke": "9bd8d22ebf1976b1",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/hunter.webp",
@@ -4390,7 +4721,7 @@
   "bild_haus3": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "834b7ae3619d77a3",
+   "marke": "adacfee1bf6912da",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/prospect.webp",
@@ -4498,7 +4829,7 @@
   "bild_haus4": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "1c007efe2d133f21",
+   "marke": "a9c24e70175c8a54",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/well.webp",
@@ -4606,7 +4937,7 @@
   "bild_lager": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "a43a61765c2f0280",
+   "marke": "41dcbf3415758d94",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/stapelplatz.webp",
@@ -4633,7 +4964,7 @@
   "bild_betriebe": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "c7e55c893955c817",
+   "marke": "b3ebd0245e5d2933",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/claypit.webp",
@@ -4729,10 +5060,91 @@
     }
    ]
   },
+  "bild_waffen": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_icons.py",
+   "marke": "c06f99f7ff324c57",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/stud.webp",
+     "bytes": 6746
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/bowyer.webp",
+     "bytes": 6454
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/uniformer.webp",
+     "bytes": 8342
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/weaponsmith.webp",
+     "bytes": 7336
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/armorer.webp",
+     "bytes": 7938
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/gunsmith.webp",
+     "bytes": 8064
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/powdermill.webp",
+     "bytes": 8064
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/gunfoundry.webp",
+     "bytes": 7332
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/stud",
+     "bytes": 6746
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/bowyer",
+     "bytes": 6454
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/uniformer",
+     "bytes": 8342
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/weaponsmith",
+     "bytes": 7336
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/armorer",
+     "bytes": 7938
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/gunsmith",
+     "bytes": 8064
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/powdermill",
+     "bytes": 8064
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/gunfoundry",
+     "bytes": 7332
+    }
+   ]
+  },
   "bild_burg": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "e865d9640b62f94a",
+   "marke": "36f3d07e3e7bcfe7",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/burgmauer.webp",
@@ -4795,7 +5207,7 @@
   "bild_burghaus": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "d6bfc098fc0856d3",
+   "marke": "3edc74d630f63e7a",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/aussichtsturm.webp",
@@ -4993,7 +5405,7 @@
   "bild_grund": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "98d4a2970ff70822",
+   "marke": "e1174c6f0446b8b5",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/towncenter.webp",
