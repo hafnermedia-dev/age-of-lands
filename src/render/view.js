@@ -69,7 +69,7 @@ export class View {
     this.big = new THREE.InstancedMesh(new THREE.RingGeometry(0.965, 1, 64).rotateX(-Math.PI / 2), this.rings.material, 40); this.big.frustumCulled = false; this.big.renderOrder = 3; this.big.count = 0; this.big.setColorAt(0, new THREE.Color(1, 1, 1)); this.scene.add(this.big);
   }
   /** Höhe eines Punktes; steht dort jemand auf dem Wehrgang, dessen Fußhöhe */
-  fuss(id, x, z) { const u = this.sim.get(id); return u?.o ? hoehe(this.sim, u) : this.sim.h(x, z); }
+  fuss(id, x, z) { const u = this.sim.get(id); return u?.o ? hoehe(this.sim, u) : u ? hoehe(this.sim, u, x, z) : this.sim.h(x, z); }
   ring(x, z, r, c, y) { const m = r > 1.3 ? this.big : this.rings, n = m.count; if (n >= (r > 1.3 ? 40 : 260)) return; m.setMatrixAt(n, M.makeScale(r, 1, r).setPosition(x, (y ?? this.sim.h(x, z)) + 0.09, z)); m.setColorAt(n, c); m.count++; }
   resize() { if (this.fixed) return; if (this.fein?.zeilen && this.hoehe !== innerHeight) { this.hoehe = innerHeight; return this.pixel(); } const w = innerWidth, h = innerHeight; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fx.uH.value = (h * this.r.getPixelRatio() * this.post.skala) / (2 * Math.tan((this.cam.fov * Math.PI) / 360)); }
 
@@ -128,7 +128,7 @@ export class View {
   shown(e) { return this.sim.friend(this.sim.me, e.owner) || this.sim.visible(e.x, e.z); }
   pick(mx, my) {
     const s = this.sim; let best = null, bs = 1;
-    const test = (e, h, w) => { const y = e.o ? hoehe(s, e) : s.h(e.x, e.z), a = this.project(e.x, y, e.z), b = this.project(e.x, y + h, e.z); if (a[2] > 1) return; const H = Math.max(16, a[1] - b[1]), W = Math.max(11, (H * w) / h), q = Math.max(Math.abs(mx - a[0]) / W, Math.abs(my - (a[1] - H / 2)) / (H * 0.6)); if (q < bs) { bs = q; best = e; } };
+    const test = (e, h, w) => { const y = hoehe(s, e), a = this.project(e.x, y, e.z), b = this.project(e.x, y + h, e.z); if (a[2] > 1) return; const H = Math.max(16, a[1] - b[1]), W = Math.max(11, (H * w) / h), q = Math.max(Math.abs(mx - a[0]) / W, Math.abs(my - (a[1] - H / 2)) / (H * 0.6)); if (q < bs) { bs = q; best = e; } };
     for (const u of s.units) if (this.shown(u)) test(u, u.def.mounted ? 1.7 : 1.2, 0.45 + (u.def.tags.includes('artillery') ? 0.4 : 0));
     if (best) return best;
     for (const t of s.treasures) if (s.seen(t.x, t.z)) test(t, 0.8, 0.5); if (best) return best;
@@ -187,6 +187,7 @@ export class View {
   collapse(b) {
     const v = this.b.get(b.id); if (!v) return; this.b.delete(b.id);
     const vis = v.g.visible && (this.sim.friend(this.sim.me, b.owner) || this.sim.visible(b.x, b.z)); this.world.paint(b.x, b.z, b.size * 0.8, 1, 190); if (!vis) return v.dispose();
+    if (b.def.grab) { v.dispose(); this.sound?.at('earth', b.x, b.z); return; } // zugeschüttet
     if (b.cells) { // Mauerstück zerfällt sofort in Trümmer
       v.dispose(); const st = this.walls.stone(b); this.sound?.at(st ? 'debris' : 'crack', b.x, b.z, 1.2);
       for (const [x, z] of b.cells) { for (let i = 0; i < 9; i++) st || i % 3 === 0 ? this.fx.chunk(x + (Math.random() - 0.5) * 0.7, b.y + Math.random() * 1.2, z + (Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 3, 1.5 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.2 + Math.random() * 0.15, 0.18, 0.2 + Math.random() * 0.15, st ? 0xa79a84 : 0x6b4a2c, 25) : this.fx.chunk(x, b.y + 0.7, z, (Math.random() - 0.5) * 3, 1.5 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.15, 1.1, 0.15, 0x6b4a2c, 25); for (let i = 0; i < 6; i++) this.fx.dust(x, b.y + 0.5, z, 1.4); } return;
@@ -212,7 +213,7 @@ export class View {
     const R = this.units, sph = new THREE.Sphere(new THREE.Vector3(), 3.5); s.players.forEach((p, i) => { R.alter[i] = p.age; }); R.begin(this.cam, this.r.domElement.height, dt, time); this.rings.count = this.big.count = 0;
     for (const u of s.units) {
       if (!this.shown(u)) continue;
-      const x = u.px + (u.x - u.px) * alpha, z = u.pz + (u.z - u.pz) * alpha, b = u.innen && s.get(u.innen.id), hof = b && Math.max(Math.abs(x - b.x), Math.abs(z - b.z)) < b.size / 2 ? b.y + 0.06 : null, auf = u.o ? hoehe(s, u, x, z) : null, y = auf != null ? (u.oy = u.oy == null ? auf : u.oy + (auf - u.oy) * Math.min(1, dt * 14)) : (u.ry = hof == null && u.ry == null ? null : (u.ry ?? s.h(x, z)) + ((hof ?? s.h(x, z)) - (u.ry ?? s.h(x, z))) * Math.min(1, dt * 9)) ?? Math.max(-0.4, s.h(x, z)); if (hof == null && u.ry != null && Math.abs(u.ry - s.h(x, z)) < 0.02) u.ry = null; if (auf == null && u.oy != null) u.oy = null; u.rx = x; u.rz = z; u.fuss = y; sph.center.set(x, y, z); if (!this.frustum.intersectsSphere(sph)) continue;
+      const x = u.px + (u.x - u.px) * alpha, z = u.pz + (u.z - u.pz) * alpha, b = u.innen && s.get(u.innen.id), hof = b && Math.max(Math.abs(x - b.x), Math.abs(z - b.z)) < b.size / 2 ? b.y + 0.06 : !u.o && s.path.gate[(z | 0) * N + (x | 0)] ? hoehe(s, u, x, z) : null, auf = u.o ? hoehe(s, u, x, z) : null, y = auf != null ? (u.oy = u.oy == null ? auf : u.oy + (auf - u.oy) * Math.min(1, dt * 14)) : (u.ry = hof == null && u.ry == null ? null : (u.ry ?? s.h(x, z)) + ((hof ?? s.h(x, z)) - (u.ry ?? s.h(x, z))) * Math.min(1, dt * 9)) ?? Math.max(-0.4, s.h(x, z)); if (hof == null && u.ry != null && Math.abs(u.ry - s.h(x, z)) < 0.02) u.ry = null; if (auf == null && u.oy != null) u.oy = null; u.rx = x; u.rz = z; u.fuss = y; sph.center.set(x, y, z); if (!this.frustum.intersectsSphere(sph)) continue;
       u.rd ??= u.dir; let d = u.dir - u.rd; d = Math.atan2(Math.sin(d), Math.cos(d)); u.rd += d * Math.min(1, dt * 12);
       M.makeRotationY(u.rd); if (u.mod?.scale) M.scale(V.setScalar(u.mod.scale)); M.setPosition(x, y, z); const t = (s.tick - u.at + alpha) / 20; { const a = s.over?.winners.includes(u.owner) && u.anim === 'idle' && R.hat(u.type, 'jubel') ? 'jubel' : u.anim, korb = this.korb(u), st = R.zeige(u.id, u.type, korb && a !== 'walk' && R.hat(u.type, a + 'k') ? a + 'k' : a, t, (u.id * 1.7) % 6.28, M, u.owner, 0, u.trag ? (korb ? 'tragk' : 'trag') : null); if (st) { u.ph = st.ph; u.gang = st.clip; } }
       this.workFx(u, t, dt, x, y, z);

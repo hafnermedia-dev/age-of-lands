@@ -7,14 +7,18 @@ import { istTor, istTurm, treppenSeite, steigt, gangPlaetze } from './burg.js';
 import { planWirtschaft } from './planer.js';
 import { feldPlan } from './feld.js';
 import { verwalte } from './buerger.js';
+import { baubar, hatWaren } from './wirtschaft.js';
 const CAP = [17, 28, 38, 46, 52];
 const SPLIT = [{ food: 0.65, wood: 0.35, coin: 0 }, { food: 0.4, wood: 0.35, coin: 0.25 }, { food: 0.38, wood: 0.3, coin: 0.32 }, { food: 0.38, wood: 0.27, coin: 0.35 }, { food: 0.38, wood: 0.27, coin: 0.35 }];
 const COUNTER = { heavy: 'skirmisher', cav: 'pikeman', light: 'hussar', artillery: 'hussar', lightcav: 'skirmisher' };
 
 const RING = 14; // halbe Seitenlänge der Stadtmauer
 
+/** Reihenfolge der Burggebäude des Gegners: erst was dem Heer und der Versorgung nützt */
+const HOFBAU = ['burghof', 'burgbrunnen', 'bergfried', 'waffenkammer', 'vorratskeller', 'schatzkammer', 'burgkueche', 'gesindehaus', 'burgkapelle', 'kerker', 'ritterquartier', 'burgstall', 'burggarten', 'festsaal', 'herrenhaus', 'thronsaal', 'burgverwaltung'];
+
 export class AI {
-  constructor(sim, id, level) { this.s = sim; this.id = id; const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.holz = false; this.stark = false; this.zu = {}; this.attack = new Set(); this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
+  constructor(sim, id, level) { this.s = sim; this.id = id; const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.holz = false; this.stark = false; this.zu = {}; this.dicht = {}; this.warte = null; this.attack = new Set(); this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
   gift(p, n) { this.like[p] += n / 100; }
   grudge(p, n) { this.like[p] -= n; }
   /** Nimmt die KI ein Bündnis an? Zählt Geschenke und Angriffe; gegen den Stärksten verbündet man sich gern, mit ihm nur gegen Tribut. */
@@ -25,8 +29,8 @@ export class AI {
     this.like[a.id] = Math.max(-3, this.like[a.id] - 0.15); // Dankbarkeit verblasst
     if (this.n - this.pact > 360 && s.score(a) > s.score(s.players[this.id]) * 1.4 && this.like[a.id] < 1) this.do({ c: 'break', to: a.id });
   }
-  save() { return { attack: [...this.attack], threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, holz: this.holz, stark: this.stark, zu: { ...this.zu }, core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
-  load(d) { Object.assign(this, { attack: new Set(d.attack), threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, holz: !!d.holz, stark: !!d.stark, zu: { ...d.zu }, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; }); } }
+  save() { return { attack: [...this.attack], threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, holz: this.holz, stark: this.stark, zu: { ...this.zu }, dicht: { ...this.dicht }, warte: this.warte && { ...this.warte }, trocken: this.sides?.map((q) => !!q.trocken), core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
+  load(d) { Object.assign(this, { attack: new Set(d.attack), threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, holz: !!d.holz, stark: !!d.stark, zu: { ...d.zu }, dicht: { ...d.dicht }, warte: d.warte ? { ...d.warte } : null, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; if (d.trocken?.[i]) this.sides[i].trocken = true; }); } }
   /** Einmalige Ansprache des Anführers */
   say(i) { this.said ||= {}; if (this.said[i]) return; this.said[i] = true; this.s.emit('say', { p: this.id, text: this.T.say[i] }); }
   makeSides(cx, cz) {
@@ -184,9 +188,37 @@ export class AI {
     this.do({ c: 'amove', ids, x: g.x, z: g.z });
   }
   /** Stadtmauer: erst auf jeder begehbaren Seite ein Tor, dann die Lücken dazwischen. So sperrt sich die KI nie selbst aus. */
+  /** Nächstes Burggebäude, dem höchstens Stein fehlt; andere Waren kauft der Gegner dafür nicht ein */
+  hofwunsch(p, blds) { return HOFBAU.find((t) => !blds.some((b) => b.type === t) && baubar(this.s, p, t) && Object.entries(BUILDINGS[t].waren).every(([g, n]) => g === 'stone' || (p.w.lager[g] || 0) >= n)); }
+  hofbau(t, p, tc, settlers) {
+    if (!t || !this.s.can(p, this.s.cost(p, t)) || !hatWaren(p, BUILDINGS[t].waren) || (this.zu[t] || 0) > 0) return false; const at = this.spot(t, tc); if (!at) { this.zu[t] = 8; return false; }
+    const w = this.pick(settlers, at[0], at[1], 3); return w.length > 0 && !!this.do({ c: 'build', ids: w, type: t, x: at[0], z: at[1] });
+  }
+  /** Steht die Burgmauer, kommt zwei Felder davor ein Wassergraben; über jedem Tor zuerst die Zugbrücke, damit niemand eingesperrt ist */
+  graben(p, settlers, blds) {
+    const s = this.s; if (p.wood < 220 || blds.some((b) => b.cells && !b.done)) return; const own = (x, z) => s.wallAt(x, z, this.id, true), W = RING + 2;
+    const zieh = (a, b, n) => { const w = this.pick(settlers, a[0], a[1], n); return w.length && this.do({ c: 'wall', art: 'graben', ids: w, x: a[0], z: a[1], x1: b[0], z1: b[1] }); }, geht = (q, i) => this.frei('graben', ...q.at(i, 2));
+    if (!this.sides.every((q) => q.gate == null || istTor(s.wallAt(...q.at(q.gate), this.id) || {}))) return;
+    for (const q of this.sides) {
+      if (q.gate == null || q.trocken) continue; const w = own(...q.at(q.gate, 2)); if (w && istTor(w)) continue;
+      if (s.gateSpan(w)) return void this.do({ c: 'gate', b: w.id });
+      if (![-1, 0, 1].every((k) => own(...q.at(q.gate + k, 2)) || geht(q, q.gate + k))) { q.trocken = true; continue; } // kein Platz für die Brücke: diese Seite bleibt ohne Graben
+      if (zieh(q.at(q.gate - 1, 2), q.at(q.gate + 1, 2), 2)) return;
+    }
+    for (const q of this.sides) if (!q.trocken && q.gate != null) for (let i = -W; i <= W; i++) {
+      if (own(...q.at(i, 2)) || !geht(q, i)) continue; let j = i; while (j < W && j - i < 9 && !own(...q.at(j + 1, 2)) && geht(q, j + 1)) j++;
+      if (zieh(q.at(i, 2), q.at(j, 2), 3)) return;
+    }
+  }
+  /** Wächst ein Stück trotz Arbeitern rund 40 Sekunden lang nicht, steht es zwischen Bäumen: aufgeben und die Stelle drei Minuten meiden */
+  haengt(b) {
+    const w = this.warte; if (w?.id !== b.id || w.prog !== b.prog) { this.warte = { id: b.id, prog: b.prog, k: 0 }; return false; }
+    if (++w.k < 14) return false; this.warte = null; for (const [x, z] of b.cells) this.dicht[(z | 0) * N + (x | 0)] = this.n + 180; return true;
+  }
+  frei(type, x, z) { return !(this.dicht[(z | 0) * N + (x | 0)] > this.n) && this.s.canPlace(type, x, z); }
   walls(p, tc, settlers, blds) {
     const s = this.s, open = blds.filter((b) => b.cells && !b.done);
-    if (open.length) { if (settlers.filter((u) => u.order?.t === 'build' && s.get(u.order.id)?.cells).length < 2) this.send(settlers, open[0], 2); return; }
+    if (open.length) { if (this.haengt(open[0])) return void this.do({ c: 'delete', t: open[0].id }); if (settlers.filter((u) => u.order?.t === 'build' && s.get(u.order.id)?.cells).length < 2) this.send(settlers, open[0], 2); return; }
     this.walling = true; if (p.wood < 80) return; // kleine Abschnitte, damit Häuser und Truppen nicht warten müssen
     const cx = (tc.x | 0) + 0.5, cz = (tc.z | 0) + 0.5, own = (x, z) => s.wallAt(x, z, this.id);
     const draw = (a, b, n) => { const w = this.pick(settlers, a[0], a[1], n); return w.length && this.do({ c: 'wall', ids: w, x: a[0], z: a[1], x1: b[0], z1: b[1] }); };
@@ -202,17 +234,18 @@ export class AI {
     }
     if (this.sides.every((q) => q.gate === null)) { this.walling = false; return; }
     for (const q of this.sides) for (let i = -RING; i <= RING; i++) {
-      if (own(...q.at(i)) || !s.canPlace('wall', ...q.at(i))) continue;
-      let j = i; while (j < RING && j - i < 9 && !own(...q.at(j + 1)) && s.canPlace('wall', ...q.at(j + 1))) j++;
+      if (own(...q.at(i)) || !this.frei('wall', ...q.at(i))) continue;
+      let j = i; while (j < RING && j - i < 9 && !own(...q.at(j + 1)) && this.frei('wall', ...q.at(j + 1))) j++;
       if (draw(q.at(i), q.at(j), 3)) return;
     }
     this.walling = false; // Ring steht
   }
   /** Steht der Ring, wird er nach und nach zur begehbaren Burgmauer: Stücke verstärken, Treppen an den Toren, Türme, Wachen */
   burg(p, tc, blds, army) {
+    const ring = !blds.some((b) => b.type === 'wall' || b.type === 'gate'), ziel = ring || blds.filter((b) => b.type === 'burgmauer').length > 40 ? this.hofwunsch(p, blds) : null;
     const s = this.s, stein = p.w.lager.stone || 0, dist = (b, o) => Mh.hypot(b.x - o.x, b.z - o.z), T = blds.filter((b) => b.type === 'treppe'), tore = blds.filter((b) => b.type === 'burgtor'), M = blds.filter((b) => b.done && b.type === 'burgmauer');
     if (this.threat) return this.wache(blds, army);
-    if (stein < 24 && p.coin > 450 && this.do({ c: 'ware', g: 'stone', n: 10, buy: true })) return; // was der Steinbruch nicht liefert, kommt vom Markt
+    if (stein < Math.max(24, ziel ? BUILDINGS[ziel].waren.stone : 0) && p.coin > 450 && this.do({ c: 'ware', g: 'stone', n: 10, buy: true })) return; // was der Steinbruch nicht liefert, kommt vom Markt
     if (T.some((b) => !b.done)) { const b = T.find((q) => !q.done); if (!s.units.some((u) => u.owner === this.id && u.order?.t === 'build' && u.order.id === b.id)) { const u = s.units.find((q) => q.owner === this.id && q.type === 'settler' && q.order?.t !== 'build'); if (u) this.do({ c: 'smart', ids: [u.id], t: b.id }); } }
     else if (stein >= 6 && T.length < Math.min(4, Math.floor(M.length / 5))) { // eine Treppe je fünf Stücke, immer auf der Stadtseite
       const nah = (b) => Math.min(99, ...tore.map((t) => dist(t, b)));
@@ -224,7 +257,9 @@ export class AI {
       if (b && (t.length % 2 ? ['kanonenturm', 'rundturm', 'mauerturm'] : ['mauerturm']).some((art) => this.do({ c: 'turm', b: b.id, art }))) return;
     }
     const alt = blds.filter((b) => b.done && (b.type === 'wall' || b.type === 'gate')), q = this.sides.find((o) => o.gate != null);
-    if (alt.length && stein >= 8 && p.wood > 120) { // vom Haupttor aus nach beiden Seiten, damit der Wehrgang zusammenhängt
+    const leute = s.units.filter((u) => u.owner === this.id && u.type === 'settler'); if (ziel && this.hofbau(ziel, p, tc, leute)) return;
+    if (!alt.length) this.graben(p, leute, blds);
+    else if (stein >= 8 && p.wood > 120) { // vom Haupttor aus nach beiden Seiten, damit der Wehrgang zusammenhängt
       const [x, z] = q ? q.at(q.gate) : [tc.x, tc.z]; alt.sort((c, d) => Mh.hypot(c.x - x, c.z - z) - Mh.hypot(d.x - x, d.z - z) || c.id - d.id); for (let i = 0; i < 4 && i < alt.length; i++) if (!this.do({ c: 'staerken', b: alt[i].id })) break;
     }
     this.wache(blds, army);

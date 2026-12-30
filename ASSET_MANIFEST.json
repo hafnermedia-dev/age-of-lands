@@ -2251,6 +2251,535 @@
     }
    ]
   },
+  "burghaus_aussichtsturm": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "4e1e34db3bc4dde2",
+   "quelle": "blender/buildings/aussichtsturm.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/aussichtsturm.glb",
+     "bytes": 155336
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "aussichtsturm",
+     "netze": 2,
+     "dreiecke": {
+      "1_a": 4332,
+      "1_b": 1168
+     },
+     "bytes": 155336,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_ballistenturm": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "1197c68e93df57de",
+   "quelle": "blender/buildings/ballistenturm.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/ballistenturm.glb",
+     "bytes": 184140
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "ballistenturm",
+     "netze": 3,
+     "dreiecke": {
+      "2_a": 5241,
+      "2_t0": 1352,
+      "2_b": 1417
+     },
+     "bytes": 184140,
+     "bewegt": 1
+    }
+   ]
+  },
+  "burghaus_bergfried": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "ce3ab7b54210b205",
+   "quelle": "blender/buildings/bergfried.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/bergfried.glb",
+     "bytes": 536432
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "bergfried",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 19529,
+      "2_b": 4427
+     },
+     "bytes": 536432,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_burghof": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "ee950901ce10880e",
+   "quelle": "blender/buildings/burghof.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/burghof.glb",
+     "bytes": 294028
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "burghof",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 9560,
+      "2_b": 3296
+     },
+     "bytes": 294028,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_herrenhaus": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "5064cf152947d695",
+   "quelle": "blender/buildings/herrenhaus.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/herrenhaus.glb",
+     "bytes": 537276
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "herrenhaus",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 19171,
+      "2_b": 4229
+     },
+     "bytes": 537276,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_burgkapelle": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "dcd5975c136e861d",
+   "quelle": "blender/buildings/burgkapelle.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/burgkapelle.glb",
+     "bytes": 278060
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "burgkapelle",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 9608,
+      "2_b": 2532
+     },
+     "bytes": 278060,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_burgkueche": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "6fcfef8dda0c723a",
+   "quelle": "blender/buildings/burgkueche.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/burgkueche.glb",
+     "bytes": 219916
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "burgkueche",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 7651,
+      "2_b": 1564
+     },
+     "bytes": 219916,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_festsaal": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "983afd4fcbdfacde",
+   "quelle": "blender/buildings/festsaal.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/festsaal.glb",
+     "bytes": 366228
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "festsaal",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 13536,
+      "2_b": 2478
+     },
+     "bytes": 366228,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_thronsaal": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "64bc0cc779d9b36e",
+   "quelle": "blender/buildings/thronsaal.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/thronsaal.glb",
+     "bytes": 418756
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "thronsaal",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 14776,
+      "2_b": 3847
+     },
+     "bytes": 418756,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_schatzkammer": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "b78db9261b0e3206",
+   "quelle": "blender/buildings/schatzkammer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/schatzkammer.glb",
+     "bytes": 360052
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "schatzkammer",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 13028,
+      "2_b": 3926
+     },
+     "bytes": 360052,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_burggarten": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "0ef5378486c63f3e",
+   "quelle": "blender/buildings/burggarten.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/burggarten.glb",
+     "bytes": 424668
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "burggarten",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 13124,
+      "2_b": 2375
+     },
+     "bytes": 424668,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_gesindehaus": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "c97307d581d82e1a",
+   "quelle": "blender/buildings/gesindehaus.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/gesindehaus.glb",
+     "bytes": 337292
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "gesindehaus",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 11356,
+      "2_b": 2686
+     },
+     "bytes": 337292,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_ritterquartier": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "866d2c5a3a359595",
+   "quelle": "blender/buildings/ritterquartier.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/ritterquartier.glb",
+     "bytes": 422148
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "ritterquartier",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 14424,
+      "2_b": 3110
+     },
+     "bytes": 422148,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_waffenkammer": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "1ac81d14f117be58",
+   "quelle": "blender/buildings/waffenkammer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/waffenkammer.glb",
+     "bytes": 271248
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "waffenkammer",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 10031,
+      "2_b": 2419
+     },
+     "bytes": 271248,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_burgbrunnen": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "c03584e91da53c76",
+   "quelle": "blender/buildings/burgbrunnen.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/burgbrunnen.glb",
+     "bytes": 102996
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "burgbrunnen",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 3202,
+      "2_b": 858
+     },
+     "bytes": 102996,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_burgstall": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "51f517befc7333e0",
+   "quelle": "blender/buildings/burgstall.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/burgstall.glb",
+     "bytes": 358944
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "burgstall",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 12389,
+      "2_b": 2889
+     },
+     "bytes": 358944,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_kerker": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "9445a4ad03e3c5ac",
+   "quelle": "blender/buildings/kerker.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/kerker.glb",
+     "bytes": 157832
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "kerker",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 4716,
+      "2_b": 1410
+     },
+     "bytes": 157832,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_vorratskeller": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "b608605147b7f791",
+   "quelle": "blender/buildings/vorratskeller.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/vorratskeller.glb",
+     "bytes": 86592
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "vorratskeller",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 2841,
+      "2_b": 835
+     },
+     "bytes": 86592,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_burgverwaltung": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "5027f7bc8b34ad82",
+   "quelle": "blender/buildings/burgverwaltung.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/burgverwaltung.glb",
+     "bytes": 417396
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "burgverwaltung",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 15186,
+      "2_b": 3265
+     },
+     "bytes": 417396,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_graben": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "e1e2a551bf38061f",
+   "quelle": "blender/buildings/graben.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/graben.glb",
+     "bytes": 11788
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "graben",
+     "netze": 2,
+     "dreiecke": {
+      "stein_rand": 176,
+      "stein_eck": 88
+     },
+     "bytes": 11788,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burghaus_zugbruecke": {
+   "gruppe": "burghaus",
+   "skript": "tools/blender/generate_burghaus.py",
+   "marke": "9e392db6d93d52b1",
+   "quelle": "blender/buildings/zugbruecke.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/zugbruecke.glb",
+     "bytes": 136340
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "zugbruecke",
+     "netze": 5,
+     "dreiecke": {
+      "stein_rahmen_gerade": 1742,
+      "klappe_gerade": 772,
+      "stein_rahmen_schraeg": 1742,
+      "klappe_schraeg": 772,
+      "kette": 396
+     },
+     "bytes": 136340,
+     "bewegt": 0
+    }
+   ]
+  },
   "betrieb_claypit": {
    "gruppe": "betriebe",
    "skript": "tools/blender/generate_betriebe.py",
@@ -4260,6 +4789,204 @@
      "typ": "bild",
      "name": "gebaeude/kanonenturm",
      "bytes": 7596
+    }
+   ]
+  },
+  "bild_burghaus": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_icons.py",
+   "marke": "d6bfc098fc0856d3",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/aussichtsturm.webp",
+     "bytes": 6836
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/ballistenturm.webp",
+     "bytes": 7410
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/bergfried.webp",
+     "bytes": 6312
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/burghof.webp",
+     "bytes": 6192
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/herrenhaus.webp",
+     "bytes": 8178
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/burgkapelle.webp",
+     "bytes": 6662
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/burgkueche.webp",
+     "bytes": 7960
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/festsaal.webp",
+     "bytes": 8706
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/thronsaal.webp",
+     "bytes": 7442
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/schatzkammer.webp",
+     "bytes": 7434
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/burggarten.webp",
+     "bytes": 6806
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/gesindehaus.webp",
+     "bytes": 8630
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/ritterquartier.webp",
+     "bytes": 8686
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/waffenkammer.webp",
+     "bytes": 8044
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/burgbrunnen.webp",
+     "bytes": 6600
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/burgstall.webp",
+     "bytes": 7414
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/kerker.webp",
+     "bytes": 5616
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/vorratskeller.webp",
+     "bytes": 5536
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/burgverwaltung.webp",
+     "bytes": 8334
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/graben.webp",
+     "bytes": 3652
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/zugbruecke.webp",
+     "bytes": 7290
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/aussichtsturm",
+     "bytes": 6836
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/ballistenturm",
+     "bytes": 7410
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/bergfried",
+     "bytes": 6312
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/burghof",
+     "bytes": 6192
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/herrenhaus",
+     "bytes": 8178
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/burgkapelle",
+     "bytes": 6662
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/burgkueche",
+     "bytes": 7960
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/festsaal",
+     "bytes": 8706
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/thronsaal",
+     "bytes": 7442
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/schatzkammer",
+     "bytes": 7434
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/burggarten",
+     "bytes": 6806
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/gesindehaus",
+     "bytes": 8630
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/ritterquartier",
+     "bytes": 8686
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/waffenkammer",
+     "bytes": 8044
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/burgbrunnen",
+     "bytes": 6600
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/burgstall",
+     "bytes": 7414
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/kerker",
+     "bytes": 5616
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/vorratskeller",
+     "bytes": 5536
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/burgverwaltung",
+     "bytes": 8334
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/graben",
+     "bytes": 3652
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/zugbruecke",
+     "bytes": 7290
     }
    ]
   },

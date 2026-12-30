@@ -19,7 +19,8 @@ export function uebersetzer(zeilen, sprache) {
     const f = fest.get(t); if (f !== undefined) return f; if (!BUCHST.test(t)) return zahl(t);
     for (const m of muster) { if (!t.includes(m.kern)) continue; const g = m.r.exec(t); if (g) return m.ziel.map((s) => (typeof s === 'number' ? innen(g[s], tief + 1) : s)).join(''); }
     if (tief < 6) { // Aufzählungen und zusammengesetzte Sätze stückweise
-      const s = t.split(/(\. |, |: |; |\n| \(|\)| · | – |(?<=[\p{L}%])\.$)/u); if (s.length > 1) { let da = false; const x = s.map((p, i) => { if (i % 2 || !BUCHST.test(p)) return p; const q = suche(p, 9); if (q !== null) da = true; return q ?? p; }); if (da) return x.join(''); }
+      const s = t.split(/(\. |, |: |; |\n| \(|\)| · | – |(?<=[\p{L}%])\.$)/u); if (s.length > 1) { let da = false; const x = s.map((p, i) => { if (i % 2 || !BUCHST.test(p)) return p; let q = suche(p, 9); if (q === null && s[i + 1]?.[0] === '.') q = suche(p + '.', 9)?.replace(/\.$/, '') ?? null; if (q !== null) da = true; // die Tabelle führt ganze Sätze mit Punkt
+        return q ?? p; }); if (da) return x.join(''); }
       const v = t.match(/^([\d.,+−×%/ -]+ ?)(.+)$/s), q = v && suche(v[2], 9); if (q != null && v) return v[1] + q;
     }
     return null;

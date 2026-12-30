@@ -902,7 +902,6 @@ Zuletzt|Recent|Recientes|Recenti|Недавние
 Armee|Army|Ejército|Esercito|Армия
 Gebäude suchen|Search buildings|Buscar edificios|Cerca edifici|Поиск зданий
 Unzerstörbar setzen|Place as indestructible|Colocar indestructible|Posiziona indistruttibile|Ставить неразрушимым
-Tore entstehen aus fertigen Mauerstücken: Mauer anklicken und umwandeln.|Gates are made from finished wall pieces: click a wall and convert it.|Las puertas salen de tramos de muralla terminados: haz clic en la muralla y conviértela.|Le porte nascono da tratti di muro finiti: clicca il muro e trasformalo.|Ворота делают из готовых участков стены: щёлкните стену и превратите её.
 Mauer ziehen|Draw wall|Trazar muralla|Traccia muro|Провести стену
 Zustand|State|Estado|Stato|Состояние
 Fertig|Finished|Terminado|Finito|Готово
@@ -1802,3 +1801,56 @@ Neben diesem Stück ist kein Platz für eine Treppe|There is no room for stairs 
 Burgmauer ziehen|Draw castle wall|Trazar muralla del castillo|Traccia mura del castello|Протянуть крепостную стену
 , {} Stein{}|, {} stone{}|, {} de piedra{}|, {} di pietra{}|, {} камня{}
 . Für den gelben Teil fehlt Baustoff.|. Not enough material for the yellow part.|. Faltan materiales para la parte amarilla.|. Per la parte gialla manca materiale.|. На жёлтую часть не хватает материалов.
+Burg|Castle|Castillo|Castello|Замок
+Hofleben|Court Life|Vida cortesana|Vita di corte|Придворная жизнь
+Bergfried|Keep|Torre del homenaje|Mastio|Донжон
+Mächtigster Turm der Burg. Beschießt Feinde weithin und nimmt zwölf Verteidiger auf.|The mightiest tower of the castle. Fires on enemies from afar and holds twelve defenders.|La torre más poderosa del castillo. Dispara a gran distancia y acoge a doce defensores.|La torre più possente del castello. Colpisce i nemici da lontano e ospita dodici difensori.|Самая мощная башня замка. Обстреливает врагов издалека и вмещает двенадцать защитников.
+Burghof|Castle Courtyard|Patio de armas|Cortile del castello|Замковый двор
+Übungsplatz der Burg: Truppen werden überall 20 % schneller ausgebildet.|The castle's drill yard: troops train 20 % faster everywhere.|Campo de instrucción del castillo: las tropas se entrenan un 20 % más rápido en todas partes.|Campo d'armi del castello: le truppe si addestrano ovunque il 20 % più in fretta.|Учебный плац замка: войска везде обучаются на 20 % быстрее.
+Herrenhaus|Manor House|Casa señorial|Casa padronale|Господский дом
+Wohnsitz für vierzehn Wohlhabende Bürger.|Residence for fourteen wealthy citizens.|Residencia para catorce ciudadanos acomodados.|Residenza per quattordici cittadini benestanti.|Жильё для четырнадцати состоятельных горожан.
+Burgkapelle|Castle Chapel|Capilla del castillo|Cappella del castello|Замковая часовня
+Gilt als Kirche der Stadt. Verwundete erholen sich im Umkreis.|Counts as the town's church. The wounded recover nearby.|Cuenta como iglesia de la ciudad. Los heridos se recuperan en los alrededores.|Vale come chiesa della città. I feriti si riprendono nei dintorni.|Считается церковью города. Раненые поблизости восстанавливаются.
+Burgküche|Castle Kitchen|Cocina del castillo|Cucina del castello|Замковая кухня
+Wirtschaftet sparsam: Einwohner verbrauchen 6 % weniger Nahrung.|Runs thriftily: citizens use 6 % less food.|Administra con mesura: los habitantes consumen un 6 % menos de comida.|Lavora con parsimonia: gli abitanti consumano il 6 % di cibo in meno.|Ведёт хозяйство бережливо: жители расходуют на 6 % меньше пищи.
+Festsaal|Banquet Hall|Salón de banquetes|Sala dei banchetti|Пиршественный зал
+Feste bei Hofe heben die Zufriedenheit. Braucht eine Burgküche.|Feasts at court raise contentment. Needs a castle kitchen.|Las fiestas de la corte aumentan la satisfacción. Necesita una cocina del castillo.|Le feste di corte aumentano la soddisfazione. Serve una cucina del castello.|Придворные пиры повышают довольство. Нужна замковая кухня.
+Thronsaal|Throne Room|Salón del trono|Sala del trono|Тронный зал
+Sitz der Herrschaft: hebt die Zufriedenheit und bringt laufend Erfahrung.|Seat of power: raises contentment and steadily brings experience.|Sede del poder: aumenta la satisfacción y aporta experiencia de forma continua.|Sede del potere: aumenta la soddisfazione e porta esperienza di continuo.|Престол власти: повышает довольство и постоянно приносит опыт.
+Schatzkammer|Treasury|Cámara del tesoro|Camera del tesoro|Сокровищница
+Schützt die Münzen: Bei Aufruhr wird nichts geplündert. Jeder Einwohner zahlt etwas mehr.|Protects your coins: nothing is looted during riots. Every citizen pays a little more.|Protege las monedas: nada se saquea durante los disturbios. Cada habitante paga un poco más.|Protegge le monete: durante le rivolte nulla viene saccheggiato. Ogni abitante paga un po' di più.|Бережёт монеты: при беспорядках ничего не разграбят. Каждый житель платит чуть больше.
+Burggarten|Castle Garden|Jardín del castillo|Giardino del castello|Замковый сад
+Verschönert das Stadtbild.|Beautifies the townscape.|Embellece el aspecto de la ciudad.|Abbellisce l'aspetto della città.|Украшает облик города.
+Gesindehaus|Servants' House|Casa del servicio|Casa della servitù|Дом прислуги
+Wohnraum für sechzehn einfache Leute und ein Karren für den Warenverkehr.|Housing for sixteen common folk and one cart for transporting goods.|Vivienda para dieciséis personas humildes y un carro para el transporte de mercancías.|Alloggio per sedici persone semplici e un carro per il trasporto delle merci.|Жильё для шестнадцати простых людей и одна повозка для перевозки товаров.
+Ritterquartier|Knights' Quarters|Aposentos de caballeros|Alloggio dei cavalieri|Рыцарские покои
+Bildet Reiterei innerhalb der Burg aus.|Trains cavalry inside the castle.|Entrena caballería dentro del castillo.|Addestra la cavalleria dentro il castello.|Обучает конницу внутри замка.
+Waffenkammer|Armoury|Armería|Armeria|Оружейная палата
+Gut gewartete Waffen: Alle Truppen richten 6 % mehr Schaden an.|Well-kept weapons: all troops deal 6 % more damage.|Armas bien cuidadas: todas las tropas causan un 6 % más de daño.|Armi ben tenute: tutte le truppe infliggono il 6 % di danni in più.|Ухоженное оружие: все войска наносят на 6 % больше урона.
+Burgbrunnen|Castle Well|Pozo del castillo|Pozzo del castello|Замковый колодец
+Tiefer Brunnen mit reichlich Wasser.|A deep well with plenty of water.|Un pozo profundo con agua abundante.|Un pozzo profondo con acqua in abbondanza.|Глубокий колодец с обильной водой.
+Burgstall|Castle Stables|Establo del castillo|Scuderia del castello|Замковая конюшня
+Reiterei wird überall weitere 25 % schneller ausgebildet.|Cavalry trains a further 25 % faster everywhere.|La caballería se entrena otro 25 % más rápido en todas partes.|La cavalleria si addestra ovunque un ulteriore 25 % più in fretta.|Конница везде обучается ещё на 25 % быстрее.
+Kerker|Dungeon|Mazmorra|Segrete|Темница
+Hält Ordnung: Der Unmut über Steuern sinkt um ein Viertel.|Keeps order: resentment over taxes drops by a quarter.|Mantiene el orden: el malestar por los impuestos baja una cuarta parte.|Mantiene l'ordine: il malcontento per le tasse cala di un quarto.|Поддерживает порядок: недовольство налогами снижается на четверть.
+Vorratskeller|Storage Cellar|Bodega de provisiones|Cantina delle provviste|Погреб
+Kühles Gewölbe: vergrößert das Lager und senkt den Verbrauch von Nahrung um 4 %.|A cool vault: enlarges storage and lowers food consumption by 4 %.|Bóveda fresca: amplía el almacén y reduce el consumo de comida un 4 %.|Volta fresca: amplia il magazzino e riduce il consumo di cibo del 4 %.|Прохладные своды: увеличивает склад и снижает расход пищи на 4 %.
+Burgverwaltung|Castle Administration|Administración del castillo|Amministrazione del castello|Управа замка
+Führt genaue Bücher: Alle Gebäude kosten 25 % weniger Unterhalt.|Keeps careful books: all buildings cost 25 % less upkeep.|Lleva cuentas precisas: todos los edificios cuestan un 25 % menos de mantenimiento.|Tiene conti precisi: tutti gli edifici costano il 25 % di mantenimento in meno.|Ведёт точный учёт: содержание всех зданий на 25 % дешевле.
+Burggraben|Moat|Foso|Fossato|Крепостной ров
+Wassergraben vor der Mauer. Niemand kommt hindurch, Angreifer müssen ihn erst zuschütten. Mit gedrückter Maustaste als Linie ziehen.|A water-filled ditch before the wall. Nobody gets through; attackers must fill it in first. Drag a line with the mouse button held.|Zanja de agua ante la muralla. Nadie la cruza; los atacantes deben rellenarla antes. Arrastra una línea manteniendo pulsado el botón del ratón.|Un fosso d'acqua davanti alle mura. Nessuno passa; gli assalitori devono prima colmarlo. Trascina una linea tenendo premuto il pulsante del mouse.|Ров с водой перед стеной. Никто не пройдёт, нападающим сперва придётся его засыпать. Протяните линию с нажатой кнопкой мыши.
+Zugbrücke|Drawbridge|Puente levadizo|Ponte levatoio|Подъёмный мост
+Führt über den Burggraben. Senkt sich für eigene Einheiten und bleibt vor Feinden hochgezogen.|Leads across the moat. Lowers for your own units and stays raised against enemies.|Cruza el foso. Baja para tus unidades y permanece alzado ante los enemigos.|Attraversa il fossato. Si abbassa per le tue unità e resta alzato davanti ai nemici.|Ведёт через ров. Опускается для своих войск и остаётся поднятым перед врагами.
+Aussichtsturm|Lookout Tower|Torre de vigía|Torre di vedetta|Дозорная вышка
+Hoher Holzturm mit weiter Sicht über das Land.|A tall wooden tower with a wide view of the land.|Alta torre de madera con amplia vista del territorio.|Alta torre di legno con ampia vista sul territorio.|Высокая деревянная башня с широким обзором местности.
+Ballistenturm|Ballista Tower|Torre de balista|Torre con balista|Башня с баллистой
+Drehbare Balliste auf steinernem Sockel. Schwere Bolzen gegen Reiterei und Geschütze.|A swivelling ballista on a stone base. Heavy bolts against cavalry and artillery.|Balista giratoria sobre base de piedra. Pesados virotes contra caballería y artillería.|Balista girevole su base di pietra. Dardi pesanti contro cavalleria e artiglieria.|Поворотная баллиста на каменном основании. Тяжёлые болты против конницы и орудий.
+Zugbrücke bauen|Build drawbridge|Construir puente levadizo|Costruisci ponte levatoio|Построить подъёмный мост
+Das gewählte Stück wird zur Mitte einer Zugbrücke über drei Felder.|The selected piece becomes the centre of a drawbridge three tiles wide.|El tramo elegido será el centro de un puente levadizo de tres casillas.|Il tratto scelto diventa il centro di un ponte levatoio largo tre caselle.|Выбранный участок станет серединой подъёмного моста шириной в три клетки.
+Braucht drei fertige Grabenstücke in gerader Linie|Needs three finished moat pieces in a straight line|Necesita tres tramos de foso terminados en línea recta|Servono tre tratti di fossato finiti in linea retta|Нужны три готовых участка рва по прямой
+Burggraben ziehen|Draw moat|Trazar foso|Traccia fossato|Протянуть ров
+Tore und Zugbrücken entstehen aus fertigen Stücken: Mauer oder Graben anklicken und umwandeln.|Gates and drawbridges are made from finished pieces: click a wall or moat and convert it.|Las puertas y los puentes levadizos se crean con tramos terminados: haz clic en una muralla o un foso y conviértelo.|Porte e ponti levatoi nascono da tratti finiti: clicca su un muro o un fossato e convertilo.|Ворота и подъёмные мосты делаются из готовых участков: щёлкните по стене или рву и преобразуйте.
+Grabenstück|moat piece|tramo de foso|tratto di fossato|участок рва
+Grabenstücke|moat pieces|tramos de foso|tratti di fossato|участков рва
+Graben mit gedrückter Maustaste ziehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Drag the moat with the mouse button held. Shift: several. Right click: cancel.|Traza el foso manteniendo pulsado el botón del ratón. Mayús: varios. Clic derecho: cancelar.|Traccia il fossato tenendo premuto il pulsante del mouse. Maiusc: più tratti. Clic destro: annulla.|Протяните ров с нажатой кнопкой мыши. Shift: несколько. Правая кнопка: отмена.
+Graben mit gedrückter Maustaste ziehen.|Hold the mouse button to draw a moat.|Mantén pulsado para trazar el foso.|Tieni premuto per tracciare il fossato.|Протяните ров с зажатой кнопкой мыши.

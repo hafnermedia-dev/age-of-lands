@@ -42,13 +42,13 @@ export const KATEGORIEN = {
   wohnen: 'Wohngebäude', land: 'Landwirtschaft', rohstoff: 'Rohstoffgewinnung', essen: 'Lebensmittel', handwerk: 'Handwerk',
   industrie: 'Industrie', energie: 'Energie', logistik: 'Logistik', handel: 'Handel', infra: 'Infrastruktur',
   militaer: 'Militär', wehr: 'Verteidigung', marine: 'Marine', bildung: 'Bildung', heil: 'Gesundheit',
-  glaube: 'Religion', amt: 'Verwaltung', spass: 'Unterhaltung', zier: 'Dekoration', monument: 'Monumente',
+  glaube: 'Religion', burg: 'Burg', amt: 'Verwaltung', spass: 'Unterhaltung', zier: 'Dekoration', monument: 'Monumente',
 };
 
 /** Kategorie der schon länger vorhandenen Gebäude */
 export const ALTE = {
   towncenter: 'amt', house: 'wohnen', market: 'handel', post: 'handel', barracks: 'militaer', stable: 'militaer', foundry: 'militaer',
-  tower: 'wehr', wall: 'wehr', gate: 'wehr', burgmauer: 'wehr', burgtor: 'wehr', mauerturm: 'wehr', rundturm: 'wehr', kanonenturm: 'wehr', treppe: 'wehr', mill: 'land', plantation: 'land',
+  tower: 'wehr', wall: 'wehr', gate: 'wehr', burgmauer: 'wehr', burgtor: 'wehr', mauerturm: 'wehr', rundturm: 'wehr', kanonenturm: 'wehr', treppe: 'wehr', graben: 'wehr', zugbruecke: 'wehr', mill: 'land', plantation: 'land',
 };
 
 /** Burgteile (Regeln in burg.js). gang: 1 = begehbar in Höhe des Wehrgangs, 2 = Treppe. nurAus: entsteht nur aus einem Mauerstück, steht nicht im Baumenü. */
@@ -59,6 +59,8 @@ export const BURG = {
   rundturm: { name: 'Rundturm', desc: 'Runder Mauerturm ohne schwache Ecken: hält Beschuss länger stand.', size: 1, h: 2.9, cost: { wood: 20 }, waren: { stone: 16 }, time: 1, hp: 9000, los: 9, age: 2, wall: true, gang: 1, nurAus: true },
   kanonenturm: { name: 'Kanonenturm', desc: 'Mauerturm mit Kanonen in den Scharten. Feuert selbsttätig auf Feinde.', size: 1, h: 2.9, cost: { wood: 60, coin: 200 }, waren: { stone: 12, iron: 4 }, time: 1, hp: 6500, los: 14, age: 3, wall: true, gang: 1, nurAus: true, atk: { type: 'siege', dmg: 60, range: 13, cd: 4, mult: { inf: 0.8 } } },
   treppe: { name: 'Steintreppe', desc: 'Führt Fußtruppen auf den Wehrgang. Ohne Treppe kommt niemand hinauf.', size: 1, h: 1.9, cost: { wood: 10 }, waren: { stone: 6 }, time: 8, hp: 1800, los: 3, age: 2, wall: true, gang: 2, nurAus: true },
+  graben: { name: 'Burggraben', desc: 'Wassergraben vor der Mauer. Niemand kommt hindurch, Angreifer müssen ihn erst zuschütten. Mit gedrückter Maustaste als Linie ziehen.', size: 1, h: 0.4, cost: { wood: 4 }, time: 6, hp: 1100, los: 2, age: 2, wall: true, grab: true },
+  zugbruecke: { name: 'Zugbrücke', desc: 'Führt über den Burggraben. Senkt sich für eigene Einheiten und bleibt vor Feinden hochgezogen.', size: 1, h: 2, cost: { wood: 60 }, time: 1, hp: 2600, los: 5, age: 2, wall: true, grab: true, nurAus: true },
 };
 
 // jobs: Arbeitsplätze für Siedler · ein/aus: Waren je Durchgang · t: Sekunden je Durchgang bei voller Belegschaft
@@ -113,6 +115,26 @@ export const NEU = {
   hospital: Z('Krankenhaus', 'Heilt im weiten Umkreis und hebt die Zufriedenheit.', 'heil', 2, 4, 3.8, { wood: 320, coin: 180 }, 34, 1500, { waren: { stone: 10, bricks: 20, glass: 4 }, kreis: 18, gibt: { heil: 4, zufrieden: 5 }, unterhalt: 8, limit: 2 }),
   theatre: Z('Theater', 'Hebt die Zufriedenheit der Einwohner.', 'spass', 2, 4, 4, { wood: 340, coin: 220 }, 34, 1400, { waren: { stone: 20, furniture: 6 }, gibt: { zufrieden: 9 }, unterhalt: 8, limit: 1 }),
   cathedral: Z('Kathedrale', 'Hebt die Zufriedenheit deutlich und bringt Erfahrung.', 'glaube', 2, 5, 7.5, { wood: 500, coin: 400 }, 60, 2600, { waren: { stone: 80, glass: 12 }, gibt: { zufrieden: 12, ruhm: 0.4 }, unterhalt: 12, limit: 1, braucht: 'chapel' }),
+  aussichtsturm: Z('Aussichtsturm', 'Hoher Holzturm mit weiter Sicht über das Land.', 'wehr', 1, 2, 6, { wood: 120 }, 20, 700, { los: 30, limit: 4, ki: 3 }),
+  ballistenturm: Z('Ballistenturm', 'Drehbare Balliste auf steinernem Sockel. Schwere Bolzen gegen Reiterei und Geschütze.', 'wehr', 2, 2, 4.2, { wood: 220 }, 30, 2600, { waren: { stone: 20 }, los: 18, limit: 5, ki: 4, atk: { type: 'ranged', dmg: 70, range: 18, cd: 3.4, mult: { cav: 1.8, lightcav: 1.5, artillery: 2 } } }),
+  // Burg. drill: Ausbildung schneller · reiter: Reiterei zusätzlich schneller · waffen: Schaden der Truppen · sparsam: weniger Unterhalt · ordnung: Steuern drücken weniger · schatz: keine Plünderung · hof: Zufriedenheit durch Hofleben
+  bergfried: Z('Bergfried', 'Mächtigster Turm der Burg. Beschießt Feinde weithin und nimmt zwölf Verteidiger auf.', 'burg', 2, 4, 7.4, { wood: 200, coin: 200 }, 60, 9000, { waren: { stone: 60 }, los: 20, hold: 12, limit: 1, ki: 6, atk: { type: 'ranged', dmg: 48, range: 18, cd: 1.8, mult: { cav: 1.2 } } }),
+  burghof: Z('Burghof', 'Übungsplatz der Burg: Truppen werden überall 20 % schneller ausgebildet.', 'burg', 2, 4, 1.6, { wood: 120, coin: 60 }, 24, 1800, { waren: { stone: 20 }, gibt: { drill: 0.2 }, limit: 1, ki: 5 }),
+  herrenhaus: Z('Herrenhaus', 'Wohnsitz für vierzehn Wohlhabende Bürger.', 'burg', 2, 4, 4.4, { wood: 260, coin: 160 }, 34, 2200, { waren: { stone: 20, bricks: 10 }, pop: 5, limit: 2, ki: 3 }),
+  burgkapelle: Z('Burgkapelle', 'Gilt als Kirche der Stadt. Verwundete erholen sich im Umkreis.', 'burg', 2, 3, 4, { wood: 160, coin: 60 }, 26, 1800, { waren: { stone: 25 }, kreis: 10, gibt: { heil: 2, zufrieden: 5 }, unterhalt: 3, limit: 1, ki: 3 }),
+  burgkueche: Z('Burgküche', 'Wirtschaftet sparsam: Einwohner verbrauchen 6 % weniger Nahrung.', 'burg', 2, 3, 3.4, { wood: 140 }, 22, 1500, { waren: { stone: 15 }, spart: 0.94, limit: 1, ki: 3 }),
+  festsaal: Z('Festsaal', 'Feste bei Hofe heben die Zufriedenheit. Braucht eine Burgküche.', 'burg', 2, 4, 3.8, { wood: 240, coin: 100 }, 32, 2000, { waren: { stone: 25, furniture: 4 }, gibt: { hof: 6, zufrieden: 6 }, unterhalt: 5, limit: 1, braucht: 'burgkueche', ki: 3 }),
+  thronsaal: Z('Thronsaal', 'Sitz der Herrschaft: hebt die Zufriedenheit und bringt laufend Erfahrung.', 'burg', 2, 4, 5, { wood: 300, coin: 300 }, 46, 2800, { waren: { stone: 60, glass: 6 }, gibt: { hof: 4, ruhm: 0.4, zufrieden: 4 }, unterhalt: 8, limit: 1, braucht: 'bergfried', ki: 3 }),
+  schatzkammer: Z('Schatzkammer', 'Schützt die Münzen: Bei Aufruhr wird nichts geplündert. Jeder Einwohner zahlt etwas mehr.', 'burg', 2, 3, 3, { wood: 120, coin: 120 }, 28, 2600, { waren: { stone: 40, iron: 4 }, gibt: { schatz: 1, steuer: 0.5 }, limit: 1, braucht: 'bergfried', ki: 4 }),
+  burggarten: Z('Burggarten', 'Verschönert das Stadtbild.', 'burg', 2, 3, 1.4, { wood: 80, coin: 80 }, 18, 600, { waren: { stone: 10 }, gibt: { zufrieden: 3 }, limit: 1, ki: 3 }),
+  gesindehaus: Z('Gesindehaus', 'Wohnraum für sechzehn einfache Leute und ein Karren für den Warenverkehr.', 'burg', 2, 3, 3.6, { wood: 200 }, 24, 1500, { waren: { stone: 10 }, karren: 1, pop: 5, limit: 2, ki: 3 }),
+  ritterquartier: Z('Ritterquartier', 'Bildet Reiterei innerhalb der Burg aus.', 'burg', 2, 4, 4.4, { wood: 260, coin: 100 }, 32, 2400, { waren: { stone: 30 }, trains: ['hussar', 'dragoon'], limit: 2, ki: 3 }),
+  waffenkammer: Z('Waffenkammer', 'Gut gewartete Waffen: Alle Truppen richten 6 % mehr Schaden an.', 'burg', 2, 3, 3, { wood: 160, coin: 80 }, 26, 2000, { waren: { stone: 25, iron: 6 }, gibt: { waffen: 0.06 }, unterhalt: 4, limit: 1, ki: 5 }),
+  burgbrunnen: Z('Burgbrunnen', 'Tiefer Brunnen mit reichlich Wasser.', 'burg', 2, 2, 2.6, { wood: 40 }, 14, 1200, { waren: { stone: 15 }, gibt: { wasser: 14 }, limit: 2, ki: 4 }),
+  burgstall: Z('Burgstall', 'Reiterei wird überall weitere 25 % schneller ausgebildet.', 'burg', 2, 4, 2.8, { wood: 220, food: 100 }, 26, 1700, { waren: { stone: 15 }, gibt: { reiter: 0.25 }, limit: 1, ki: 3 }),
+  kerker: Z('Kerker', 'Hält Ordnung: Der Unmut über Steuern sinkt um ein Viertel.', 'burg', 2, 3, 3.8, { wood: 100, coin: 60 }, 26, 2600, { waren: { stone: 35, iron: 2 }, gibt: { ordnung: 0.25 }, unterhalt: 3, limit: 1, braucht: 'bergfried', ki: 3 }),
+  vorratskeller: Z('Vorratskeller', 'Kühles Gewölbe: vergrößert das Lager und senkt den Verbrauch von Nahrung um 4 %.', 'burg', 2, 3, 1.9, { wood: 100 }, 22, 2200, { waren: { stone: 25 }, lager: 150, spart: 0.96, limit: 1, ki: 4 }),
+  burgverwaltung: Z('Burgverwaltung', 'Führt genaue Bücher: Alle Gebäude kosten 25 % weniger Unterhalt.', 'burg', 2, 3, 4, { wood: 200, coin: 140 }, 28, 1800, { waren: { stone: 20, bricks: 10 }, gibt: { sparsam: 0.25 }, limit: 1, braucht: 'bergfried', ki: 3 }),
   // ---------- IV Industriezeit ----------
   steelworks: Z('Stahlwerk', 'Kocht Eisen mit Kohle zu Stahl.', 'industrie', 3, 5, 5, { wood: 400, coin: 400 }, 44, 2200, { waren: { stone: 50, tools: 6 }, jobs: 5, ein: { iron: 4, coal: 3 }, aus: { steel: 4 }, t: 16, wasser: 3, anim: 'build', braucht: 'smelter', rauch: 6, ki: 8 }),
   powerplant: Z('Kohlekraftwerk', 'Verbrennt Kohle und versorgt Fabriken mit Strom.', 'energie', 3, 5, 5.5, { wood: 400, coin: 500 }, 46, 2200, { waren: { stone: 60, iron: 10 }, jobs: 3, ein: { coal: 3 }, t: 16, wasser: 4, gibt: { strom: 30 }, anim: 'build', braucht: 'coalmine', rauch: 8, ki: 9 }),

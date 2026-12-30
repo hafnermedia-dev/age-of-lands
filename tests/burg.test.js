@@ -109,3 +109,27 @@ test('Sandbox zieht Burgmauern ohne Kosten und nimmt sie wieder zurück', () => 
   assert.ok(n > 2, 'dazwischen stehen Bäume'); assert.equal(gang(), n); assert.equal(L.stone, stein); assert.equal(s.cmd(0, { c: 'sb', do: 'place', type: 'treppe', owner: 0, x: 90, z: 90 }), false, 'eine Treppe steht nie allein');
   assert.ok(s.cmd(0, { c: 'sb', do: 'undo' })); assert.equal(gang(), 0); assert.ok(s.cmd(0, { c: 'sb', do: 'redo' })); assert.equal(gang(), n);
 });
+
+test('Burggraben hält alle auf, die Zugbrücke trägt nur eigene Truppen, Angreifer schütten den Graben zu', () => {
+  const s = new Sim({ ai: [false, false], start: 'reich', seed: 3 }); const p = s.players[0], [x, z] = field(s, 8); p.age = 2; p.wood = 3000; for (const b of s.buildings) b.def = { ...b.def, atk: null };
+  const g = []; for (let i = -7; i <= 7; i++) for (const k of [-7, 7]) { g.push([x + i, z + k]); if (Math.abs(i) < 7) g.push([x + k, z + i]); } for (const [a, b] of g) s.addBuilding('graben', 0, a, b, true); // geschlossener Ring
+  const u = s.addUnit('musketeer', 0, x, z), f = s.addUnit('musketeer', 1, x, z + 12); still(f); assert.ok(!s.path.gang.some(Boolean)); assert.equal(s.wallAt(x, z + 7, 0), null, 'Mauern verbinden sich nicht mit dem Graben');
+  const L = s.wallPlan(0, x - 4, z - 4, x + 1, z + 4, 'graben').cells; assert.ok(L.length > 9 && L.every((q, i) => !i || Math.abs(q.x - L[i - 1].x) + Math.abs(q.z - L[i - 1].z) === 1), 'schräg gezogen bleibt das Wasser verbunden');
+  s.path.who = 0; assert.ok(s.path.find(x, z, x, z + 12).partial, 'ohne Brücke kein Weg');
+  const id = s.cmd(0, { c: 'gate', b: s.wallAt(x, z + 7, 0, true).id }); assert.ok(id); const b = s.get(id); assert.equal(b.type, 'zugbruecke'); assert.equal(b.cells.length, 3);
+  assert.ok(!s.path.find(x, z, x, z + 12).partial); s.path.who = 1; assert.ok(s.path.find(x, z + 12, x, z).partial, 'Feinde kommen nicht hinüber');
+  s.removeEnt(f, s.units); s.cmd(0, { c: 'move', ids: [u.id], x, z: z + 10 }); let steg = false; run(s, 25, () => { if (Math.abs(u.z - z - 7) < 0.3) steg = hoehe(s, u) >= b.y + 0.13; return !u.order; }); assert.ok(u.z > z + 9 && steg, 'geht auf den Bohlen hinüber');
+  const t = restore(JSON.parse(JSON.stringify(snapshot(s)))); assert.equal(t.get(id).type, 'zugbruecke'); t.path.who = 0; assert.ok(!t.path.find(x, z, x, z + 12).partial);
+  s.removeEnt(u, s.units); const n = s.buildings.filter((q) => q.def.grab).length, F = Array.from({ length: 6 }, (_, i) => s.addUnit('hussar', 1, x - 3 + i, z - 12)); s.cmd(1, { c: 'amove', ids: F.map((q) => q.id), x, z });
+  run(s, 120, () => F.some((q) => Math.abs(q.x - x) < 5 && Math.abs(q.z - z) < 5)); assert.ok(F.some((q) => Math.abs(q.x - x) < 5 && Math.abs(q.z - z) < 5), 'Angreifer dringen ein'); assert.ok(s.buildings.filter((q) => q.def.grab).length < n, 'und haben dafür Graben zugeschüttet');
+});
+
+test('Burggebäude wirken: Ausbildung, Schaden, Unterhalt, Steuerunmut, Plünderung, Essen, Wohnraum', () => {
+  const s = new Sim({ seed: 7, civs: ['albion', 'nordmark'], ai: [false, false] }), p = s.players[0]; p.age = 2; p.coin = p.food = p.wood = 1e5; for (const r of [...s.res]) if (r.type !== 'deer') s.removeRes(r); const tc = s.buildings.find((b) => b.owner === 0 && b.type === 'towncenter');
+  const setze = (t) => { for (let r = 7; r < 50; r++) for (let k = 0; k < 40; k++) { const [x, z] = s.snap(t, tc.x + Math.sin(k * 0.157) * r, tc.z + Math.cos(k * 0.157) * r); if (s.canPlace(t, x, z, 1)) return s.addBuilding(t, 0, x, z, true); } throw new Error('kein Platz für ' + t); };
+  setze('university'); setze('theatre'); run(s, 3); const u0 = p.w.unterhalt, raum = p.w.stadt.raum, wasser = p.w.wasser[1], spar = p.w.stadt.spar; s.cmd(0, { c: 'stadt', k: 'steuer', v: 7 }); run(s, 2); const st = () => p.w.stadt.gruende.find((g) => g[0] === 'steuern')[1]; assert.equal(st(), -10);
+  for (const t of ['bergfried', 'burghof', 'herrenhaus', 'burgkueche', 'festsaal', 'thronsaal', 'schatzkammer', 'gesindehaus', 'waffenkammer', 'burgbrunnen', 'burgstall', 'kerker', 'vorratskeller']) setze(t); run(s, 3); const voll = p.w.unterhalt; assert.ok(voll > u0); setze('burgverwaltung'); run(s, 2);
+  assert.ok(Math.abs(p.w.unterhalt - voll * 0.75) < 1e-6); assert.equal(st(), -7); assert.equal(p.w.stadt.raum, raum + 30); assert.ok(p.w.wasser[1] >= wasser + 14); assert.ok(p.w.stadt.spar < spar * 0.95); assert.equal(p.w.stadt.gruende.find((g) => g[0] === 'hof')[1], 10);
+  assert.deepEqual([p.w.burg.drill, p.w.burg.reiter, p.w.burg.waffen, p.w.burg.schatz], [0.2, 0.25, 0.06, 1]);
+  const b = setze('ritterquartier'), zeit = (burg) => { p.w.burg = burg; b.queue = [{ unit: 'hussar', n: 1, t: 0, total: 100 }]; s.updateBuilding(b); return b.queue[0].t; }; p.popCap = 200; const mit = zeit(p.w.burg), ohne = zeit(undefined); assert.ok(Math.abs(mit / ohne - 1.45) < 1e-6);
+});

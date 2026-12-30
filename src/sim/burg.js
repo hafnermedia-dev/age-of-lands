@@ -8,7 +8,10 @@ export const BURGWERT = { hoch: 2.1, weit: 2, turmWeit: 3, deckung: 0.55, turmDe
 const STAERKER = { wall: 'burgmauer', gate: 'burgtor' };
 const TUERME = ['mauerturm', 'rundturm', 'kanonenturm'];
 export const istTurm = (b) => !!b && TUERME.includes(b.type);
-export const istTor = (b) => b.type === 'gate' || b.type === 'burgtor';
+export const istTor = (b) => b.type === 'gate' || b.type === 'burgtor' || b.type === 'zugbruecke';
+/** Was sich als Linie ziehen lässt, und das Tor, das aus drei Stücken davon entsteht */
+export const ZIEHBAR = { wall: 'gate', burgmauer: 'burgtor', graben: 'zugbruecke' };
+const BOHLE = 0.14; // Oberkante der Zugbrücke
 const SEITEN = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 const feld = (x, z) => (z | 0) * N + (x | 0);
 
@@ -29,7 +32,7 @@ export function stuerze(s, b, by) {
 }
 /** Höhe der Füße über null. Auf der Treppe steigt sie stetig an. */
 export function hoehe(s, u, x = u.x, z = u.z) {
-  const h = s.h(x, z); if (!u.o) return h; const b = bauAt(s, x, z), g = oben(s, x, z); if (!b || !g) return h;
+  const h = s.h(x, z); if (!u.o) { if (!s.path.gate[feld(x, z)]) return h; const b = bauAt(s, x, z); return b?.type === 'zugbruecke' ? Math.max(h, b.y + BOHLE) : h; } const b = bauAt(s, x, z), g = oben(s, x, z); if (!b || !g) return h;
   if (g === 1) return b.y + BURGWERT.hoch;
   const [ax, az] = b.axis, m = b.cells[0], w = bauAt(s, m[0] - ax, m[1] - az), t = Math.max(0, Math.min(1, ((x - m[0]) * ax + (z - m[1]) * az + 0.5) / 2)); // 0 an der Mauer, 1 am Fuß
   return ((w?.y ?? b.y) + BURGWERT.hoch) * (1 - t) + Math.max(h, b.y - 0.1) * t;

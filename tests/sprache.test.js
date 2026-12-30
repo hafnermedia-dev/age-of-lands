@@ -21,6 +21,10 @@ test('Alle Namen und Beschreibungen aus Daten, Modi und Szenarien sind übersetz
   for (const m of [data, modes, SCENARIOS, GROUPS, buerger]) for (const [k, v] of Object.entries(m)) lauf(v, k); for (const v of Object.values(buerger.EINFLUSS)) texte.add(v);
   assert.ok(texte.size > 150, 'nur ' + texte.size); for (const [k, t] of Object.entries(T)) { for (const x of texte) t(x); assert.deepEqual([...t.fehlt], [], k); }
 });
+test('Hinweise aus mehreren Sätzen werden satzweise übersetzt', () => {
+  assert.equal(T.en('Graben mit gedrückter Maustaste ziehen. Rechtsklick beendet.'), 'Hold the mouse button to draw a moat. Right-click to finish.'); assert.ok(!/[a-z]{4}/i.test(T.ru('Mit gedrückter Maustaste malen. Rechtsklick beendet.')));
+});
+
 test('Einschübe, Zahlen, Zitate und zusammengesetzte Texte', () => {
   const { en, es, ru } = T;
   assert.equal(en('Erforscht: Stahläxte'), 'Researched: Steel axes'); assert.equal(en('Nordmark gibt auf.'), 'Nordmark surrenders.'); assert.equal(ru('Schatz geborgen: 100 Holz'), 'Сокровище найдено: Дерево (100)');

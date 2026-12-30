@@ -52,7 +52,7 @@ export function betrieb(s, b) {
 /** Einmal je Sekunde und Spieler: Netze, Bürger, Steuern, Heilung und neue Fuhren */
 function sekunde(s, p) {
   const w = p.w, B = s.buildings.filter((b) => b.owner === p.id && b.done && !b.umbau);
-  let kap = GRUNDLAGER, karren = GRUNDKARREN, wH = GRUNDWASSER, wV = 0, sH = 0, sV = 0, zufr = 0, unter = 0, fo = 0, te = 0, pr = 0, st = 0; w.zieh = [];
+  let kap = GRUNDLAGER, karren = GRUNDKARREN, wH = GRUNDWASSER, wV = 0, sH = 0, sV = 0, zufr = 0, unter = 0, fo = 0, te = 0, pr = 0, st = 0; w.zieh = []; w.burg = { drill: 0, reiter: 0, waffen: 0, sparsam: 0, ordnung: 0, schatz: 0, hof: 0 };
   const sinkt = p.coin <= 0; // ohne Geld kein Unterhalt, ohne Unterhalt keine Wirkung
   for (const b of B) {
     const d = b.def, S = stufe(b), g = d.gibt; if (S.preis) pr = Math.max(pr, S.preis);
@@ -62,9 +62,11 @@ function sekunde(s, p) {
     if (d.unterhalt) { if (sinkt) continue; unter += d.unterhalt; }
     if (!g) continue; const k = d.jobs || d.strom ? b.eff || 0 : 1;
     if (g.wasser) wH += g.wasser * k * (S.wasser || 1); if (g.strom) sH += g.strom * k; if (g.zufrieden) zufr += g.zufrieden * k; if (g.forschung) fo += g.forschung; if (g.tempo) te += g.tempo; if (g.preis) pr += g.preis * k; if (g.steuer) st += g.steuer;
+    if (d.kat === 'burg') for (const q in w.burg) if (g[q]) w.burg[q] = Math.max(q === 'hof' ? w.burg.hof + g.hof : 0, g[q]); // gleiche Gebäude zählen einmal, Hofleben summiert sich
     if (g.ruhm) s.xp(p, g.ruhm);
     if (g.heil) s.near(b.x, b.z, d.kreis, (u) => { if (s.friend(p.id, u.owner) && u.hp > 0 && u.hp < u.maxHp && Mh.hypot(u.x - b.x, u.z - b.z) <= d.kreis) u.hp = Math.min(u.maxHp, u.hp + g.heil); });
   }
+  unter *= 1 - w.burg.sparsam;
   Object.assign(w, { kap, karren, wasser: [wV, wH], strom: [sV, sH], forschung: Math.min(0.5, fo), tempo: Math.min(1.2, te), preis: pr, steuer: st, unterhalt: unter });
   // Bürger kaufen, was da ist: das bringt Münzen und Zufriedenheit
   let arten = 0, satt = 0, handel = 0;

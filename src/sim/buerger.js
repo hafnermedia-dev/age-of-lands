@@ -1,5 +1,5 @@
 // Einwohner der Stadt: Steuern, Rationen, Zufriedenheit, Zuzug und Abwanderung. Alle Startwerte stehen oben, nur mathe.js, kein Zufall.
-import { RESOURCES } from './data.js';
+import { RESOURCES, BUILDINGS } from './data.js';
 import { WAREN } from './bau.js';
 import { FRUCHT } from './feld.js';
 import { belastung } from './arbeit.js';
@@ -20,7 +20,7 @@ export const RATIONEN = [
 const VIELFALT = [0, 0, 2, 4, 6, 8, 12]; // Bonus nach Zahl der Sorten
 export const EINFLUSS = {
   steuern: 'Steuern', ration: 'Rationen', vielfalt: 'Lebensmittelvielfalt', vorrat: 'Volle Speicher', hunger: 'Hungersnot', wasser: 'Wasserversorgung', wohnen: 'Wohnraum', obdachlos: 'Obdachlosigkeit',
-  kirche: 'Kirche', taverne: 'Taverne', medizin: 'Medizin', grund: 'Grundbedürfnisse', luxus: 'Annehmlichkeiten', stadtbild: 'Stadtbild', arbeitslos: 'Untätige Siedler', arbeit: 'Arbeitsbedingungen', verluste: 'Kriegsverluste', frieden: 'Lange Friedenszeit',
+  kirche: 'Kirche', taverne: 'Taverne', medizin: 'Medizin', grund: 'Grundbedürfnisse', luxus: 'Annehmlichkeiten', stadtbild: 'Stadtbild', hof: 'Hofleben', arbeitslos: 'Untätige Siedler', arbeit: 'Arbeitsbedingungen', verluste: 'Kriegsverluste', frieden: 'Lange Friedenszeit',
 };
 /** Ab diesem Wert gilt die Stimmung. zug: Einwohner je Monat, arbeit: Wirkung auf Ernte und Abbau */
 export const STIMMUNG = [
@@ -30,11 +30,11 @@ export const STIMMUNG = [
 ];
 const ESSEN = 0.4, TEMPO = 0.4, SORTE = 3600, RUHE = 6000, KRIEG = 2400; // Nahrung je Kopf und Monat; Punkte je Sekunde; so viele Ticks zählt eine Sorte, gilt Frieden, wirken Verluste
 const KERN = 0.3; // dieser Teil der Stadt bleibt auch in der schlimmsten Lage: Schutz vor der Abwärtsspirale
-const PLAETZE = { towncenter: 12, house: 8 }, JE_STUFE = { towncenter: 6, house: 4 };
-export const wohnraum = (b) => (PLAETZE[b.type] ? PLAETZE[b.type] + JE_STUFE[b.type] * (b.st || 0) : 0);
+const PLAETZE = { towncenter: 12, house: 8, herrenhaus: 14, gesindehaus: 16 }, JE_STUFE = { towncenter: 6, house: 4 };
+export const wohnraum = (b) => (PLAETZE[b.type] ? PLAETZE[b.type] + (JE_STUFE[b.type] || 0) * (b.st || 0) : 0);
 
 /** Schicht eines Wohngebäudes: das Haus steigt mit jeder Ausbaustufe auf, im Stadtzentrum wohnen einfache Leute */
-export const rang = (b) => (b.type === 'house' ? Math.min(4, b.st || 0) : 0);
+export const rang = (b) => (b.type === 'house' ? Math.min(4, b.st || 0) : b.type === 'herrenhaus' ? 4 : 0);
 /** Münzen je Monat bei einer Steuerstufe; Unterstützung bekommt jeder Kopf gleich */
 export const steuern = (v, k = v.steuer) => (STEUERN[k].gold / 100) * (STEUERN[k].gold > 0 ? steuerkraft(v) : Math.max(0, v.n));
 
@@ -55,13 +55,14 @@ export function verlust(s, p) { const v = p.w.stadt; if (v) { v.verlust.push(s.t
 /** Alle Einflüsse der jetzigen Lage; die Summe mit 50 ist der Zielwert. Nichts wird über die Zeit aufaddiert. */
 export function einfluesse(s, p, B) {
   const v = p.w.stadt, w = p.w, G = [], dazu = (k, n) => { n = Math.round(n); if (n) G.push([k, n]); }, hat = (...t) => B.some((b) => t.includes(b.type) && (!b.def.unterhalt || p.coin > 0));
-  dazu('steuern', v.steuer < 2 && p.coin <= 0 ? 0 : STEUERN[v.steuer].zuf);
+  const sz = STEUERN[v.steuer].zuf; dazu('steuern', v.steuer < 2 && p.coin <= 0 ? 0 : sz < 0 ? sz * (1 - (w.burg?.ordnung || 0)) : sz);
   if (v.hunger > 0) dazu('hunger', -35 * v.hunger); else { dazu('ration', RATIONEN[v.ration].zuf); if (v.ration > 2) dazu('vielfalt', VIELFALT[Math.min(6, sortenDa(p, s).length)]); if (v.ration > 3 && p.food > bedarf(v) * 3 + 50) dazu('vorrat', 5); }
   const [will, da] = w.wasser; if (will > da) dazu('wasser', -15 * (1 - da / will)); else if (hat('well', 'aqueduct', 'waterworks')) dazu('wasser', 8);
   const frei = v.raum ? 1 - v.n / v.raum : -1; if (frei >= 0) dazu('wohnen', 10 * Math.min(1, frei / 0.25)); else dazu('obdachlos', v.raum ? 25 * Math.max(-1, frei * 2.5) : -25);
-  if (hat('chapel', 'cathedral')) dazu('kirche', 6); if (hat('tavern')) dazu('taverne', 8); if (hat('pharmacy', 'hospital')) dazu('medizin', 8);
+  if (hat('chapel', 'cathedral', 'burgkapelle')) dazu('kirche', 6); if (hat('tavern')) dazu('taverne', 8); if (hat('pharmacy', 'hospital')) dazu('medizin', 8);
   const [gr, lu] = wirkung(p); dazu('grund', gr); dazu('luxus', lu);
-  dazu('stadtbild', Math.min(10, 3 * ['theatre', 'cathedral', 'aqueduct', 'parliament', 'arch', 'university'].filter((t) => hat(t)).length));
+  dazu('stadtbild', Math.min(10, 3 * ['theatre', 'cathedral', 'aqueduct', 'parliament', 'arch', 'university', 'burggarten', 'thronsaal'].filter((t) => hat(t)).length));
+  dazu('hof', w.burg?.hof || 0);
   let alle = 0, faul = 0; for (const u of s.units) if (u.owner === p.id && u.type === 'settler') { alle++; if (!u.order) faul++; } if (alle > 4 && faul / alle > 0.2) dazu('arbeitslos', -10 * Math.min(1, (faul / alle - 0.2) * 2));
   dazu('arbeit', belastung(B, alle));
   const tot = v.verlust.filter((t) => s.tick - t < KRIEG).length; dazu('verluste', -Math.min(10, tot)); if (!tot && s.tick > RUHE && s.tick - (v.verlust[v.verlust.length - 1] ?? 0) > RUHE) dazu('frieden', 5);
@@ -74,7 +75,7 @@ export function stadtTick(s, p, B, geld) {
   v.raeume = leer5(); for (const b of B) { const k = wohnraum(b); if (k) v.raeume[rang(b)] += k; } v.raum = v.raeume.reduce((a, b) => a + b, 0);
   if (v.n < 0) v.n = Math.floor(v.raum * 0.6); if (v.n > 0 && !v.leute.some((k) => k)) v.leute = v.raeume.map((k) => (v.raum ? (v.n * k) / v.raum : 0)); umziehen(v); pflege(p, B);
   if (!v.raum && v.n < 1) { v.n = 0; p.w.zuf = 0; return; } // Heerlager ohne Häuser
-  v.spar = B.reduce((n, b) => Math.min(n, b.def.spart || 1), 1);
+  v.spar = [...new Set(B.map((b) => b.type))].reduce((n, t) => n * (BUILDINGS[t].spart || 1), 1); // jede Art zählt einmal
   // Essen: was fehlt, spürt die Stadt nach und nach
   const will = bedarf(v) / 60, isst = Math.min(p.food, will), M = v.monat; p.food -= isst; M.essen += isst; v.hunger = Math.min(1, Math.max(0, v.hunger + (will > 0 && isst < will * 0.99 ? 0.05 : -0.05)));
   M.bank += geld.bank; M.handel += geld.handel; M.unterhalt += geld.unterhalt;
@@ -89,7 +90,7 @@ export function stadtTick(s, p, B, geld) {
   // Monatsende: Steuern und Bericht
   if (Math.floor(s.tick / MONAT) !== Math.floor((s.tick - 20) / MONAT) && s.tick >= MONAT) {
     const st = steuern(v); M.steuer = st < 0 ? -Math.min(p.coin, -st) : st * (v.hunger >= 1 ? 0.5 : 1); p.coin += M.steuer; if (M.steuer > 0) p.stats.gathered += M.steuer;
-    if (v.zuf < 20) { M.pluenderung = p.coin * (v.zuf < 10 ? 0.1 : 0.05); p.coin -= M.pluenderung; s.emit('aufruhr', { p: p.id, n: Math.round(M.pluenderung) }); }
+    if (v.zuf < 20 && !p.w.burg?.schatz) { M.pluenderung = p.coin * (v.zuf < 10 ? 0.1 : 0.05); p.coin -= M.pluenderung; s.emit('aufruhr', { p: p.id, n: Math.round(M.pluenderung) }); }
     v.berichte.push({ t: s.tick, n: Math.round(v.n), zuf: Math.round(v.zuf), ...M }); if (v.berichte.length > 12) v.berichte.shift(); v.monat = leer(); s.emit('monat', { p: p.id, n: Math.round(M.steuer) });
   }
 }

@@ -13,7 +13,7 @@ import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, able
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
 import { sorte, verlust, stadtBefehl } from './buerger.js';
 import { SCENARIOS } from './scenarios.js';
-import { istTor, gangFelder, stuerze, hoehe, reichweite, deckung, oben, aufMauer, burgBefehl } from './burg.js';
+import { istTor, ZIEHBAR, gangFelder, stuerze, hoehe, reichweite, deckung, oben, aufMauer, burgBefehl } from './burg.js';
 import { initNatur, naturTick } from './natur.js';
 import { initSandbox, sandboxTick, sandboxCmd, chronicle, modHp, isOn } from './sandbox.js';
 
@@ -195,32 +195,33 @@ export class Sim {
     return b;
   }
   setCells(b, id) { for (const [x, z] of b.cells) { const i = (z | 0) * N + (x | 0); this.occ[i] = id; this.path.gate[i] = id && istTor(b) && !b.locked ? b.owner + 1 : 0; } gangFelder(this, b, !!id); }
-  wallAt(x, z, owner) { const b = this.ents.get(this.occ[(z | 0) * N + (x | 0)]); return b && b.cells && b.owner === owner ? b : null; }
+  /** Eigenes Mauerstück auf einem Feld; mit grab ein Stück des Burggrabens. Beide verbinden sich nur unter sich. */
+  wallAt(x, z, owner, grab = false) { const b = this.ents.get(this.occ[(z | 0) * N + (x | 0)]); return b && b.cells && b.owner === owner && !!b.def.grab === grab ? b : null; }
   /** Rastet auf ein nahes eigenes Mauerstück ein, damit Linien lückenlos anschließen. */
-  snapWall(x, z, owner) {
+  snapWall(x, z, owner, grab = false) {
     let best = null, bd = 1.3;
-    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const cx = (x | 0) + a + 0.5, cz = (z | 0) + b + 0.5, d = Mh.hypot(cx - x, cz - z); if (d < bd && this.wallAt(cx, cz, owner)) { bd = d; best = [cx, cz]; } }
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const cx = (x | 0) + a + 0.5, cz = (z | 0) + b + 0.5, d = Mh.hypot(cx - x, cz - z); if (d < bd && this.wallAt(cx, cz, owner, grab)) { bd = d; best = [cx, cz]; } }
     return best || [(x | 0) + 0.5, (z | 0) + 0.5];
   }
   /** Mauerverlauf: erst gerade, dann diagonal. So bleiben lange Geraden für Tore. */
   wallPlan(owner, x0, z0, x1, z1, type = 'wall') {
-    let [x, z] = this.snapWall(x0, z0, owner), [tx, tz] = this.snapWall(x1, z1, owner);
+    const grab = !!BUILDINGS[type].grab; let [x, z] = this.snapWall(x0, z0, owner, grab), [tx, tz] = this.snapWall(x1, z1, owner, grab);
     if (x === tx && z === tz) { x = (x0 | 0) + 0.5; z = (z0 | 0) + 0.5; tx = (x1 | 0) + 0.5; tz = (z1 | 0) + 0.5; } // sonst ließe sich eine Lücke von einem Feld nie schließen
     const p = this.players[owner], price = this.cost(p, type).wood, st = BUILDINGS[type].waren?.stone || 0, out = []; let left = this.gratis(p) ? N * 2 : Math.min(Math.floor(p.wood / price), st ? Math.floor((p.w.lager.stone || 0) / st) : N * 2), n = 0;
-    for (let i = 0; i <= N; i++) {
-      if (!this.wallAt(x, z, owner)) {
+    for (let i = 0; i <= N * 2; i++) {
+      if (!this.wallAt(x, z, owner, grab)) {
         let foe = false; this.near(x, z, 1.2, (u) => { if (u.owner !== owner && Math.abs(u.x - x) < 0.8 && Math.abs(u.z - z) < 0.8) foe = true; });
         const place = this.canPlace(type, x, z) && !foe, ok = place && left > 0; if (ok) { left--; n++; } out.push({ x, z, ok, place });
       }
       const dx = tx - x, dz = tz - z, ax = Math.abs(dx), az = Math.abs(dz); if (!ax && !az) break;
-      if (ax >= az) x += Math.sign(dx); if (az >= ax) z += Math.sign(dz);
+      if (ax >= az) x += Math.sign(dx); if (grab ? az > ax : az >= ax) z += Math.sign(dz); // ein Graben läuft schräg als Treppe, damit das Wasser verbunden bleibt
     }
     return { cells: out, n, wood: n * price, stone: n * st };
   }
   /** Drei fertige Mauerstücke in einer Geraden, deren Mitte b ist. */
   gateSpan(b) {
-    if (!b || !['wall', 'burgmauer'].includes(b.type) || !b.done) return null;
-    for (const [dx, dz] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const l = [-1, 0, 1].map((k) => this.wallAt(b.x + dx * k, b.z + dz * k, b.owner)); if (l.every((w) => w && w.type === b.type && w.done)) return { walls: l, axis: [dx, dz] }; }
+    if (!b || !ZIEHBAR[b.type] || !b.done) return null;
+    for (const [dx, dz] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const l = [-1, 0, 1].map((k) => this.wallAt(b.x + dx * k, b.z + dz * k, b.owner, !!b.def.grab)); if (l.every((w) => w && w.type === b.type && w.done)) return { walls: l, axis: [dx, dz] }; }
     return null;
   }
   removeEnt(e, list) {
@@ -310,7 +311,7 @@ export class Sim {
         return nb.id;
       }
       case 'wall': {
-        const us = this.mine(pid, c.ids, (u) => u.type === 'settler'); const art = c.art === 'burgmauer' ? c.art : 'wall'; if (!us.length || !this.aged(p, BUILDINGS[art].age)) return false;
+        const us = this.mine(pid, c.ids, (u) => u.type === 'settler'); const art = Object.hasOwn(ZIEHBAR, c.art) ? c.art : 'wall'; if (!us.length || !this.aged(p, BUILDINGS[art].age)) return false;
         if (this.closed(pid, c.x, c.z) || this.closed(pid, c.x1, c.z1)) return this.deny(pid, 'Während des Waffenstillstands ist fremdes Gebiet gesperrt.');
         const plan = this.wallPlan(pid, c.x, c.z, c.x1, c.z1, art); if (!plan.n) return false;
         this.pay(p, { wood: plan.wood }); if (plan.stone && !this.gratis(p)) zahlWaren(p, { stone: plan.stone }); const made = plan.cells.filter((k) => k.ok).map((k) => this.addBuilding(art, pid, k.x, k.z));
@@ -318,10 +319,10 @@ export class Sim {
         return plan.n;
       }
       case 'gate': {
-        const g = b && b.owner === pid && this.gateSpan(b), burg = b?.type === 'burgmauer', W = burg && !this.gratis(p) ? BUILDINGS.burgtor.waren : null; if (!g || !this.can(p, burg ? BUILDINGS.burgtor.cost : GATE_COST) || (W && !hatWaren(p, W))) return false;
-        this.pay(p, burg ? BUILDINGS.burgtor.cost : GATE_COST); if (W) zahlWaren(p, W); const k = g.walls.reduce((s, w) => s + w.hp / w.maxHp, 0) / 3;
+        const g = b && b.owner === pid && this.gateSpan(b), neu = ZIEHBAR[b?.type], cost = neu === 'gate' ? GATE_COST : BUILDINGS[neu]?.cost, W = g && !this.gratis(p) ? BUILDINGS[neu].waren : null; if (!g || !this.can(p, cost) || (W && !hatWaren(p, W))) return false;
+        this.pay(p, cost); if (W) zahlWaren(p, W); const k = g.walls.reduce((s, w) => s + w.hp / w.maxHp, 0) / 3;
         for (const w of g.walls) { this.setCells(w, 0); this.removeEnt(w, this.buildings); this.emit('swap', { id: w.id }); }
-        const n = this.addBuilding(burg ? 'burgtor' : 'gate', pid, b.x, b.z, true, g.walls.map((w) => [w.x, w.z]), g.axis); n.hp = n.maxHp * k; return n.id;
+        const n = this.addBuilding(neu, pid, b.x, b.z, true, g.walls.map((w) => [w.x, w.z]), g.axis); n.hp = n.maxHp * k; return n.id;
       }
       case 'treppe': case 'turm': case 'staerken': return burgBefehl(this, p, b, c);
       case 'frucht': if (!b || b.owner !== pid || !b.feld || !fruechte(b.type).includes(c.art)) return false; b.feld.art = c.art; return true;
@@ -474,7 +475,7 @@ export class Sim {
       if (this.budget > 0) {
                 const g = goalId && this.ents.get(goalId);
         u.path = this.path.find(u.x, u.z, x, z, g && g.kind !== 'unit' && g.type !== 'deer' && g.type !== 'crate' && g.kind !== 'treasure' ? goalId : 0, u.o || 0, nach);
-        this.budget -= 1 + (this.path.cost || 0) / 2000; // weite Suchen zählen mehr
+        this.budget -= 1 + (this.path.cost || 0) / 1000; // weite Suchen zählen mehr: höchstens eine über die ganze Karte je Takt
         if (u.path?.partial && this.breach(u, g)) return false;
         u.pi = 0; u.key = key; u.repath = 1;
       }
@@ -586,7 +587,7 @@ export class Sim {
     if (a.deploy && u.deploy < a.deploy) { u.deploy += DT; this.setAnim(u, 'deploy'); return true; }
     if (u.cd <= 0) {
       u.cd = a.cd; this.setAnim(u, a.type === 'melee' || (a.type === 'siege' && a.range < 2) ? 'melee' : 'fire', true);
-      const p = this.players[u.owner], dmg = a.dmg * (p && !u.def.tags.includes('civil') ? p.dmg * this.rules.milDmg : 1);
+      const p = this.players[u.owner], dmg = a.dmg * (p && !u.def.tags.includes('civil') ? p.dmg * this.rules.milDmg * (1 + (p.w.burg?.waffen || 0)) : 1);
       if (a.proj) this.shoot(u, t, a, dmg);
       else {
         if (a.quiet) this.emit('bolt', { x: u.x, z: u.z, dir: u.dir, tx: t.x, tz: t.z });
@@ -896,7 +897,7 @@ export class Sim {
     if (q) {
       const need = q.unit ? UNITS[q.unit].pop * q.n : 0;
       b.blocked = q.unit && q.t + DT >= q.total && p.pop + need > p.popCap;
-      if (!b.blocked) q.t += this.sb && isOn(q.unit ? this.sb.train : this.sb.tech, b.owner) ? q.total : q.tech ? DT * (1 + p.w.forschung) : DT;
+      if (!b.blocked) q.t += this.sb && isOn(q.unit ? this.sb.train : this.sb.tech, b.owner) ? q.total : q.tech ? DT * (1 + p.w.forschung) : q.unit && !UNITS[q.unit].tags.includes('civil') ? DT * (1 + (p.w.burg?.drill || 0) + (UNITS[q.unit].mounted ? p.w.burg?.reiter || 0 : 0)) : DT;
       if (q.t >= q.total) {
         b.queue.shift();
         if (q.unit) { for (let i = 0; i < q.n; i++) this.spawnFrom(b, q.unit); this.xp(p, 10 * q.n); this.emit('trained', { p: p.id, type: q.unit, n: q.n }); }

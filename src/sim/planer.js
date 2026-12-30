@@ -16,8 +16,8 @@ export function mangel(s, p, B) {
   const stadt = aktiv(s) && p.w.stadt?.leute ? p.w.stadt : null;
   for (const g of WARE) if (WAREN[g].bedarf && p.age >= WAREN[g].ab) { const k = stadt ? kaeufer(stadt, g) : p.pop; soll(g, 20 + k * 0.3, k > 0 ? 1 : 0.5); }
   for (const b of B) { for (const g in b.def.ein) soll(g, b.def.ein[g] * 6, b.not === 'rohstoff' && b.fehlt === g ? 1.6 : 0.9); const n = naechste(b); if (n && s.aged(p, b.st + 1)) for (const g in n.waren) soll(g, n.waren[g], 0.6); }
-  for (const k in NEU) if (NEU[k].age <= p.age && NEU[k].ki && !B.some((b) => b.type === k)) for (const g in NEU[k].waren) soll(g, NEU[k].waren[g], 0.8);
-  if (s.buildings.some((b) => b.owner === p.id && (b.type === 'burgmauer' || b.type === 'burgtor'))) soll('stone', 40, 1.1); // die Burg braucht laufend Stein
+  const burg = B.some((b) => b.type === 'burgmauer' || b.type === 'burgtor'); for (const k in NEU) if (NEU[k].age <= p.age && NEU[k].ki && NEU[k].kat !== 'burg' && !B.some((b) => b.type === k)) for (const g in NEU[k].waren) soll(g, NEU[k].waren[g], 0.8);
+  if (burg) soll('stone', 40, 1.1); // die Burg braucht laufend Stein
   // Der Mangel wandert die Kette hinauf: fehlt Brot, fehlt auch Mehl und Getreide
   for (let i = 0; i < 6; i++) for (const g in m) for (const k of ERZEUGER[g] || []) if (NEU[k].age <= p.age) for (const e in NEU[k].ein) if (!RES.includes(e)) m[e] = Math.max(m[e] || 0, m[g] * 0.95 * Math.max(0, 1 - vorrat(p, e) / 40));
   return m;
@@ -32,6 +32,7 @@ export function wunsch(s, p, B, m, jobs, zu = {}) {
     if (d.aus) { for (const g in d.aus) w = Math.max(w, (m[g] || 0) / (1 + da * 1.5)); if (da && B.some((b) => b.type === k && b.not !== '' && b.not !== 'umbau')) w = 0; } // erst den vorhandenen Betrieb zum Laufen bringen
     else if (d.gibt?.strom) w = p.w.strom[0] > p.w.strom[1] || (!da && B.some((b) => b.def.strom)) || (!da && B.some((b) => b.type === 'steelworks')) ? 1.4 : 0;
     else if (d.gibt?.wasser) w = p.w.wasser[0] > p.w.wasser[1] ? 1.3 : 0;
+    else if (d.kat === 'burg') continue; // baut ai.js: hofbau, erst die Mauer, dann die Häuser dahinter
     else if (d.stapel) w = da ? 0 : 0.7;
     else if (d.karren) w = s.fuhren.reduce((q, f) => q + (f.p === p.id ? 1 : 0), 0) >= p.w.karren ? 1.2 : da ? 0 : 0.3;
     else w = da ? 0 : 0.35;

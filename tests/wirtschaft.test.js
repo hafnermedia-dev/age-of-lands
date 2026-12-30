@@ -14,7 +14,7 @@ const setze = (s, type, tc) => { for (let r = 7; r < 45; r += 1) for (let k = 0;
 const leute = (s, b, n = b.def.jobs) => { const ids = []; for (let i = 0; i < n; i++) ids.push(s.addUnit('settler', 0, b.x + b.size / 2 + 1, b.z).id); s.cmd(0, { c: 'gather', ids, t: b.id }); };
 const lauf = (s, sek) => { for (let i = 0; i < sek * 20; i++) s.step1(); };
 
-test('Tabellen: keine fehlenden Waren, keine Kreise, alles erreichbar', () => { assert.deepEqual(pruefe(BUILDINGS), []); assert.equal(Object.keys(KATEGORIEN).length, 20); });
+test('Tabellen: keine fehlenden Waren, keine Kreise, alles erreichbar', () => { assert.deepEqual(pruefe(BUILDINGS), []); assert.equal(Object.keys(KATEGORIEN).length, 21); });
 test('Prüfung erkennt Kreise und fehlende Hersteller', () => {
   const k = structuredClone(NEU); k.farm.ein = { bread: 1 }; assert.ok(pruefe(BUILDINGS, k).some((f) => f.startsWith('farm')));
   const h = structuredClone(NEU); delete h.coalmine; delete h.charcoal; assert.ok(pruefe(BUILDINGS, h).some((f) => f.startsWith('coal: kein Hersteller')));

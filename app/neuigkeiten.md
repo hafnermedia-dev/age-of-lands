@@ -1,3 +1,13 @@
+## Burggebäude, Graben und Zugbrücke
+- 17 neue Burggebäude ab der Festungszeit, alle mit eigener Wirkung. Ihr findet sie im Bauverzeichnis unter Burg.
+- Bergfried, Burghof, Waffenkammer, Burgstall und Ritterquartier stärken Euer Heer.
+- Festsaal und Thronsaal heben die Stimmung, der Kerker dämpft den Unmut über Steuern, die Schatzkammer schützt vor Plünderung.
+- Burggraben: mit gedrückter Maustaste ziehen. Niemand kommt hindurch, Angreifer müssen ihn erst zuschütten.
+- Zugbrücke: aus drei Grabenstücken in einer Linie. Sie senkt sich für Eure Truppen und bleibt vor Feinden oben.
+- Aussichtsturm mit weiter Sicht und Ballistenturm gegen Reiterei und Geschütze.
+- Die Computergegner errichten hinter ihrer Mauer Burggebäude und heben Gräben aus. Sie bleiben beim Mauerbau nicht mehr an Bäumen hängen.
+- Hinweise im Sandkasten erscheinen jetzt in Eurer Sprache.
+
 ## Begehbare Burgmauern
 - Burgmauer ab der Festungszeit: Auf dem Wehrgang laufen, stehen und patrouillieren Eure Fußtruppen. Rechtsklick auf die Mauer schickt sie hinauf.
 - Hinauf geht es nur über eine Steintreppe. Mauerstück anklicken und Treppe anbauen, ein Siedler errichtet sie.
