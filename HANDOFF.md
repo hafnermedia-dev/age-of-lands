@@ -122,6 +122,13 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 
 - Silhouette im Sandkasten: `sandbox.js: frame` blendete sie ohne Werkzeug in jedem Bild aus; betroffen waren Bauen über Siedler und Versetzen. Im Spiel mit denselben Klicks nachgestellt und nach der Reparatur angesehen, `tests/sandkasten-silhouette.test.js`
 
+
+- Wild: `sim/wild.js` (frisch 120 s, verdirbt in weiteren 120 s; Schalter `verfall`; `tod` = Schlag des Schusses). Das Skelett danach ist reine Ansicht, ausgelöst durch `res-` mit `dir`
+- Gefallene: `render/gefallene.js` rechnet in Spielzeit (45 s Körper, 20 s Zerfall, 110 s Skelett, 12 s Versinken), nach großen Schlachten früher. Nicht im Spielstand, nach dem Laden liegt niemand mehr da
+- Skelette: `generate_gebeine.py` baut Knochen in Ruhehaltung und legt sie mit den Endhaltungen der Stürze ab (`figur_posen.mjs`, `GEBEINE`). Neuer Sturz oder neue Figur: dort eintragen, sonst fehlt das Netz
+- Truhe: `generate_truhe.py` und `render/truhe.js`. Der alte Deckel war da, seine Flächen zeigten aber nach innen und wurden nicht gezeichnet; `tests/verfall.test.js` prüft das jetzt
+- Feststecken: `sim/platzmachen.js`, jede Figur prüft in jedem Schlag ihr Feld. Vorher hingen in drei Computerpartien bis zu zwölf Figuren je Partie fest, danach keine
+
 ## Bekannte Mängel
 - Seefahrt: Fregatten baut der Gegner erst spät, oft nur eine oder zwei. Seine Kolonien liegen oft ungeschützt und werden überrannt, er baut sie dann neu.
 - Ereignisse: Untätige Siedler löschen erst auf Befehl.

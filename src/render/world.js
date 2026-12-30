@@ -1,6 +1,7 @@
 // Gelände, Wasser, Vegetation, Rohstoffe, Kriegsnebel und Bodenspuren.
 import { mitte } from '../sim/feld.js';
 import * as THREE from 'three';
+import { Truhen } from './truhe.js';
 import { N } from '../sim/data.js';
 import { rng, fbm } from '../sim/map.js';
 import { F } from '../sim/sim.js';
@@ -77,7 +78,7 @@ export class World {
     p.needsUpdate = n.needsUpdate = true; this.waterTex.image.data.set(h); this.waterTex.needsUpdate = true; this.plant(x0, z0, x1 + 1, z1 + 1);
     const hit = (d) => d.x >= x0 - 1 && d.x <= x1 + 2 && d.z >= z0 - 1 && d.z <= z1 + 2;
     for (const d of this.slot.values()) if (hit(d)) { d.y = this.sim.h(d.x, d.z) - 0.05; if (!d.m) { this.wald.dirty = true; continue; } d.m.setMatrixAt(d.id, comp(d.x, d.y, d.z, 0, d.ry, 0, d.s, d.sy)); d.m.instanceMatrix.needsUpdate = true; }
-    for (const c of this.chests.values()) c.position.y = this.sim.h(c.position.x, c.position.z);
+    this.truhen.boden();
     for (const { q, m } of this.sites) m.position.y = this.sim.h(q.x, q.z); this.bridges();
   }
   /** Steine und Unterholz folgen dem Boden; auf Straßen und unter Wasser wächst nichts */
@@ -152,13 +153,10 @@ export class World {
       const p = pools[r.type][r.id % pools[r.type].length], { m, id } = p.take(), d = { p, m, id, x: r.x, z: r.z, y: s.h(r.x, r.z) - 0.04, ry: r.type === 'mine' ? mineDreh(r) : R() * 6, s: r.type === 'mine' ? 1 : 0.95 + R() * 0.12, sy: 1 }; d.sy = d.s; m.setMatrixAt(id, comp(d.x, d.y, d.z, 0, d.ry, 0, d.s)); this.slot.set(r.id, d); return d;
     };
     for (const r of s.res) if (pools[r.type] || r.type === 'berry') this.addSmall(r);
-    // Schatztruhen
-    const chest = form('landschaft/dinge', 'truhe_0_a'), cm = plast({ fuss: 0.1 });
     // Handelsplätze: Steinkreis und Wegweiser, bis ein Posten darauf steht
     const sgeo = form('landschaft/dinge', 'handelsplatz_0_a'), smat = plast({ platz: true, fuss: 0.2 });
     this.sites = s.sites.map((q) => { const m = new THREE.Mesh(sgeo, smat); m.position.set(q.x, s.h(q.x, q.z), q.z); m.castShadow = m.receiveShadow = true; this.group.add(m); this.paint(q.x, q.z, 2.4, 0, 150); return { q, m }; });
-    this.chests = new Map();
-    this.addChest = (t) => { if (this.chests.has(t.id)) return; const m = new THREE.Mesh(chest, cm); m.position.set(t.x, s.h(t.x, t.z), t.z); m.rotation.y = t.id; m.scale.setScalar(1.25); m.castShadow = true; this.group.add(m); this.chests.set(t.id, m); }; s.treasures.forEach(this.addChest); this.bridges(); this.bauten();
+    this.truhen = new Truhen(this.group, s); s.treasures.forEach((q) => this.truhen.neu(q)); this.bridges(); this.bauten();
   }
   addRes(e) { if (!e || this.slot.has(e.id) || e.type === 'deer') return; const d = e.type === 'tree' ? this.addTree(e, this.kindAt(e.x, e.z)) : this.addSmall(e); if (e.type === 'tree') this.waldboden(e); if (!d.m) return; d.m.instanceMatrix.needsUpdate = true; if (d.m.instanceColor) d.m.instanceColor.needsUpdate = true; }
   drop(d) { d.m.setMatrixAt(d.id, ZERO); d.m.instanceMatrix.needsUpdate = true; d.p.free.push({ m: d.m, id: d.id }); }

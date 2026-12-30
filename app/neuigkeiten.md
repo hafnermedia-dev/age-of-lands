@@ -1,3 +1,11 @@
+## Vergänglichkeit und Schätze
+- Erlegtes Wild bleibt zwei Minuten frisch, dann verdirbt es. Was Eure Siedler bis dahin nicht bergen, ist verloren. Zurück bleibt ein Gerippe, das nach einer Weile verschwindet. Das Auswahlfenster zeigt, wie lange das Fleisch noch hält.
+- Siedler bergen erst das erlegte Tier, bevor sie das nächste schießen.
+- Gefallene Soldaten, Siedler, Banditen und Wölfe bleiben länger liegen, zerfallen zum Skelett und verschwinden dann.
+- Neue Schatztruhe: Birgt Euer Kundschafter den Schatz, klappt der Deckel auf und goldenes Licht fällt heraus.
+- Wird ein Gebäude auf Siedler oder Soldaten gesetzt, treten sie zur Seite. Niemand bleibt mehr in Häusern stecken, auch nicht in alten Spielständen.
+- Im Sandkasten lässt sich das Verderben abschalten.
+
 ## Silhouette im Sandkasten
 - Wer im Sandkasten Siedler anwählt und ein Gebäude setzt oder versetzt, sieht wieder die Silhouette, wo es stehen wird.
 - Wählt Ihr ein Gebäude zum Bauen, wird ein noch aktives Sandkasten-Werkzeug weggelegt und fängt Eure Klicks nicht mehr ab.

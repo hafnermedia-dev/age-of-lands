@@ -1,4 +1,4 @@
-"""Landschaftsobjekte: Felsen, Klippen, Baumstümpfe, gefallene Stämme, Silbermine, Vorratskiste, Schatztruhe, Wegweiser.
+"""Landschaftsobjekte: Felsen, Klippen, Baumstümpfe, gefallene Stämme, Silbermine, Vorratskiste, Wegweiser.
 
 Aufruf: blender -b --factory-startup -P tools/blender/generate_landscape.py -- [felsen] [holz] [mine] [dinge]
 """
@@ -128,19 +128,6 @@ def dinge():
     for i in range(4): b.kasten(0.14, 0.035, 0.6, -0.225 + i * 0.15, 0.495, 0, b.ton(0xa27d4b, 0.12), H, 0.01, krumm=0.004)
     for z in (-0.12, 0.13): b.rohr([[-0.30, 0.0, z, 0.013], [-0.305, 0.25, z, 0.013], [-0.295, 0.522, z, 0.013], [0, 0.527, z + 0.01, 0.013], [0.295, 0.522, z, 0.013], [0.305, 0.25, z, 0.013], [0.30, 0, z, 0.013]], 0xb9a37a, S, 6)
     O += fertig(b, 'kiste_0', None, 160, weite=0.4)
-    b = Bau(410)  # Schatztruhe mit gewölbtem Deckel, Beschlägen und Münzen im Spalt
-    b.kasten(0.6, 0.3, 0.42, 0, 0.17, 0, 0x7d5430, M['bretter'], 0.02, teil=(3, 1, 2))
-    w = np.linspace(0, math.pi, 9)
-    for i in range(8):
-        P = [(math.cos(a) * 0.215, math.sin(a) * 0.19 + 0.345) for a in (w[i], w[i + 1])]; b.flaeche([0.3, P[0][1], P[0][0]], [-0.3, P[0][1], P[0][0]], [-0.3, P[1][1], P[1][0]], [0.3, P[1][1], P[1][0]], b.ton(0x8a5e34, 0.1), M['bretter'], 3, 1)
-    for s in (-1, 1): b.netz([[s * 0.3, math.sin(a) * 0.19 + 0.345, math.cos(a) * 0.215] for a in w], [tuple(range(9))[::s]], 0x7a522d, M['bretter'], False)
-    for x in (-0.24, 0, 0.24):
-        b.kasten(0.05, 0.32, 0.45, x, 0.17, 0, 0xc79a3c, E, 0.01)
-        for i in range(8): b.netz([[x + s * 0.025, math.sin(a) * 0.202 + 0.345, math.cos(a) * 0.228] for a in (w[i], w[i + 1]) for s in (1, -1)], [(0, 1, 3, 2)], 0xc79a3c, E, False)
-    b.kasten(0.12, 0.14, 0.04, 0, 0.32, 0.23, 0xe0b850, E, 0.018); b.kasten(0.016, 0.045, 0.01, 0, 0.30, 0.252, 0x1a1510, 0, 0)
-    for s in (-1, 1): b.rohr([[s * 0.305, 0.25, -0.07, 0.011], [s * 0.345, 0.2, -0.05, 0.011], [s * 0.345, 0.2, 0.05, 0.011], [s * 0.305, 0.25, 0.07, 0.011]], 0x57524c, E, 6)
-    for i in range(16): a = b.r(0, 6.28); d = b.r(0.33, 0.52); b.dreh([[0.028, 0], [0.028, 0.008], [0.002, 0.009]], math.cos(a) * d, 0.005, abs(math.sin(a)) * d * 0.9, 0xe9c04f, E, 8, rx=b.r(-0.3, 0.3), rz=b.r(-0.3, 0.3))
-    O += fertig(b, 'truhe_0', None, 200, weite=0.4)
     b = Bau(420); R = b.R  # Handelsplatz: Steinkreis, Wegweiser, Feuerstelle
     for i in range(12): a = i / 12 * 6.283; r = 0.17 + (i % 3) * 0.05; b.fels(r, math.sin(a) * 1.45, 0.05, math.cos(a) * 1.45, b.ton(0xb5aa94, 0.1), sy=0.8, stufe=3, schnitte=9)
     b.rohr([[0, -0.2, 0, 0.078], [0.012, 0.6, 0, 0.066], [0, 1.35, 0.012, 0.058], [0.005, 1.9, 0.005, 0.05]], 0x6f5135, H, 10)

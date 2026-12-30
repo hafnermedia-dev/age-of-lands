@@ -19,6 +19,7 @@ export const SYSTEME = {
   baustoffe: ['Bauen braucht Steine, Bretter und Ziegel', 'Aus: Gebäude und Ausbau kosten nur Holz, Münzen und Nahrung.'],
   kurse: ['Schwankende Preise', 'Aus: Am Markt gilt immer der Grundpreis.'],
   seehandel: ['Seehandel mit Übersee', ''],
+  verfall: ['Erlegtes Wild verdirbt', 'Aus: Ein erlegtes Tier bleibt liegen, bis alles geborgen ist.'],
   ruestung: ['Truppen brauchen Ausrüstung und Einwohner', ''],
 };
 /** Grundeinstellung: alles an */

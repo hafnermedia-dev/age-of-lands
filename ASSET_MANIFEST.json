@@ -441,7 +441,7 @@
   "arbeit": {
    "gruppe": "landscape",
    "skript": "tools/blender/generate_arbeit.py",
-   "marke": "b86f98b7167b2346",
+   "marke": "7b4f7ba8d4adbdc2",
    "quelle": "blender/props/arbeit.blend",
    "dateien": [
     {
@@ -525,7 +525,7 @@
   "felsen": {
    "gruppe": "landscape",
    "skript": "tools/blender/generate_landscape.py",
-   "marke": "51d9b4f03c96f8e9",
+   "marke": "51c0c83e4885b8b5",
    "quelle": "blender/props/felsen.blend",
    "dateien": [
     {
@@ -567,7 +567,7 @@
   "holz": {
    "gruppe": "landscape",
    "skript": "tools/blender/generate_landscape.py",
-   "marke": "cdf7d8a38f91df7d",
+   "marke": "68cdf05c8f7eac9c",
    "quelle": "blender/props/holz.blend",
    "dateien": [
     {
@@ -603,7 +603,7 @@
   "mine": {
    "gruppe": "landscape",
    "skript": "tools/blender/generate_landscape.py",
-   "marke": "59cad5477758e988",
+   "marke": "57e50c9fefbcee1b",
    "quelle": "blender/props/mine.blend",
    "dateien": [
     {
@@ -633,12 +633,12 @@
   "dinge": {
    "gruppe": "landscape",
    "skript": "tools/blender/generate_landscape.py",
-   "marke": "17d0f436af98f242",
+   "marke": "2eeab1b226d5d56a",
    "quelle": "blender/props/dinge.blend",
    "dateien": [
     {
      "pfad": "public/assets/models/landschaft/dinge.glb",
-     "bytes": 141828
+     "bytes": 103372
     }
    ],
    "eintraege": [
@@ -646,17 +646,15 @@
      "typ": "landschaft",
      "name": "dinge",
      "datei": "public/assets/models/landschaft/dinge.glb",
-     "bytes": 141828,
+     "bytes": 103372,
      "dreiecke": {
       "kiste_0_a": 1376,
       "kiste_0_b": 160,
-      "truhe_0_a": 1094,
-      "truhe_0_b": 200,
       "handelsplatz_0_a": 3599,
       "handelsplatz_0_b": 699
      },
      "stufen": 2,
-     "varianten": 3
+     "varianten": 2
     }
    ]
   },
@@ -1906,6 +1904,75 @@
      },
      "bytes": 190712,
      "bewegt": 0
+    }
+   ]
+  },
+  "truhe": {
+   "gruppe": "props",
+   "skript": "tools/blender/generate_truhe.py",
+   "marke": "64a2bee4bfd67164",
+   "quelle": "blender/props/truhe.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/landschaft/truhe.glb",
+     "bytes": 371552
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "landschaft",
+     "name": "truhe",
+     "datei": "public/assets/models/landschaft/truhe.glb",
+     "bytes": 371552,
+     "dreiecke": {
+      "truhe_a": 3913,
+      "truhe_b": 419,
+      "deckel_a": 748,
+      "deckel_b": 300,
+      "schatz_a": 7815,
+      "schatz_b": 700,
+      "schein_a": 1680
+     },
+     "stufen": 2,
+     "varianten": 1
+    }
+   ]
+  },
+  "gebeine": {
+   "gruppe": "props",
+   "skript": "tools/blender/generate_gebeine.py",
+   "marke": "22680c140287f229",
+   "quelle": "blender/props/gebeine.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/landschaft/gebeine.glb",
+     "bytes": 881932
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "landschaft",
+     "name": "gebeine",
+     "datei": "public/assets/models/landschaft/gebeine.glb",
+     "bytes": 881932,
+     "dreiecke": {
+      "mensch_tod_a": 4513,
+      "mensch_tod_b": 900,
+      "mensch_tod2_a": 4513,
+      "mensch_tod2_b": 899,
+      "mensch_tod3_a": 4513,
+      "mensch_tod3_b": 900,
+      "hirsch_a": 4194,
+      "hirsch_b": 900,
+      "wolf_a": 3954,
+      "wolf_b": 898,
+      "reiter_a": 8499,
+      "reiter_b": 1499,
+      "zugpferd_a": 3986,
+      "zugpferd_b": 900
+     },
+     "stufen": 2,
+     "varianten": 7
     }
    ]
   },

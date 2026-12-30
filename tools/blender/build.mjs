@@ -1,5 +1,5 @@
 // Baut alle Modelle und Texturen mit Blender. Nur was sich geändert hat, höchstens zwei Aufträge gleichzeitig.
-// Aufruf: node tools/blender/build.mjs [materials|vegetation|fields|landscape|buildings|characters|icons|lager|betriebe|waffen|handwerk|burg|burghaus|zier|amt|schiffe|validate …] [--alles]   Blender: Umgebungsvariable BLENDER oder Standardordner
+// Aufruf: node tools/blender/build.mjs [materials|vegetation|fields|landscape|props|buildings|characters|icons|lager|betriebe|waffen|handwerk|burg|burghaus|zier|amt|schiffe|validate …] [--alles]   Blender: Umgebungsvariable BLENDER oder Standardordner
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync } from 'node:fs';
@@ -21,6 +21,8 @@ const AUFTRAEGE = [
   { id: 'arbeit', gruppe: 'landscape', skript: 'generate_arbeit.py', args: [], dazu: ['generate_landscape.py'], quelle: 'blender/props/arbeit.blend', ergibt: ['public/assets/models/landschaft/arbeit.glb'] },
   ...land.map((n) => ({ id: n, gruppe: 'landscape', skript: 'generate_landscape.py', args: [n], quelle: `blender/props/${n}.blend`, ergibt: [`public/assets/models/landschaft/${n}.glb`] })),
   ...haus.map((n) => ({ id: `haus_${n}`, gruppe: 'buildings', skript: 'generate_buildings.py', args: [n], dazu: ['haus.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),
+  { id: 'truhe', gruppe: 'props', skript: 'generate_truhe.py', args: [], quelle: 'blender/props/truhe.blend', ergibt: ['public/assets/models/landschaft/truhe.glb'] },
+  { id: 'gebeine', gruppe: 'props', skript: 'generate_gebeine.py', args: [], posen: 'gebeine', quelle: 'blender/props/gebeine.blend', ergibt: ['public/assets/models/landschaft/gebeine.glb'] },
   { id: 'stapel', gruppe: 'lager', skript: 'generate_lager.py', args: ['stapel'], dazu: ['haus.py', 'waffen.py', 'vorrat.py'], quelle: 'blender/props/stapel.blend', ergibt: ['public/assets/models/landschaft/stapel.glb'] },
   ...lager.map((n) => ({ id: `lager_${n}`, gruppe: 'lager', skript: 'generate_lager.py', args: [n], dazu: ['haus.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),
   ...burg.map((n) => ({ id: `burg_${n}`, gruppe: 'burg', skript: 'generate_burg.py', args: [n], dazu: ['haus.py', 'generate_grund.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),

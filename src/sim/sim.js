@@ -1,5 +1,7 @@
 // Deterministische Spielsimulation ohne Bezug zur Darstellung.
 // Spieler und KI greifen nur über cmd() ein; dadurch ist die Befehlsfolge serialisierbar.
+import { verdirbt } from './wild.js';
+import { machtPlatz } from './platzmachen.js';
 import * as Mh from './mathe.js';
 import { COLORS, N, DT, RES, UNITS, BUILDINGS, RESOURCES, TECHS, CARDS, AGES, POLITICIANS, CIVS, LEVELS, NEUTRAL, MAX_POP, SHIP_TIME, GATE_COST, GARRISON, POST_RATE, MONO, HEAL, canHide } from './data.js';
 import { generateMap, rng } from './map.js';
@@ -246,7 +248,7 @@ export class Sim {
     this.rehe = null;
     if (e.type === 'mine') this.block(e.x, e.z, 2, 0);
     else if (this.occ[(e.z | 0) * N + (e.x | 0)] === e.id) this.occ[(e.z | 0) * N + (e.x | 0)] = 0;
-    this.removeEnt(e, this.res); this.emit('res-', { id: e.id, type: e.type, x: e.x, z: e.z });
+    this.removeEnt(e, this.res); this.emit('res-', { id: e.id, type: e.type, x: e.x, z: e.z, ...(e.dead && { dir: e.dir }) });
   }
 
   // ---------- Befehle ----------
@@ -743,7 +745,7 @@ export class Sim {
     u.px = u.x; u.pz = u.z; u.moving = false; this.path.who = u.owner;
     if (u.cd > 0) u.cd -= DT; if (u.snare > 0) u.snare -= DT; if (u.repath > 0) u.repath -= DT;
     if (u.o && !oben(this, u.x, u.z)) { u.o = 0; u.path = null; u.key = ''; } // Abriss unter den Füßen
-    if (u.wund && wundSchritt(this, u)) return; if (u.innen && hinaus(this, u)) return; if (u.wund) return;
+    if (u.wund && wundSchritt(this, u)) return; if (u.innen && hinaus(this, u)) return; if (u.wund) return; if (machtPlatz(this, u)) return;
     if (u.trag && (u.order?.t !== 'gather' || u.order.id !== u.trag.b)) ablegen(this, u); // was er trägt, geht beim Wechsel der Arbeit nicht verloren
     const o = u.order, slow = (this.tick + u.id) % 8 === 0;
     if (u.def.tags.includes('medic') && this.heal(u, slow)) return;
@@ -844,7 +846,7 @@ export class Sim {
     u.last = o.res ? { res: o.res } : null; if (t.feld) return feldArbeit(this, u, o, t); if (hatPlaetze(t)) return berufsArbeit(this, u, o, t);
     if (t.type === 'deer' && !t.dead && this.gap(u, t) < 8) { // Jagd: aus der Entfernung erlegen
       u.path = null; this.turn(u, Mh.atan2(t.x - u.x, t.z - u.z), 0.4); this.setAnim(u, 'fire');
-      if (this.tick - u.at === 12) { t.dead = true; this.emit('shot', { x: u.x, z: u.z, dir: u.dir, id: u.id, tx: t.x, tz: t.z }); }
+      if (this.tick - u.at === 12) { t.dead = true; t.tod = this.tick; this.emit('shot', { x: u.x, z: u.z, dir: u.dir, id: u.id, tx: t.x, tz: t.z }); }
       return;
     }
     const reach = (t.kind === 'building' ? 0.6 : 0.75) /* auch schräg neben dem Strauch, sonst stehen Siedler dort fest */ + (o.on ? 0.7 : 0); // wer schon arbeitet, darf etwas ausweichen
@@ -866,7 +868,7 @@ export class Sim {
     let best = null, bd = max, um = false; const P = this.path, who = P.who; P.who = owner;
     for (const r of this.res) {
       if (r.res !== res || r.id === skip || (this.laender > 1 && getrennt(this, von ? von.x : x, von ? von.z : z, r.x, r.z)) || (this.plaetze.has(r.id) && istVoll(this, r))) continue;
-      const d = Mh.hypot(r.x - x, r.z - z) + (prefer && r.type !== prefer ? 6 : 0);
+      const d = Mh.hypot(r.x - x, r.z - z) + (prefer && r.type !== prefer ? 6 : 0) - (r.dead ? 5 : 0); // erst das erlegte Tier bergen, dann das nächste schießen
       if (d >= bd) continue; if (hatPlaetze(r)) { if (!um) { um = true; P.umkreis(von ? von.x : x, von ? von.z : z); } if (!zugang(this, r)) continue; } bd = d; best = r;
     }
     P.who = who;
@@ -1008,7 +1010,7 @@ export class Sim {
     }
     wirtTick(this); planTick(this); if (this.tick % 20 === 0) seeTick(this);
     this.path.who = NEUTRAL;
-    for (const d of (this.rehe ||= this.res.filter((r) => r.type === 'deer'))) if (!d.dead) { // Wild streift umher
+    for (const d of (this.rehe ||= this.res.filter((r) => r.type === 'deer'))) if (d.dead) verdirbt(this, d); else { // Wild streift umher
       d.px = d.x; d.pz = d.z;
       if ((this.tick + d.id * 37) % 160 === 0) d.go = this.rand() < 0.5 ? { a: this.rand() * 6.283, t: 40 } : null;
       if (d.go && d.go.t-- > 0) { const x = d.x + Mh.sin(d.go.a) * 0.045, z = d.z + Mh.cos(d.go.a) * 0.045; d.dir = d.go.a; if (this.path.freeAt(x, z)) { d.x = x; d.z = z; } else d.go = null; }

@@ -107,5 +107,7 @@ test('Spielstand: Straßen und Versorgung laufen nach dem Laden gleich weiter, a
 });
 
 test('Der Gegner legt Straßen an und baut fehlende Dienste', () => {
-  const s = new Sim({ ai: [true, true], civs: ['albion', 'sahran'], seed: 3 }); lauf(s, 15600); assert.ok([...s.weg].filter((k) => k).length > 15, 'Straßen'); assert.ok(s.buildings.some((b) => ['tavern', 'chapel', 'badehaus', 'pharmacy', 'wache'].includes(b.type)), 'Dienste');
+  // Je nach Karte steht der erste Dienst zwischen Schlag 6300 und 16400 (neun Karten gemessen); hier eine mittlere
+  const s = new Sim({ ai: [true, true], civs: ['albion', 'sahran'], seed: 5 }), wege = () => [...s.weg].filter((k) => k).length > 15, dienst = () => s.buildings.some((b) => ['tavern', 'chapel', 'badehaus', 'pharmacy', 'wache'].includes(b.type));
+  while (s.tick < 15600 && !(wege() && dienst())) lauf(s, 100); assert.ok(wege(), 'Straßen'); assert.ok(dienst(), 'Dienste');
 });

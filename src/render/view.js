@@ -17,6 +17,7 @@ import { Schiffe, schiffBild } from './schiffe.js';
 import { blenderModell, ladeGrund } from './gebaeude.js';
 import { Post, Himmel } from './post.js';
 import { FX } from './fx.js';
+import { Gefallene } from './gefallene.js';
 import { Walls } from './walls.js';
 import { hoehe } from '../sim/burg.js';
 import { U, SUN, TEAM, setTeams, TEXTUR } from './shared.js';
@@ -43,7 +44,7 @@ export class View {
     const sun = (this.sun = new THREE.DirectionalLight(0xffdfae, 3.5)); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035; sun.shadow.intensity = 0.88; this.scene.add(sun, sun.target);
     this.hemi = new THREE.HemisphereLight(0xaec6e0, 0x6b5a3c, 0.5); this.scene.add(this.hemi); this.scene.environment = this.himmel.tex(SUN); this.scene.environmentIntensity = 0.62;
     this.world = new World(this.scene, sim, r); this.felder = new Felder(this); this.schiffe = new Schiffe(this); this.reich = new Reichweite(this); this.fx = new FX(this.scene, (x, z) => sim.h(x, z)); this.units = new Figuren(this.scene); this.units.civ = sim.players.map((p) => p.civ);
-    this.walls = new Walls(this); this.b = new Map(); this.corpses = []; this.collapsing = []; this.seenB = new Set();
+    this.walls = new Walls(this); this.b = new Map(); this.gefallene = new Gefallene(this); this.collapsing = []; this.seenB = new Set();
     this.leben = new Leben(this); if (sim.sb || sim.natur) this.sky = new Sky(this); if (sim.sb) { this.bl = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(72 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xffe7a0, depthTest: false, transparent: true, fog: false })); this.bl.frustumCulled = false; this.bl.renderOrder = 7; this.bl.visible = false; this.scene.add(this.bl); }
     this.kuppel = new Kuppel(this.scene); this.stimmung = [1, 0, 0]; this.makeRings(); this.sel = new Set(); this.hover = 0; this.markers = [];
     for (const b of sim.buildings) this.addB(b);
@@ -172,15 +173,16 @@ export class View {
       case 'cannon': if (vis && s.get(ev.id)?.def?.see) { const u = s.get(ev.id), dx = Math.sin(u.dir), dz = Math.cos(u.dir); for (let i = 0; i < 6; i++) setTimeout(() => { const k = (i - 2.5) * 0.42; fx.muzzle(u.x + dx * k + Math.sin(ev.dir) * 0.7, 0.42, u.z + dz * k + Math.cos(ev.dir) * 0.7, ev.dir, i === 2); if (i % 3 === 0) snd('cannon', 0.8); }, i * 70); this.kick(ev, 0.1); } else if (vis) { fx.muzzle(ev.x + Math.sin(ev.dir) * 1.1, s.h(ev.x, ev.z) + 0.65, ev.z + Math.cos(ev.dir) * 1.1, ev.dir, true); snd(s.get(ev.id)?.type === 'mortar' ? 'mortar' : 'cannon'); snd('whistle'); this.kick(ev, 0.12); } break;
       case 'clash': if (vis) { fx.blood(ev.x, s.h(ev.x, ev.z) + 0.7, ev.z); snd(s.occ[(ev.z | 0) * N + (ev.x | 0)] > 0 ? 'hit_wood' : 'clash'); if (Math.random() < 0.4) snd('stab'); } break;
       case 'boom': if (vis) { fx.boom(ev.x, ev.y, ev.z, ev.big, ev.small); snd(ev.small ? 'nade' : 'boom', ev.big ? 1.15 : 0.85); snd(ev.y - s.h(ev.x, ev.z) > 0.7 ? 'debris' : 'hit_dirt', 1); this.kick(ev, ev.small ? 0.06 : 0.25); for (let i = 0; i < 6; i++) fx.chunk(ev.x, ev.y + 0.2, ev.z, (Math.random() - 0.5) * 5, 3 + Math.random() * 3, (Math.random() - 0.5) * 5, 0.1, 0.08, 0.12, 0x5a452f, 6); } this.world.paint(ev.x, ev.z, 1.2, 1, 90); break;
-      case 'die': { const u = ev.u; if (u.def.see) { this.schiffe.sinkt(u); if (vis) { snd('crack', 1.2); snd('boom', 0.7); } break; } if (u.tief) break; if (this.shown(u) && s.visible(u.x, u.z)) { const a = ev.blast ? Math.atan2(u.x - (ev.bx ?? u.x), u.z - (ev.bz ?? u.z)) : 0; this.corpses.push({ type: u.type, o: u.owner, x: u.x, z: u.z, dir: u.dir, rd: u.rd, t: 0, seed: u.id, blast: ev.blast, vx: Math.sin(a) * 2.4, vz: Math.cos(a) * 2.4, side: u.id % 2 ? 1 : -1 }); fx.blood(u.x, s.h(u.x, u.z) + 0.6, u.z); const S = this.sound; if (u.type === 'wolf') S?.at('growl', u.x, u.z); else if (u.def.tags.includes('artillery') || u.type === 'wagon') S?.at('crack', u.x, u.z); else { S?.at(u.id % 3 ? 'death' : 'pain', u.x, u.z); if (u.def.mounted) S?.at('neigh', u.x, u.z, 1.2); } S?.at('body', u.x, u.z, u.def.mounted ? 1.6 : 1); } break; }
+      case 'die': { const u = ev.u; if (u.def.see) { this.schiffe.sinkt(u); if (vis) { snd('crack', 1.2); snd('boom', 0.7); } break; } if (u.tief) break; if (this.shown(u) && s.visible(u.x, u.z)) { const a = ev.blast ? Math.atan2(u.x - (ev.bx ?? u.x), u.z - (ev.bz ?? u.z)) : 0; this.gefallene.stirbt(u, ev.blast, a); fx.blood(u.x, s.h(u.x, u.z) + 0.6, u.z); const S = this.sound; if (u.type === 'wolf') S?.at('growl', u.x, u.z); else if (u.def.tags.includes('artillery') || u.type === 'wagon') S?.at('crack', u.x, u.z); else { S?.at(u.id % 3 ? 'death' : 'pain', u.x, u.z); if (u.def.mounted) S?.at('neigh', u.x, u.z, 1.2); } S?.at('body', u.x, u.z, u.def.mounted ? 1.6 : 1); } break; }
       case 'versetzt': { const b = s.get(ev.id), v = this.b.get(ev.id); if (!b || !v) break; const da = v.g.visible; v.dispose(); this.b.delete(ev.id); this.addB(b); this.b.get(ev.id).g.visible = da; this.world.bautenAlt = true; if (da) { for (let i = 0; i < 16; i++) fx.dust(ev.vx + (Math.random() - 0.5) * b.size, s.h(ev.vx, ev.vz) + Math.random(), ev.vz + (Math.random() - 0.5) * b.size, 1.2); this.sound?.at('logs', b.x, b.z, 1); } break; }
       case 'collapse': this.collapse(ev.b); this.world.bautenAlt = true; break;
       case 'building+': { const b = s.get(ev.id); if (b) { this.addB(b); this.world.bautenAlt = true; if (this.shown(b)) this.sound?.at(b.done ? 'place' : 'logs', b.x, b.z, b.cells ? 0.5 : 1); } break; }
       case 'swap': { const w = this.b.get(ev.id); if (w) { this.b.delete(ev.id); w.dispose(); this.world.bautenAlt = true; } break; }
       case 'res+': this.world.addRes(s.get(ev.id)); this.sound?.every('wuchs', 0.35, () => { const r = s.get(ev.id); if (r) this.sound.at(r.type === 'mine' ? 'debris' : r.type === 'crate' ? 'crate' : 'grow', r.x, r.z); }); break;
       case 'enter': { const u = s.get(ev.id) || ev; if (u.x != null) this.sound?.at('door', u.x, u.z); break; }
-      case 'resx': if (ev.chest) { this.world.chests.get(ev.id)?.removeFromParent(); this.world.chests.delete(ev.id); } else this.world.removeRes(ev, true); break;
-      case 'chest+': this.world.addChest(s.get(ev.id)); break;
+      case 'erwacht': this.gefallene.erwacht(ev.x, ev.z); break;
+      case 'resx': if (ev.chest) this.world.truhen.weg(ev.id); else this.world.removeRes(ev, true); break;
+      case 'chest+': this.world.truhen.neu(s.get(ev.id)); break;
       case 'land': { const x = (ev.x0 + ev.x1) / 2, z = (ev.z0 + ev.z1) / 2; this.sound?.every('erde', 0.4, () => this.sound.at(s.h(x, z) < 0 ? 'pour' : 'earth', x, z)); } this.world.land(ev); for (const v of this.b.values()) if (v.b.x > ev.x0 - 5 && v.b.x < ev.x1 + 5 && v.b.z > ev.z0 - 5 && v.b.z < ev.z1 + 5) { v.g.position?.setY(v.b.y); if (v.b.cells) { this.walls.dirty = true; v.grp?.position.setY(v.b.y); } } break;
       case 'weg': this.world.wege(); if (ev.n && vis) { this.sound?.every('weg', 0.4, () => this.sound.at('hoe', ev.x, ev.z, 1.2)); fx.dust(ev.x, s.h(ev.x, ev.z) + 0.3, ev.z, 0.5); } break;
       case 'ground': this.world.ground(); this.sound?.every('pinsel', 0.35, () => this.sound.at('hoe', this.look.x, this.look.z, 1.4)); break;
@@ -190,8 +192,8 @@ export class View {
       case 'meteor': this.sky?.meteor(ev); snd('meteor'); break;
       case 'flames': for (let i = 0; i < 60; i++) { const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * ev.r, x = ev.x + Math.cos(a) * d, z = ev.z + Math.sin(a) * d; fx.fire(x, s.h(x, z) + 0.2, z, 1.4); } this.world.paint(ev.x, ev.z, ev.r, 1, 120); snd('ignite', 1.3); break;
       case 'faellt': { const t = s.get(ev.id); if (t) { this.world.faellt(t); snd('tree'); } break; }
-      case 'res-': { const lag = this.world.staemme.L.has(ev.id); this.world.removeRes(ev); if (ev.type === 'tree') snd(lag ? 'logs' : 'tree'); break; }
-      case 'treasure': { const c = this.world.chests.get(ev.id); if (c) { this.scene.remove(c); c.removeFromParent(); this.world.chests.delete(ev.id); } for (let i = 0; i < 16; i++) fx.add(ev.x, s.h(ev.x, ev.z) + 0.5, ev.z, (Math.random() - 0.5) * 2, 2 + Math.random() * 2, (Math.random() - 0.5) * 2, 1, 0.12, 0.04, 3, 2.1, 0.5, 1, 4); break; }
+      case 'res-': { const lag = this.world.staemme.L.has(ev.id); this.world.removeRes(ev); if (ev.type === 'tree') snd(lag ? 'logs' : 'tree'); if (ev.type === 'deer' && ev.dir != null) this.gefallene.gerippe('deer', ev.id, ev.x, ev.z, ev.dir); break; }
+      case 'treasure': { const da = s.visible(ev.x, ev.z); this.world.truhen.oeffne(ev.id, da); if (da) { snd('creak', 0.9); snd('door', 0.6); for (let i = 0; i < 16; i++) fx.add(ev.x, s.h(ev.x, ev.z) + 0.55, ev.z, (Math.random() - 0.5) * 1.6, 1.6 + Math.random() * 1.8, (Math.random() - 0.5) * 1.6, 1, 0.07, 0.03, 3, 2.1, 0.5, 1, 4); } break; }
     }
   }
   kick(ev, k) { const d = Math.hypot(ev.x - this.look.x, ev.z - this.look.z); if (d < 30) this.shake = Math.min(0.5, this.shake + k * (1 - d / 30)); }
@@ -230,12 +232,8 @@ export class View {
       this.workFx(u, t, dt, x, y, z);
       if (this.sel.has(u.id)) this.ring(x, z, u.r + 0.22, WHITE, y); else if (this.hover === u.id) this.ring(x, z, u.r + 0.22, s.hostile(s.me, u.owner) ? RED : WHITE, y); else if (u.owner !== s.me) this.ring(x, z, u.r + 0.1, TEAM[u.owner], y);
     }
-    for (const d of s.res) if (d.type === 'deer' && s.seen(d.x, d.z)) { const x = d.px + (d.x - d.px) * alpha, z = d.pz + (d.z - d.pz) * alpha, y = s.h(x, z); d.rd ??= d.dir; let q = d.dir - d.rd; q = Math.atan2(Math.sin(q), Math.cos(q)); d.rd += q * Math.min(1, dt * 7); M.makeRotationY(d.rd).setPosition(x, y, z); if (d.dead) d.rt = (d.rt ?? 0) + dt; R.zeige(d.id, 'deer', d.dead ? 'tod' : d.go && d.go.t > 0 ? 'walk' : 'idle', d.rt || 0, d.id % 6, M, NEUTRAL); if (this.sel.has(d.id) || this.hover === d.id) this.ring(x, z, 0.7, GOLD); }
-    for (let i = this.corpses.length - 1; i >= 0; i--) { // Gefallene kippen um oder werden weggeschleudert
-      const c = this.corpses[i]; c.t += dt; if (c.t > 14) { this.corpses.splice(i, 1); continue; }
-      const sink = Math.max(0, c.t - 11) * 0.2, n = ['tod', 'tod2', 'tod3'][c.seed % 3]; let up = 0; if (c.blast && c.t < 0.7) { c.x += c.vx * dt; c.z += c.vz * dt; up = Math.sin((c.t / 0.7) * Math.PI) * 1.1; }
-      M.makeRotationY(c.rd ?? c.dir).setPosition(c.x, s.h(c.x, c.z) + up - sink, c.z); R.zeige(c.seed, c.type, R.hat(c.type, n) ? n : 'tod', c.t, (c.seed * 1.7) % 6.28, M, c.o);
-    }
+    for (const d of s.res) if (d.type === 'deer' && !d.dead && s.seen(d.x, d.z)) { const x = d.px + (d.x - d.px) * alpha, z = d.pz + (d.z - d.pz) * alpha, y = s.h(x, z); d.rd ??= d.dir; let q = d.dir - d.rd; q = Math.atan2(Math.sin(q), Math.cos(q)); d.rd += q * Math.min(1, dt * 7); M.makeRotationY(d.rd).setPosition(x, y, z); R.zeige(d.id, 'deer', d.go && d.go.t > 0 ? 'walk' : 'idle', 0, d.id % 6, M, NEUTRAL); if (this.sel.has(d.id) || this.hover === d.id) this.ring(x, z, 0.7, GOLD); }
+    this.gefallene.update(dt, alpha, R); this.world.truhen.update(dt, time, this.fx); for (const id of new Set([...this.sel, this.hover])) { const d = s.get(id); if (d?.type === 'deer' && d.dead) this.ring(d.x, d.z, 0.7, GOLD); }
     this.ladung ||= new Ladung(this.scene); this.ladung.beginn(); (this.fuhren ||= new Fuhren(this)).update(alpha, R); (this.passanten ||= new Passanten(this)).update(alpha, R); this.schiffe.update(alpha, dt, time); this.ladung.ende(); R.end(); this.felder.update(dt, time); this.reich.update(time);
     for (const id of new Set([...this.sel, this.hover])) { const e = s.get(id); if (!e || e.kind === 'unit' || e.type === 'deer') continue; this.ring(e.x, e.z, e.kind === 'building' ? (e.type === 'gate' || e.type === 'burgtor' ? 1.9 : e.type === 'treppe' ? 1.3 : e.size * 0.68) : (e.r || 0.5) + 0.35, e.kind !== 'building' ? GOLD : s.friend(s.me, e.owner) ? WHITE : RED); if (e.rally && this.sel.has(id)) this.ring(e.rally.x, e.rally.z, 0.5 + Math.sin(time * 5) * 0.08, TEAM[0]); }
     if (hl) this.ring(hl.x, hl.z, hl.r, TEAM[hl.by ?? hl.p ?? NEUTRAL]); if (s.sc) for (const [x, z] of s.sc.marks) this.ring(x, z, 3 + Math.sin(time * 3) * 0.25, GOLD);

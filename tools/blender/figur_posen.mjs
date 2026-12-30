@@ -11,7 +11,10 @@ export const NAMEN = {
   musketeer: { Idle_01: ['idle'], Idle_02: ['idle2'], March: ['geh'], Run: ['lauf'], ...SCHUSS, BayonetAttack: ['melee'], Victory: ['jubel'], ...TOD },
 };
 const r = (v) => Math.round(v * 1e5) / 1e5;
+/** Endhaltungen der Stürze für die Skelette: [Figur, Clip] */
+const GEBEINE = { mensch_tod: ['musketeer', 'tod'], mensch_tod2: ['musketeer', 'tod2'], mensch_tod3: ['musketeer', 'tod3'], hirsch: ['deer', 'tod'], wolf: ['wolf', 'tod'], reiter: ['hussar', 'tod'], zugpferd: ['wagon', 'tod'] };
 export function posen(typ) {
+  if (typ === 'gebeine') return Object.fromEntries(Object.entries(GEBEINE).map(([n, [t, c]]) => { const C = CLIPS[t][c], W = pose(t, c, bildzeit(C, C.n - 1)); return [n, Object.fromEntries(skelett(t).filter((b) => W[b[0]]).map(([b, , x, y, z]) => [b, { ruhe: [x, y, z], R: [...W[b].R].map(r), p: [...W[b].p].map(r) }]))]; }));
   const clips = {}, B = new Set(skelett(typ).map((b) => b[0])); for (const [n, [c, von, bis]] of Object.entries(NAMEN[typ])) {
     const C = CLIPS[typ][c], teil = von != null, d = teil ? bis - von : C.weg ? C.f.schritt / 1.4 : C.d, k = Math.max(2, teil ? Math.round(d * 20) : C.n), offen = teil || !!C.offen;
     const bilder = Array.from({ length: offen ? k : k + 1 }, (_, i) => { const W = pose(typ, c, teil ? von + (i / (k - 1)) * d : C.offen ? bildzeit(C, i) : (i % k) / k), o = {}; for (const b in W) if (B.has(b)) o[b] = [...W[b].R, ...W[b].p].map(r); return o; });

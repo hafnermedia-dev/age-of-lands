@@ -2444,3 +2444,10 @@ sehr hoch|very high|muy alto|molto alto|очень высокий
 Gönnt den Arbeitern Ruhe und baut eine Apotheke.|Give the workers some rest and build an apothecary.|Dad descanso a los trabajadores y construid una botica.|Concedete riposo ai lavoratori e costruite una farmacia.|Дайте рабочим отдых и постройте аптеку.
 Einwohner auf den Straßen|Citizens in the streets|Habitantes en las calles|Abitanti per le strade|Жители на улицах
 Arbeitsunfall: {}. {}|Accident at work: {}. {}|Accidente laboral: {}. {}|Infortunio sul lavoro: {}. {}|Несчастный случай: {}. {}
+Lebendig|Alive|Vivo|Vivo|Живой
+Erlegt|Killed|Abatido|Abbattuto|Добыт
+Frisch erlegt|Freshly killed|Recién abatido|Appena abbattuto|Свежая добыча
+Verdirbt|Spoiling|Se echa a perder|Si guasta|Портится
+Verdirbt in|Spoils in|Se echa a perder en|Si guasta tra|Испортится через
+Erlegtes Wild verdirbt|Hunted game spoils|La caza abatida se echa a perder|La selvaggina abbattuta si guasta|Добытая дичь портится
+Aus: Ein erlegtes Tier bleibt liegen, bis alles geborgen ist.|Off: a killed animal stays until everything has been gathered.|Desactivado: un animal abatido permanece hasta recogerlo todo.|Disattivato: un animale abbattuto resta finché non è stato raccolto tutto.|Выкл.: добытый зверь лежит, пока не собрано всё.
