@@ -2,6 +2,7 @@
 import { RESOURCES } from './data.js';
 import { WAREN } from './bau.js';
 import { FRUCHT } from './feld.js';
+import { belastung } from './arbeit.js';
 import { leer5, umziehen, bewege, pflege, wirkung, steuerkraft } from './schichten.js';
 
 export const MONAT = 1200; // Ticks: ein Monat dauert eine Minute
@@ -19,7 +20,7 @@ export const RATIONEN = [
 const VIELFALT = [0, 0, 2, 4, 6, 8, 12]; // Bonus nach Zahl der Sorten
 export const EINFLUSS = {
   steuern: 'Steuern', ration: 'Rationen', vielfalt: 'Lebensmittelvielfalt', vorrat: 'Volle Speicher', hunger: 'Hungersnot', wasser: 'Wasserversorgung', wohnen: 'Wohnraum', obdachlos: 'Obdachlosigkeit',
-  kirche: 'Kirche', taverne: 'Taverne', medizin: 'Medizin', grund: 'Grundbedürfnisse', luxus: 'Annehmlichkeiten', stadtbild: 'Stadtbild', arbeitslos: 'Untätige Siedler', verluste: 'Kriegsverluste', frieden: 'Lange Friedenszeit',
+  kirche: 'Kirche', taverne: 'Taverne', medizin: 'Medizin', grund: 'Grundbedürfnisse', luxus: 'Annehmlichkeiten', stadtbild: 'Stadtbild', arbeitslos: 'Untätige Siedler', arbeit: 'Arbeitsbedingungen', verluste: 'Kriegsverluste', frieden: 'Lange Friedenszeit',
 };
 /** Ab diesem Wert gilt die Stimmung. zug: Einwohner je Monat, arbeit: Wirkung auf Ernte und Abbau */
 export const STIMMUNG = [
@@ -62,6 +63,7 @@ export function einfluesse(s, p, B) {
   const [gr, lu] = wirkung(p); dazu('grund', gr); dazu('luxus', lu);
   dazu('stadtbild', Math.min(10, 3 * ['theatre', 'cathedral', 'aqueduct', 'parliament', 'arch', 'university'].filter((t) => hat(t)).length));
   let alle = 0, faul = 0; for (const u of s.units) if (u.owner === p.id && u.type === 'settler') { alle++; if (!u.order) faul++; } if (alle > 4 && faul / alle > 0.2) dazu('arbeitslos', -10 * Math.min(1, (faul / alle - 0.2) * 2));
+  dazu('arbeit', belastung(B, alle));
   const tot = v.verlust.filter((t) => s.tick - t < KRIEG).length; dazu('verluste', -Math.min(10, tot)); if (!tot && s.tick > RUHE && s.tick - (v.verlust[v.verlust.length - 1] ?? 0) > RUHE) dazu('frieden', 5);
   return G;
 }

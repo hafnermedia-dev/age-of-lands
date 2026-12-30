@@ -1,3 +1,10 @@
+## Betriebe führen
+- Warenbilanz: Die Wirtschaftsübersicht zählt für jede Ware, was in der letzten Minute erzeugt und verbraucht wurde. Ein Klick auf eine Ware zeigt Hersteller, Abnehmer, ihre Auslastung und den Grund, wenn es stockt.
+- Mindest- und Höchstbestand je Ware: Der Mindestbestand bleibt für Eure Bauten liegen, beim Höchstbestand ruht die Fertigung. Auf Wunsch kauft der Markt Fehlendes ein und verkauft den Überschuss.
+- Arbeitsbedingungen je Betrieb, von „Extrem entspannt“ (50 % Leistung) bis „Schichtbetrieb“ (150 %). Überstunden drücken die Stimmung und ermüden die Belegschaft.
+- Streik: Ist die Stimmung sehr schlecht, legen überlastete Betriebe die Arbeit nieder.
+- Vorrang: Vorrangige Betriebe bekommen die Karren zuerst. Mit Umschalt gilt eine Änderung für alle Betriebe derselben Art.
+
 ## Bevölkerungsschichten
 - Fünf Schichten: Bauern, Arbeiter, Handwerker, Gelehrte und Wohlhabende Bürger. Jede hat eigene Grundbedürfnisse und Annehmlichkeiten, kauft andere Waren und zahlt mehr Steuern als die vorige.
 - Ein Wohnhaus steigt erst auf, wenn die Grundbedürfnisse seiner Bewohner 30 Sekunden lang erfüllt sind. Ihr entscheidet, welches Haus aufsteigt.

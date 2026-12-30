@@ -1,6 +1,7 @@
 // Felder: begehbare Äcker neben Mühle, Plantage und Bauernhof. Jede Teilfläche hat ihren eigenen Zustand und gehört
 // während der Arbeit genau einem Siedler. Gebucht wird, was wirklich geschnitten, gesammelt und zum Haus getragen wurde.
 // Läuft im festen Schritt der Simulation und benutzt nur mathe.js, damit alle Mitspieler dasselbe rechnen.
+import { kraft, ruht, zaehle } from './arbeit.js';
 import * as Mh from './mathe.js';
 import { N, DT, BUILDINGS } from './data.js';
 import { stufe, zug } from './wirtschaft.js';
@@ -93,14 +94,14 @@ export function feldTick(s, b) {
 /** Bucht eine Last: Nahrung und Münzen sofort, Getreide in das Lager des Hofs */
 export function ablegen(s, u) {
   const t = u.trag; u.trag = null; if (!t || !(t.n > 0)) return; const p = s.players[u.owner]; if (!p) return; if (t.res === 'food') sorte(p, s, t.c);
-  if (t.res === 'grain') { const b = s.ents.get(t.b); p.w.gemacht.grain = (p.w.gemacht.grain || 0) + t.n; if (b) { b.aus ||= {}; b.aus.grain = (b.aus.grain || 0) + t.n; } else p.w.lager.grain = Math.min(Math.max(p.w.kap, p.w.lager.grain || 0), (p.w.lager.grain || 0) + t.n); return; }
+  if (t.res === 'grain') { const b = s.ents.get(t.b); zaehle(s, p, 'e', 'grain', t.n); p.w.gemacht.grain = (p.w.gemacht.grain || 0) + t.n; if (b) { b.aus ||= {}; b.aus.grain = (b.aus.grain || 0) + t.n; } else p.w.lager.grain = Math.min(Math.max(p.w.kap, p.w.lager.grain || 0), (p.w.lager.grain || 0) + t.n); return; }
   p[t.res] += t.n; p.stats.gathered += t.n; s.emit('ernte', { p: u.owner, b: t.b, res: t.res, n: t.n });
 }
 const voll = (b) => !!b.def.aus && (b.aus?.grain || 0) >= b.def.aus.grain * 5;
 
 /** Sucht die nächste Aufgabe: Reifes vor Aussaat vor Hacken vor Pflege, möglichst auf der eigenen, sonst freien Bahn */
 function waehle(s, u, b) {
-  const f = b.feld, last = u.trag?.g || 0; if (b.pause || voll(b)) return last ? { w: 'bringen' } : null;
+  const f = b.feld, last = u.trag?.g || 0; if (ruht(b) || voll(b)) return last ? { w: 'bringen' } : null;
   if (last >= LAST) return { w: 'bringen' };
   const besetzt = []; let garben = 0; for (let i = 0; i < f.s.length; i++) { if (f.r[i] && f.r[i] !== u.id) besetzt[i % f.w] = 1; if (f.s[i] === GARBE && !f.r[i]) garben++; }
   let best = null, bs = 1e9;
@@ -131,7 +132,7 @@ export function feldArbeit(s, u, o, b) {
   const f = b.feld; if (b.owner !== u.owner) return s.next(u);
   if (!o.on && nah(u, b)) { if (u.queue.length) return s.next(u); o.on = true; }
   if (o.on) b.cnt = (b.cnt || 0) + 1;
-  let j = o.f; if (j && j.i != null && (f.r[j.i] !== u.id || (j.w === 'sammeln') !== (f.s[j.i] === GARBE))) j = o.f = null; if (b.pause && j && j.w !== 'bringen') { if (j.i != null) f.r[j.i] = 0; j = o.f = null; }
+  let j = o.f; if (j && j.i != null && (f.r[j.i] !== u.id || (j.w === 'sammeln') !== (f.s[j.i] === GARBE))) j = o.f = null; if (ruht(b) && j && j.w !== 'bringen') { if (j.i != null) f.r[j.i] = 0; j = o.f = null; }
   if (!j) {
     if (o.wart > s.tick) { if (!u.path) s.setAnim(u, 'idle'); else s.goto(u, u.path.at(-1)[0], u.path.at(-1)[1], 0); return; }
     j = o.f = waehle(s, u, b); u.tries = 0; u.stuck = 0;
@@ -158,8 +159,8 @@ export function feldArbeit(s, u, o, b) {
   if (j.w === 'hacken') { if (FRUCHT[f.art].dauer && f.c[i] === f.art) { f.s[i] = WAECHST; f.g[i] = f.p[i] = 0; } else f.s[i] = GEHACKT; } else if (j.w === 'saeen') { f.s[i] = WAECHST; f.g[i] = 0; f.p[i] = 0; f.c[i] = f.art; } else if (j.w === 'pflegen') { f.p[i]++; f.g[i] = Math.min(1, f.g[i] + 0.09); }
   else if (j.w === 'sammeln') {
     f.s[i] = BRACHE; f.g[i] = 0; const p = s.players[u.owner], res = b.def.gather || 'grain', [x, z] = lage(f, i), t = (u.trag ||= { b: b.id, res, n: 0, g: 0, c: f.c[i] });
-    t.n += JE_ZELLE[res] * FRUCHT[f.c[i]].ertrag * guete(s, x, z) * (s.farm || 1) * (s.sb?.gather || 1) * (1 + p.w.zuf * 0.2) * (res === 'grain' ? stufe(b).tempo || 1 : p.gather[res] * (p.w.zieh.length ? zug(p, res, b.x, b.z) : 1)); t.g++; t.c = f.c[i];
+    t.n += JE_ZELLE[res] * FRUCHT[f.c[i]].ertrag * guete(s, x, z) * (s.farm || 1) * (s.sb?.gather || 1) * (1 + p.w.zuf * 0.2) * (b.def.jobs ? kraft(b) : 1) * (res === 'grain' ? stufe(b).tempo || 1 : p.gather[res] * (p.w.zieh.length ? zug(p, res, b.x, b.z) : 1)); t.g++; t.c = f.c[i];
   } else f.s[i] = GARBE;
 }
 /** Betriebsanzeige des Bauernhofs: er kennt keinen festen Durchgang, sondern liefert, was vom Feld kommt */
-export function feldBetrieb(b) { b.takt = 0; b.eff = 0; if (b.pause) { b.not = 'pause'; return; } const l = Math.min(1, b.workers / b.def.jobs); if (voll(b)) { b.not = 'voll'; return; } b.eff = l; b.not = l < 1 ? 'arbeiter' : ''; }
+export function feldBetrieb(b) { b.takt = 0; b.eff = 0; if (ruht(b)) { b.not = b.pause ? 'pause' : 'streik'; return; } const l = Math.min(1, b.workers / b.def.jobs); if (voll(b)) { b.not = 'voll'; return; } b.eff = l * kraft(b); b.not = l < 1 ? 'arbeiter' : ''; }

@@ -4,6 +4,7 @@ import { RES } from './data.js';
 import { NEU, WAREN, WARE, STUFEN } from './bau.js';
 import { aktiv } from './buerger.js';
 import { kaeufer } from './schichten.js';
+import { werkPlan } from './arbeit.js';
 import { naechste, ausbauGrund, hatWaren, vorrat, baubar } from './wirtschaft.js';
 
 const ERZEUGER = {}; for (const k in NEU) for (const g in NEU[k].aus) (ERZEUGER[g] ||= []).push(k);
@@ -52,8 +53,10 @@ export function planWirtschaft(ai, p, tc, settlers, B, frei) {
       if (u) ai.do({ c: 'gather', ids: [u.id], t: b.id }); break;
     }
   }
+  const m = ai.n % 4 && ai.n % 3 !== 1 ? null : mangel(s, p, B);
+  if (ai.n % 3 === 1) { const c = werkPlan(p, fertig, m, aktiv(s) && p.w.stadt ? p.w.stadt.zuf : 50); if (c) ai.do(c); }
   if (!frei || ai.n % 4) return;
-  const m = mangel(s, p, B), t = wunsch(s, p, B, m, quote - stellen + 1); ai.mangel = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 3);
+  const t = wunsch(s, p, B, m, quote - stellen + 1); ai.mangel = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 3);
   // Jedes zweite Wohnhaus steigt auf, sobald seine Bewohner reif sind: mehr Platz und höhere Steuern für wenig Holz
   const haus = fertig.filter((b) => b.type === 'house'), auf = haus.filter((b) => b.st).length;
   if (haus.length > 3 && auf * 2 < haus.length && p.wood > 150 && !B.some((b) => b.umbau)) { const h = haus.filter((b) => !ausbauGrund(s, p, b)).sort((a, c) => (a.st || 0) - (c.st || 0) || a.id - c.id)[0]; if (h && ai.do({ c: 'ausbau', b: h.id })) return; }

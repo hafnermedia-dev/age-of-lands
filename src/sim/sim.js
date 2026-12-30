@@ -6,7 +6,8 @@ import { generateMap, rng } from './map.js';
 import { PathFinder } from './path.js';
 import { AI } from './ai.js';
 import { BASE, MODES, STARTS, PACKS, MILESTONES, TRUCE, packCost } from './modes.js';
-import { neuesKonto, wirtTick, betrieb, stufe, zug, hatWaren, zahlWaren, preisVon, baubar, mitStufe, ausbauStart, ausbauSchritt, lagerVerlust } from './wirtschaft.js';
+import { neuesKonto, wirtTick, betrieb, stufe, zug, hatWaren, zahlWaren, preisVon, baubar, mitStufe, ausbauStart, ausbauSchritt, lagerVerlust, handle } from './wirtschaft.js';
+import { regelBefehl, werkBefehl } from './arbeit.js';
 import { WAREN } from './bau.js';
 import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, ablegen, genug, fruechte } from './feld.js';
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
@@ -378,12 +379,9 @@ export class Sim {
       case 'ausbau': return !!b && b.owner === pid && ausbauStart(this, p, b, c.ids);
       case 'stadt': return stadtBefehl(this, p, c);
       case 'pause': if (!b || b.owner !== pid || !b.def.jobs) return false; b.pause = !b.pause; return true;
-      case 'ware': { // Waren am Markt handeln: teurer einkaufen als verkaufen
-        const g = WAREN[c.g] && c.g, n = Math.min(100, Math.floor(c.n)); if (!g || !(n > 0) || !this.buildings.some((o) => o.owner === pid && o.done && o.def.trade)) return false;
-        const L = p.w.lager, k = p.w.kurs; if (c.buy) { const pr = Math.ceil(preisVon(p, g) * 1.6 * n); if (p.coin < pr || (L[g] || 0) + n > p.w.kap) return false; p.coin -= pr; L[g] = (L[g] || 0) + n; k[g] = Math.min(2.5, (k[g] ?? 1) * (1 + n * 0.004)); }
-        else { if ((L[g] || 0) < n) return false; L[g] -= n; p.coin += Math.floor(preisVon(p, g) * 0.8 * (1 + p.w.preis) * n); k[g] = Math.max(0.3, (k[g] ?? 1) * (1 - n * 0.004)); }
-        return true;
-      }
+      case 'ware': return handle(this, p, c.g, Math.min(100, Math.floor(c.n)), !!c.buy);
+      case 'regel': return regelBefehl(p, c);
+      case 'werk': return werkBefehl(this, p, b, c);
       case 'rally': if (b && b.owner === pid) b.rally = { x: c.x, z: c.z, t: c.t || 0 }; return true;
       case 'trade': {
         if (!this.buildings.some((o) => o.owner === pid && o.done && o.def.trade)) return false;

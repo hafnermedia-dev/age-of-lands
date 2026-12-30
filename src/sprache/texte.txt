@@ -1716,3 +1716,38 @@ Gelehrte|Scholars|Eruditos|Studiosi|Учёные
 Wohlhabende Bürger|Wealthy citizens|Ciudadanos adinerados|Cittadini benestanti|Богатые горожане
 Marktplatz|Marketplace|Plaza del mercado|Piazza del mercato|Рыночная площадь
 Die Grundbedürfnisse der Bewohner sind noch nicht lange genug erfüllt.|The residents' basic needs have not been met for long enough.|Las necesidades básicas de los residentes no llevan cubiertas el tiempo suficiente.|I bisogni di base dei residenti non sono soddisfatti da abbastanza tempo.|Основные нужды обитателей удовлетворены ещё недостаточно долго.
+Extrem entspannt|Very relaxed|Muy relajado|Molto rilassato|Очень спокойно
+Entspannt|Relaxed|Relajado|Rilassato|Спокойно
+Überstunden|Overtime|Horas extra|Straordinari|Сверхурочно
+Schichtbetrieb|Shift work|Trabajo por turnos|Lavoro a turni|Посменная работа
+Nachrangig|Low|Baja|Bassa|Низкий
+Vorrangig|High|Alta|Alta|Высокий
+Vorrang: {}|Priority: {}|Prioridad: {}|Priorità: {}|Приоритет: {}
+Arbeitsbedingungen|Working conditions|Condiciones de trabajo|Condizioni di lavoro|Условия труда
+Erschöpfung|Exhaustion|Agotamiento|Sfinimento|Усталость
+Die Belegschaft streikt.|The workers are on strike.|Los trabajadores están en huelga.|I lavoratori sono in sciopero.|Работники бастуют.
+Streik! Betriebe stehen still, bis die Stimmung steigt.|Strike! Workshops stand still until the mood improves.|¡Huelga! Los talleres se detienen hasta que mejore el ánimo.|Sciopero! Le officine restano ferme finché l'umore non migliora.|Забастовка! Предприятия стоят, пока настроение не улучшится.
+Arbeit erleichtern|Ease the work|Aliviar el trabajo|Alleggerire il lavoro|Облегчить труд
+Mehr Leistung fordern|Demand more output|Exigir más rendimiento|Esigere più rendimento|Требовать большей отдачи
+{}: {} % Leistung|{}: {}% output|{}: {} % de rendimiento|{}: {}% di resa|{}: {} % отдачи
+Zufriedenheit: {}, nach Anteil der Belegschaft. Umschalt: alle Betriebe dieser Art|Satisfaction: {}, by share of the workforce. Shift: all workshops of this kind|Satisfacción: {}, según la parte de la plantilla. Mayús: todos los talleres de este tipo|Soddisfazione: {}, in base alla quota di lavoratori. Maiusc: tutte le officine di questo tipo|Довольство: {}, по доле работников. Shift: все предприятия этого вида
+Umschalt: alle Betriebe dieser Art|Shift: all workshops of this kind|Mayús: todos los talleres de este tipo|Maiusc: tutte le officine di questo tipo|Shift: все предприятия этого вида
+Vorrangige Betriebe werden zuerst beliefert und abgeholt.|High-priority workshops are supplied and collected from first.|Los talleres prioritarios se abastecen y recogen primero.|Le officine prioritarie vengono rifornite e svuotate per prime.|Приоритетные предприятия снабжаются и обслуживаются первыми.
+Erzeugt|Produced|Producido|Prodotto|Произведено
+Verbraucht|Consumed|Consumido|Consumato|Потрачено
+Bilanz|Balance|Balance|Bilancio|Баланс
+Erzeugt, verbraucht und Bilanz: gezählt in der letzten Minute.|Produced, consumed and balance: counted over the last minute.|Producido, consumido y balance: contados en el último minuto.|Prodotto, consumato e bilancio: contati nell'ultimo minuto.|Произведено, потрачено и баланс: подсчитано за последнюю минуту.
+Hersteller|Producers|Productores|Produttori|Производители
+Abnehmer|Consumers|Consumidores|Consumatori|Потребители
+Vorgaben|Orders|Directrices|Direttive|Указания
+Mindestbestand|Minimum stock|Existencias mínimas|Scorta minima|Минимальный запас
+Höchstbestand|Maximum stock|Existencias máximas|Scorta massima|Максимальный запас
+Mindestbestand: weniger|Minimum stock: less|Existencias mínimas: menos|Scorta minima: meno|Минимальный запас: меньше
+Mindestbestand: mehr|Minimum stock: more|Existencias mínimas: más|Scorta minima: più|Минимальный запас: больше
+Höchstbestand: weniger|Maximum stock: less|Existencias máximas: menos|Scorta massima: meno|Максимальный запас: меньше
+Höchstbestand: mehr|Maximum stock: more|Existencias máximas: más|Scorta massima: più|Максимальный запас: больше
+Fehlendes einkaufen|Buy what is missing|Comprar lo que falta|Acquista ciò che manca|Докупать недостающее
+Überschuss verkaufen|Sell the surplus|Vender el excedente|Vendi l'eccedenza|Продавать излишки
+Zum Handeln fehlt ein Markt.|You need a market to trade.|Falta un mercado para comerciar.|Per commerciare serve un mercato.|Для торговли нужен рынок.
+Keiner gebaut.|None built.|Ninguno construido.|Nessuno costruito.|Не построено.
+Nur Bauten|Construction only|Solo construcciones|Solo costruzioni|Только стройки

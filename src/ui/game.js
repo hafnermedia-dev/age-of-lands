@@ -259,6 +259,7 @@ export class Game {
     switch (e.e) {
       case 'stimmung': if (e.p === this.me) { if (!e.auf) this.sound.play('bell'); this.log(`Die Stimmung in der Stadt: ${e.name}`, !e.auf); } break;
       case 'hunger': if (e.p === this.me) { this.sound.play('alert'); this.log('Die Einwohner hungern! Beschafft Nahrung oder senkt die Ration.', 1); } break;
+      case 'streik': if (e.p === this.me) { this.sound.play('bell'); this.log('Streik! Betriebe stehen still, bis die Stimmung steigt.', 1); } break;
       case 'lagerweg': if (e.p === this.me) this.log(`Mit dem Lager gingen Vorräte verloren: ${e.n}`, 1, e); break;
       case 'aufruhr': if (e.p === this.me) { this.sound.play('alert'); this.log(`Aufruhr! Plünderer rauben ${e.n} Münzen.`, 1); } break;
       case 'alert': this.map.ping(e.x, e.z); this.sound.play('alert'); this.log('Wir werden angegriffen! Zum Ort springen', 1, e); break;
