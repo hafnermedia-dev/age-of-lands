@@ -1,3 +1,13 @@
+## Straßen, Versorgung und schöne Städte
+- Feldwege und Pflasterstraßen: im Bauverzeichnis wählen und mit gedrückter Maustaste ziehen. Auf Straßen kommen Siedler, Karren und Truppen schneller voran.
+- Brunnen, Markt, Taverne, Kirche, Schule und andere öffentliche Gebäude versorgen nur noch Häuser, die sie über Wege erreichen. Gute Straßen vergrößern die Reichweite.
+- Schon beim Platzieren seht Ihr, welche Häuser versorgt werden. Im Blatt Einwohner zeigt ein Klick jede Versorgung auf der Karte.
+- Neu: Stadtwache gegen Diebe und Badehaus für die Hygiene.
+- 13 Verschönerungen, vom Blumenbeet und Alleebaum über Laterne, Statue und Teich bis zu Stadtpark, Springbrunnen und Denkmal. In Park und Allee stehen dieselben Bäume wie im Wald.
+- Schönheit hebt den Wohnwert der Häuser, Rauch und Lärm der Betriebe senken ihn. Sehenswürdigkeiten locken Besucher, die Münzen dalassen.
+- Die Computergegner bauen Straßen, versorgen ihre Häuser und schmücken ihre Städte.
+- Im Sandkasten lassen sich Reichweiten und Stadtbild einzeln abschalten.
+
 ## Echte Ausrüstung für Eure Truppen
 - Jeder Soldat braucht jetzt Ausrüstung: Musketen, Munition, Uniformen, Armbrüste, Piken, Harnische, Säbel, Kriegspferde oder Geschützrohre.
 - Was in Euren Lagern liegt, bekommt der Rekrut, und die Truppe kostet entsprechend weniger. Fehlendes kauft die Kaserne zu, dann gilt der gewohnte Preis.

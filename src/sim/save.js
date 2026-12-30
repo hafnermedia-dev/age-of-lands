@@ -1,7 +1,7 @@
 // Spielstände: vollständiger Zustand der Simulation als JSON. Karte und Belegung entstehen beim Laden neu.
 import { N, NEUTRAL, BUILDINGS, RESOURCES } from './data.js';
 import { Sim } from './sim.js';
-import { defOf, mapData, reviveSandbox, landZurueck } from './sandbox.js';
+import { defOf, mapData, reviveSandbox, landZurueck, rle, unrle } from './sandbox.js';
 
 import { nachruesten } from './wirtschaft.js';
 import { belege, feldAnlegen } from './feld.js';
@@ -20,7 +20,7 @@ export function snapshot(s) {
     res: s.res.map((r) => (r.type === 'deer' ? { ...r } : RESF.map((k) => r[k]))),
     treasures: s.treasures, projectiles: s.projectiles, shipments: s.shipments, respawn: s.respawn, fuhren: s.fuhren, plaetze: [...s.plaetze].map(([id, L]) => [id, [...L]]),
     explored: Array.from(s.explored, (x) => (x ? 1 : 0)).join('').replace(/0+|1+/g, (r) => (r[0] === '1' ? 'x' : 'o') + r.length),
-    ais: s.ais.map((a) => a && a.save()), ...(s.sb && { sb: structuredClone(s.sb), map: mapData(s) }),
+    netzV: s.netzV, ...(s.weg.some((k) => k) && { weg: rle(s.weg) }), ais: s.ais.map((a) => a && a.save()), ...(s.sb && { sb: structuredClone(s.sb), map: mapData(s) }),
     ...(s.natur && { natur: structuredClone(s.natur), wetter: [s.pace, s.farm], map: mapData(s) }),
   };
 }
@@ -51,6 +51,7 @@ export function restore(d) {
   for (const b of s.buildings) if (b.feld) belege(s, b, b.id); for (const b of s.buildings) if (b.def.feld && !b.feld) feldAnlegen(s, b); // ältere Stände hatten noch kein Feld
   plaetzeLaden(s, d.plaetze); let i = 0; for (const m of d.explored.matchAll(/([xo])(\d+)/g)) { const n = +m[2]; if (m[1] === 'x') s.explored.fill(1, i, i + n); else s.explored.fill(0, i, i + n); i += n; }
   d.ais.forEach((a, k) => a && s.ais[k].load(a));
+  if (d.weg) s.weg.set(unrle(d.weg)); s.netzV = d.netzV ?? 1;
   s.events.length = 0; s.rebuildHash(); s.updateVision();
   return s;
 }

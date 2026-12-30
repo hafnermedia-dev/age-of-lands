@@ -2,6 +2,7 @@
 // Der gesamte Zustand liegt als reines JSON in sim.sb und wird mit dem Spielstand gesichert.
 import { ZIEHBAR } from './burg.js';
 import * as Mh from './mathe.js';
+import { neuesNetz } from './strasse.js';
 import { N, RES, UNITS, BUILDINGS, RESOURCES, TECHS, AGES, CIVS, LEVELS, NEUTRAL, COLORS } from './data.js';
 import { AI } from './ai.js';
 import { generateMap } from './map.js';
@@ -34,7 +35,7 @@ export const goalText = (s, g, who) => ({ zerstoeren: `Zerstört alle Gebäude: 
 
 /* 0 = aus, 1 = nur eigene Seite, 2 = alle Seiten */
 const BASIS = {
-  free: 0, build: 0, train: 0, tech: 0, unlock: 0, noPop: false, maxPop: 200, infinite: false, regen: false, income: 0, gather: 1, consume: false, buerger: true, ruestung: true, god: false, godOwn: false, reveal: false, loose: false,
+  free: 0, build: 0, train: 0, tech: 0, unlock: 0, noPop: false, maxPop: 200, infinite: false, regen: false, income: 0, gather: 1, consume: false, buerger: true, ruestung: true, reichweite: true, reiz: true, god: false, godOwn: false, reveal: false, loose: false,
   regrow: false, wild: false, refound: false, revolt: false, clash: false,
   weather: 'klar', autoWeather: false, season: 1, yearMin: 0, hour: 11, dayMin: 0, wind: 0.6, windDir: 0.6, haze: 0,
 };
@@ -83,8 +84,8 @@ export function landZurueck(s, m) { s.map.h.set(new Float32Array(unpack(m.h).buf
 export const mapData = (s) => ({ h: pack(new Uint8Array(s.map.h.buffer, s.map.h.byteOffset, s.map.h.byteLength)), g: rle(s.map.ground), d: rle(s.map.deck) });
 function pack(u) { let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); }
 function unpack(t) { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); if (u.length !== W * W * 4) throw new Error('Die Karte ist beschädigt.'); return u; }
-function rle(a) { let t = '', v = a[0], n = 0; for (const x of a) { if (x === v) n++; else { t += `${v}:${n},`; v = x; n = 1; } } return `${t}${v}:${n}`; }
-function unrle(t) { const a = new Uint8Array(N * N); let i = 0; for (const q of t.split(',')) { const [v, n] = q.split(':').map(Number); a.fill(v, i, i + n); i += n; } if (i !== N * N) throw new Error('Die Karte ist beschädigt.'); return a; }
+export function rle(a) { let t = '', v = a[0], n = 0; for (const x of a) { if (x === v) n++; else { t += `${v}:${n},`; v = x; n = 1; } } return `${t}${v}:${n}`; }
+export function unrle(t) { const a = new Uint8Array(N * N); let i = 0; for (const q of t.split(',')) { const [v, n] = q.split(':').map(Number); a.fill(v, i, i + n); i += n; } if (i !== N * N) throw new Error('Die Karte ist beschädigt.'); return a; }
 
 function makeAI(s, i, c) { const a = new AI(s, i, LEVELS[c.level] || LEVELS.normal); dress(s, a, c); a.nextWave += s.tick / 20; return a; }
 /** Legt der KI eine Spielweise an */
@@ -241,6 +242,7 @@ export function regrid(s, x0 = 0, z0 = 0, x1 = N - 1, z1 = N - 1) {
   const { h, terrain: t, deck } = s.map; x0 = Math.max(0, x0); z0 = Math.max(0, z0); x1 = Math.min(N - 1, x1); z1 = Math.min(N - 1, z1);
   for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const i = z * W + x, a = h[i], b = h[i + 1], c = h[i + W], d = h[i + W + 1], lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d), edge = x < 2 || z < 2 || x > N - 3 || z > N - 3; t[z * N + x] = edge || (!deck[z * N + x] && (lo < -0.32 || hi - lo > 0.85)) ? 1 : 0; }
   for (const b of s.buildings) if (b.x > x0 - 4 && b.x < x1 + 4 && b.z > z0 - 4 && b.z < z1 + 4) { let y = -9; for (const a of [-1, 0, 1]) for (const c of [-1, 0, 1]) y = Math.max(y, s.h(b.x + (a * b.size) / 2, b.z + (c * b.size) / 2)); b.y = y; }
+  for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (t[z * N + x]) s.weg[z * N + x] = 0; neuesNetz(s); // im Wasser und am Steilhang hält keine Straße
   s.emit('land', { x0, z0, x1, z1 });
 }
 function drown(s, x0, z0, x1, z1) { for (const r of [...s.res]) if (r.x >= x0 && r.x <= x1 + 1 && r.z >= z0 && r.z <= z1 + 1 && s.map.heightAt(r.x, r.z) < -0.05) { touch(s, r); detach(s, r); } }
@@ -264,7 +266,7 @@ function sculpt(s, c) {
 function paintGround(s, c) {
   const r = clamp(num(c.r, 4), 0.6, 30), v = clamp(c.g | 0, 0, 4), G = s.map.ground; land0(s); let any = false;
   for (let z = Math.max(0, Math.floor(c.z - r)); z <= Math.min(N - 1, c.z + r); z++) for (let x = Math.max(0, Math.floor(c.x - r)); x <= Math.min(N - 1, c.x + r); x++) if (Mh.hypot(x + 0.5 - c.x, z + 0.5 - c.z) < r && G[z * N + x] !== v) { G[z * N + x] = v; any = true; if (v === 3) { const e = s.ents.get(s.occ[z * N + x]); if (e?.kind === 'res' && e.type !== 'mine') { touch(s, e); detach(s, e); } } }
-  if (any) s.emit('ground', {}); return any;
+  if (any) { neuesNetz(s); s.emit('ground', {}); } return any;
 }
 function bridge(s, c) {
   const d = Mh.hypot(c.x1 - c.x, c.z1 - c.z), n = Math.ceil(d * 2) + 1, nx = d ? -(c.z1 - c.z) / d : 0, nz = d ? (c.x1 - c.x) / d : 0; land0(s); for (let i = 0; i <= n; i++) for (const o of [-1, 0, 1]) { const x = (c.x + ((c.x1 - c.x) * i) / n + nx * o) | 0, z = (c.z + ((c.z1 - c.z) * i) / n + nz * o) | 0; if (inside(x, z, 2) && (c.off || s.map.heightAt(x + 0.5, z + 0.5) < 0.4)) s.map.deck[z * N + x] = c.off ? 0 : 1; } regrid(s); return true;
@@ -381,7 +383,7 @@ export function chronicle(s, e, d) {
 }
 
 // ---------- Befehle ----------
-const TOGGLES = ['noPop', 'infinite', 'regen', 'consume', 'buerger', 'ruestung', 'god', 'godOwn', 'reveal', 'loose', 'regrow', 'wild', 'refound', 'revolt', 'clash', 'autoWeather'], SCOPES = ['free', 'build', 'train', 'tech', 'unlock'];
+const TOGGLES = ['noPop', 'infinite', 'regen', 'consume', 'buerger', 'ruestung', 'reichweite', 'reiz', 'god', 'godOwn', 'reveal', 'loose', 'regrow', 'wild', 'refound', 'revolt', 'clash', 'autoWeather'], SCOPES = ['free', 'build', 'train', 'tech', 'unlock'];
 const RANGE = { maxPop: [10, 1000], income: [0, 5000], gather: [0.1, 20], season: [0, 3.99], yearMin: [0, 120], hour: [0, 23.99], dayMin: [0, 60], wind: [0, 3], windDir: [-10, 10], haze: [0, 1] };
 export function sandboxCmd(s, c) {
   const sb = s.sb, es = (c.ids || []).map((i) => s.ents.get(i)).filter(Boolean), P = s.players[c.p]; let r = true;
@@ -428,7 +430,7 @@ export function sandboxCmd(s, c) {
     // Szenario
     case 'goal': if (!GOALS[c.k]) return false; sb.goals.push({ k: c.k, n: clamp(num(c.n, 1), 1, 1e6), p: clamp(c.p | 0, 0, s.players.length - 1) }); sb.won = false; break; case 'ungoal': sb.goals.splice(c.i, 1); break;
     case 'script': if (!SCRIPT[c.k]) return false; sb.script.push({ k: c.k, at: clamp(num(c.at), 0, 600), n: clamp(c.n | 0 || 12, 1, 150), p: clamp(c.p | 0, 0, s.players.length - 1), text: String(c.text || '').slice(0, 300), what: String(c.what || '') }); break; case 'unscript': sb.script.splice(c.i, 1); break;
-    case 'generate': { const m = generateMap(clamp(c.seed | 0, 1, 99999), { n: 2, plain: c.map === 'plain', flat: c.map === 'flat' }); land0(s); for (const e of [...s.units, ...s.buildings, ...s.res, ...s.treasures]) { touch(s, e); detach(s, e); } s.map.h.set(m.h); s.map.ground.fill(0); s.map.deck.fill(0); s.emit('ground', {}); regrid(s); for (const q of m.res) natureAt(s, q.type, q.x, q.z); s.path.who = 0; break; }
+    case 'generate': { const m = generateMap(clamp(c.seed | 0, 1, 99999), { n: 2, plain: c.map === 'plain', flat: c.map === 'flat' }); land0(s); for (const e of [...s.units, ...s.buildings, ...s.res, ...s.treasures]) { touch(s, e); detach(s, e); } s.map.h.set(m.h); s.map.ground.fill(0); s.map.deck.fill(0); s.weg.fill(0); s.emit('ground', {}); regrid(s); for (const q of m.res) natureAt(s, q.type, q.x, q.z); s.path.who = 0; break; }
     case 'clearworld': for (const e of [...s.units, ...s.buildings, ...s.res, ...s.treasures]) { touch(s, e); detach(s, e); } sb.fires = []; break;
     default: return false;
   }
@@ -437,6 +439,6 @@ export function sandboxCmd(s, c) {
 /** Setzt eine exportierte Karte in eine leere Welt ein */
 export function applyMap(s, d) {
   const h = new Float32Array(unpack(d.h).buffer), g = unrle(d.g), k = unrle(d.d); if (h.some((v) => !Number.isFinite(v)) || !Array.isArray(d.res) || d.res.length > 12000) throw new Error('Die Karte ist beschädigt.');
-  for (const e of [...s.units, ...s.buildings, ...s.res, ...s.treasures]) detach(s, e); s.map.h.set(h.map((v) => clamp(v, -6, 12))); s.map.ground.set(g.map((v) => Math.min(4, v))); s.map.deck.set(k.map((v) => (v ? 1 : 0))); regrid(s); for (const r of d.res) if (Array.isArray(r) && RESOURCES[r[0]] && inside(+r[1], +r[2], 2)) natureAt(s, r[0], +r[1], +r[2]); after(s);
+  for (const e of [...s.units, ...s.buildings, ...s.res, ...s.treasures]) detach(s, e); s.map.h.set(h.map((v) => clamp(v, -6, 12))); s.map.ground.set(g.map((v) => Math.min(4, v))); s.weg.fill(0); s.map.deck.set(k.map((v) => (v ? 1 : 0))); regrid(s); for (const r of d.res) if (Array.isArray(r) && RESOURCES[r[0]] && inside(+r[1], +r[2], 2)) natureAt(s, r[0], +r[1], +r[2]); after(s);
 }
 export const exportMap = (s) => ({ typ: 'age-of-lands-karte', v: 1, ...mapData(s), res: s.res.map((r) => [r.type, r.x, r.z]) });

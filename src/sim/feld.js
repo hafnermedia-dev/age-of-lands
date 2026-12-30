@@ -40,7 +40,7 @@ export const JE_ZELLE = { food: 13.8, coin: 10.7, grain: 1.5 };
 const SEITE = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 
 const frei = (s, x, z) => {
-  const i = (z | 0) * N + (x | 0); if (x < 2 || z < 2 || x > N - 2 || z > N - 2 || s.map.terrain[i] || s.occ[i] || s.siteCell[i] || s.acker[i]) return false;
+  const i = (z | 0) * N + (x | 0); if (x < 2 || z < 2 || x > N - 2 || z > N - 2 || s.map.terrain[i] || s.occ[i] || s.siteCell[i] || s.acker[i] || s.weg[i]) return false;
   const a = s.h(x - 0.5, z - 0.5), b = s.h(x + 0.5, z - 0.5), c = s.h(x - 0.5, z + 0.5), d = s.h(x + 0.5, z + 0.5), lo = Math.min(a, b, c, d); return lo > 0.12 && Math.max(a, b, c, d) - lo < 0.75;
 };
 const lage = (f, i) => { const l = i % f.w, k = (i / f.w) | 0; return [f.x + f.ux * l + f.vx * k, f.z + f.uz * l + f.vz * k]; };

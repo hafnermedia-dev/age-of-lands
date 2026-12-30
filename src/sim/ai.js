@@ -18,7 +18,7 @@ const RING = 14; // halbe Seitenlänge der Stadtmauer
 const HOFBAU = ['burghof', 'burgbrunnen', 'bergfried', 'waffenkammer', 'vorratskeller', 'schatzkammer', 'burgkueche', 'gesindehaus', 'burgkapelle', 'kerker', 'ritterquartier', 'burgstall', 'burggarten', 'festsaal', 'herrenhaus', 'thronsaal', 'burgverwaltung'];
 
 export class AI {
-  constructor(sim, id, level) { this.s = sim; this.id = id; const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.holz = false; this.stark = false; this.zu = {}; this.dicht = {}; this.warte = null; this.attack = new Set(); this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
+  constructor(sim, id, level) { this.s = sim; this.id = id; const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.holz = false; this.stark = false; this.wege = []; this.zu = {}; this.dicht = {}; this.warte = null; this.attack = new Set(); this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
   gift(p, n) { this.like[p] += n / 100; }
   grudge(p, n) { this.like[p] -= n; }
   /** Nimmt die KI ein Bündnis an? Zählt Geschenke und Angriffe; gegen den Stärksten verbündet man sich gern, mit ihm nur gegen Tribut. */
@@ -29,8 +29,8 @@ export class AI {
     this.like[a.id] = Math.max(-3, this.like[a.id] - 0.15); // Dankbarkeit verblasst
     if (this.n - this.pact > 360 && s.score(a) > s.score(s.players[this.id]) * 1.4 && this.like[a.id] < 1) this.do({ c: 'break', to: a.id });
   }
-  save() { return { attack: [...this.attack], threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, holz: this.holz, stark: this.stark, zu: { ...this.zu }, dicht: { ...this.dicht }, warte: this.warte && { ...this.warte }, trocken: this.sides?.map((q) => !!q.trocken), core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
-  load(d) { Object.assign(this, { attack: new Set(d.attack), threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, holz: !!d.holz, stark: !!d.stark, zu: { ...d.zu }, dicht: { ...d.dicht }, warte: d.warte ? { ...d.warte } : null, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; if (d.trocken?.[i]) this.sides[i].trocken = true; }); } }
+  save() { return { wege: [...this.wege], attack: [...this.attack], threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, holz: this.holz, stark: this.stark, zu: { ...this.zu }, dicht: { ...this.dicht }, warte: this.warte && { ...this.warte }, trocken: this.sides?.map((q) => !!q.trocken), core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
+  load(d) { Object.assign(this, { wege: d.wege ? [...d.wege] : [], attack: new Set(d.attack), threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, holz: !!d.holz, stark: !!d.stark, zu: { ...d.zu }, dicht: { ...d.dicht }, warte: d.warte ? { ...d.warte } : null, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; if (d.trocken?.[i]) this.sides[i].trocken = true; }); } }
   /** Einmalige Ansprache des Anführers */
   say(i) { this.said ||= {}; if (this.said[i]) return; this.said[i] = true; this.s.emit('say', { p: this.id, text: this.T.say[i] }); }
   makeSides(cx, cz) {
@@ -288,6 +288,11 @@ export class AI {
   }
   pick(settlers, x, z, n) { return [...settlers].filter((u) => u.order?.t !== 'build').sort((a, b) => Mh.hypot(a.x - x, a.z - z) - Mh.hypot(b.x - x, b.z - z)).slice(0, n).map((u) => u.id); }
   send(settlers, b, n) { const ids = this.pick(settlers, b.x, b.z, n); if (ids.length) this.do({ c: 'smart', ids, t: b.id, x: b.x, z: b.z }); }
+  /** Freier Platz so nah wie möglich an einer Stelle, nicht auf einer Straße */
+  nahe(type, x, z, weit = 18) {
+    const s = this.s; for (let r = 0; r <= weit; r += 1.5) for (let k = 0, n = r ? Math.ceil(r * 3) : 1; k < n; k++) { const a = (k / n) * 6.283, q = s.snap(type, x + Mh.sin(a) * r, z + Mh.cos(a) * r); if (this.platz(type, ...q)) return q; } return null;
+  }
+  platz(type, x, z) { const s = this.s, m = BUILDINGS[type].size / 2; if (!s.canPlace(type, x, z, 1) || s.buildings.some((b) => istTor(b) && Mh.hypot(b.x - x, b.z - z) < m + 4)) return false; for (let b = 0.5 - m; b < m; b++) for (let a = 0.5 - m; a < m; a++) if (s.weg[((z + b) | 0) * N + ((x + a) | 0)]) return false; return true; }
   spot(type, tc) {
     if (type === 'post') { // nächster freier Handelsplatz ohne Feinde in der Nähe
       const q = this.s.sites.filter((o) => this.s.canPlace('post', o.x, o.z) && !this.s.closed(this.id, o.x, o.z) && !this.s.units.some((u) => this.s.hostile(this.id, u.owner) && Mh.hypot(u.x - o.x, u.z - o.z) < 14)).sort((a, b) => Mh.hypot(a.x - tc.x, a.z - tc.z) - Mh.hypot(b.x - tc.x, b.z - tc.z))[0];
@@ -297,7 +302,7 @@ export class AI {
     const weit = BUILDINGS[type].kat && !mil && type !== 'house' ? 46 : 30; // Betriebe dürfen weiter hinaus, dort mit engeren Winkeln
     for (let r = r0; r < weit; r += 1.5) for (let k = 0, n = r < 20 ? 14 : 26; k < n; k++) {
       const a = front + (mil ? 0 : Math.PI) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (r < 20 ? 0.42 : 0.24), [x, z] = s.snap(type, tc.x + Mh.sin(a) * r, tc.z + Mh.cos(a) * r);
-      if (s.canPlace(type, x, z, 1) && !s.buildings.some((b) => istTor(b) && Mh.hypot(b.x - x, b.z - z) < BUILDINGS[type].size / 2 + 4)) { const f = BUILDINGS[type].feld; if (!f || feldPlan(s, type, x, z).frei >= f[0] * f[1] * 0.75) return [x, z]; ersatz ||= [x, z]; } // Höfe dorthin, wo Platz für das ganze Feld ist
+      if (this.platz(type, x, z)) { const f = BUILDINGS[type].feld; if (!f || feldPlan(s, type, x, z).frei >= f[0] * f[1] * 0.75) return [x, z]; ersatz ||= [x, z]; } // Höfe dorthin, wo Platz für das ganze Feld ist
     }
     return ersatz;
   }

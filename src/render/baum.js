@@ -8,7 +8,9 @@ import { AZ, uvKachel, zweigeEin } from './laub.js';
 import { lade, bild, pflanzeGeo } from './asset.js';
 
 /** Nadelbäume zuerst: Shader und Winterlaub unterscheiden an NADELN */
-export const ARTEN = ['fichte', 'kiefer', 'tanne', 'eiche', 'birke', 'buche', 'ahorn', 'tot'], NADELN = 3, GESTALTEN = 5;
+import { ARTEN } from './arten.js';
+export { ARTEN };
+export const NADELN = 3, GESTALTEN = 5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 class Netz {
   constructor() { this.p = []; this.n = []; this.c = []; this.uv = []; this.t = []; this.ix = []; }

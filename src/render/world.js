@@ -58,7 +58,16 @@ export class World {
     this.wearDirty = true;
   }
   /** Bodenarten der Sandbox in die Textur übertragen */
-  ground() { const g = this.sim.map.ground, d = this.groundData; d.fill(0); if (g) for (let i = 0; i < g.length; i++) if (g[i]) d[i * 4 + g[i] - 1] = 255; this.groundTex.needsUpdate = true; if (this.steine) this.plant(0, 0, N, N); }
+  ground() { const g = this.sim.map.ground, d = this.groundData; d.fill(0); if (g) for (let i = 0; i < g.length; i++) if (g[i]) d[i * 4 + g[i] - 1] = 255; this.wege(true); this.groundTex.needsUpdate = true; if (this.steine) this.plant(0, 0, N, N); }
+  /** Gebaute Straßen: Pflaster in Kanal 2 der Bodenarten, festgetretene Erde als Trampelspur darunter und am Rand */
+  wege(alles) {
+    const A = this.sim.weg, alt = (this.wegAlt ||= new Uint8Array(N * N)), g = this.sim.map.ground, W = this.WS; let x0 = N, z0 = N, x1 = -1, z1 = -1; this.wegV = (this.wegV || 0) + 1;
+    for (let i = 0; i < A.length; i++) {
+      if (alles && A[i] === 2) this.groundData[i * 4 + 2] = 255; if (A[i] === alt[i]) continue; const x = i % N, z = (i / N) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+      this.groundData[i * 4 + 2] = A[i] === 2 || g?.[i] === 3 ? 255 : 0; for (const o of [0, 1, W, W + 1]) this.wear[(z * 2 * W + x * 2 + o) * 4] = A[i] ? 255 : 70; alt[i] = A[i];
+    }
+    if (x1 < 0) return; this.groundTex.needsUpdate = this.wearTex.needsUpdate = true; if (this.steine && !alles) this.plant(x0, z0, x1 + 1, z1 + 1);
+  }
   /** Merkt sich den geänderten Ausschnitt; einmal je Bild werden Netz, Wasser und Pflanzen angepasst */
   land(e) { const r = this.rect; this.rect = r ? { x0: Math.min(r.x0, e.x0), z0: Math.min(r.z0, e.z0), x1: Math.max(r.x1, e.x1), z1: Math.max(r.z1, e.z1) } : { x0: e.x0, z0: e.z0, x1: e.x1, z1: e.z1 }; }
   reshape({ x0, z0, x1, z1 }) {
@@ -72,8 +81,8 @@ export class World {
   }
   /** Steine und Unterholz folgen dem Boden; auf Straßen und unter Wasser wächst nichts */
   plant(x0, z0, x1, z1) {
-    const g = this.sim.map.ground, ein = (x, z) => x >= x0 - 1 && x <= x1 + 1 && z >= z0 - 1 && z <= z1 + 1; for (const m of this.steine) { let any = false; m.at.forEach(([x, z, q], i) => { if (!ein(x, z)) return; const y = this.sim.map.heightAt(x, z), k = g ? g[(z | 0) * N + (x | 0)] : 0; M.copy(q); M.elements[13] += y; (k === 3 ? ZERO : M).toArray(m.lage, i * 16); any = true; }); if (any) this.siebAlt = null; }
-    for (const d of this.unterholz) if (ein(d.x, d.z)) { const y = this.sim.map.heightAt(d.x, d.z), k = g ? g[(d.z | 0) * N + (d.x | 0)] : 0; d.y = y < (d.klein === 'schilf' ? -0.5 : 0.3) || k ? -40 : y - 0.03; } this.wald.dirty = true;
+    const g = this.sim.map.ground, ein = (x, z) => x >= x0 - 1 && x <= x1 + 1 && z >= z0 - 1 && z <= z1 + 1; for (const m of this.steine) { let any = false; m.at.forEach(([x, z, q], i) => { if (!ein(x, z)) return; const y = this.sim.map.heightAt(x, z), k = this.sim.weg[(z | 0) * N + (x | 0)] ? 3 : g ? g[(z | 0) * N + (x | 0)] : 0; M.copy(q); M.elements[13] += y; (k === 3 ? ZERO : M).toArray(m.lage, i * 16); any = true; }); if (any) this.siebAlt = null; }
+    for (const d of this.unterholz) if (ein(d.x, d.z)) { const y = this.sim.map.heightAt(d.x, d.z), k = this.sim.weg[(d.z | 0) * N + (d.x | 0)] || (g ? g[(d.z | 0) * N + (d.x | 0)] : 0); d.y = y < (d.klein === 'schilf' ? -0.5 : 0.3) || k ? -40 : y - 0.03; } this.wald.dirty = true;
   }
   /** Bohlen über alle Brückenfelder */
   bridges() {

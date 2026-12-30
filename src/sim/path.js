@@ -14,7 +14,7 @@ export class PathFinder {
     this.gang = new Uint8Array(N * N); this.auf = new Int16Array(N * N); this.fuss = new Uint8Array(N * N);
     this.g = new Float32Array(2 * N * N); this.f = new Float32Array(2 * N * N);
     this.from = new Int32Array(2 * N * N); this.seen = new Uint32Array(2 * N * N); this.done = new Uint32Array(2 * N * N);
-    this.run = 0; this.heap = [];
+    this.run = 0; this.heap = []; this.weg = null; // Straßen (strasse.js): Wege führen lieber über sie
   }
   opens(i) { return this.gate[i] && (this.masks[this.who] >> this.gate[i]) & 1; }
   free(i) { return !this.terrain[i] && (!this.occ[i] || !!this.opens(i)); }
@@ -85,6 +85,12 @@ export class PathFinder {
     }
     return true;
   }
+  /** Führt eine Abkürzung von der Straße herunter? Zwischen Straßenfeldern wird nur begradigt, was auf der Straße bleibt. */
+  bleibt(ax, az, P, k, j) {
+    const W = this.weg, i = (x, z) => (z | 0) * N + (x | 0); let da = 0; for (let m = k; m <= j; m++) if (W[i(P[m][0], P[m][1])]) da++; if (!da) return true; if (da < j - k + 1) return false;
+    const d = Mh.hypot(P[j][0] - ax, P[j][1] - az), n = Math.ceil(d * 2); for (let m = 1; m < n; m++) if (!W[i(ax + ((P[j][0] - ax) * m) / n, az + ((P[j][1] - az) * m) / n)]) return false; return true;
+  }
+  nahWeg(x, z) { for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if (this.weg[((z | 0) + b) * N + (x | 0) + a]) return true; return false; }
   /** Weg zu einem Punkt oder, mit goalId, an den Rand des Objekts. von/nach: Ebene am Anfang und am Ziel (1 = Wehrgang). Wegpunkte oben tragen als dritten Wert 1. */
   find(sx, sz, tx, tz, goalId = 0, von = 0, nach = 0) {
     this.cost = 0; const NN = N * N; if (nach && this.gang[(tz | 0) * N + (tx | 0)] !== 1) nach = 0; if (von && !this.gang[(sz | 0) * N + (sx | 0)]) von = 0;
@@ -92,9 +98,9 @@ export class PathFinder {
       const p = this.nearestFree(tx, tz);
       if (!p) return null;
       [tx, tz] = p;
-      if (!von && this.clear(sx, sz, tx, tz)) return [[tx, tz]];
+      if (!von && this.clear(sx, sz, tx, tz) && !(this.weg && Mh.hypot(tx - sx, tz - sz) > 12 && this.nahWeg(sx, sz) && this.nahWeg(tx, tz))) return [[tx, tz]];
     }
-    const { g, f, from, seen, done, occ, terrain } = this;
+    const { g, f, from, seen, done, occ, terrain, weg } = this;
     const run = ++this.run, start = (sz | 0) * N + (sx | 0) + (von ? NN : 0), gx = tx | 0, gz = tz | 0, goal = gz * N + gx + (nach ? NN : 0);
     const H = (i) => { if (i >= NN) i -= NN; const dx = Math.abs((i % N) - gx), dz = Math.abs(((i / N) | 0) - gz); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
     this.heap.length = 0;
@@ -115,7 +121,7 @@ export class PathFinder {
         if (eb || rauf) { const e = this.wechsel(k0, j, eb); if (e < 0 || (dx && dz && !e)) continue; if (e) j += NN; if (done[j] === run) continue; }
         else if (done[j] === run || terrain[j] || (occ[j] && occ[j] !== goalId && !this.opens(j))) continue;
         if (!eb && dx && dz && (!this.free(z * N + nx) || !this.free(nz * N + x))) continue;
-        const ng = g[i] + c;
+        const ng = g[i] + (weg && !eb && weg[j] ? c * (weg[j] > 1 ? 0.65 : 0.8) : c);
         if (seen[j] === run && ng >= g[j]) continue;
         seen[j] = run; g[j] = ng; f[j] = ng + H(j) * 1.001; from[j] = i; this.push(j);
       }
@@ -134,7 +140,7 @@ export class PathFinder {
       if (pts[k][2] || vor) { vor = pts[k][2] || 0; out.push(pts[k]); [ax, az] = pts[k++]; continue; } // Treppe und Wehrgang Feld für Feld
       let j = Math.min(pts.length - 1, k + 24);
       for (let m = k; m <= j; m++) if (pts[m][2]) { j = m - 1; break; }
-      while (j > k && !this.clear(ax, az, pts[j][0], pts[j][1])) j--;
+      while (j > k && !(this.clear(ax, az, pts[j][0], pts[j][1]) && (!weg || this.bleibt(ax, az, pts, k, j)))) j--;
       out.push(pts[j]); [ax, az] = pts[j]; k = j + 1;
     }
     out.partial = !reached;

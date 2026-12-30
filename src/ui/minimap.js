@@ -14,7 +14,7 @@ export class Minimap {
     const x = this.base.getContext('2d'), d = x.createImageData(N, N), { sim } = this, G = sim.map.ground, D = sim.map.deck;
     for (let z = 0; z < N; z++) for (let a = 0; a < N; a++) {
       const h = sim.h(a + 0.5, z + 0.5), s = (sim.h(a + 1, z + 1) - sim.h(a, z)) * 55, i = (z * N + a) * 4;
-      const q = z * N + a, c = D?.[q] ? [125, 90, 54] : G?.[q] && h > 0 ? [0, [196, 170, 116], [214, 222, 230], [104, 92, 78], [126, 116, 104]][G[q]] : h < -0.3 ? [38, 72, 84] : h < 0 ? [92, 126, 118] : h < 0.5 ? [184, 160, 108] : sim.rules.land === 'winter' ? (h > 3.6 ? [176, 180, 186] : [204, 212, 218]) : h > 3.6 ? [138, 122, 90] : sim.rules.land === 'steppe' ? [150, 136, 78] : [112, 122, 62];
+      const q = z * N + a, w = sim.weg[q], c = D?.[q] ? [125, 90, 54] : w ? (w === 2 ? [196, 188, 170] : [166, 134, 88]) : G?.[q] && h > 0 ? [0, [196, 170, 116], [214, 222, 230], [104, 92, 78], [126, 116, 104]][G[q]] : h < -0.3 ? [38, 72, 84] : h < 0 ? [92, 126, 118] : h < 0.5 ? [184, 160, 108] : sim.rules.land === 'winter' ? (h > 3.6 ? [176, 180, 186] : [204, 212, 218]) : h > 3.6 ? [138, 122, 90] : sim.rules.land === 'steppe' ? [150, 136, 78] : [112, 122, 62];
       for (let k = 0; k < 3; k++) d.data[i + k] = c[k] + (h > 0 ? s : 0); d.data[i + 3] = 255;
     }
     x.putImageData(d, 0, 0);
@@ -23,7 +23,7 @@ export class Minimap {
   world(ev) { const r = this.cv.getBoundingClientRect(); return { x: Math.min(N - 3, Math.max(3, ((ev.clientX - r.left) / r.width) * SPAN - OFF)), z: Math.min(N - 3, Math.max(3, ((ev.clientY - r.top) / r.height) * SPAN - OFF)) }; }
   ping(x, z, c = '#ff5140') { this.pings.push({ x, z, c, t: performance.now() }); }
   draw() {
-    const { c, sim: s, S } = this, k = S / SPAN; c.fillStyle = '#26484f'; c.fillRect(0, 0, S, S); c.imageSmoothingEnabled = true; c.drawImage(this.base, this.p(0), this.p(0), N * k, N * k); if (this.over) { c.globalAlpha = 0.6; c.drawImage(this.over, this.p(0), this.p(0), N * k, N * k); c.globalAlpha = 1; }
+    const { c, sim: s, S } = this, k = S / SPAN; if (this.wegV !== this.view.world?.wegV) { this.wegV = this.view.world.wegV; this.redraw(); } c.fillStyle = '#26484f'; c.fillRect(0, 0, S, S); c.imageSmoothingEnabled = true; c.drawImage(this.base, this.p(0), this.p(0), N * k, N * k); if (this.over) { c.globalAlpha = 0.6; c.drawImage(this.over, this.p(0), this.p(0), N * k, N * k); c.globalAlpha = 1; }
     for (const r of s.res) if (s.seen(r.x, r.z)) { c.fillStyle = r.type === 'tree' ? '#2f4a22' : r.type === 'mine' ? '#f1f0e2' : '#d06a3a'; const q = r.type === 'tree' ? 3 : 6; c.fillRect(this.p(r.x) - q / 2, this.p(r.z) - q / 2, q, q); }
     const d = this.fd.data; for (let i = 0; i < F * F; i++) { d[i * 4] = 10; d[i * 4 + 1] = 13; d[i * 4 + 2] = 16; d[i * 4 + 3] = s.vis[i] ? 0 : s.explored[i] ? 105 : 255; } this.fx.putImageData(this.fd, 0, 0); c.drawImage(this.fog, this.p(0), this.p(0), N * k, N * k);
     for (const t of s.treasures) if (s.seen(t.x, t.z)) { c.fillStyle = '#ffd35c'; c.beginPath(); c.arc(this.p(t.x), this.p(t.z), 4.5, 0, 7); c.fill(); }

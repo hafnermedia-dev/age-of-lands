@@ -1,6 +1,7 @@
 // Zeigt die Warentransporte der Simulation: ein Träger mit Karren auf dem kürzesten freien Weg. Nur Bild, ohne Einfluss auf das Spiel.
 import * as THREE from 'three';
 import { N } from '../sim/data.js';
+import { route } from '../sim/strasse.js';
 import { Geo, HOLZ, PLANK } from './geo.js';
 import { plast } from './stoff.js';
 
@@ -24,12 +25,11 @@ export class Fuhren {
     const s = this.v.sim, b = s.ents.get(id), L = this.rekruten; if (!b || L.length >= 40) return; const H = s.buildings.filter((q) => q.owner === p && q.done && (q.type === 'house' || q.type === 'towncenter') && q !== b).sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z)).slice(0, 3);
     if (H.length) L.push({ p, k: b, a: heim ? b : H[L.length % H.length], b: heim ? H[L.length % H.length] : b, id: (this.nr = (this.nr || 0) + 1), von: Math.max(s.tick, ...L.filter((q) => q.k === b).map((q) => q.von + 14)) });
   }
-  /** Breitensuche auf den Feldern; Gebäude und Wasser sind gesperrt, Start- und Zielgebäude nicht */
+  /** Derselbe Weg wie in der Simulation: über Straßen, wo es welche gibt */
   weg(a, b) {
     const s = this.v.sim, key = `${a.id}|${b.id}`, alt = this.wege.get(key); if (alt && s.tick - alt.t < 600) return alt.w; if (this.zeit <= 0) return alt?.w || null; this.zeit--;
-    const i0 = (a.z | 0) * N + (a.x | 0), i1 = (b.z | 0) * N + (b.x | 0), von = new Int32Array(N * N).fill(-1), Q = [i0]; von[i0] = i0; let ok = false;
-    for (let h = 0; h < Q.length && !ok; h++) { const c = Q[h]; for (const o of [1, -1, N, -N]) { const n = c + o, q = s.occ[n]; if (n < 0 || n >= N * N || von[n] >= 0 || s.map.terrain[n] || (q && q !== a.id && q !== b.id && s.ents.get(q)?.kind !== undefined && s.ents.get(q).type !== 'gate')) continue; von[n] = c; if (n === i1) { ok = true; break; } Q.push(n); } }
-    let w = null; if (ok) { const P = []; for (let c = i1; ; c = von[c]) { P.push([(c % N) + 0.5, ((c / N) | 0) + 0.5]); if (c === i0) break; } P.reverse(); let R = P; for (let k = 0; k < 3; k++) R = R.map((p, i) => (i && i < R.length - 1 ? [(R[i - 1][0] + p[0] * 2 + R[i + 1][0]) / 4, (R[i - 1][1] + p[1] * 2 + R[i + 1][1]) / 4] : p)); w = { P: R, u: a.size / 2, e: b.size / 2 }; }
+    let w = null; const F = route(s, a, b);
+    if (F) { const P = F.map((c) => [(c % N) + 0.5, ((c / N) | 0) + 0.5]); if (P.length < 3) P.push([b.x, b.z]); let R = P; for (let k = 0; k < 3; k++) R = R.map((p, i) => (i && i < R.length - 1 ? [(R[i - 1][0] + p[0] * 2 + R[i + 1][0]) / 4, (R[i - 1][1] + p[1] * 2 + R[i + 1][1]) / 4] : p)); w = { P: R, u: 0.6, e: 0 }; }
     this.wege.set(key, { t: s.tick, w }); if (this.wege.size > 400) this.wege.clear(); return w;
   }
   update(alpha, R) {

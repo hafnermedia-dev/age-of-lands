@@ -6,7 +6,8 @@ import { WAREN, WARE, STUFEN, grundStufe } from './bau.js';
 import { feldBetrieb } from './feld.js';
 import { kraft, zaehle, frei, grenze, regel, schicht } from './arbeit.js';
 import { aktiv, stadtTick } from './buerger.js';
-import { kaeufer, DAUER } from './schichten.js';
+import { kaeufer, DAUER, hausReif } from './schichten.js';
+import { netzTick } from './dienst.js';
 
 const GRUNDLAGER = 150, GRUNDKARREN = 3, GRUNDWASSER = 4, LADUNG = 12, TEMPO = 3.2; // Felder je Sekunde
 const KASSE = 200; // darunter kauft der Markt nicht von selbst ein
@@ -53,6 +54,7 @@ export function betrieb(s, b) {
 function sekunde(s, p) {
   const w = p.w, B = s.buildings.filter((b) => b.owner === p.id && b.done && !b.umbau);
   let kap = GRUNDLAGER, karren = GRUNDKARREN, wH = GRUNDWASSER, wV = 0, sH = 0, sV = 0, zufr = 0, unter = 0, fo = 0, te = 0, pr = 0, st = 0; w.zieh = []; w.burg = { drill: 0, reiter: 0, waffen: 0, sparsam: 0, ordnung: 0, schatz: 0, hof: 0 };
+  const klug = {}; // Schulen gleicher Art beschleunigen die Forschung nur einmal
   const sinkt = p.coin <= 0; // ohne Geld kein Unterhalt, ohne Unterhalt keine Wirkung
   for (const b of B) {
     const d = b.def, S = stufe(b), g = d.gibt; if (S.preis) pr = Math.max(pr, S.preis);
@@ -61,7 +63,7 @@ function sekunde(s, p) {
     if (d.ziehen) for (const r in d.ziehen) w.zieh.push([b.x, b.z, d.kreis, r, d.ziehen[r] + (S.ziehen || 0)]);
     if (d.unterhalt) { if (sinkt) continue; unter += d.unterhalt; }
     if (!g) continue; const k = d.jobs || d.strom ? b.eff || 0 : 1;
-    if (g.wasser) wH += g.wasser * k * (S.wasser || 1); if (g.strom) sH += g.strom * k; if (g.zufrieden) zufr += g.zufrieden * k; if (g.forschung) fo += g.forschung; if (g.tempo) te += g.tempo; if (g.preis) pr += g.preis * k; if (g.steuer) st += g.steuer;
+    if (g.wasser) wH += g.wasser * k * (S.wasser || 1); if (g.strom) sH += g.strom * k; if (g.zufrieden) zufr += g.zufrieden * k; if (g.forschung && !klug[b.type]) { fo += g.forschung; klug[b.type] = 1; } if (g.tempo) te += g.tempo; if (g.preis) pr += g.preis * k; if (g.steuer) st += g.steuer;
     if (d.kat === 'burg') for (const q in w.burg) if (g[q]) w.burg[q] = Math.max(q === 'hof' ? w.burg.hof + g.hof : 0, g[q]); // gleiche Gebäude zählen einmal, Hofleben summiert sich
     if (g.ruhm) s.xp(p, g.ruhm);
     if (g.heil) s.near(b.x, b.z, d.kreis, (u) => { if (s.friend(p.id, u.owner) && u.hp > 0 && u.hp < u.maxHp && Mh.hypot(u.x - b.x, u.z - b.z) <= d.kreis) u.hp = Math.min(u.maxHp, u.hp + g.heil); });
@@ -78,7 +80,7 @@ function sekunde(s, p) {
     w.deckung[g] = (w.deckung[g] || 0) * 0.95 + (will > 0 ? n / will : 0) * 0.05; satt += w.deckung[g];
   }
   p.coin = Math.max(0, p.coin + (st * p.pop - unter) / 60);
-  if (aktiv(s)) stadtTick(s, p, s.buildings.filter((b) => b.owner === p.id && b.done), { bank: (st * p.pop) / 60, handel, unterhalt: unter / 60 });
+  netzTick(s, B); if (aktiv(s)) stadtTick(s, p, s.buildings.filter((b) => b.owner === p.id && b.done), { bank: (st * p.pop) / 60, handel, unterhalt: unter / 60 });
   else w.zuf = Math.min(1, zufr / 100 + (arten ? (satt / arten) * 0.55 : 0));
   schicht(s, p, B, aktiv(s) && w.stadt ? w.stadt.zuf : 50); if (w.regel && (s.tick / 20 + p.id) % 5 < 1) selbst(s, p, B);
   if (B.length) fahrplan(s, p, B);
@@ -97,8 +99,8 @@ function selbst(s, p, B) {
   for (const g of WARE) { const r = regel(p, g), da = p.w.lager[g] || 0; if (r.kauf && da < r.min && p.coin >= KASSE + preisVon(p, g) * 16) handle(s, p, g, 10, true); else if (r.verkauf && r.max && da >= r.max + 10) handle(s, p, g, 10, false); }
 }
 
-/** Nächster Ort, an dem Waren ein- und ausgehen: Stadtzentrum oder Lager */
-function lagerbei(B, b) { let best = null, bd = 1e9; for (const o of B) if (o !== b && (o.type === 'towncenter' || o.def.lager)) { const d = Mh.hypot(o.x - b.x, o.z - b.z); if (d < bd) { bd = d; best = o; } } return best && [best, bd]; }
+/** Nächster Ort, an dem Waren ein- und ausgehen: Stadtzentrum oder Lager, gemessen am wirklichen Weg; Straßen verkürzen ihn */
+function lagerbei(s, B, b) { const o = b.lw && s.ents.get(b.lw[0]); if (o && o.done && o.owner === b.owner) return [o, b.lw[1]]; let best = null, bd = 1e9; for (const o of B) if (o !== b && (o.type === 'towncenter' || o.def.lager)) { const d = Mh.hypot(o.x - b.x, o.z - b.z); if (d < bd) { bd = d; best = o; } } return best && [best, bd]; }
 function fahrplan(s, p, B) {
   let wagen = p.w.karren; for (const f of s.fuhren) if (f.p === p.id) wagen--;
   if (wagen <= 0) return;
@@ -106,7 +108,7 @@ function fahrplan(s, p, B) {
   // wer am längsten wartet, kommt zuerst: die Reihenfolge wandert jede Sekunde weiter
   const W = B.filter((b) => b.def.jobs), k = W.length ? Math.floor(s.tick / 20) % W.length : 0, J = [2, 1, 0].flatMap((v) => W.map((_, i) => W[(i + k) % W.length]).filter((b) => (b.vorrang ?? 1) === v)); // Vorrang geht vor
   for (let i = 0; i < J.length && wagen > 0; i++) {
-    const b = J[i], d = b.def, L = lagerbei(B, b); if (!L) return;
+    const b = J[i], d = b.def, L = lagerbei(s, B, b); if (!L) return;
     for (const g in b.aus) { if (wagen <= 0) return; let platz = grenze(p, g) - (p.w.lager[g] || 0); for (const f of s.fuhren) if (f.p === p.id && !f.hin && f.g === g) platz -= f.n; const n = Math.min(b.aus[g], LADUNG, Math.floor(platz)); if (n >= Math.min(d.aus[g], LADUNG)) { b.aus[g] -= n; los(b, g, n, false, L); } }
     if (b.pause || b.streik) continue;
     for (const g in d.ein) {
@@ -140,6 +142,7 @@ export function ausbauGrund(s, p, b) {
   const n = naechste(b); if (!n) return 'Höchste Stufe erreicht';
   if (!b.done || b.umbau) return 'Umbau läuft'; if (!s.aged(p, b.st + 1)) return 'zeitalter';
   if (b.type === 'house' && aktiv(s) && !s.gratis(p) && p.w.stadt?.reif && p.w.stadt.reif[b.st] < DAUER) return 'Die Grundbedürfnisse der Bewohner sind noch nicht lange genug erfüllt.';
+  if (b.type === 'house' && aktiv(s) && !s.gratis(p) && !hausReif(s, p, b)) return 'Zu wenige Dienste erreichen dieses Haus.';
   return s.can(p, n.cost) && (s.gratis(p) || hatWaren(p, n.waren)) ? '' : 'kosten';
 }
 export function ausbauStart(s, p, b, ids) {

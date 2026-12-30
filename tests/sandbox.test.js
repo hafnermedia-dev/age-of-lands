@@ -9,7 +9,7 @@ const world = (sub = 'creative', o = {}) => new Sim(sandboxOptions({ sub, ...o }
 const run = (s, sec) => { for (let i = 0; i < sec * 20; i++) { s.step1(); s.events.length = 0; } };
 const sb = (s, c) => s.cmd(0, { c: 'sb', ...c }), edit = (s, c) => { sb(s, { do: 'begin' }); return sb(s, c); };
 const json = (s) => JSON.parse(JSON.stringify(snapshot(s)));
-const world0 = (s) => { const d = json(s); delete d.sb; delete d.nextId; delete d.rand; for (const k of ['res', 'units', 'buildings']) d[k].sort((a, b) => (a.id ?? a[0]) - (b.id ?? b[0])); return d; };
+const world0 = (s) => { const d = json(s); delete d.sb; delete d.netzV; delete d.nextId; delete d.rand; for (const k of ['res', 'units', 'buildings']) d[k].sort((a, b) => (a.id ?? a[0]) - (b.id ?? b[0])); return d; };
 
 test('Sandbox-Befehle wirken nur in der Sandbox und nur für den Menschen', () => {
   const s = new Sim({}); assert.equal(s.cmd(0, { c: 'sb', do: 'killall' }), false); assert.ok(s.units.length > 5);

@@ -4,15 +4,18 @@ import { NEU, WAREN, WARE, KATEGORIEN, STUFEN } from '../sim/bau.js';
 import { vorrat, preisVon, naechste, ausbauGrund, stufe, baubar, hatWaren } from '../sim/wirtschaft.js';
 import { sprache } from '../sprache/sprache.js';
 import { ICON } from './icons.js';
-import { SCHICHTEN } from '../sim/schichten.js';
+import { SCHICHTEN, dingName, liste as bedarfe } from '../sim/schichten.js';
 import { aktiv, rang, wohnraum, RATIONEN, bedarf } from '../sim/buerger.js';
 import { LAST, VORRANG, bilanz, regel } from '../sim/arbeit.js';
 import { Einwohner } from './einwohner.js';
+import { WEGE, bau } from './versorgung.js';
+import { DIENST, ANBIETER, plaetze, zaehltWeg } from '../sim/dienst.js';
+import { SCHOEN, schmutz, hausWert, zaehltReiz } from '../sim/reiz.js';
 import { FRUCHT, fruechte, TOT, GEHACKT, WAECHST, REIF } from '../sim/feld.js';
 
 const bildFrucht = (k) => `${import.meta.env?.BASE_URL ?? '/'}assets/icons/fruechte/${k}.webp`;
 
-const LIEB = 'age-of-lands:favoriten', GRUND = ['house', 'market', 'lumber', 'farm', 'well', 'depot', 'barracks', 'stable', 'tower', 'mill', 'wall', 'post'];
+const LIEB = 'age-of-lands:favoriten', GRUND = ['house', 'market', 'lumber', 'farm', 'well', 'depot', 'barracks', 'stable', 'tower', 'mill', 'wall', 'post', 'weg1'], ALLES = [...BUILD_ORDER, ...Object.keys(WEGE)];
 const WEG = Object.fromEntries(WARE.map((g) => [g, Object.keys(NEU).filter((k) => NEU[k].aus?.[g])])), ZIEL = Object.fromEntries(WARE.map((g) => [g, Object.keys(NEU).filter((k) => NEU[k].ein?.[g])]));
 export const wname = (g) => WAREN[g]?.name || RES_NAME[g];
 const liste = (o, n = 1) => Object.entries(o || {}).map(([g, k]) => `<span class="wa">${RES.includes(g) ? ICON[g] : `<i class="w w-${g}"></i>`}<b class="num">${(Math.round(k * n * 10) / 10).toLocaleString(sprache())}</b> <span>${wname(g)}</span></span>`).join('');
@@ -29,7 +32,7 @@ export function kette(type) {
 
 export class Stadt {
   constructor(game) {
-    this.g = game; this.kat = 'alle'; this.such = ''; this.neu = new Set(); this.wahl = null; let l = null; try { l = JSON.parse(localStorage.getItem(LIEB)); } catch { /* Speicher gesperrt */ } this.lieb = new Set(Array.isArray(l) ? l.filter((t) => BUILDINGS[t]) : GRUND);
+    this.g = game; this.kat = 'alle'; this.such = ''; this.neu = new Set(); this.wahl = null; let l = null; try { l = JSON.parse(localStorage.getItem(LIEB)); } catch { /* Speicher gesperrt */ } this.lieb = new Set(Array.isArray(l) ? l.filter(bau) : GRUND);
     for (const id of ['bau', 'wirt']) { const d = document.createElement('div'); d.id = id; d.className = 'paper on'; d.hidden = true; game.root.querySelector('#hud').before(d); this[id] = d; }
     this.bau.addEventListener('click', (e) => this.klick(e)); this.bau.addEventListener('input', (e) => { if (e.target.matches('input')) { this.such = e.target.value.trim().toLowerCase(); this.karten(); } });
     this.bau.addEventListener('pointerover', (e) => { const t = e.target.closest('[data-t]')?.dataset.t; if (t && t !== this.wahl) { this.wahl = t; this.neu.delete(t); this.info(); } });
@@ -45,22 +48,22 @@ export class Stadt {
     return `<div class="frei">${[...B.map((t) => [t, BUILDINGS[t].name]), ...U.map((t) => [t, UNITS[t].name])].map(([t, q], i) => `<img src="${g.pics[t]}" alt="${q}" title="${q}" style="animation-delay:${(0.7 + i * 0.09).toFixed(2)}s">`).join('')}</div><p>${B.length} neue Gebäude, ${U.length} neue Einheiten, ${n} neue Forschungen</p>`;
   }
   /** Belegung der Schnellwahl: Lieblinge, höchstens 13 */
-  schnell() { return BUILD_ORDER.filter((t) => this.lieb.has(t)).slice(0, 13); }
+  schnell() { return ALLES.filter((t) => this.lieb.has(t)).slice(0, 13); }
   // ---------- Bauverzeichnis ----------
   auf(an = this.bau.hidden) {
-    this.bau.hidden = !an; if (!an) return; this.wirt.hidden = true; const L = BUILD_ORDER.filter((t) => t !== 'gate'), n = (k) => L.filter((t) => BUILDINGS[t].kat === k).length;
+    this.bau.hidden = !an; if (!an) return; this.wirt.hidden = true; const L = ALLES.filter((t) => t !== 'gate'), n = (k) => L.filter((t) => bau(t).kat === k).length;
     this.bau.innerHTML = `<header><h2>Bauverzeichnis</h2><input type="search" placeholder="Gebäude suchen" aria-label="Gebäude suchen" value="${this.such.replace(/"/g, '')}"><button class="btn alt" data-zu="1">Schließen</button></header><nav>${[['alle', 'Alle Gebäude'], ['lieb', 'Lieblinge'], ['neu', 'Neu freigeschaltet'], ...Object.entries(KATEGORIEN).filter(([k]) => n(k))].map(([k, t]) => `<button class="mini ${this.kat === k ? 'act' : ''}" data-k="${k}"><span>${t}</span></button>`).join('')}</nav><div class="karten"></div><aside></aside>`; this.karten(); this.info();
   }
   karten() {
-    const g = this.g, s = this.such, L = BUILD_ORDER.filter((t) => (this.kat === 'alle' || (this.kat === 'lieb' ? this.lieb.has(t) : this.kat === 'neu' ? this.neu.has(t) : BUILDINGS[t].kat === this.kat)) && (!s || (BUILDINGS[t].name + ' ' + this.uebersetzt(t)).toLowerCase().includes(s))); let alt = -1;
-    this.bau.querySelector('.karten').innerHTML = [...L].sort((a, b) => BUILDINGS[a].age - BUILDINGS[b].age).map((t) => { const d = BUILDINGS[t], kopf = d.age !== alt ? `<h3>${AGES[(alt = d.age)].name}</h3>` : '', zu = !g.sim.aged(g.p, d.age) || !baubar(g.sim, g.p, t); return `${kopf}<button data-t="${t}" class="${zu ? 'zu' : g.buildWhy(t) ? 'no' : ''}" aria-label="${d.name}"><img src="${g.pics[t]}" alt=""><b>${d.name}</b>${this.neu.has(t) ? '<em>Neu</em>' : ''}${this.lieb.has(t) ? '<u>★</u>' : ''}</button>`; }).join('') || '<p>Nichts gefunden.</p>';
+    const g = this.g, s = this.such, L = ALLES.filter((t) => (this.kat === 'alle' || (this.kat === 'lieb' ? this.lieb.has(t) : this.kat === 'neu' ? this.neu.has(t) : bau(t).kat === this.kat)) && (!s || (bau(t).name + ' ' + this.uebersetzt(t)).toLowerCase().includes(s))); let alt = -1;
+    this.bau.querySelector('.karten').innerHTML = [...L].sort((a, b) => bau(a).age - bau(b).age).map((t) => { const d = bau(t), kopf = d.age !== alt ? `<h3>${AGES[(alt = d.age)].name}</h3>` : '', zu = !g.sim.aged(g.p, d.age) || (!WEGE[t] && !baubar(g.sim, g.p, t)); return `${kopf}<button data-t="${t}" class="${zu ? 'zu' : g.buildWhy(t) ? 'no' : ''}" aria-label="${d.name}"><img src="${g.pics[t]}" alt=""><b>${d.name}</b>${this.neu.has(t) ? '<em>Neu</em>' : ''}${this.lieb.has(t) ? '<u>★</u>' : ''}</button>`; }).join('') || '<p>Nichts gefunden.</p>';
   }
   uebersetzt(t) { return this.bau.querySelector(`[data-t="${t}"] b`)?.textContent || ''; }
   info() {
     const el = this.bau.querySelector('aside'), g = this.g, t = this.wahl; if (!el) return; if (!t) { el.innerHTML = '<p>Zeigt auf ein Gebäude, um Kosten, Arbeitsplätze und Warenwege zu sehen.</p>'; return; }
-    const d = BUILDINGS[t], c = g.sim.cost(g.p, t), why = g.buildWhy(t), k = NEU[t] ? kette(t) : null, S = STUFEN[t]?.filter(Boolean), min = d.t ? 60 / d.t : 0;
+    const d = bau(t), c = WEGE[t] ? d.cost : g.sim.cost(g.p, t), why = g.buildWhy(t), k = NEU[t] ? kette(t) : null, S = STUFEN[t]?.filter(Boolean), min = d.t ? 60 / d.t : 0;
     const zeile = (a, b) => (b ? `<div class="z"><span>${a}</span><span>${b}</span></div>` : ''), pf = '<i class="pf">→</i>';
-    el.innerHTML = `<img class="gross" src="${g.pics[t]}" alt=""><h2>${d.name}</h2><p>${d.desc}</p>${zeile('Kosten', liste({ ...c, ...d.waren }))}${zeile('Arbeitsplätze', d.jobs)}${zeile('Verbraucht je Minute', d.ein && liste(d.ein, min))}${zeile('Liefert je Minute', d.aus && liste(d.aus, min))}${zeile('Wasser', d.wasser && `−${d.wasser}`)}${zeile('Strom', d.strom && `−${d.strom}`)}${zeile('Unterhalt je Minute', d.unterhalt && liste({ coin: d.unterhalt }))}${zeile('Benötigt', d.braucht && `<span>${BUILDINGS[d.braucht].name}</span>`)}${zeile('Höchstens', d.limit)}
+    el.innerHTML = `<img class="gross" src="${g.pics[t]}" alt=""><h2>${d.name}</h2><p>${d.desc}</p>${zeile(WEGE[t] ? 'Preis je Feld' : 'Kosten', liste({ ...c, ...d.waren }))}${Object.entries(DIENST[t] || {}).map(([k, [w, n]]) => zeile(dingName(k), `<b class="num">${n}</b> <span>Plätze</span> · <b class="num">${w}</b> <span>Felder weit</span>`)).join('')}${zeile('Schönheit', SCHOEN[t] && `<b class="num">+${SCHOEN[t][0]}</b> · <b class="num">${SCHOEN[t][1]}</b> <span>Felder weit</span>`)}${zeile('Rauch und Lärm', !WEGE[t] && schmutz(d) && `<b class="num">−${Math.round(schmutz(d)[0])}</b> · <b class="num">${schmutz(d)[1]}</b> <span>Felder weit</span>`)}${zeile('Arbeitsplätze', d.jobs)}${zeile('Verbraucht je Minute', d.ein && liste(d.ein, min))}${zeile('Liefert je Minute', d.aus && liste(d.aus, min))}${zeile('Wasser', d.wasser && `−${d.wasser}`)}${zeile('Strom', d.strom && `−${d.strom}`)}${zeile('Unterhalt je Minute', d.unterhalt && liste({ coin: d.unterhalt }))}${zeile('Benötigt', d.braucht && `<span>${BUILDINGS[d.braucht].name}</span>`)}${zeile('Höchstens', d.limit)}
       ${k && (k.vor.length || k.nach.length) ? `<h3>Warenweg</h3><div class="kette">${k.vor.map(([e, w]) => `${e ? `<span>${NEU[e].name}</span>${pf}` : ''}<span class="wa">${RES.includes(w) ? ICON[w] : `<i class="w w-${w}"></i>`}<span>${wname(w)}</span></span>${pf}`).join('')}<b>${d.name}</b>${k.nach.map(([w, e]) => `${pf}<span class="wa"><i class="w w-${w}"></i><span>${wname(w)}</span></span>${e ? `${pf}<span>${NEU[e].name}</span>` : WAREN[w].bedarf ? `${pf}<span>Einwohner</span>` : ''}`).join('')}</div>` : ''}
       ${S?.length > 1 ? `<h3>Ausbaustufen</h3><ol>${S.map((q) => `<li>${q.name}</li>`).join('')}</ol>` : ''}${why ? `<p class="why">${why}</p>` : ''}<div class="row"><button class="btn" data-bauen="${t}" ${why ? 'disabled' : ''}>Bauen</button><button class="mini" data-lieb="${t}">${this.lieb.has(t) ? 'Aus Lieblingen entfernen' : 'Zu Lieblingen'}</button></div>`;
   }
@@ -68,7 +71,7 @@ export class Stadt {
     const b = e.target.closest('button'), g = this.g; if (!b) return; const D = b.dataset; g.sound.play('click');
     if (D.zu) return this.auf(false); if (D.k) { this.kat = D.k; for (const q of this.bau.querySelectorAll('nav button')) q.classList.toggle('act', q === b); return this.karten(); }
     if (D.lieb) { this.lieb.has(D.lieb) ? this.lieb.delete(D.lieb) : this.lieb.add(D.lieb); try { localStorage.setItem(LIEB, JSON.stringify([...this.lieb])); } catch { /* gilt bis zum Neuladen */ } g.sig.cmd = null; this.karten(); return this.info(); }
-    const t = D.bauen || D.t; if (!t) return; const why = g.buildWhy(t); this.wahl = t; this.info(); if (why) { g.sound.play('error'); return g.log(why, 1); } this.auf(false); g.setMode({ t: BUILDINGS[t].wall ? 'wall' : 'build', type: t });
+    const t = D.bauen || D.t; if (!t) return; const why = g.buildWhy(t); this.wahl = t; this.info(); if (why) { g.sound.play('error'); return g.log(why, 1); } this.auf(false); g.setMode(WEGE[t] ? { t: 'strasse', type: t, art: WEGE[t].art } : { t: BUILDINGS[t].wall ? 'wall' : 'build', type: t });
   }
   // ---------- Übersicht ----------
   wirtschaft(an = this.wirt.hidden) {
@@ -98,9 +101,17 @@ export class Stadt {
   feld(b) {
     const d = b.def; let x = ''; if (b.umbau) x += `<div class="bar num go"><i style="transform:scaleX(${(b.umbau.t / b.umbau.total).toFixed(3)})"></i><span>${Math.round((b.umbau.t / b.umbau.total) * 100)} %</span></div>`;
     if (d.stapel) { const p = this.g.p, v = p.w.stadt, da = Object.fromEntries(d.stapel.was.map((g) => [g, Math.floor(RES.includes(g) ? p[g] : p.w.lager[g] || 0)]).filter(([, n]) => n > 0)); x += `<div class="stats">${liste(da) || '<span>Das Lager ist leer.</span>'}</div>`; if (d.spart && v && aktiv(this.g.sim)) x += `<p><b>${RATIONEN[v.ration].name}</b> · <span>Nahrung je Monat</span> <b class="num">${Math.round(bedarf(v))}</b></p>`; }
-    if (!d.jobs) return x + (wohnraum(b) && aktiv(this.g.sim) ? `<p><span>Wohnraum</span> <b class="num">${wohnraum(b)}</b> · <span>${SCHICHTEN[rang(b)].name}</span></p>` : '') + (d.gibt?.wasser && !b.umbau ? `<p>Wasser: <b>${Math.round(d.gibt.wasser * (stufe(b).wasser || 1))}</b></p>` : '');
+    x += this.dienste(b); if (!d.jobs) return x + (wohnraum(b) && aktiv(this.g.sim) ? `<p><span>Wohnraum</span> <b class="num">${wohnraum(b)}</b> · <span>${SCHICHTEN[rang(b)].name}</span></p>` : '') + (d.gibt?.wasser && !b.umbau ? `<p>Wasser: <b>${Math.round(d.gibt.wasser * (stufe(b).wasser || 1))}</b></p>` : '');
     const teil = (o, l) => Object.keys(o || {}).map((g) => `<span class="wa" title="${wname(g)}">${RES.includes(g) ? ICON[g] : `<i class="w w-${g}"></i>`}<b class="num">${Math.floor(l?.[g] || 0)}</b></span>`).join('');
     return `${x}<div class="bar num xp"><i style="transform:scaleX(${(b.takt || 0).toFixed(3)})"></i><span>${Math.round((b.eff || 0) * 100)} %</span></div><div class="stats"><span>Arbeiter <b>${b.workers}/${d.jobs}</b></span>${d.ein ? `<span class="wa">${teil(d.ein, b.ein)}</span><i class="pf">→</i>` : ''}<span class="wa">${teil(d.aus, b.aus)}</span></div>${b.not && b.not !== 'umbau' ? `<p><b>${NOT[b.not]}</b></p>` : ''}<p><span>${LAST[b.last ?? 2].name}</span>${(b.vorrang ?? 1) !== 1 ? ` · <span>${VORRANG[b.vorrang]}</span>` : ''}${b.muede > 0.01 ? ` · <span>Erschöpfung</span> <b class="num">${Math.round(b.muede * 100)} %</b>` : ''}</p>`;
+  }
+  /** Belegung eines öffentlichen Gebäudes; am Wohnhaus, welche Dienste es erreichen und wie schön es liegt */
+  dienste(b) {
+    const s = this.g.sim, p = this.g.p; if (!aktiv(s)) return ''; let x = ''; const wert = (n) => `<b class="num">${n}</b>`;
+    if (zaehltWeg(s)) for (const k in DIENST[b.type] || {}) { const [n, voll] = b.dl?.[k] || [0, plaetze(b, k)]; x += `<div class="bar num ${n > voll * 0.98 ? 'go' : ''}"><i style="transform:scaleX(${(n / voll).toFixed(3)})"></i><span>${dingName(k)}: ${Math.round(n)} / ${voll}</span></div>`; }
+    if (wohnraum(b) && b.type !== 'towncenter' && zaehltWeg(s) && b.vers) { const t = rang(b), L = [...new Set([...bedarfe(t, 'grund', p.age), ...bedarfe(t, 'luxus', p.age), 'wasser', 'sicherheit'])].filter((k) => ANBIETER[k]); x += `<div class="dinge fein">${L.map((k) => { const n = b.vers[k] || 0; return `<span class="ding ${n >= 0.95 ? 'gut' : n > 0.02 ? '' : 'rot'}">${dingName(k)}</span>`; }).join('')}</div>`; }
+    if (wohnraum(b) && b.reiz && zaehltReiz(s)) x += `<p><span>Wohnwert</span> ${wert(hausWert(b.reiz))} · <span>Schönheit</span> ${wert(Math.round(b.reiz[0]))} · <span>Belastung</span> ${wert(Math.round(b.reiz[1]))}</p>`;
+    if (b.def.kat === 'zier' && SCHOEN[b.type]) x += `<p><span>Schönheit</span> ${wert('+' + SCHOEN[b.type][0])} · ${wert(SCHOEN[b.type][1])} <span>Felder weit</span></p>`; return x;
   }
   /** Stand des Felds: was wächst, wie viel ist reif */
   acker(b) {

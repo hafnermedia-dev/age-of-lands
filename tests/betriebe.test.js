@@ -32,7 +32,7 @@ test('Jede neue Ware hat Käufer oder Verwendung und steigert keine Grundbedürf
   assert.ok(!liste(2, 'luxus', 1).includes('wine') && liste(2, 'luxus', 2).includes('wine'), 'Wein erst ab der Festungszeit'); assert.ok(STUFEN.house[3].waren.bricks > 0 && STUFEN.house[4].waren.glass > 0);
 });
 test('Mietshaus: ohne Ziegel kein Umbau', () => {
-  const [s, p, tc] = welt(3), h = setze(s, 'house', tc); h.st = 2; lauf(s, 1); p.w.stadt.leute[2] = 5; p.w.stadt.reif.fill(30); p.w.lager.planks = 30; assert.equal(s.cmd(0, { c: 'ausbau', b: h.id }), false); p.w.lager.bricks = 20; assert.equal(s.cmd(0, { c: 'ausbau', b: h.id }), true); assert.equal(p.w.lager.bricks, 0);
+  const [s, p, tc] = welt(3), h = setze(s, 'house', tc); h.st = 2; lauf(s, 1); p.w.stadt.leute[2] = 5; p.w.stadt.reif.fill(30); delete h.vers; p.w.lager.planks = 30; assert.equal(s.cmd(0, { c: 'ausbau', b: h.id }), false); p.w.lager.bricks = 20; assert.equal(s.cmd(0, { c: 'ausbau', b: h.id }), true); assert.equal(p.w.lager.bricks, 0);
 });
 test('Der Gegner erkennt die Kette: Fehlt Käse, fehlt auch Milch', () => {
   const [s, p] = welt(1); lauf(s, 1); p.w.stadt.leute[1] = 40; const m = mangel(s, p, s.buildings.filter((b) => b.owner === 0)); assert.ok(m.cheese > 0 && m.milk > 0, JSON.stringify(m));

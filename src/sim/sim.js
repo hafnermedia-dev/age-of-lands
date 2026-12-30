@@ -13,6 +13,7 @@ import { WAREN } from './bau.js';
 import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, ablegen, genug, fruechte } from './feld.js';
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
 import { sorte, verlust, stadtBefehl } from './buerger.js';
+import { STRASSE, wegArt, strasseBauen, strassenPlan, unterbau, neuesNetz } from './strasse.js';
 import { SCENARIOS } from './scenarios.js';
 import { istTor, ZIEHBAR, gangFelder, stuerze, hoehe, reichweite, deckung, oben, aufMauer, burgBefehl } from './burg.js';
 import { initNatur, naturTick } from './natur.js';
@@ -29,7 +30,7 @@ export class Sim {
     this.seed = seed; this.rand = rng(seed * 31 + 7);
     this.map = generateMap(seed, { n: Math.max(mapN || n, ...(rule.orte || []).map((o) => o + 1)), hill: !!rule.hill, plain: rule.map === 'plain', flat: rule.map === 'flat', land: rule.land, groesse: rule.groesse, hirsche: rule.hirsche, woelfe: rule.woelfe });
     this.occ = new Int32Array(N * N); this.acker = new Int32Array(N * N); // Felder: begehbar, aber nicht bebaubar
-    this.path = new PathFinder(this.map.terrain, this.occ);
+    this.path = new PathFinder(this.map.terrain, this.occ); this.weg = this.path.weg = new Uint8Array(N * N); this.netzV = 0; // Straßen und der Stand aller Wege
     this.tick = 0; this.nextId = 1; this.over = null;
     this.ents = new Map(); this.plaetze = new Map(); this.units = []; this.buildings = []; this.res = []; this.treasures = []; this.projectiles = [];
     this.hash = Array.from({ length: HN * HN }, () => []);
@@ -156,6 +157,7 @@ export class Sim {
     return e;
   }
   block(x, z, s, id) {
+    neuesNetz(this);
     const x0 = Math.round(x - s / 2), z0 = Math.round(z - s / 2);
     for (let a = 0; a < s; a++) for (let b = 0; b < s; b++) this.occ[(z0 + b) * N + x0 + a] = id;
   }
@@ -189,13 +191,13 @@ export class Sim {
     if (mitStufe(type) !== undefined) b.st = mitStufe(type);
     if (type === 'house') b.look = 1 + this.buildings.reduce((m, o) => (o.owner === owner && o.look > m ? o.look : m), 0); // Nummer fürs Aussehen
     this.ents.set(b.id, b); this.buildings.push(b);
-    if (d.wall) { b.cells = cells || [[x, z]]; b.axis = axis; if (d.gang && b.cells.length > 1) b.y = Math.max(...b.cells.map(([p, q]) => this.h(p, q))); this.setCells(b, b.id); } else this.block(x, z, d.size, b.id);
+    if (d.wall) { b.cells = cells || [[x, z]]; b.axis = axis; if (d.gang && b.cells.length > 1) b.y = Math.max(...b.cells.map(([p, q]) => this.h(p, q))); if (d.grab) for (const [p, q] of b.cells) unterbau(this, p, q, 1); this.setCells(b, b.id); } else { unterbau(this, x, z, d.size); this.block(x, z, d.size, b.id); }
     if (rot) b.rot = rot & 3; if (d.feld) feldAnlegen(this, b);
     if (done) this.addCap(p, this.capOf(b));
     this.emit('building+', { id: b.id });
     return b;
   }
-  setCells(b, id) { for (const [x, z] of b.cells) { const i = (z | 0) * N + (x | 0); this.occ[i] = id; this.path.gate[i] = id && istTor(b) && !b.locked ? b.owner + 1 : 0; } gangFelder(this, b, !!id); }
+  setCells(b, id) { neuesNetz(this); for (const [x, z] of b.cells) { const i = (z | 0) * N + (x | 0); this.occ[i] = id; this.path.gate[i] = id && istTor(b) && !b.locked ? b.owner + 1 : 0; } gangFelder(this, b, !!id); }
   /** Eigenes Mauerstück auf einem Feld; mit grab ein Stück des Burggrabens. Beide verbinden sich nur unter sich. */
   wallAt(x, z, owner, grab = false) { const b = this.ents.get(this.occ[(z | 0) * N + (x | 0)]); return b && b.cells && b.owner === owner && !!b.def.grab === grab ? b : null; }
   /** Rastet auf ein nahes eigenes Mauerstück ein, damit Linien lückenlos anschließen. */
@@ -225,6 +227,7 @@ export class Sim {
     for (const [dx, dz] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const l = [-1, 0, 1].map((k) => this.wallAt(b.x + dx * k, b.z + dz * k, b.owner, !!b.def.grab)); if (l.every((w) => w && w.type === b.type && w.done)) return { walls: l, axis: [dx, dz] }; }
     return null;
   }
+  strassenPlan(owner, art, x0, z0, x1, z1) { return strassenPlan(this, this.players[owner], art, x0, z0, x1, z1); }
   removeEnt(e, list) {
     this.ents.delete(e.id);
     const i = list.indexOf(e); if (i >= 0) list.splice(i, 1);
@@ -319,6 +322,7 @@ export class Sim {
         us.forEach((u, i) => { const near = made.slice().sort((a, b2) => Mh.hypot(a.x - u.x, a.z - u.z) - Mh.hypot(b2.x - u.x, b2.z - u.z)); this.give(u, { t: 'build', id: near[i % near.length].id }, c.q); });
         return plan.n;
       }
+      case 'strasse': return strasseBauen(this, p, c);
       case 'gate': {
         const g = b && b.owner === pid && this.gateSpan(b), neu = ZIEHBAR[b?.type], cost = neu === 'gate' ? GATE_COST : BUILDINGS[neu]?.cost, W = g && !this.gratis(p) ? BUILDINGS[neu].waren : null; if (!g || !this.can(p, cost) || (W && !hatWaren(p, W))) return false;
         this.pay(p, cost); if (W) zahlWaren(p, W); const k = g.walls.reduce((s, w) => s + w.hp / w.maxHp, 0) / 3;
@@ -497,7 +501,7 @@ export class Sim {
     const w = u.path && u.path[u.pi];
     if (!w) { u.path = null; return true; }
     let s = (speed || u.def.speed) * DT; if (u.o || w[2]) return this.steige(u, w, s);
-    if (u.snare > 0) s *= 0.6; if (this.natur) s *= (this.pace || 1) * (u.krank ? 0.75 : 1); if (this.sb) s *= (this.pace || 1) * (this.map.ground[(u.z | 0) * N + (u.x | 0)] === 3 ? 1.35 : 1);
+    if (u.snare > 0) s *= 0.6; if (this.natur) s *= (this.pace || 1) * (u.krank ? 0.75 : 1); if (this.sb) s *= this.pace || 1; s *= STRASSE[wegArt(this, (u.z | 0) * N + (u.x | 0))].tempo;
     if (this.h(u.x, u.z) < 0) s *= 0.7;
     const dx = w[0] - u.x, dz = w[1] - u.z, d = Mh.hypot(dx, dz);
     u.moving = true; u.deploy = 0;

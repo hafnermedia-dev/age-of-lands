@@ -7,6 +7,7 @@ import { plast } from './stoff.js';
 import { fahnenTuch } from './tuch.js';
 import { blenderModell, volksfarben, bewege } from './gebaeude.js';
 import { Lagerbild } from './lagerbild.js';
+import { ANLAGE, pflanze } from './anlagen.js';
 
 export const buildingMat = (own) => plast({ build: true, own });
 let nurTiefe;
@@ -56,7 +57,7 @@ export class BuildingView {
     if (visible) { this.u.uBuild.value = b.done || this.m.blender ? 99 : b.prog * b.def.h - 0.3; this.u.uPhase.value = b.done ? 2 : b.prog * 1.02; }
     const ger = !b.done || !!b.umbau || this.wait != null; if (visible && this.sc && !ger) { this.g.remove(this.sc); this.sc = null; } else if (visible && !this.sc && ger && !b.def.wall) { this.sc = new THREE.Mesh(scaffold(b.size, b.def.h * 0.75), simple()); this.sc.castShadow = true; this.g.add(this.sc); }
     if (this.teile.length) { this.lauf = (this.lauf ?? 0) + ((b.done ? (b.def.jobs || b.def.strom || b.def.wasser ? b.eff || 0 : 1) : 0) - (this.lauf ?? 0)) * Math.min(1, dt * 1.5); this.lt = (this.lt || 0) + dt * this.lauf; for (const { m, q, gross } of this.teile) { m.visible = this.nah || gross; if (m.visible) bewege(m, q, this.lt); } }
-    this.flag.visible = this.pole.visible = b.done;
+    this.flag.visible = this.pole.visible = b.done && (b.def.kat !== 'zier' || b.type === 'fahnenmast'); if (b.done && visible && !this.gruen && ANLAGE[b.type]) this.gruen = pflanze(this.view.world.wald, `g${b.id}`, b.type, b.id, b.x, b.y, b.z, this.g.rotation.y);
     if (this.lager && visible) this.lager.zeige(this.view.sim, this.nah); if (!this.g.visible) return; this.stufe();
     const p = this.flag.geometry.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(this.t * 6 - x * 7) * 0.13 * x); } p.needsUpdate = true;
@@ -67,5 +68,5 @@ export class BuildingView {
       if (dmg > 0.35) for (let i = 0; i < dmg * 7; i++) { const x = b.x + (Math.sin(i * 4 + b.id) * b.size) / 3, z = b.z + (Math.cos(i * 7 + b.id) * b.size) / 3; fx.fire(x, b.y + b.def.h * (0.3 + 0.35 * ((i * 0.37) % 1)), z); if (i % 2) fx.smoke(x, b.y + b.def.h * 0.75, z, 0.7, 0.12, 0.6); }
     }
   }
-  dispose() { this.weg = true; this.view.scene.remove(this.g); this.mat.dispose(); }
+  dispose() { for (const id of this.gruen || []) this.view.world.wald.del(id); this.weg = true; this.view.scene.remove(this.g); this.mat.dispose(); }
 }

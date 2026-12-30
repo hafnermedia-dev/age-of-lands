@@ -3302,6 +3302,385 @@
     }
    ]
   },
+  "zier_beet": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "c4d8141d9ccdc828",
+   "quelle": "blender/buildings/beet.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/beet.glb",
+     "bytes": 133956
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "beet",
+     "netze": 2,
+     "dreiecke": {
+      "0_a": 3204,
+      "0_b": 412
+     },
+     "bytes": 133956,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_hecke": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "fc80a7787f924627",
+   "quelle": "blender/buildings/hecke.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/hecke.glb",
+     "bytes": 81832
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "hecke",
+     "netze": 2,
+     "dreiecke": {
+      "0_a": 1688,
+      "0_b": 424
+     },
+     "bytes": 81832,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_alleebaum": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "051523fc02c4cfb7",
+   "quelle": "blender/buildings/alleebaum.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/alleebaum.glb",
+     "bytes": 18552
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "alleebaum",
+     "netze": 2,
+     "dreiecke": {
+      "0_a": 360,
+      "0_b": 128
+     },
+     "bytes": 18552,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_fahnenmast": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "201ab96f068e059a",
+   "quelle": "blender/buildings/fahnenmast.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/fahnenmast.glb",
+     "bytes": 28012
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "fahnenmast",
+     "netze": 2,
+     "dreiecke": {
+      "0_a": 538,
+      "0_b": 262
+     },
+     "bytes": 28012,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_parkbank": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "4ef522727def4fc5",
+   "quelle": "blender/buildings/parkbank.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/parkbank.glb",
+     "bytes": 31688
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "parkbank",
+     "netze": 2,
+     "dreiecke": {
+      "1_a": 632,
+      "1_b": 276
+     },
+     "bytes": 31688,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_laterne": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "55dfbb002f262a7b",
+   "quelle": "blender/buildings/laterne.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/laterne.glb",
+     "bytes": 23520
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "laterne",
+     "netze": 2,
+     "dreiecke": {
+      "1_a": 360,
+      "1_b": 248
+     },
+     "bytes": 23520,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_statue": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "11bac818db376b01",
+   "quelle": "blender/buildings/statue.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/statue.glb",
+     "bytes": 33836
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "statue",
+     "netze": 2,
+     "dreiecke": {
+      "1_a": 866,
+      "1_b": 408
+     },
+     "bytes": 33836,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_pavillon": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "0f2256906dd0e57e",
+   "quelle": "blender/buildings/pavillon.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/pavillon.glb",
+     "bytes": 103632
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "pavillon",
+     "netze": 2,
+     "dreiecke": {
+      "1_a": 2448,
+      "1_b": 1149
+     },
+     "bytes": 103632,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_teich": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "fd75ebc35130451f",
+   "quelle": "blender/buildings/teich.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/teich.glb",
+     "bytes": 100380
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "teich",
+     "netze": 2,
+     "dreiecke": {
+      "1_a": 3121,
+      "1_b": 705
+     },
+     "bytes": 100380,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_ziergarten": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "9932d40a5c10d5ef",
+   "quelle": "blender/buildings/ziergarten.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/ziergarten.glb",
+     "bytes": 328636
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "ziergarten",
+     "netze": 2,
+     "dreiecke": {
+      "1_a": 11466,
+      "1_b": 1646
+     },
+     "bytes": 328636,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_park": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "39ac64f36f2ab2df",
+   "quelle": "blender/buildings/park.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/park.glb",
+     "bytes": 192904
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "park",
+     "netze": 2,
+     "dreiecke": {
+      "1_a": 6108,
+      "1_b": 1174
+     },
+     "bytes": 192904,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_springbrunnen": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "67b71abcbc13fe0e",
+   "quelle": "blender/buildings/springbrunnen.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/springbrunnen.glb",
+     "bytes": 79356
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "springbrunnen",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 2236,
+      "2_b": 1018
+     },
+     "bytes": 79356,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_denkmal": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "355aae243cdeb8dc",
+   "quelle": "blender/buildings/denkmal.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/denkmal.glb",
+     "bytes": 79008
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "denkmal",
+     "netze": 2,
+     "dreiecke": {
+      "2_a": 2016,
+      "2_b": 1116
+     },
+     "bytes": 79008,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_badehaus": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "eac4778df78d6ec1",
+   "quelle": "blender/buildings/badehaus.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/badehaus.glb",
+     "bytes": 447676
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "badehaus",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 7594,
+      "1_b": 2026,
+      "3_a": 6310,
+      "3_b": 1774
+     },
+     "bytes": 447676,
+     "bewegt": 0
+    }
+   ]
+  },
+  "zier_wache": {
+   "gruppe": "zier",
+   "skript": "tools/blender/generate_zier.py",
+   "marke": "892b286ac07c4c9b",
+   "quelle": "blender/buildings/wache.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/wache.glb",
+     "bytes": 574852
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "wache",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 9347,
+      "1_b": 2616,
+      "3_a": 8291,
+      "3_b": 2352
+     },
+     "bytes": 574852,
+     "bewegt": 0
+    }
+   ]
+  },
   "grund_towncenter": {
    "gruppe": "buildings",
    "skript": "tools/blender/generate_grund.py",
@@ -4937,7 +5316,7 @@
   "bild_lager": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "41dcbf3415758d94",
+   "marke": "c125e9ebf3f6efb8",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/stapelplatz.webp",
@@ -5399,6 +5778,195 @@
      "typ": "bild",
      "name": "gebaeude/zugbruecke",
      "bytes": 7290
+    }
+   ]
+  },
+  "bild_anlagen": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_anlagen.py",
+   "marke": "b5b3fd21128ed60f",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/alleebaum.webp",
+     "bytes": 8050
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/park.webp",
+     "bytes": 10250
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/alleebaum",
+     "bytes": 8050
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/park",
+     "bytes": 10250
+    }
+   ]
+  },
+  "bild_zier": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_icons.py",
+   "marke": "9234b7b81e26afdc",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/beet.webp",
+     "bytes": 5408
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/hecke.webp",
+     "bytes": 6224
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/fahnenmast.webp",
+     "bytes": 2312
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/parkbank.webp",
+     "bytes": 7858
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/laterne.webp",
+     "bytes": 2342
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/statue.webp",
+     "bytes": 3812
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/pavillon.webp",
+     "bytes": 6966
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/teich.webp",
+     "bytes": 4500
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/ziergarten.webp",
+     "bytes": 5504
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/springbrunnen.webp",
+     "bytes": 6506
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/denkmal.webp",
+     "bytes": 4194
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/badehaus.webp",
+     "bytes": 8226
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/wache.webp",
+     "bytes": 9426
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/beet",
+     "bytes": 5408
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/hecke",
+     "bytes": 6224
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/fahnenmast",
+     "bytes": 2312
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/parkbank",
+     "bytes": 7858
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/laterne",
+     "bytes": 2342
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/statue",
+     "bytes": 3812
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/pavillon",
+     "bytes": 6966
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/teich",
+     "bytes": 4500
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/ziergarten",
+     "bytes": 5504
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/springbrunnen",
+     "bytes": 6506
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/denkmal",
+     "bytes": 4194
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/badehaus",
+     "bytes": 8226
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/wache",
+     "bytes": 9426
+    }
+   ]
+  },
+  "bild_wege": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_wege.py",
+   "marke": "5e7c90d2325f5e43",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/weg0.webp",
+     "bytes": 5316
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/weg1.webp",
+     "bytes": 4160
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/weg2.webp",
+     "bytes": 5180
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/weg0",
+     "bytes": 5316
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/weg1",
+     "bytes": 4160
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/weg2",
+     "bytes": 5180
     }
    ]
   },

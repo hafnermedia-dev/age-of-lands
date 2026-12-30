@@ -1892,3 +1892,78 @@ Truppen brauchen Ausrüstung und Einwohner|Troops need equipment and residents|L
 Rohrgießerei|Barrel Foundry|Fundición de tubos|Fonderia di canne|Литейная стволов
 Keine freien Einwohner.|No free residents.|No hay habitantes libres.|Nessun abitante libero.|Нет свободных жителей.
 Söldner brauchen 15 % länger.|Mercenaries take 15% longer.|Los mercenarios tardan un 15 % más.|I mercenari impiegano il 15 % in più.|Наёмники готовятся на 15 % дольше.
+Badehaus|Bathhouse|Casa de baños|Bagno pubblico|Баня
+Stadtwache|Town Watch|Guardia urbana|Guardia cittadina|Городская стража
+Wächter gehen Streife und halten Diebe von den Häusern der Umgebung fern.|Watchmen patrol and keep thieves away from the houses nearby.|Los guardias patrullan y alejan a los ladrones de las casas cercanas.|Le guardie pattugliano e tengono i ladri lontani dalle case vicine.|Стражники ходят дозором и отгоняют воров от соседних домов.
+Blumenbeet|Flower Bed|Parterre de flores|Aiuola|Клумба
+Bunte Blumen für die Wohnhäuser nebenan.|Colourful flowers for the houses next door.|Flores de colores para las casas vecinas.|Fiori colorati per le case accanto.|Яркие цветы для соседних домов.
+Hecke|Hedge|Seto|Siepe|Живая изгородь
+Geschnittenes Grün, das sich aneinanderreihen lässt.|Trimmed greenery that can be placed in rows.|Verde recortado que se puede colocar en hilera.|Verde potato che si può disporre in fila.|Стриженая зелень, которую можно ставить в ряд.
+Alleebaum|Avenue Tree|Árbol de alameda|Albero da viale|Аллейное дерево
+Gepflegter Baum mit Einfassung, schön entlang einer Straße.|Well-kept tree with a stone border, lovely along a road.|Árbol cuidado con bordillo, bonito junto a una calle.|Albero curato con cordolo, bello lungo una strada.|Ухоженное дерево с бордюром, красиво смотрится вдоль дороги.
+Fahnenmast|Flagpole|Asta de bandera|Pennone|Флагшток
+Zeigt weithin die Farben Eures Volks.|Shows the colours of your people from afar.|Muestra desde lejos los colores de vuestro pueblo.|Mostra da lontano i colori del vostro popolo.|Издалека показывает цвета вашего народа.
+Parkbank|Park Bench|Banco de parque|Panchina|Скамейка
+Ein Platz zum Ausruhen.|A place to rest.|Un lugar para descansar.|Un posto per riposare.|Место для отдыха.
+Laterne|Street Lamp|Farola|Lampione|Фонарь
+Öllicht auf hohem Pfahl für sichere Wege.|Oil light on a tall post for safe paths.|Luz de aceite en un poste alto para caminos seguros.|Luce a olio su un palo alto per strade sicure.|Масляный фонарь на высоком столбе для безопасных улиц.
+Statue|Statue|Estatua|Statua|Статуя
+Standbild auf steinernem Sockel.|Standing figure on a stone pedestal.|Figura en pie sobre un pedestal de piedra.|Figura in piedi su un piedistallo di pietra.|Фигура на каменном постаменте.
+Pavillon|Pavilion|Pabellón|Padiglione|Беседка
+Offenes Rund mit Dach für Musik und Schatten.|Open rotunda with a roof for music and shade.|Rotonda abierta con techo para música y sombra.|Rotonda aperta con tetto per musica e ombra.|Открытая ротонда с крышей для музыки и тени.
+Teich|Pond|Estanque|Stagno|Пруд
+Stilles Wasser mit Schilf und Seerosen.|Still water with reeds and water lilies.|Agua tranquila con juncos y nenúfares.|Acqua calma con canne e ninfee.|Тихая вода с камышом и кувшинками.
+Gartenanlage|Formal Garden|Jardín formal|Giardino all'italiana|Регулярный сад
+Beete, Wege und Hecken in strenger Ordnung.|Beds, paths and hedges in strict order.|Parterres, senderos y setos en estricto orden.|Aiuole, vialetti e siepi in ordine rigoroso.|Клумбы, дорожки и изгороди в строгом порядке.
+Stadtpark|Town Park|Parque urbano|Parco cittadino|Городской парк
+Wiese, alte Bäume und Kieswege. Hebt eine ganze Nachbarschaft und lockt Besucher.|Meadow, old trees and gravel paths. Lifts a whole neighbourhood and draws visitors.|Prado, árboles viejos y senderos de grava. Mejora todo un barrio y atrae visitantes.|Prato, vecchi alberi e vialetti di ghiaia. Valorizza un intero quartiere e attira visitatori.|Лужайка, старые деревья и гравийные дорожки. Украшает целый квартал и привлекает гостей.
+Springbrunnen|Fountain|Fuente ornamental|Fontana|Фонтан
+Fontäne über zwei steinernen Schalen, eine Sehenswürdigkeit.|Water jets above two stone basins, a real sight.|Chorros sobre dos pilas de piedra, toda una atracción.|Zampilli sopra due vasche di pietra, una vera attrazione.|Струи над двумя каменными чашами, настоящая достопримечательность.
+Denkmal|Monument|Monumento conmemorativo|Monumento commemorativo|Памятник
+Hoher Obelisk zur Erinnerung an große Taten, weithin bewundert.|Tall obelisk recalling great deeds, admired far and wide.|Alto obelisco en recuerdo de grandes hazañas, admirado en todas partes.|Alto obelisco in ricordo di grandi imprese, ammirato ovunque.|Высокий обелиск в память о великих делах, известный повсюду.
+Häuser ohne Wasser|Houses without water|Casas sin agua|Case senz'acqua|Дома без воды
+Kriminalität|Crime|Delincuencia|Criminalità|Преступность
+Hygiene|Hygiene|Higiene|Igiene|Гигиена
+Sicherheit|Safety|Seguridad|Sicurezza|Безопасность
+Belastung|Nuisance|Molestias|Disturbo|Вред
+Schönheit|Beauty|Belleza|Bellezza|Красота
+Plätze|places|plazas|posti|мест
+Felder weit|tiles of reach|casillas de alcance|caselle di raggio|клеток вокруг
+Rauch und Lärm|Smoke and noise|Humo y ruido|Fumo e rumore|Дым и шум
+Wohnwert|Living quality|Calidad residencial|Qualità abitativa|Качество жилья
+Besucher|Visitors|Visitantes|Visitatori|Гости
+Diebstahl|Theft|Robos|Furti|Кражи
+Anziehungskraft|Appeal|Atractivo|Attrattiva|Привлекательность
+Häuser im Grünen|Houses near greenery|Casas junto a zonas verdes|Case vicino al verde|Дома среди зелени
+Sehenswürdigkeiten|Sights|Lugares de interés|Attrazioni|Достопримечательности
+Besucher je Monat|Visitors per month|Visitantes al mes|Visitatori al mese|Гостей в месяц
+Wohnwert auf der Karte zeigen|Show living quality on the map|Mostrar calidad residencial en el mapa|Mostra la qualità abitativa sulla mappa|Показать качество жилья на карте
+Ein Klick zeigt auf der Karte, welche Häuser versorgt sind.|Click to see on the map which houses are served.|Haz clic para ver en el mapa qué casas están atendidas.|Un clic mostra sulla mappa quali case sono servite.|Щёлкните, чтобы увидеть на карте обслуживаемые дома.
+Jedes öffentliche Gebäude wirkt auf die ganze Stadt.|Every public building serves the whole town.|Cada edificio público sirve a toda la ciudad.|Ogni edificio pubblico serve tutta la città.|Каждое общественное здание обслуживает весь город.
+Straße entfernen|Remove road|Quitar camino|Rimuovi strada|Убрать дорогу
+Feldweg|Dirt Road|Camino de tierra|Strada sterrata|Грунтовая дорога
+Pflasterstraße|Paved Road|Calle empedrada|Strada lastricata|Мощёная дорога
+Fester Weg aus Erde und Kies. Leute und Karren kommen schneller voran, öffentliche Gebäude reichen gut anderthalbmal so weit.|Firm track of earth and gravel. People and carts move faster, public buildings reach about one and a half times as far.|Camino firme de tierra y grava. La gente y los carros avanzan más rápido y los edificios públicos llegan una vez y media más lejos.|Strada compatta di terra e ghiaia. Persone e carri vanno più veloci, gli edifici pubblici arrivano una volta e mezza più lontano.|Плотная дорога из земли и гравия. Люди и повозки движутся быстрее, общественные здания достают примерно в полтора раза дальше.
+Steinpflaster. Leute und Karren kommen am schnellsten voran, öffentliche Gebäude reichen gut doppelt so weit. Häuser daran gewinnen an Wohnwert.|Stone paving. People and carts move fastest, public buildings reach about twice as far. Houses along it gain living quality.|Empedrado. La gente y los carros van a la máxima velocidad y los edificios públicos llegan el doble de lejos. Las casas junto a él ganan calidad.|Lastricato di pietra. Persone e carri vanno più veloci di tutti, gli edifici pubblici arrivano il doppio più lontano. Le case lungo la via guadagnano qualità.|Каменная мостовая. Люди и повозки движутся быстрее всего, общественные здания достают примерно вдвое дальше. Дома вдоль неё становятся лучше.
+Nimmt eine Straße wieder auf. Baustoffe werden nicht erstattet.|Takes up a road again. Materials are not refunded.|Levanta un camino. Los materiales no se devuelven.|Smantella una strada. I materiali non vengono rimborsati.|Разбирает дорогу. Материалы не возвращаются.
+Preis je Feld|Price per tile|Precio por casilla|Prezzo per casella|Цена за клетку
+Straße mit gedrückter Maustaste ziehen. Rechtsklick: beenden.|Hold the mouse button to draw a road. Right-click: finish.|Mantén pulsado el botón para trazar el camino. Clic derecho: terminar.|Tieni premuto il pulsante per tracciare la strada. Clic destro: fine.|Тяните дорогу с зажатой кнопкой мыши. Правый щелчок: закончить.
+Über die Straße ziehen, die weg soll. Rechtsklick: beenden.|Drag across the road to be removed. Right-click: finish.|Arrastra sobre el camino que quieras quitar. Clic derecho: terminar.|Trascina sulla strada da rimuovere. Clic destro: fine.|Проведите по дороге, которую нужно убрать. Правый щелчок: закончить.
+Zu weit. Zieht die Straße in Abschnitten.|Too far. Draw the road in sections.|Demasiado lejos. Traza el camino por tramos.|Troppo lontano. Traccia la strada a tratti.|Слишком далеко. Тяните дорогу по частям.
+Hier führt kein Weg hindurch.|There is no way through here.|Por aquí no se puede pasar.|Da qui non si passa.|Здесь не пройти.
+Dafür fehlen die Mittel.|Not enough resources for that.|Faltan recursos para eso.|Mancano le risorse.|Не хватает средств.
+Hier lässt sich keine Straße bauen.|No road can be built here.|Aquí no se puede construir un camino.|Qui non si può costruire una strada.|Здесь нельзя построить дорогу.
+Hier liegt keine Straße.|There is no road here.|Aquí no hay camino.|Qui non c'è nessuna strada.|Здесь нет дороги.
+Für den gelben Teil fehlen Mittel.|Not enough resources for the yellow part.|Faltan recursos para la parte amarilla.|Mancano risorse per la parte gialla.|На жёлтую часть не хватает средств.
+1 Feld|1 tile|1 casilla|1 casella|1 клетка
+{} Felder|{} tiles|{} casillas|{} caselle|Клеток: {}
+Wohnwert: {} von {} Häusern liegen schön. Esc: beenden.|Living quality: {} of {} houses are in a pleasant spot. Esc: close.|Calidad residencial: {} de {} casas están en buen lugar. Esc: cerrar.|Qualità abitativa: {} case su {} sono in bella posizione. Esc: chiudi.|Качество жилья: в хорошем месте {} из {} домов. Esc: закрыть.
+{}: {} von {} Häusern voll versorgt. Esc: beenden.|{}: {} of {} houses fully served. Esc: close.|{}: {} de {} casas totalmente atendidas. Esc: cerrar.|{}: {} case su {} pienamente servite. Esc: chiudi.|{}: полностью обслужено {} из {} домов. Esc: закрыть.
+{}: erreicht {} von {} Häusern, {} davon neu. {} Plätze. R: drehen. Rechtsklick: abbrechen.|{}: reaches {} of {} houses, {} of them new. {} places. R: rotate. Right-click: cancel.|{}: llega a {} de {} casas, {} de ellas nuevas. {} plazas. R: girar. Clic derecho: cancelar.|{}: raggiunge {} case su {}, di cui {} nuove. {} posti. R: ruota. Clic destro: annulla.|{}: достаёт до {} из {} домов, новых: {}. Мест: {}. R: повернуть. Правый щелчок: отмена.
+Verschönert {} Häuser. R: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Beautifies {} houses. R: rotate. Shift: several. Right-click: cancel.|Embellece {} casas. R: girar. Mayús: varios. Clic derecho: cancelar.|Abbellisce {} case. R: ruota. Maiusc: più edifici. Clic destro: annulla.|Украшает домов: {}. R: повернуть. Shift: несколько. Правый щелчок: отмена.
+Rauch und Lärm stören {} Häuser. R: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Smoke and noise disturb {} houses. R: rotate. Shift: several. Right-click: cancel.|El humo y el ruido molestan a {} casas. R: girar. Mayús: varios. Clic derecho: cancelar.|Fumo e rumore disturbano {} case. R: ruota. Maiusc: più edifici. Clic destro: annulla.|Дым и шум мешают домам: {}. R: повернуть. Shift: несколько. Правый щелчок: отмена.
+Zu wenige Dienste erreichen dieses Haus.|Too few services reach this house.|Muy pocos servicios llegan a esta casa.|Troppo pochi servizi raggiungono questa casa.|До этого дома доходит слишком мало услуг.
+Höchste Stufe erreicht|Highest level reached|Nivel máximo alcanzado|Livello massimo raggiunto|Достигнут высший уровень
+Umbau läuft|Upgrade in progress|Mejora en curso|Miglioria in corso|Идёт перестройка
+Öffentliche Gebäude haben eine Reichweite|Public buildings have a limited reach|Los edificios públicos tienen un alcance|Gli edifici pubblici hanno un raggio|У общественных зданий есть радиус действия
+Schönheit, Belastung und Besucher|Beauty, nuisance and visitors|Belleza, molestias y visitantes|Bellezza, disturbo e visitatori|Красота, вред и гости
