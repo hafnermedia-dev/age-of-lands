@@ -10,12 +10,20 @@ export class PathFinder {
     this.gate = new Uint8Array(N * N); // Torfelder: Besitzer + 1
     this.masks = []; // je Spieler: Bitmaske der Besitzer, deren Tore sich öffnen
     this.who = -1; // für wen gerade gesucht wird
-    this.g = new Float32Array(N * N); this.f = new Float32Array(N * N);
-    this.from = new Int32Array(N * N); this.seen = new Uint32Array(N * N); this.done = new Uint32Array(N * N);
+    // Obere Ebene (burg.js): gang 1 = Wehrgang, 2 = Treppe; auf = Versatz treppauf; fuss = unterstes Treppenfeld. Ihre Knoten liegen hinter denen am Boden.
+    this.gang = new Uint8Array(N * N); this.auf = new Int16Array(N * N); this.fuss = new Uint8Array(N * N);
+    this.g = new Float32Array(2 * N * N); this.f = new Float32Array(2 * N * N);
+    this.from = new Int32Array(2 * N * N); this.seen = new Uint32Array(2 * N * N); this.done = new Uint32Array(2 * N * N);
     this.run = 0; this.heap = [];
   }
   opens(i) { return this.gate[i] && (this.masks[this.who] >> this.gate[i]) & 1; }
   free(i) { return !this.terrain[i] && (!this.occ[i] || !!this.opens(i)); }
+  /** Ebene nach einem Schritt von Feld i nach j, -1 = geht nicht. Hinauf und hinunter nur über den Fuß einer Treppe und nur in ihrer Richtung. */
+  wechsel(i, j, eb) {
+    const G = this.gang; if (!eb) return this.free(j) ? 0 : this.fuss[j] && this.auf[j] === j - i ? 1 : -1;
+    if (G[j]) return (G[i] !== 2 || Math.abs(j - i) === Math.abs(this.auf[i])) && (G[j] !== 2 || Math.abs(j - i) === Math.abs(this.auf[j])) ? 1 : -1;
+    return this.fuss[i] && i - j === this.auf[i] && this.free(j) ? 0 : -1;
+  }
   freeAt(x, z) { return x >= 0 && z >= 0 && x < N && z < N && this.free((z | 0) * N + (x | 0)); }
   push(i) {
     const h = this.heap, f = this.f; let c = h.length; h.push(i);
@@ -77,18 +85,18 @@ export class PathFinder {
     }
     return true;
   }
-  /** Weg zu einem Punkt oder, mit goalId, an den Rand des Objekts. */
-  find(sx, sz, tx, tz, goalId = 0) {
-    this.cost = 0;
-    if (!goalId) {
+  /** Weg zu einem Punkt oder, mit goalId, an den Rand des Objekts. von/nach: Ebene am Anfang und am Ziel (1 = Wehrgang). Wegpunkte oben tragen als dritten Wert 1. */
+  find(sx, sz, tx, tz, goalId = 0, von = 0, nach = 0) {
+    this.cost = 0; const NN = N * N; if (nach && this.gang[(tz | 0) * N + (tx | 0)] !== 1) nach = 0; if (von && !this.gang[(sz | 0) * N + (sx | 0)]) von = 0;
+    if (!goalId && !nach) {
       const p = this.nearestFree(tx, tz);
       if (!p) return null;
       [tx, tz] = p;
-      if (this.clear(sx, sz, tx, tz)) return [[tx, tz]];
+      if (!von && this.clear(sx, sz, tx, tz)) return [[tx, tz]];
     }
     const { g, f, from, seen, done, occ, terrain } = this;
-    const run = ++this.run, start = (sz | 0) * N + (sx | 0), gx = tx | 0, gz = tz | 0, goal = gz * N + gx;
-    const H = (i) => { const dx = Math.abs((i % N) - gx), dz = Math.abs(((i / N) | 0) - gz); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
+    const run = ++this.run, start = (sz | 0) * N + (sx | 0) + (von ? NN : 0), gx = tx | 0, gz = tz | 0, goal = gz * N + gx + (nach ? NN : 0);
+    const H = (i) => { if (i >= NN) i -= NN; const dx = Math.abs((i % N) - gx), dz = Math.abs(((i / N) | 0) - gz); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
     this.heap.length = 0;
     g[start] = 0; f[start] = H(start); from[start] = -1; seen[start] = run; this.push(start);
     let best = start, bh = H(start), end = -1, n = 0;
@@ -96,16 +104,17 @@ export class PathFinder {
       const i = this.pop();
       if (done[i] === run) continue;
       done[i] = run;
-      if (i === goal || (goalId && occ[i] === goalId)) { end = i; break; }
+      if (i === goal || (goalId && i < NN && occ[i] === goalId)) { end = i; break; }
       const h = H(i);
-      if (h < bh) { bh = h; best = i; }
-      const x = i % N, z = (i / N) | 0;
+      if (h < bh && (i < NN || nach || von)) { bh = h; best = i; }
+      const eb = i >= NN ? 1 : 0, k0 = eb ? i - NN : i, x = k0 % N, z = (k0 / N) | 0;
       for (const [dx, dz, c] of DIRS) {
         const nx = x + dx, nz = z + dz;
         if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
-        const j = nz * N + nx;
-        if (done[j] === run || terrain[j] || (occ[j] && occ[j] !== goalId && !this.opens(j))) continue;
-        if (dx && dz && (!this.free(z * N + nx) || !this.free(nz * N + x))) continue;
+        let j = nz * N + nx; const rauf = !eb && this.fuss[j] && this.auf[j] === j - k0;
+        if (eb || rauf) { const e = this.wechsel(k0, j, eb); if (e < 0 || (dx && dz && !e)) continue; if (e) j += NN; if (done[j] === run) continue; }
+        else if (done[j] === run || terrain[j] || (occ[j] && occ[j] !== goalId && !this.opens(j))) continue;
+        if (!eb && dx && dz && (!this.free(z * N + nx) || !this.free(nz * N + x))) continue;
         const ng = g[i] + c;
         if (seen[j] === run && ng >= g[j]) continue;
         seen[j] = run; g[j] = ng; f[j] = ng + H(j) * 1.001; from[j] = i; this.push(j);
@@ -115,14 +124,16 @@ export class PathFinder {
     let i = reached ? end : best;
     const pts = [];
     while (i >= 0 && i !== start) {
-      if (!(goalId && occ[i] === goalId)) pts.push([(i % N) + 0.5, ((i / N) | 0) + 0.5]);
+      const e = i >= NN, k = e ? i - NN : i; if (e) pts.push([(k % N) + 0.5, ((k / N) | 0) + 0.5, 1]); else if (!(goalId && occ[i] === goalId)) pts.push([(i % N) + 0.5, ((i / N) | 0) + 0.5]);
       i = from[i];
     }
     pts.reverse();
-    if (reached && !goalId && pts.length) pts[pts.length - 1] = [tx, tz];
-    const out = []; let ax = sx, az = sz;
+    if (reached && !goalId && pts.length) pts[pts.length - 1] = nach ? [tx, tz, 1] : [tx, tz];
+    const out = []; let ax = sx, az = sz, vor = von;
     for (let k = 0; k < pts.length;) {
+      if (pts[k][2] || vor) { vor = pts[k][2] || 0; out.push(pts[k]); [ax, az] = pts[k++]; continue; } // Treppe und Wehrgang Feld für Feld
       let j = Math.min(pts.length - 1, k + 24);
+      for (let m = k; m <= j; m++) if (pts[m][2]) { j = m - 1; break; }
       while (j > k && !this.clear(ax, az, pts[j][0], pts[j][1])) j--;
       out.push(pts[j]); [ax, az] = pts[j]; k = j + 1;
     }

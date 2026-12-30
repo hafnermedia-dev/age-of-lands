@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { BURGWERT } from '../src/sim/burg.js';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { CLIPS, pose, bildzeit } from '../src/render/bewegung.js';
@@ -55,6 +56,12 @@ test('Gebäude aus Blender: alle Arten mit Bauphasen, Schäden, Fernstufe und Bi
       const s = D.size / 2 + 0.6, B = q.a.boundingBox; assert.ok(B.max.x < s && B.min.x > -s && B.max.z < s && B.min.z > -s, `${w} ragt hinaus: ${JSON.stringify(B)}`); for (const p of q.teile) assert.ok(['dreh', 'pendel', 'hub'].includes(p.weise) && p.tempo, w);
     }
   }
+});
+test('Burg: alle Teile mit Fernstufe, Wehrgang in Höhe der Regeln', async () => {
+  const lad = async (n) => lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/gebaeude/${n}.glb`, import.meta.url))).buffer), T = Object.assign({}, ...(await Promise.all(['burgmauer', 'treppe', 'burgturm', 'burgtor'].map(lad))));
+  for (const n of ['kern', 'seite', 'zinne', 'schraeg', 'treppe', 'eckturm', 'turmzinne', 'rundturm', 'rundzinne', 'kanonenturm']) { const a = T[`stein_${n}`], b = T[`stein_${n}_b`]; assert.ok(a && b, n); assert.ok(bauGeo(b).index.count < bauGeo(a).index.count / 3, `${n}: Fernstufe zu schwer`); }
+  for (const n of ['stein_gerade', 'stein_schraeg', 'gatter_gerade', 'gatter_schraeg']) assert.ok(T[n], n);
+  for (const n of ['stein_kern', 'stein_treppe', 'stein_kern_b']) assert.ok(Math.abs(bauGeo(T[n]).boundingBox.max.y - BURGWERT.hoch) < (n === 'stein_treppe' ? 0.45 : 0.03), n);
 });
 test('Mauer und Tor: alle Bauteile vorhanden, Maße passen zueinander', async () => {
   const [W, G] = await Promise.all(['wall', 'gate'].map(async (n) => lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/gebaeude/${n}.glb`, import.meta.url))).buffer))), box = (m) => { assert.ok(m); return bauGeo(m).boundingBox; };

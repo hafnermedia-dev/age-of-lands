@@ -1,5 +1,5 @@
 // Spielwerte. Alles, was sich balancieren lässt, steht hier.
-import { NEU, ALTE } from './bau.js';
+import { NEU, ALTE, BURG } from './bau.js';
 export const N = 160; // Kartengröße in Feldern
 export const DT = 1 / 20; // fester Simulationsschritt
 export const RES = ['food', 'wood', 'coin'];
@@ -168,13 +168,14 @@ export const BUILDINGS = {
   gate: { name: 'Tor', desc: 'Öffnet sich für eigene Einheiten und bleibt Feinden verschlossen.', size: 1, h: 2.4, cost: { wood: 30 }, time: 1, hp: 2600, los: 5, age: 0, wall: true },
   plantation: { name: 'Plantage', desc: 'Bringt mit bis zu 10 Siedlern Münzen von einem eigenen Feld.', size: 4, h: 3, cost: { wood: 600 }, time: 34, hp: 1200, los: 8, age: 2, gather: 'coin', feld: [10, 5] },
 };
+Object.assign(BUILDINGS, BURG);
 for (const k in ALTE) BUILDINGS[k].kat = ALTE[k];
 Object.assign(BUILDINGS, NEU);
 export const POST_RATE = { xp: 1, food: 1.7, wood: 1.5, coin: 1.5 }; // pro Sekunde
 export const MONO = { need: 3, time: 300, age: 2 }; // Handelsmonopol: so viele Posten so lange halten
 export const HEAL = { range: 7, seek: 14, calm: 9, fight: 3 }; // Lebenspunkte pro Sekunde
 export const GATE_COST = { wood: 30 };
-export const BUILD_ORDER = ['house', 'market', 'barracks', 'stable', 'tower', 'mill', 'foundry', 'plantation', 'towncenter', 'wall', 'post', ...Object.keys(NEU)];
+export const BUILD_ORDER = ['house', 'market', 'barracks', 'stable', 'tower', 'mill', 'foundry', 'plantation', 'towncenter', 'wall', 'burgmauer', 'post', ...Object.keys(NEU)];
 
 // rate: Einheiten pro Sekunde und Siedler
 export const RESOURCES = {

@@ -34,7 +34,7 @@ export function blenderModell(type, age, b, fein = true) {
   return { ...r, geo: fein ? q.a : q.b, smoke: q.rauch.map(um), flag: q.fahne && um(q.fahne), teile: q.teile, garten: (GARTEN[type] || []).map(([art, x, z]) => [art, x * m, z]), mass: [sx * m, sy, sz], farbe: H ? H.farbe : null, stil: st, blender: true };
 }
 /** Was in jeder Partie sofort zu sehen ist, vorab; die Häuser späterer Zeitalter folgen im Hintergrund */
-export const ladeGrund = async () => { await Promise.all([lade('gebaeude/wall'), lade('gebaeude/gate'), ...['towncenter', 'house0', 'house1'].map(holeBau)]); for (const e of [2, 3, 4]) holeBau(`house${e}`).catch(() => {}); };
+export const ladeGrund = async () => { await Promise.all([lade('gebaeude/wall'), lade('gebaeude/gate'), ...['burgmauer', 'treppe', 'burgturm', 'burgtor'].map((n) => lade(`gebaeude/${n}`)), ...['towncenter', 'house0', 'house1'].map(holeBau)]); for (const e of [2, 3, 4]) holeBau(`house${e}`).catch(() => {}); };
 /** Sichtbare Bauart: beim Wohnhaus zeigt sie die Schicht der Bewohner, das Zeitalter wechselt nur den Grundriss; andere Gebäude mit Ausbaustufen hinken dem Zeitalter eine Stufe hinterher, bis sie ausgebaut sind */
 export const bauart = (type, age, b) => (STUFEN[type] && b?.st != null ? (type === 'house' ? b.st : Math.max(b.st, age - 1)) : age);
 /** Farbwirkung je Volk auf Dach, Wand und Zierwerk */

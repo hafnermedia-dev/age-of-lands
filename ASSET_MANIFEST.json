@@ -2135,6 +2135,122 @@
     }
    ]
   },
+  "burg_burgmauer": {
+   "gruppe": "burg",
+   "skript": "tools/blender/generate_burg.py",
+   "marke": "1b5ca0bcd6a540e9",
+   "quelle": "blender/buildings/burgmauer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/burgmauer.glb",
+     "bytes": 60280
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "burgmauer",
+     "netze": 8,
+     "dreiecke": {
+      "stein_kern": 716,
+      "stein_kern_b": 24,
+      "stein_seite": 352,
+      "stein_seite_b": 36,
+      "stein_zinne": 220,
+      "stein_zinne_b": 36,
+      "stein_schraeg": 288,
+      "stein_schraeg_b": 72
+     },
+     "bytes": 60280,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burg_treppe": {
+   "gruppe": "burg",
+   "skript": "tools/blender/generate_burg.py",
+   "marke": "0dca43a76a5ef46a",
+   "quelle": "blender/buildings/treppe.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/treppe.glb",
+     "bytes": 72164
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "treppe",
+     "netze": 2,
+     "dreiecke": {
+      "stein_treppe": 2068,
+      "stein_treppe_b": 552
+     },
+     "bytes": 72164,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burg_burgturm": {
+   "gruppe": "burg",
+   "skript": "tools/blender/generate_burg.py",
+   "marke": "1f9e98a68da5b364",
+   "quelle": "blender/buildings/burgturm.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/burgturm.glb",
+     "bytes": 419828
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "burgturm",
+     "netze": 10,
+     "dreiecke": {
+      "stein_eckturm": 4608,
+      "stein_eckturm_b": 744,
+      "stein_turmzinne": 660,
+      "stein_turmzinne_b": 108,
+      "stein_rundturm": 3378,
+      "stein_rundturm_b": 273,
+      "stein_rundzinne": 880,
+      "stein_rundzinne_b": 96,
+      "stein_kanonenturm": 5072,
+      "stein_kanonenturm_b": 1108
+     },
+     "bytes": 419828,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burg_burgtor": {
+   "gruppe": "burg",
+   "skript": "tools/blender/generate_burg.py",
+   "marke": "7b622997c1fc7013",
+   "quelle": "blender/buildings/burgtor.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/burgtor.glb",
+     "bytes": 440056
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "burgtor",
+     "netze": 4,
+     "dreiecke": {
+      "stein_gerade": 6792,
+      "gatter_gerade": 1400,
+      "stein_schraeg": 8260,
+      "gatter_schraeg": 1712
+     },
+     "bytes": 440056,
+     "bewegt": 0
+    }
+   ]
+  },
   "betrieb_claypit": {
    "gruppe": "betriebe",
    "skript": "tools/blender/generate_betriebe.py",
@@ -4081,6 +4197,69 @@
      "typ": "bild",
      "name": "gebaeude/goldsmith",
      "bytes": 7878
+    }
+   ]
+  },
+  "bild_burg": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_icons.py",
+   "marke": "e865d9640b62f94a",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/burgmauer.webp",
+     "bytes": 8792
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/treppe.webp",
+     "bytes": 8072
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/burgtor.webp",
+     "bytes": 7352
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/mauerturm.webp",
+     "bytes": 5206
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/rundturm.webp",
+     "bytes": 7284
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/kanonenturm.webp",
+     "bytes": 7596
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/burgmauer",
+     "bytes": 8792
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/treppe",
+     "bytes": 8072
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/burgtor",
+     "bytes": 7352
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/mauerturm",
+     "bytes": 5206
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/rundturm",
+     "bytes": 7284
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/kanonenturm",
+     "bytes": 7596
     }
    ]
   },

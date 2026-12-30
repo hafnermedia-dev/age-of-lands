@@ -1,3 +1,13 @@
+## Begehbare Burgmauern
+- Burgmauer ab der Festungszeit: Auf dem Wehrgang laufen, stehen und patrouillieren Eure Fußtruppen. Rechtsklick auf die Mauer schickt sie hinauf.
+- Hinauf geht es nur über eine Steintreppe. Mauerstück anklicken und Treppe anbauen, ein Siedler errichtet sie.
+- Schützen auf der Mauer treffen weiter und stehen in Deckung. Auf Türmen gilt beides noch stärker.
+- Mauerturm, Rundturm und Kanonenturm entstehen direkt aus einem Mauerstück. Der Kanonenturm feuert von selbst.
+- Torhaus mit Fallgatter, das sich für Eure Truppen hebt. Der Wehrgang führt darüber hinweg.
+- Bricht ein Stück, entsteht eine echte Bresche, und wer darauf stand, stürzt ab.
+- Vorhandene Mauern und Tore lassen sich einzeln oder im Ganzen verstärken.
+- Die Computergegner bauen ihre Mauern jetzt zu Burgen aus und besetzen sie mit Schützen.
+
 ## Zehn neue Betriebe
 - Lehmgrube und Ziegelei: Ziegel braucht Ihr für Mietshäuser, Universität und Krankenhaus.
 - Sandgrube und Glashütte: Glas steckt in Luxuswohnhäusern, Krankenhaus, Kathedrale und im Schmuck.

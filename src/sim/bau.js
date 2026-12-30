@@ -48,7 +48,17 @@ export const KATEGORIEN = {
 /** Kategorie der schon länger vorhandenen Gebäude */
 export const ALTE = {
   towncenter: 'amt', house: 'wohnen', market: 'handel', post: 'handel', barracks: 'militaer', stable: 'militaer', foundry: 'militaer',
-  tower: 'wehr', wall: 'wehr', gate: 'wehr', mill: 'land', plantation: 'land',
+  tower: 'wehr', wall: 'wehr', gate: 'wehr', burgmauer: 'wehr', burgtor: 'wehr', mauerturm: 'wehr', rundturm: 'wehr', kanonenturm: 'wehr', treppe: 'wehr', mill: 'land', plantation: 'land',
+};
+
+/** Burgteile (Regeln in burg.js). gang: 1 = begehbar in Höhe des Wehrgangs, 2 = Treppe. nurAus: entsteht nur aus einem Mauerstück, steht nicht im Baumenü. */
+export const BURG = {
+  burgmauer: { name: 'Burgmauer', desc: 'Starke Steinmauer mit begehbarem Wehrgang. Mit gedrückter Maustaste als Linie ziehen.', size: 1, h: 2.4, cost: { wood: 4 }, waren: { stone: 2 }, time: 5, hp: 3600, los: 4, age: 2, wall: true, gang: 1 },
+  burgtor: { name: 'Torhaus', desc: 'Fallgatter für eigene Einheiten, der Wehrgang läuft darüber hinweg.', size: 1, h: 2.8, cost: { wood: 40 }, waren: { stone: 6 }, time: 1, hp: 6400, los: 6, age: 2, wall: true, gang: 1, nurAus: true },
+  mauerturm: { name: 'Mauerturm', desc: 'Turm in der Burgmauer: Schützen darauf treffen weiter und stehen besser gedeckt.', size: 1, h: 2.9, cost: { wood: 20 }, waren: { stone: 10 }, time: 1, hp: 6000, los: 9, age: 2, wall: true, gang: 1, nurAus: true },
+  rundturm: { name: 'Rundturm', desc: 'Runder Mauerturm ohne schwache Ecken: hält Beschuss länger stand.', size: 1, h: 2.9, cost: { wood: 20 }, waren: { stone: 16 }, time: 1, hp: 9000, los: 9, age: 2, wall: true, gang: 1, nurAus: true },
+  kanonenturm: { name: 'Kanonenturm', desc: 'Mauerturm mit Kanonen in den Scharten. Feuert selbsttätig auf Feinde.', size: 1, h: 2.9, cost: { wood: 60, coin: 200 }, waren: { stone: 12, iron: 4 }, time: 1, hp: 6500, los: 14, age: 3, wall: true, gang: 1, nurAus: true, atk: { type: 'siege', dmg: 60, range: 13, cd: 4, mult: { inf: 0.8 } } },
+  treppe: { name: 'Steintreppe', desc: 'Führt Fußtruppen auf den Wehrgang. Ohne Treppe kommt niemand hinauf.', size: 1, h: 1.9, cost: { wood: 10 }, waren: { stone: 6 }, time: 8, hp: 1800, los: 3, age: 2, wall: true, gang: 2, nurAus: true },
 };
 
 // jobs: Arbeitsplätze für Siedler · ein/aus: Waren je Durchgang · t: Sekunden je Durchgang bei voller Belegschaft

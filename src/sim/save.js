@@ -8,7 +8,7 @@ import { belege, feldAnlegen } from './feld.js';
 import { plaetzeLaden } from './beruf.js';
 export const VERSION = 3; // 3: Waren, Fuhren und Ausbaustufen
 const RESF = ['id', 'type', 'x', 'z', 'amount', 'max', 'res', 'k', 'w', 'lk', 'bis']; // k, w, lk, bis: Hiebe, Fallrichtung und Stand am gefällten Baum
-const unit = ({ def, kind, rx, ry, rz, rd, fxk, ...u }) => u;
+const unit = ({ def, kind, rx, ry, rz, rd, oy, fuss, fxk, ...u }) => u;
 const loadUnit = (u) => ({ ...u, kind: 'unit', def: defOf(u) });
 
 export function snapshot(s) {
@@ -45,7 +45,7 @@ export function restore(d) {
   s.units = d.units.map(loadUnit);
   s.buildings = d.buildings.map((b) => ({ ...b, kind: 'building', def: BUILDINGS[b.type], inside: b.inside.map(loadUnit) }));
   s.ents = new Map(); for (const l of [s.res, s.treasures, s.units, s.buildings]) for (const e of l) s.ents.set(e.id, e);
-  s.occ.fill(0); s.path.gate.fill(0); s.masks(); if (s.hill) s.block(s.hill.x, s.hill.z, 3, -1);
+  s.occ.fill(0); s.path.gate.fill(0); s.path.gang.fill(0); s.path.fuss.fill(0); s.path.auf.fill(0); s.masks(); if (s.hill) s.block(s.hill.x, s.hill.z, 3, -1);
   for (const r of s.res) if (r.type === 'mine') s.block(r.x, r.z, 2, r.id); else if (r.type !== 'deer' && r.type !== 'crate') s.occ[(r.z | 0) * N + (r.x | 0)] = r.id;
   for (const b of s.buildings) if (b.cells) s.setCells(b, b.id); else s.block(b.x, b.z, b.size, b.id);
   for (const b of s.buildings) if (b.feld) belege(s, b, b.id); for (const b of s.buildings) if (b.def.feld && !b.feld) feldAnlegen(s, b); // ältere Stände hatten noch kein Feld

@@ -17,6 +17,7 @@ export function mangel(s, p, B) {
   for (const g of WARE) if (WAREN[g].bedarf && p.age >= WAREN[g].ab) { const k = stadt ? kaeufer(stadt, g) : p.pop; soll(g, 20 + k * 0.3, k > 0 ? 1 : 0.5); }
   for (const b of B) { for (const g in b.def.ein) soll(g, b.def.ein[g] * 6, b.not === 'rohstoff' && b.fehlt === g ? 1.6 : 0.9); const n = naechste(b); if (n && s.aged(p, b.st + 1)) for (const g in n.waren) soll(g, n.waren[g], 0.6); }
   for (const k in NEU) if (NEU[k].age <= p.age && NEU[k].ki && !B.some((b) => b.type === k)) for (const g in NEU[k].waren) soll(g, NEU[k].waren[g], 0.8);
+  if (s.buildings.some((b) => b.owner === p.id && (b.type === 'burgmauer' || b.type === 'burgtor'))) soll('stone', 40, 1.1); // die Burg braucht laufend Stein
   // Der Mangel wandert die Kette hinauf: fehlt Brot, fehlt auch Mehl und Getreide
   for (let i = 0; i < 6; i++) for (const g in m) for (const k of ERZEUGER[g] || []) if (NEU[k].age <= p.age) for (const e in NEU[k].ein) if (!RES.includes(e)) m[e] = Math.max(m[e] || 0, m[g] * 0.95 * Math.max(0, 1 - vorrat(p, e) / 40));
   return m;

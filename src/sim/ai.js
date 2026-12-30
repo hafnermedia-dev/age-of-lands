@@ -3,6 +3,7 @@
 import * as Mh from './mathe.js';
 import { UNITS, BUILDINGS, AGES, CARDS, TECHS, TRAITS, NEUTRAL, N } from './data.js';
 
+import { istTor, istTurm, treppenSeite, steigt, gangPlaetze } from './burg.js';
 import { planWirtschaft } from './planer.js';
 import { feldPlan } from './feld.js';
 import { verwalte } from './buerger.js';
@@ -46,7 +47,7 @@ export class AI {
     if (s.rules.diplo) this.diplomacy();
     if (!tc) { const l = s.units.filter((u) => u.owner === this.id && !u.def.tags.includes('civil') && !u.order && !u.eng).map((u) => u.id); if (l.length && this.n % 5 === 0 && s.tick >= s.rules.treaty * 1200) this.march(l); return; }
     const mine = s.units.filter((u) => u.owner === this.id), settlers = mine.filter((u) => u.type === 'settler');
-    const army = mine.filter((u) => !u.def.tags.includes('civil') && u.type !== 'explorer');
+    const army = mine.filter((u) => !u.def.tags.includes('civil') && u.type !== 'explorer' && !u.o && !u.order?.o); // die Wache auf der Mauer bleibt dort
     const blds = s.buildings.filter((b) => b.owner === this.id), has = (t) => blds.filter((b) => b.type === t).length;
     const time = s.tick / 20, cap = Math.round(CAP[p.age] * this.L.cap);
     const nextAge = s.nextAge(p), crew = settlers.length + blds.reduce((n, b) => n + b.inside.filter((u) => u.type === 'settler').length, 0), saving = nextAge && !p.aging && crew >= cap * 0.85 && (p.age === 0 || army.length >= 6 + p.age * 3);
@@ -98,6 +99,7 @@ export class AI {
     planWirtschaft(this, p, tc, settlers, blds.filter((b) => !b.cells), unfinished.length < 2 && !saving && !this.threat && (p.age < 1 || (has('barracks') > 0 && army.length >= 5 + p.age * 2)));
 
     if (this.L.walls && p.age >= 2 && has('barracks') && has('stable') && !this.threat && this.n % 3 === 0) this.walls(p, tc, settlers, blds);
+    if (p.age >= 2 && this.sides && !this.walling && this.n % 3 === 1) this.burg(p, tc, blds, army);
 
     // Arbeiter verteilen
     const cnt = { food: 0, wood: 0, coin: 0 }, by = { food: [], wood: [], coin: [] };
@@ -138,7 +140,7 @@ export class AI {
     const m = N / 2, rally = { x: tc.x + (m - tc.x) * 0.24, z: tc.z + (m - tc.z) * 0.24 };
     // Konter zur sichtbaren Truppenmischung des Gegners
     const w = { musketeer: 2, hussar: 1.2, pikeman: 0.6, skirmisher: p.age > 1 ? 1.5 : 0, dragoon: p.age > 1 ? 0.8 : 0, falconet: p.age > 1 ? 0.5 : 0, mortar: p.age > 2 ? 0.25 : 0, crossbow: p.age < 2 ? 1.2 : 0.3, grenadier: p.age > 1 ? 0.8 : 0 };
-    if (s.buildings.some((b) => b.type === 'wall' && s.foe(this.id, b.owner))) { w.mortar *= 2; w.falconet *= 1.5; w.grenadier *= 1.5; }
+    if (s.buildings.some((b) => (b.type === 'wall' || b.def.gang) && s.foe(this.id, b.owner))) { w.mortar *= 2; w.falconet *= 1.5; w.grenadier *= 1.5; }
     for (const t in this.T.w) w[t] *= this.T.w[t];
     for (const u of foe) for (const t of u.def.tags) if (COUNTER[t]) w[COUNTER[t]] += 0.18;
     const have = {}; for (const u of army) have[u.type] = (have[u.type] || 0) + 1;
@@ -192,7 +194,7 @@ export class AI {
     for (const q of this.sides) {
       if (q.gate === undefined) q.gate = this.gateSpot(q, tc);
       if (q.gate === null) continue;
-      const w = own(...q.at(q.gate)); if (w?.type === 'gate') continue;
+      const w = own(...q.at(q.gate)); if (w && istTor(w)) continue;
       if (s.gateSpan(w)) { this.do({ c: 'gate', b: w.id }); return; }
       if (draw(q.at(q.gate - 1), q.at(q.gate + 1), 2)) return;
       q.gate = undefined; // Platz inzwischen verbaut: beim nächsten Mal neu suchen
@@ -205,6 +207,33 @@ export class AI {
       if (draw(q.at(i), q.at(j), 3)) return;
     }
     this.walling = false; // Ring steht
+  }
+  /** Steht der Ring, wird er nach und nach zur begehbaren Burgmauer: Stücke verstärken, Treppen an den Toren, Türme, Wachen */
+  burg(p, tc, blds, army) {
+    const s = this.s, stein = p.w.lager.stone || 0, dist = (b, o) => Mh.hypot(b.x - o.x, b.z - o.z), T = blds.filter((b) => b.type === 'treppe'), tore = blds.filter((b) => b.type === 'burgtor'), M = blds.filter((b) => b.done && b.type === 'burgmauer');
+    if (this.threat) return this.wache(blds, army);
+    if (stein < 24 && p.coin > 450 && this.do({ c: 'ware', g: 'stone', n: 10, buy: true })) return; // was der Steinbruch nicht liefert, kommt vom Markt
+    if (T.some((b) => !b.done)) { const b = T.find((q) => !q.done); if (!s.units.some((u) => u.owner === this.id && u.order?.t === 'build' && u.order.id === b.id)) { const u = s.units.find((q) => q.owner === this.id && q.type === 'settler' && q.order?.t !== 'build'); if (u) this.do({ c: 'smart', ids: [u.id], t: b.id }); } }
+    else if (stein >= 6 && T.length < Math.min(4, Math.floor(M.length / 5))) { // eine Treppe je fünf Stücke, immer auf der Stadtseite
+      const nah = (b) => Math.min(99, ...tore.map((t) => dist(t, b)));
+      for (const b of M.filter((q) => !T.some((t) => dist(t, q) < 10)).sort((c, d) => nah(c) - nah(d) || c.id - d.id).slice(0, 12)) { const q = treppenSeite(s, b); if (q && Mh.hypot(b.x + q[0] * 2 - tc.x, b.z + q[1] * 2 - tc.z) < dist(b, tc) && this.do({ c: 'treppe', b: b.id })) return; }
+    }
+    const t = blds.filter((b) => istTurm(b));
+    if (stein >= 16 && T.length && t.length < Math.min(2 + p.age * 2, Math.floor(M.length / 8))) {
+      const b = M.filter((q) => !t.some((o) => dist(o, q) < 7) && !tore.some((o) => dist(o, q) < 2.5) && !T.some((o) => dist(o, q) < 2.5)).sort((c, d) => dist(d, tc) - dist(c, tc) || c.id - d.id)[0];
+      if (b && (t.length % 2 ? ['kanonenturm', 'rundturm', 'mauerturm'] : ['mauerturm']).some((art) => this.do({ c: 'turm', b: b.id, art }))) return;
+    }
+    const alt = blds.filter((b) => b.done && (b.type === 'wall' || b.type === 'gate')), q = this.sides.find((o) => o.gate != null);
+    if (alt.length && stein >= 8 && p.wood > 120) { // vom Haupttor aus nach beiden Seiten, damit der Wehrgang zusammenhängt
+      const [x, z] = q ? q.at(q.gate) : [tc.x, tc.z]; alt.sort((c, d) => Mh.hypot(c.x - x, c.z - z) - Mh.hypot(d.x - x, d.z - z) || c.id - d.id); for (let i = 0; i < 4 && i < alt.length; i++) if (!this.do({ c: 'staerken', b: alt[i].id })) break;
+    }
+    this.wache(blds, army);
+  }
+  /** Bis zu acht Schützen halten den Wehrgang über den Treppen */
+  wache(blds, army) {
+    const s = this.s, T = blds.filter((b) => b.type === 'treppe' && b.done), da = s.units.filter((u) => u.owner === this.id && (u.o || u.order?.o)).length, frei = army.filter((u) => u.def.r && steigt(u) && !u.eng && !u.order && !this.attack.has(u.id));
+    if (!T.length || da >= Math.min(8, T.length * 3) || frei.length < 5) return; const t = T[da % T.length], x = t.cells[0][0] - t.axis[0], z = t.cells[0][1] - t.axis[1], L = gangPlaetze(s, x, z, 7), f = L[2 + (da % Math.max(1, L.length - 2))];
+    if (f) this.do({ c: 'move', ids: [frei[0].id], x: f[0], z: f[1], o: 1 });
   }
   /** Platz für ein Tor, das innen und außen begehbar ist und zur Kartenmitte führt. */
   gateSpot(q, tc) {
@@ -233,7 +262,7 @@ export class AI {
     const weit = BUILDINGS[type].kat && !mil && type !== 'house' ? 46 : 30; // Betriebe dürfen weiter hinaus, dort mit engeren Winkeln
     for (let r = r0; r < weit; r += 1.5) for (let k = 0, n = r < 20 ? 14 : 26; k < n; k++) {
       const a = front + (mil ? 0 : Math.PI) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (r < 20 ? 0.42 : 0.24), [x, z] = s.snap(type, tc.x + Mh.sin(a) * r, tc.z + Mh.cos(a) * r);
-      if (s.canPlace(type, x, z, 1) && !s.buildings.some((b) => b.type === 'gate' && Mh.hypot(b.x - x, b.z - z) < BUILDINGS[type].size / 2 + 4)) { const f = BUILDINGS[type].feld; if (!f || feldPlan(s, type, x, z).frei >= f[0] * f[1] * 0.75) return [x, z]; ersatz ||= [x, z]; } // Höfe dorthin, wo Platz für das ganze Feld ist
+      if (s.canPlace(type, x, z, 1) && !s.buildings.some((b) => istTor(b) && Mh.hypot(b.x - x, b.z - z) < BUILDINGS[type].size / 2 + 4)) { const f = BUILDINGS[type].feld; if (!f || feldPlan(s, type, x, z).frei >= f[0] * f[1] * 0.75) return [x, z]; ersatz ||= [x, z]; } // Höfe dorthin, wo Platz für das ganze Feld ist
     }
     return ersatz;
   }

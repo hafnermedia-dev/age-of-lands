@@ -15,6 +15,7 @@ import { blenderModell, ladeGrund } from './gebaeude.js';
 import { Post, Himmel } from './post.js';
 import { FX } from './fx.js';
 import { Walls } from './walls.js';
+import { hoehe } from '../sim/burg.js';
 import { U, SUN, TEAM, setTeams, TEXTUR } from './shared.js';
 import { Sky } from './sky.js';
 import { Leben } from './leben.js';
@@ -67,7 +68,9 @@ export class View {
     this.rings.setColorAt(0, new THREE.Color(1, 1, 1));
     this.big = new THREE.InstancedMesh(new THREE.RingGeometry(0.965, 1, 64).rotateX(-Math.PI / 2), this.rings.material, 40); this.big.frustumCulled = false; this.big.renderOrder = 3; this.big.count = 0; this.big.setColorAt(0, new THREE.Color(1, 1, 1)); this.scene.add(this.big);
   }
-  ring(x, z, r, c) { const m = r > 1.3 ? this.big : this.rings, n = m.count; if (n >= (r > 1.3 ? 40 : 260)) return; m.setMatrixAt(n, M.makeScale(r, 1, r).setPosition(x, this.sim.h(x, z) + 0.09, z)); m.setColorAt(n, c); m.count++; }
+  /** Höhe eines Punktes; steht dort jemand auf dem Wehrgang, dessen Fußhöhe */
+  fuss(id, x, z) { const u = this.sim.get(id); return u?.o ? hoehe(this.sim, u) : this.sim.h(x, z); }
+  ring(x, z, r, c, y) { const m = r > 1.3 ? this.big : this.rings, n = m.count; if (n >= (r > 1.3 ? 40 : 260)) return; m.setMatrixAt(n, M.makeScale(r, 1, r).setPosition(x, (y ?? this.sim.h(x, z)) + 0.09, z)); m.setColorAt(n, c); m.count++; }
   resize() { if (this.fixed) return; if (this.fein?.zeilen && this.hoehe !== innerHeight) { this.hoehe = innerHeight; return this.pixel(); } const w = innerWidth, h = innerHeight; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fx.uH.value = (h * this.r.getPixelRatio() * this.post.skala) / (2 * Math.tan((this.cam.fov * Math.PI) / 360)); }
 
   // ---------- Kamera ----------
@@ -88,7 +91,7 @@ export class View {
   sicht(dt) {
     const L = this.loecher, cam = this.cam; if ((this.st = (this.st || 0) - dt) <= 0) {
       this.st = 0.12; for (const l of L) l.an = 0; const gr = new Map(); if (!this.ride) for (const id of this.sel) { const u = this.sim.get(id); if (u?.kind !== 'unit' || u.rx == null) continue; const k = this.sel.size > 8 ? `${(u.rx / 5) | 0},${(u.rz / 5) | 0}` : id; let g = gr.get(k); if (!g) { if (gr.size > 7) continue; gr.set(k, (g = { k, u: [] })); } g.u.push(u); }
-      for (const g of gr.values()) { const zu = g.u.some((u) => this.verdeckt(u.rx, this.sim.h(u.rx, u.rz) + 0.9, u.rz)); let l = L.find((q) => q.k === g.k); if (!l && zu) L.push((l = { k: g.k, r: 0 })); if (l) { l.u = g.u; l.an = zu ? 1 : 0; } }
+      for (const g of gr.values()) { const zu = g.u.some((u) => this.verdeckt(u.rx, (u.fuss ?? this.sim.h(u.rx, u.rz)) + 0.9, u.rz)); let l = L.find((q) => q.k === g.k); if (!l && zu) L.push((l = { k: g.k, r: 0 })); if (l) { l.u = g.u; l.an = zu ? 1 : 0; } }
     }
     const S = U.uSicht.value, el = this.r.domElement, H = el.height * this.post.skala, B = el.width * this.post.skala, f = H / (2 * Math.tan((cam.fov * Math.PI) / 360)); let n = 0; for (let i = L.length - 1; i >= 0; i--) if ((L[i].r += ((L[i].an ? 1 : 0) - L[i].r) * (1 - Math.exp(-dt * (L[i].an ? 7 : 4)))) < 0.02 && !L[i].an) L.splice(i, 1);
     for (const l of L) { if (n > 7) break; let x = 0, z = 0; for (const u of l.u) { x += u.rx; z += u.rz; } x /= l.u.length; z /= l.u.length; let w = 1.5; for (const u of l.u) w = Math.max(w, 1.5 + Math.hypot(u.rx - x, u.rz - z)); V.set(x, this.sim.h(x, z) + 0.8, z).applyMatrix4(cam.matrixWorldInverse); const t = -V.z; if (t < 0.5) continue; V.applyMatrix4(cam.projectionMatrix); S[n++].set((V.x * 0.5 + 0.5) * B, (V.y * 0.5 + 0.5) * H, t - 0.7, ((w * f) / t) * l.r); } U.uSichtN.value = n; U.uNahweg.value = this.ride ? 1.4 : Math.min(5, Math.max(1.2, this.look.dist * 0.24)); // Laub dicht vor der Linse verschwindet
@@ -125,12 +128,12 @@ export class View {
   shown(e) { return this.sim.friend(this.sim.me, e.owner) || this.sim.visible(e.x, e.z); }
   pick(mx, my) {
     const s = this.sim; let best = null, bs = 1;
-    const test = (e, h, w) => { const a = this.project(e.x, s.h(e.x, e.z), e.z), b = this.project(e.x, s.h(e.x, e.z) + h, e.z); if (a[2] > 1) return; const H = Math.max(16, a[1] - b[1]), W = Math.max(11, (H * w) / h), q = Math.max(Math.abs(mx - a[0]) / W, Math.abs(my - (a[1] - H / 2)) / (H * 0.6)); if (q < bs) { bs = q; best = e; } };
+    const test = (e, h, w) => { const y = e.o ? hoehe(s, e) : s.h(e.x, e.z), a = this.project(e.x, y, e.z), b = this.project(e.x, y + h, e.z); if (a[2] > 1) return; const H = Math.max(16, a[1] - b[1]), W = Math.max(11, (H * w) / h), q = Math.max(Math.abs(mx - a[0]) / W, Math.abs(my - (a[1] - H / 2)) / (H * 0.6)); if (q < bs) { bs = q; best = e; } };
     for (const u of s.units) if (this.shown(u)) test(u, u.def.mounted ? 1.7 : 1.2, 0.45 + (u.def.tags.includes('artillery') ? 0.4 : 0));
     if (best) return best;
     for (const t of s.treasures) if (s.seen(t.x, t.z)) test(t, 0.8, 0.5); if (best) return best;
     const ray = this.ray(mx, my).ray, box = new THREE.Box3(); let bd = 1e9;
-    for (const v of this.b.values()) if (v.g.visible) { const b = v.b, k = b.type === 'gate' ? 1.2 : b.size / 2; box.min.set(b.x - k, b.y - 1, b.z - k); box.max.set(b.x + k, b.y + b.def.h * 0.75, b.z + k); const p = ray.intersectBox(box, V); if (p) { const d = p.distanceTo(this.cam.position); if (d < bd) { bd = d; best = b; } } } if (best) return best;
+    for (const v of this.b.values()) if (v.g.visible) { const b = v.b, k = b.type === 'gate' || b.type === 'burgtor' ? 1.2 : b.type === 'treppe' ? 0.8 : b.size / 2; box.min.set(b.x - k, b.y - 1, b.z - k); box.max.set(b.x + k, b.y + b.def.h * 0.75, b.z + k); const p = ray.intersectBox(box, V); if (p) { const d = p.distanceTo(this.cam.position); if (d < bd) { bd = d; best = b; } } } if (best) return best;
     const g = this.ground(mx, my); if (!g) return null;
     for (const r of s.res) if (Math.abs(r.x - g.x) < 7 && Math.abs(r.z - g.z) < 7 && s.seen(r.x, r.z)) test(r, r.type === 'tree' ? 2.6 : r.type === 'mine' ? 1 : 0.7, r.type === 'mine' ? 1 : r.type === 'tree' ? 0.7 : 0.5);
     return best;
@@ -154,7 +157,7 @@ export class View {
   handle(ev) {
     const s = this.sim, fx = this.fx, vis = ev.x == null || s.visible(ev.x, ev.z), snd = (n, v = 1) => { if (vis) this.sound?.at(n, ev.x, ev.z, v); };
     switch (ev.e) {
-      case 'shot': if (vis) { const y = ev.b ? (this.b.get(ev.b)?.b.y || 0) + 3 : s.h(ev.x, ev.z) + (UNITS[s.get(ev.id)?.type]?.mounted ? 1.5 : 0.95), k = ev.b ? 1.2 : 0.95; fx.muzzle(ev.x + Math.sin(ev.dir) * k, y, ev.z + Math.cos(ev.dir) * k, ev.dir, false); fx.dust(ev.tx, s.h(ev.tx, ev.tz) + 0.4, ev.tz, 0.35); snd(UNITS[s.get(ev.id)?.type]?.mounted ? 'pistol' : 'musket'); this.scape?.impact(ev.tx, ev.tz); } break;
+      case 'shot': if (vis) { const y = ev.b ? (this.b.get(ev.b)?.b.y || 0) + (s.get(ev.b)?.cells ? 1.4 : 3) : this.fuss(ev.id, ev.x, ev.z) + (UNITS[s.get(ev.id)?.type]?.mounted ? 1.5 : 0.95), k = ev.b ? 1.2 : 0.95; fx.muzzle(ev.x + Math.sin(ev.dir) * k, y, ev.z + Math.cos(ev.dir) * k, ev.dir, false); fx.dust(ev.tx, s.h(ev.tx, ev.tz) + 0.4, ev.tz, 0.35); snd(UNITS[s.get(ev.id)?.type]?.mounted ? 'pistol' : 'musket'); this.scape?.impact(ev.tx, ev.tz); } break;
       case 'bolt': if (vis) { fx.dust(ev.tx, s.h(ev.tx, ev.tz) + 0.4, ev.tz, 0.3); for (let i = 1; i < 6; i++) { const k = i / 6, x = ev.x + (ev.tx - ev.x) * k, z = ev.z + (ev.tz - ev.z) * k; fx.add(x, s.h(x, z) + 0.95 - k * 0.3, z, 0, 0, 0, 0.14, 0.1, 0.03, 0.85, 0.8, 0.65, 0.7); } snd('bow'); this.scape?.impact(ev.tx, ev.tz); } break;
       case 'heal': if (vis) fx.heal(ev.x, s.h(ev.x, ev.z), ev.z); break;
       case 'cannon': if (vis) { fx.muzzle(ev.x + Math.sin(ev.dir) * 1.1, s.h(ev.x, ev.z) + 0.65, ev.z + Math.cos(ev.dir) * 1.1, ev.dir, true); snd(s.get(ev.id)?.type === 'mortar' ? 'mortar' : 'cannon'); snd('whistle'); this.kick(ev, 0.12); } break;
@@ -209,11 +212,11 @@ export class View {
     const R = this.units, sph = new THREE.Sphere(new THREE.Vector3(), 3.5); s.players.forEach((p, i) => { R.alter[i] = p.age; }); R.begin(this.cam, this.r.domElement.height, dt, time); this.rings.count = this.big.count = 0;
     for (const u of s.units) {
       if (!this.shown(u)) continue;
-      const x = u.px + (u.x - u.px) * alpha, z = u.pz + (u.z - u.pz) * alpha, b = u.innen && s.get(u.innen.id), hof = b && Math.max(Math.abs(x - b.x), Math.abs(z - b.z)) < b.size / 2 ? b.y + 0.06 : null, y = (u.ry = hof == null && u.ry == null ? null : (u.ry ?? s.h(x, z)) + ((hof ?? s.h(x, z)) - (u.ry ?? s.h(x, z))) * Math.min(1, dt * 9)) ?? Math.max(-0.4, s.h(x, z)); if (hof == null && u.ry != null && Math.abs(u.ry - s.h(x, z)) < 0.02) u.ry = null; u.rx = x; u.rz = z; sph.center.set(x, y, z); if (!this.frustum.intersectsSphere(sph)) continue;
+      const x = u.px + (u.x - u.px) * alpha, z = u.pz + (u.z - u.pz) * alpha, b = u.innen && s.get(u.innen.id), hof = b && Math.max(Math.abs(x - b.x), Math.abs(z - b.z)) < b.size / 2 ? b.y + 0.06 : null, auf = u.o ? hoehe(s, u, x, z) : null, y = auf != null ? (u.oy = u.oy == null ? auf : u.oy + (auf - u.oy) * Math.min(1, dt * 14)) : (u.ry = hof == null && u.ry == null ? null : (u.ry ?? s.h(x, z)) + ((hof ?? s.h(x, z)) - (u.ry ?? s.h(x, z))) * Math.min(1, dt * 9)) ?? Math.max(-0.4, s.h(x, z)); if (hof == null && u.ry != null && Math.abs(u.ry - s.h(x, z)) < 0.02) u.ry = null; if (auf == null && u.oy != null) u.oy = null; u.rx = x; u.rz = z; u.fuss = y; sph.center.set(x, y, z); if (!this.frustum.intersectsSphere(sph)) continue;
       u.rd ??= u.dir; let d = u.dir - u.rd; d = Math.atan2(Math.sin(d), Math.cos(d)); u.rd += d * Math.min(1, dt * 12);
       M.makeRotationY(u.rd); if (u.mod?.scale) M.scale(V.setScalar(u.mod.scale)); M.setPosition(x, y, z); const t = (s.tick - u.at + alpha) / 20; { const a = s.over?.winners.includes(u.owner) && u.anim === 'idle' && R.hat(u.type, 'jubel') ? 'jubel' : u.anim, korb = this.korb(u), st = R.zeige(u.id, u.type, korb && a !== 'walk' && R.hat(u.type, a + 'k') ? a + 'k' : a, t, (u.id * 1.7) % 6.28, M, u.owner, 0, u.trag ? (korb ? 'tragk' : 'trag') : null); if (st) { u.ph = st.ph; u.gang = st.clip; } }
       this.workFx(u, t, dt, x, y, z);
-      if (this.sel.has(u.id)) this.ring(x, z, u.r + 0.22, WHITE); else if (this.hover === u.id) this.ring(x, z, u.r + 0.22, s.hostile(s.me, u.owner) ? RED : WHITE); else if (u.owner !== s.me) this.ring(x, z, u.r + 0.1, TEAM[u.owner]);
+      if (this.sel.has(u.id)) this.ring(x, z, u.r + 0.22, WHITE, y); else if (this.hover === u.id) this.ring(x, z, u.r + 0.22, s.hostile(s.me, u.owner) ? RED : WHITE, y); else if (u.owner !== s.me) this.ring(x, z, u.r + 0.1, TEAM[u.owner], y);
     }
     for (const d of s.res) if (d.type === 'deer' && s.seen(d.x, d.z)) { const x = d.px + (d.x - d.px) * alpha, z = d.pz + (d.z - d.pz) * alpha, y = s.h(x, z); d.rd ??= d.dir; let q = d.dir - d.rd; q = Math.atan2(Math.sin(q), Math.cos(q)); d.rd += q * Math.min(1, dt * 7); M.makeRotationY(d.rd).setPosition(x, y, z); if (d.dead) d.rt = (d.rt ?? 0) + dt; R.zeige(d.id, 'deer', d.dead ? 'tod' : d.go && d.go.t > 0 ? 'walk' : 'idle', d.rt || 0, d.id % 6, M, NEUTRAL); if (this.sel.has(d.id) || this.hover === d.id) this.ring(x, z, 0.7, GOLD); }
     for (let i = this.corpses.length - 1; i >= 0; i--) { // Gefallene kippen um oder werden weggeschleudert
@@ -222,7 +225,7 @@ export class View {
       M.makeRotationY(c.rd ?? c.dir).setPosition(c.x, s.h(c.x, c.z) + up - sink, c.z); R.zeige(c.seed, c.type, R.hat(c.type, n) ? n : 'tod', c.t, (c.seed * 1.7) % 6.28, M, c.o);
     }
     (this.fuhren ||= new Fuhren(this)).update(alpha, R); R.end(); this.felder.update(dt, time);
-    for (const id of new Set([...this.sel, this.hover])) { const e = s.get(id); if (!e || e.kind === 'unit' || e.type === 'deer') continue; this.ring(e.x, e.z, e.kind === 'building' ? (e.type === 'gate' ? 1.9 : e.size * 0.68) : (e.r || 0.5) + 0.35, e.kind !== 'building' ? GOLD : s.friend(s.me, e.owner) ? WHITE : RED); if (e.rally && this.sel.has(id)) this.ring(e.rally.x, e.rally.z, 0.5 + Math.sin(time * 5) * 0.08, TEAM[0]); }
+    for (const id of new Set([...this.sel, this.hover])) { const e = s.get(id); if (!e || e.kind === 'unit' || e.type === 'deer') continue; this.ring(e.x, e.z, e.kind === 'building' ? (e.type === 'gate' || e.type === 'burgtor' ? 1.9 : e.type === 'treppe' ? 1.3 : e.size * 0.68) : (e.r || 0.5) + 0.35, e.kind !== 'building' ? GOLD : s.friend(s.me, e.owner) ? WHITE : RED); if (e.rally && this.sel.has(id)) this.ring(e.rally.x, e.rally.z, 0.5 + Math.sin(time * 5) * 0.08, TEAM[0]); }
     if (hl) this.ring(hl.x, hl.z, hl.r, TEAM[hl.by ?? hl.p ?? NEUTRAL]); if (s.sc) for (const [x, z] of s.sc.marks) this.ring(x, z, 3 + Math.sin(time * 3) * 0.25, GOLD);
     for (let i = this.markers.length - 1; i >= 0; i--) { const m = this.markers[i]; m.t += dt; if (m.t > 0.55) { this.markers.splice(i, 1); continue; } this.ring(m.x, m.z, 0.9 * (1 - m.t / 0.6), m.atk ? RED : GREEN); this.ring(m.x, m.z, 0.5 * (1 - m.t / 0.6), m.atk ? RED : GREEN); }
     for (const m of [this.rings, this.big]) if (m.count) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }

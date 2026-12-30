@@ -68,7 +68,7 @@ export class Stadt {
     const b = e.target.closest('button'), g = this.g; if (!b) return; const D = b.dataset; g.sound.play('click');
     if (D.zu) return this.auf(false); if (D.k) { this.kat = D.k; for (const q of this.bau.querySelectorAll('nav button')) q.classList.toggle('act', q === b); return this.karten(); }
     if (D.lieb) { this.lieb.has(D.lieb) ? this.lieb.delete(D.lieb) : this.lieb.add(D.lieb); try { localStorage.setItem(LIEB, JSON.stringify([...this.lieb])); } catch { /* gilt bis zum Neuladen */ } g.sig.cmd = null; this.karten(); return this.info(); }
-    const t = D.bauen || D.t; if (!t) return; const why = g.buildWhy(t); this.wahl = t; this.info(); if (why) { g.sound.play('error'); return g.log(why, 1); } this.auf(false); g.setMode({ t: t === 'wall' ? 'wall' : 'build', type: t });
+    const t = D.bauen || D.t; if (!t) return; const why = g.buildWhy(t); this.wahl = t; this.info(); if (why) { g.sound.play('error'); return g.log(why, 1); } this.auf(false); g.setMode({ t: BUILDINGS[t].wall ? 'wall' : 'build', type: t });
   }
   // ---------- Übersicht ----------
   wirtschaft(an = this.wirt.hidden) {

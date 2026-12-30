@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Sim } from '../src/sim/sim.js';
+import { BUILDINGS, UNITS } from '../src/sim/data.js';
+import { snapshot, restore } from '../src/sim/save.js';
+import { sandboxOptions } from '../src/sim/sandbox.js';
+import { hoehe, BURGWERT, treppenSeite, reichweite } from '../src/sim/burg.js';
+
+const run = (s, sec, until) => { for (let i = 0; i < sec * 20 && !s.over && !until?.(); i++) { s.step1(); s.events.length = 0; } };
+function field(s, r) {
+  for (let z = 20; z < 140; z++) for (let x = 20; x < 140; x++) {
+    let ok = true; for (let b = -r; b <= r && ok; b++) for (let a = -r; a <= r && ok; a++) ok = s.canPlace('burgmauer', x + a + 0.5, z + b + 0.5);
+    if (ok) return [x + 0.5, z + 0.5];
+  }
+  throw new Error('keine freie Fläche');
+}
+/** Freie Fläche mit einer Mauerreihe von 9 Stücken; wahlweise mit fertiger Treppe in der Mitte */
+function burg(treppe = true) {
+  const s = new Sim({ ai: [false, false], start: 'reich', seed: 3 }); s.buildings.find((b) => b.owner === 1).def = { ...BUILDINGS.towncenter, atk: null };
+  const p = s.players[0], [x, z] = field(s, 7); p.age = 2; p.w.lager.stone = 200; p.wood = 2000;
+  for (let i = -4; i <= 4; i++) s.addBuilding('burgmauer', 0, x + i, z, true);
+  let t = null; if (treppe) t = s.addBuilding('treppe', 0, x, z + 1.5, true, [[x, z + 1], [x, z + 2]], [0, 1]);
+  return { s, p, x, z, t };
+}
+const hoch = (s, typ, o, x, z) => { const u = s.addUnit(typ, o, x, z); u.x = u.px = x; u.z = u.pz = z; u.o = 1; s.rebuildHash(); return u; };
+const still = (u) => { u.stance = 'hold'; u.def = { ...u.def, m: null, r: null, los: 0 }; return u; };
+
+test('Fußtruppen steigen nur über die Treppe auf den Wehrgang und wieder hinab', () => {
+  const { s, x, z } = burg(), u = s.addUnit('musketeer', 0, x + 3, z + 5); u.hp = u.maxHp; const h0 = s.h(u.x, u.z); let vor = null, sprung = 0, treppe = false;
+  const schritt = () => { if (vor) sprung = Math.max(sprung, Math.hypot(u.x - vor[0], u.z - vor[1]), Math.abs(hoehe(s, u) - vor[2])); vor = [u.x, u.z, hoehe(s, u)]; if (u.o && s.path.gang[(u.z | 0) * 160 + (u.x | 0)] === 2) treppe = true; };
+  assert.ok(s.cmd(0, { c: 'move', ids: [u.id], x: x - 3, z, o: 1 }));
+  run(s, 40, () => { schritt(); return !u.order; });
+  assert.equal(u.o, 1); assert.ok(Math.hypot(u.x - (x - 3), u.z - z) < 0.4, 'steht auf dem gewählten Mauerfeld'); assert.ok(treppe, 'ging über die Treppe');
+  assert.ok(hoehe(s, u) > h0 + BURGWERT.hoch - 0.8); assert.ok(sprung < 0.45, `kein Versetzen, größter Schritt ${sprung}`);
+  s.cmd(0, { c: 'move', ids: [u.id], x: x + 3, z: z + 5 }); vor = null; run(s, 40, () => { schritt(); return !u.order; });
+  assert.ok(!u.o); assert.ok(Math.hypot(u.x - (x + 3), u.z - (z + 5)) < 0.6); assert.ok(sprung < 0.45);
+});
+
+test('Eine ganze Gruppe kommt oben an und verteilt sich', () => {
+  const { s, x, z } = burg(), ids = Array.from({ length: 9 }, (_, i) => s.addUnit('musketeer', 0, x + (i % 3), z + 5 + ((i / 3) | 0)).id);
+  s.cmd(0, { c: 'move', ids, x: x + 1, z, o: 1 }); run(s, 40, () => ids.every((i) => !s.get(i).order)); const U = ids.map((i) => s.get(i));
+  assert.ok(U.every((u) => u.o && Math.abs(u.z - z) < 0.5), U.map((u) => `${(u.x - x).toFixed(1)}/${(u.z - z).toFixed(1)}`).join(' ')); assert.equal(new Set(U.map((u) => u.x | 0)).size, 9);
+});
+
+test('Ohne Treppe kommt niemand hinauf, Reiter auch nicht mit Treppe', () => {
+  { const { s, x, z } = burg(false), u = s.addUnit('musketeer', 0, x, z + 4); s.cmd(0, { c: 'move', ids: [u.id], x, z, o: 1 }); run(s, 20); assert.ok(!u.o); }
+  { const { s, x, z } = burg(), typ = Object.keys(UNITS).find((k) => UNITS[k].mounted && UNITS[k].cost), u = s.addUnit(typ, 0, x, z + 5); s.cmd(0, { c: 'move', ids: [u.id], x, z, o: 1 }); run(s, 20); assert.ok(!u.o); }
+});
+
+test('Gegner benutzen die Treppe von außen nicht durch die Mauer hindurch', () => {
+  const { s, x, z } = burg(false), foe = still(s.addUnit('pikeman', 1, x, z - 3)); s.cmd(1, { c: 'move', ids: [foe.id], x, z: z + 3 }); run(s, 30, () => !foe.order);
+  assert.ok(foe.z > z, 'geht außen herum'); assert.ok(!foe.o);
+});
+
+test('Von der Mauer schießt man weiter und steht in Deckung', () => {
+  const { s, x, z } = burg(), a = hoch(s, 'musketeer', 0, x, z), b = s.addUnit('musketeer', 1, x, z - 5); still(b); a.stance = 'hold';
+  assert.equal(reichweite(s, a, a.def.r), a.def.r.range + BURGWERT.weit);
+  a.hp = a.maxHp = b.hp = b.maxHp = 1e4; const w = UNITS.musketeer.r, ha = a.hp, hb = b.hp; s.hurt(a, 100, w, b); s.hurt(b, 100, w, a);
+  assert.ok(ha - a.hp < (hb - b.hp) * 0.6, 'oben kommt deutlich weniger an');
+  assert.equal(s.attackFor(s.addUnit('pikeman', 1, x, z - 1), a), null, 'Spieße reichen nicht hinauf');
+});
+
+test('Ein zerstörtes Stück reißt eine Bresche, wer darauf steht, stürzt ab', () => {
+  const { s, x, z } = burg(), u = still(hoch(s, 'musketeer', 0, x + 2, z)); const hp = u.hp, stueck = s.wallAt(x + 2, z, 0);
+  assert.equal(s.path.find(x + 2, z - 3, x + 2, z + 3).length > 1, true); s.destroy(stueck, null);
+  assert.ok(!u.o); assert.equal(Math.round(hp - u.hp), BURGWERT.fall); assert.equal(s.path.gang[(z | 0) * 160 + ((x + 2) | 0)], 0);
+  assert.equal(s.path.find(x + 2, z - 3, x + 2, z + 3).length, 1, 'gerader Weg durch die Bresche');
+  const v = s.addUnit('musketeer', 0, x, z + 4); s.cmd(0, { c: 'move', ids: [v.id], x: x + 4, z, o: 1 }); run(s, 20); assert.ok(!(v.o && v.x > x + 2), 'der Wehrgang ist unterbrochen');
+});
+
+test('Wache läuft auf dem Wehrgang hin und her', () => {
+  const { s, x, z } = burg(), u = hoch(s, 'musketeer', 0, x - 4, z); s.cmd(0, { c: 'patrol', ids: [u.id], x: x + 4, z, o: 1 }); let li = 0, re = 0, unten = 0, ziel = 1;
+  run(s, 60, () => { if (!u.o) unten++; if (ziel > 0 && u.x > x + 3.4) { re++; ziel = -1; } if (ziel < 0 && u.x < x - 3.4) { li++; ziel = 1; } return false; });
+  assert.equal(unten, 0); assert.ok(re >= 2 && li >= 1, `${re} mal rechts, ${li} mal links`);
+});
+
+test('Treppe, Turm und Torhaus entstehen aus der Mauer; das Torhaus bleibt oben begehbar', () => {
+  const { s, p, x, z } = burg(false), w = s.wallAt(x, z, 0), bau = s.addUnit('settler', 0, x + 2, z + 4), stein = p.w.lager.stone;
+  assert.ok(treppenSeite(s, w)); const t = s.get(s.cmd(0, { c: 'treppe', b: w.id })); assert.equal(t.type, 'treppe'); assert.equal(p.w.lager.stone, stein - BUILDINGS.treppe.waren.stone);
+  assert.equal(s.path.gang[(t.cells[0][1] | 0) * 160 + (t.cells[0][0] | 0)], 0, 'eine Baustelle trägt noch niemanden'); run(s, 60, () => t.done); assert.ok(t.done);
+  const turm = s.get(s.cmd(0, { c: 'turm', b: s.wallAt(x - 3, z, 0).id })); assert.equal(turm.type, 'mauerturm');
+  const tor = s.get(s.cmd(0, { c: 'gate', b: s.wallAt(x + 2, z, 0).id })); assert.equal(tor.type, 'burgtor'); assert.equal(tor.cells.length, 3);
+  s.cmd(0, { c: 'move', ids: [bau.id], x: x + 4, z, o: 1 }); run(s, 40, () => !bau.order); assert.ok(bau.o && bau.x > x + 3.5, 'über das Torhaus gelaufen');
+  const unten = s.addUnit('pikeman', 0, x + 2, z + 3); s.cmd(0, { c: 'move', ids: [unten.id], x: x + 2, z: z - 3 }); let min = 9; run(s, 20, () => { min = Math.min(min, Math.abs(unten.x - x - 2) + Math.abs(unten.z - z)); return !unten.order; }); assert.ok(unten.z < z && min < 1, 'unten hindurch');
+});
+
+test('Palisade wird im Ganzen verstärkt, der Preis stimmt', () => {
+  const { s, p, x, z } = burg(false); for (let i = -4; i <= 4; i++) s.addBuilding('wall', 0, x + i, z - 4, true); const stein = p.w.lager.stone, holz = p.wood;
+  assert.ok(s.cmd(0, { c: 'staerken', b: s.wallAt(x, z - 4, 0).id, alle: true })); for (let i = -4; i <= 4; i++) assert.equal(s.wallAt(x + i, z - 4, 0).type, 'burgmauer');
+  assert.equal(stein - p.w.lager.stone, 18); assert.equal(holz - p.wood, 36);
+});
+
+test('Spielstand behält Truppen auf der Mauer, ältere Stände laden weiter', () => {
+  const { s, x, z } = burg(), u = still(hoch(s, 'musketeer', 0, x + 2, z)); const d = JSON.parse(JSON.stringify(snapshot(s))), r = restore(d), v = r.get(u.id);
+  assert.equal(v.o, 1); assert.equal(hoehe(r, v), hoehe(s, u)); assert.deepEqual([...r.path.gang], [...s.path.gang]); assert.deepEqual([...r.path.auf], [...s.path.auf]);
+  for (const q of d.units) delete q.o; const alt = restore(d); for (let i = 0; i < 40; i++) alt.step1();
+});
+
+test('Der Gegner baut seinen Ring zur Burg aus und stellt Wachen auf den Wehrgang', () => {
+  const s = new Sim({ ai: [true, true], level: 'normal', seed: 5 });
+  for (const p of s.players) { p.age = 2; for (const r of ['food', 'wood', 'coin']) p[r] = 6000; p.popCap = 60; p.w.lager.stone = 60; const t = s.buildings.find((b) => b.owner === p.id && b.type === 'towncenter'); for (let i = 0; i < 30; i++) s.addUnit('settler', p.id, t.x + 3, t.z + 3); }
+  const n = (o, t) => s.buildings.filter((b) => b.owner === o && b.done && b.type === t).length, gut = (o) => n(o, 'burgmauer') > 15 && n(o, 'burgtor') && n(o, 'treppe') && n(o, 'mauerturm') + n(o, 'rundturm') && s.units.some((u) => u.owner === o && u.o);
+  run(s, 480, () => gut(0) || gut(1)); assert.ok(gut(0) || gut(1), JSON.stringify([0, 1].map((o) => ['burgmauer', 'burgtor', 'treppe', 'mauerturm'].map((t) => n(o, t)))));
+});
+
+test('Sandbox zieht Burgmauern ohne Kosten und nimmt sie wieder zurück', () => {
+  const s = new Sim(sandboxOptions({ sub: 'creative' })), L = s.players[0].w.lager, stein = L.stone, gang = () => s.path.gang.reduce((a, b) => a + (b ? 1 : 0), 0);
+  s.cmd(0, { c: 'sb', do: 'begin' }); assert.ok(s.cmd(0, { c: 'sb', do: 'walls', art: 'burgmauer', owner: 0, x: 70, z: 100, x1: 80, z1: 100 })); const n = s.buildings.filter((b) => b.type === 'burgmauer').length;
+  assert.ok(n > 2, 'dazwischen stehen Bäume'); assert.equal(gang(), n); assert.equal(L.stone, stein); assert.equal(s.cmd(0, { c: 'sb', do: 'place', type: 'treppe', owner: 0, x: 90, z: 90 }), false, 'eine Treppe steht nie allein');
+  assert.ok(s.cmd(0, { c: 'sb', do: 'undo' })); assert.equal(gang(), 0); assert.ok(s.cmd(0, { c: 'sb', do: 'redo' })); assert.equal(gang(), n);
+});

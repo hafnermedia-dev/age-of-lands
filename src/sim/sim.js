@@ -13,6 +13,7 @@ import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, able
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
 import { sorte, verlust, stadtBefehl } from './buerger.js';
 import { SCENARIOS } from './scenarios.js';
+import { istTor, gangFelder, stuerze, hoehe, reichweite, deckung, oben, aufMauer, burgBefehl } from './burg.js';
 import { initNatur, naturTick } from './natur.js';
 import { initSandbox, sandboxTick, sandboxCmd, chronicle, modHp, isOn } from './sandbox.js';
 
@@ -187,13 +188,13 @@ export class Sim {
     if (mitStufe(type) !== undefined) b.st = mitStufe(type);
     if (type === 'house') b.look = 1 + this.buildings.reduce((m, o) => (o.owner === owner && o.look > m ? o.look : m), 0); // Nummer fürs Aussehen
     this.ents.set(b.id, b); this.buildings.push(b);
-    if (d.wall) { b.cells = cells || [[x, z]]; b.axis = axis; this.setCells(b, b.id); } else this.block(x, z, d.size, b.id);
+    if (d.wall) { b.cells = cells || [[x, z]]; b.axis = axis; if (d.gang && b.cells.length > 1) b.y = Math.max(...b.cells.map(([p, q]) => this.h(p, q))); this.setCells(b, b.id); } else this.block(x, z, d.size, b.id);
     if (rot) b.rot = rot & 3; if (d.feld) feldAnlegen(this, b);
     if (done) this.addCap(p, this.capOf(b));
     this.emit('building+', { id: b.id });
     return b;
   }
-  setCells(b, id) { for (const [x, z] of b.cells) { const i = (z | 0) * N + (x | 0); this.occ[i] = id; this.path.gate[i] = id && b.type === 'gate' && !b.locked ? b.owner + 1 : 0; } }
+  setCells(b, id) { for (const [x, z] of b.cells) { const i = (z | 0) * N + (x | 0); this.occ[i] = id; this.path.gate[i] = id && istTor(b) && !b.locked ? b.owner + 1 : 0; } gangFelder(this, b, !!id); }
   wallAt(x, z, owner) { const b = this.ents.get(this.occ[(z | 0) * N + (x | 0)]); return b && b.cells && b.owner === owner ? b : null; }
   /** Rastet auf ein nahes eigenes Mauerstück ein, damit Linien lückenlos anschließen. */
   snapWall(x, z, owner) {
@@ -202,24 +203,24 @@ export class Sim {
     return best || [(x | 0) + 0.5, (z | 0) + 0.5];
   }
   /** Mauerverlauf: erst gerade, dann diagonal. So bleiben lange Geraden für Tore. */
-  wallPlan(owner, x0, z0, x1, z1) {
+  wallPlan(owner, x0, z0, x1, z1, type = 'wall') {
     let [x, z] = this.snapWall(x0, z0, owner), [tx, tz] = this.snapWall(x1, z1, owner);
     if (x === tx && z === tz) { x = (x0 | 0) + 0.5; z = (z0 | 0) + 0.5; tx = (x1 | 0) + 0.5; tz = (z1 | 0) + 0.5; } // sonst ließe sich eine Lücke von einem Feld nie schließen
-    const p = this.players[owner], price = this.cost(p, 'wall').wood, out = []; let left = this.gratis(p) ? N * 2 : Math.floor(p.wood / price), n = 0;
+    const p = this.players[owner], price = this.cost(p, type).wood, st = BUILDINGS[type].waren?.stone || 0, out = []; let left = this.gratis(p) ? N * 2 : Math.min(Math.floor(p.wood / price), st ? Math.floor((p.w.lager.stone || 0) / st) : N * 2), n = 0;
     for (let i = 0; i <= N; i++) {
       if (!this.wallAt(x, z, owner)) {
         let foe = false; this.near(x, z, 1.2, (u) => { if (u.owner !== owner && Math.abs(u.x - x) < 0.8 && Math.abs(u.z - z) < 0.8) foe = true; });
-        const place = this.canPlace('wall', x, z) && !foe, ok = place && left > 0; if (ok) { left--; n++; } out.push({ x, z, ok, place });
+        const place = this.canPlace(type, x, z) && !foe, ok = place && left > 0; if (ok) { left--; n++; } out.push({ x, z, ok, place });
       }
       const dx = tx - x, dz = tz - z, ax = Math.abs(dx), az = Math.abs(dz); if (!ax && !az) break;
       if (ax >= az) x += Math.sign(dx); if (az >= ax) z += Math.sign(dz);
     }
-    return { cells: out, n, wood: n * price };
+    return { cells: out, n, wood: n * price, stone: n * st };
   }
   /** Drei fertige Mauerstücke in einer Geraden, deren Mitte b ist. */
   gateSpan(b) {
-    if (!b || b.type !== 'wall' || !b.done) return null;
-    for (const [dx, dz] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const l = [-1, 0, 1].map((k) => this.wallAt(b.x + dx * k, b.z + dz * k, b.owner)); if (l.every((w) => w && w.type === 'wall' && w.done)) return { walls: l, axis: [dx, dz] }; }
+    if (!b || !['wall', 'burgmauer'].includes(b.type) || !b.done) return null;
+    for (const [dx, dz] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const l = [-1, 0, 1].map((k) => this.wallAt(b.x + dx * k, b.z + dz * k, b.owner)); if (l.every((w) => w && w.type === b.type && w.done)) return { walls: l, axis: [dx, dz] }; }
     return null;
   }
   removeEnt(e, list) {
@@ -276,12 +277,13 @@ export class Sim {
         const mv = (list) => list.length && this.cmd(pid, { c: 'move', ids: list.map((u) => u.id), x: c.x, z: c.z, q: c.q });
         if (t.kind === 'res') { settlers.forEach((u) => this.give(u, { t: 'gather', id: t.id }, c.q)); mv(rest); }
         else if (t.kind === 'treasure') { us.forEach((u) => u.type === 'explorer' ? this.give(u, { t: 'treasure', id: t.id }, c.q) : mv([u])); }
-        else if (t.owner !== pid && this.friend(pid, t.owner)) mv(us);
+        else if (t.owner !== pid && this.friend(pid, t.owner)) { if (t.done && t.def.gang === 1) this.cmd(pid, { c: 'move', ids: c.ids, x: t.x, z: t.z, o: 1, q: c.q }); else mv(us); }
         else if (t.owner === pid) {
           if (t.kind === 'building') {
             const o = !t.done || t.hp < t.maxHp || t.umbau ? { t: 'build', id: t.id } : t.def.gather || t.def.jobs ? { t: 'gather', id: t.id } : null;
             if (!o && t.def.hold && t.done) { this.cmd(pid, { c: 'garrison', ids: us.map((u) => u.id), t: t.id, q: c.q }); mv(us.filter((u) => !canHide(u.def))); return true; }
-            if (o) settlers.forEach((u) => this.give(u, o, c.q)); else mv(settlers);
+            const hoch = (l) => (t.done && t.def.gang === 1 ? l.length && this.cmd(pid, { c: 'move', ids: l.map((u) => u.id), x: t.x, z: t.z, o: 1, q: c.q }) : mv(l));
+            if (o) settlers.forEach((u) => this.give(u, o, c.q)); else hoch(settlers); hoch(rest); return true;
           } else mv(settlers);
           mv(rest);
         } else if (!this.hostile(pid, t.owner)) return this.deny(pid, 'Es herrscht Waffenstillstand.');
@@ -308,21 +310,22 @@ export class Sim {
         return nb.id;
       }
       case 'wall': {
-        const us = this.mine(pid, c.ids, (u) => u.type === 'settler'); if (!us.length || !this.aged(p, BUILDINGS.wall.age)) return false;
+        const us = this.mine(pid, c.ids, (u) => u.type === 'settler'); const art = c.art === 'burgmauer' ? c.art : 'wall'; if (!us.length || !this.aged(p, BUILDINGS[art].age)) return false;
         if (this.closed(pid, c.x, c.z) || this.closed(pid, c.x1, c.z1)) return this.deny(pid, 'Während des Waffenstillstands ist fremdes Gebiet gesperrt.');
-        const plan = this.wallPlan(pid, c.x, c.z, c.x1, c.z1); if (!plan.n) return false;
-        this.pay(p, { wood: plan.wood }); const made = plan.cells.filter((k) => k.ok).map((k) => this.addBuilding('wall', pid, k.x, k.z));
+        const plan = this.wallPlan(pid, c.x, c.z, c.x1, c.z1, art); if (!plan.n) return false;
+        this.pay(p, { wood: plan.wood }); if (plan.stone && !this.gratis(p)) zahlWaren(p, { stone: plan.stone }); const made = plan.cells.filter((k) => k.ok).map((k) => this.addBuilding(art, pid, k.x, k.z));
         us.forEach((u, i) => { const near = made.slice().sort((a, b2) => Mh.hypot(a.x - u.x, a.z - u.z) - Mh.hypot(b2.x - u.x, b2.z - u.z)); this.give(u, { t: 'build', id: near[i % near.length].id }, c.q); });
         return plan.n;
       }
       case 'gate': {
-        const g = b && b.owner === pid && this.gateSpan(b); if (!g || !this.can(p, GATE_COST)) return false;
-        this.pay(p, GATE_COST); const k = g.walls.reduce((s, w) => s + w.hp / w.maxHp, 0) / 3;
+        const g = b && b.owner === pid && this.gateSpan(b), burg = b?.type === 'burgmauer', W = burg && !this.gratis(p) ? BUILDINGS.burgtor.waren : null; if (!g || !this.can(p, burg ? BUILDINGS.burgtor.cost : GATE_COST) || (W && !hatWaren(p, W))) return false;
+        this.pay(p, burg ? BUILDINGS.burgtor.cost : GATE_COST); if (W) zahlWaren(p, W); const k = g.walls.reduce((s, w) => s + w.hp / w.maxHp, 0) / 3;
         for (const w of g.walls) { this.setCells(w, 0); this.removeEnt(w, this.buildings); this.emit('swap', { id: w.id }); }
-        const n = this.addBuilding('gate', pid, b.x, b.z, true, g.walls.map((w) => [w.x, w.z]), g.axis); n.hp = n.maxHp * k; return n.id;
+        const n = this.addBuilding(burg ? 'burgtor' : 'gate', pid, b.x, b.z, true, g.walls.map((w) => [w.x, w.z]), g.axis); n.hp = n.maxHp * k; return n.id;
       }
+      case 'treppe': case 'turm': case 'staerken': return burgBefehl(this, p, b, c);
       case 'frucht': if (!b || b.owner !== pid || !b.feld || !fruechte(b.type).includes(c.art)) return false; b.feld.art = c.art; return true;
-      case 'lock': if (!b || b.owner !== pid || b.type !== 'gate') return false; b.locked = !b.locked; this.setCells(b, b.id); return true;
+      case 'lock': if (!b || b.owner !== pid || !istTor(b)) return false; b.locked = !b.locked; this.setCells(b, b.id); return true;
       case 'garrison': {
         if (!t || t.owner !== pid || !t.done || !t.def.hold) return false;
         const us = this.mine(pid, c.ids, (u) => canHide(u.def)).slice(0, this.room(t)); us.forEach((u) => this.sendIn(u, t, c.q)); return us.length > 0;
@@ -428,6 +431,7 @@ export class Sim {
 
   /** Verteilt eine Gruppe auf Formationsplätze: Nahkämpfer vorn, Schützen dahinter, Geschütze hinten. */
   formation(us, c) {
+    if (us.length && c.o && oben(this, c.x, c.z) === 1) us = aufMauer(this, us, c);
     if (!us.length) return;
     const t = c.c;
     const cx = us.reduce((s, u) => s + u.x, 0) / us.length, cz = us.reduce((s, u) => s + u.z, 0) / us.length;
@@ -448,7 +452,7 @@ export class Sim {
         const w = us.length === 1 ? [c.x, c.z] : [c.x + rx * s - fx * back, c.z + rz * s - fz * back];
         const f = this.path.nearestFree(w[0], w[1]) || [c.x, c.z];
         const o = { t, x: f[0], z: f[1], speed, dir: us.length > 1 ? a : null };
-        if (t === 'patrol') { o.bx = u.x; o.bz = u.z; }
+        if (t === 'patrol') { o.bx = u.x; o.bz = u.z; o.bo = u.o || 0; }
         this.give(u, o, c.q);
       });
       back += gapX + 0.25;
@@ -465,11 +469,11 @@ export class Sim {
     for (let b = z0; b <= z1; b++) for (let a = x0; a <= x1; a++) for (const u of this.hash[b * HN + a]) fn(u);
   }
   goto(u, x, z, goalId, speed) {
-    const key = goalId ? 'e' + goalId : x.toFixed(1) + ',' + z.toFixed(1);
+    const zu = goalId && this.ents.get(goalId), nach = goalId ? (zu?.kind === 'unit' ? zu.o || 0 : 0) : u.order?.o && u.order.x === x && u.order.z === z ? 1 : 0, key = (goalId ? 'e' + goalId : x.toFixed(1) + ',' + z.toFixed(1)) + (nach ? 'o' : '');
     if (u.key !== key || (!u.path && u.repath <= 0) || (goalId && u.repath <= 0 && this.ents.get(goalId)?.kind === 'unit')) {
       if (this.budget > 0) {
                 const g = goalId && this.ents.get(goalId);
-        u.path = this.path.find(u.x, u.z, x, z, g && g.kind !== 'unit' && g.type !== 'deer' && g.type !== 'crate' && g.kind !== 'treasure' ? goalId : 0);
+        u.path = this.path.find(u.x, u.z, x, z, g && g.kind !== 'unit' && g.type !== 'deer' && g.type !== 'crate' && g.kind !== 'treasure' ? goalId : 0, u.o || 0, nach);
         this.budget -= 1 + (this.path.cost || 0) / 2000; // weite Suchen zählen mehr
         if (u.path?.partial && this.breach(u, g)) return false;
         u.pi = 0; u.key = key; u.repath = 1;
@@ -488,7 +492,7 @@ export class Sim {
   follow(u, speed) {
     const w = u.path && u.path[u.pi];
     if (!w) { u.path = null; return true; }
-    let s = (speed || u.def.speed) * DT;
+    let s = (speed || u.def.speed) * DT; if (u.o || w[2]) return this.steige(u, w, s);
     if (u.snare > 0) s *= 0.6; if (this.natur) s *= (this.pace || 1) * (u.krank ? 0.75 : 1); if (this.sb) s *= (this.pace || 1) * (this.map.ground[(u.z | 0) * N + (u.x | 0)] === 3 ? 1.35 : 1);
     if (this.h(u.x, u.z) < 0) s *= 0.7;
     const dx = w[0] - u.x, dz = w[1] - u.z, d = Mh.hypot(dx, dz);
@@ -498,8 +502,17 @@ export class Sim {
     if (!this.step(u, (dx / d) * s, (dz / d) * s)) u.stuck += 3;
     return false;
   }
+  /** Auf Treppe und Wehrgang von Feld zu Feld; ist das nächste Stück weggebrochen, wird neu gesucht */
+  steige(u, w, s) {
+    const P = this.path, G = P.gang, i = (u.z | 0) * N + (u.x | 0), j = (w[1] | 0) * N + (w[0] | 0), dx = w[0] - u.x, dz = w[1] - u.z, d = Mh.hypot(dx, dz);
+    if (w[2] ? !G[j] : !P.free(j)) { u.path = null; u.key = ''; u.stuck += 3; return false; }
+    if (u.snare > 0) s *= 0.6; if (G[i] === 2 || G[j] === 2) s *= 0.62; u.moving = true; u.deploy = 0; if (d > 0.01) this.turn(u, Mh.atan2(dx, dz), 0.35);
+    const k = d <= s + 0.05 ? 1 : s / d; u.x += dx * k; u.z += dz * k; u.o = G[(u.z | 0) * N + (u.x | 0)] && (u.o || w[2]) ? 1 : 0;
+    if (k === 1) { u.pi++; if (u.pi >= u.path.length) { u.path = null; return true; } } return false;
+  }
   step(u, dx, dz) {
     const P = this.path; P.who = u.owner;
+    if (u.o) { const x = u.x + dx, z = u.z + dz, fx = x - (x | 0) - 0.5, fz = z - (z | 0) - 0.5; if ((x | 0) !== (u.x | 0) || (z | 0) !== (u.z | 0) || Math.abs(fx) > 0.3 || Math.abs(fz) > 0.3) return false; u.x = x; u.z = z; return true; }
     // nicht durch die Ecke zwischen zwei diagonalen Mauerstücken schlüpfen
     if ((u.x | 0) !== ((u.x + dx) | 0) && (u.z | 0) !== ((u.z + dz) | 0) && P.freeAt(u.x, u.z) && !P.freeAt(u.x + dx, u.z) && !P.freeAt(u.x, u.z + dz)) return false;
     if (P.freeAt(u.x + dx, u.z + dz) || !P.freeAt(u.x, u.z)) { u.x = Math.min(N - 2, Math.max(2, u.x + dx)); u.z = Math.min(N - 2, Math.max(2, u.z + dz)); return true; }
@@ -511,11 +524,12 @@ export class Sim {
   separate() {
     const busy = (u) => !u.moving && (u.order?.t === 'gather' || u.order?.t === 'build');
     for (const u of this.units) {
+      if (u.o && (u.moving || u.path || u.order)) continue; // auf Treppe und Wehrgang geht man hintereinander, ohne sich zurückzuschieben
       const work = busy(u);
       if ((work && u.order.t === 'gather' && (!u.order.on || u.order.f || u.order.p != null)) || (!u.moving && u.def.tags.includes('artillery'))) continue;
       let ax = 0, az = 0;
       this.near(u.x, u.z, 1.4, (o) => {
-        if (o === u) return;
+        if (o === u || (o.o || 0) !== (u.o || 0)) return;
         let dx = u.x - o.x, dz = u.z - o.z; const m = u.r + o.r, q = dx * dx + dz * dz;
         if (q >= m * m) return;
         if (work && !busy(o)) return;
@@ -532,12 +546,13 @@ export class Sim {
   // ---------- Kampf ----------
   attackFor(u, t) {
     const d = u.def;
-    if (t.kind === 'building') return d.s || d.r || d.m;
+    if (t.kind === 'building') return u.o ? d.r || null : d.s || d.r || d.m;
+    if ((t.o || 0) !== (u.o || 0)) return d.r && d.r.range >= 2 ? d.r : null; // Nahkampf nur auf gleicher Höhe
     if (d.m && (!d.r || this.gap(u, t) < 1)) return d.m;
     return d.r || null;
   }
   acquire(u, range) {
-    if (!u.def.r && !u.def.m && !u.def.s) return null;
+    if (!u.def.r && !u.def.m && !u.def.s) return null; if (u.o && u.def.r) range = Math.max(range, reichweite(this, u, u.def.r));
     let best = null, bs = 1e9;
     this.near(u.x, u.z, range, (o) => {
       if (!this.isEnemy(u, o) || o.hp <= 0) return;
@@ -555,13 +570,13 @@ export class Sim {
     return best;
   }
   fight(u, t, chase = true) {
-    if (!this.isEnemy(u, t)) return false;
+    if (!this.isEnemy(u, t)) return false; if (u.o && u.order?.t !== 'attack') chase = false; // wer die Mauer hält, bleibt oben
     const a = this.attackFor(u, t);
     if (!a) return false;
     const g = this.gap(u, t);
-    if (g > a.range + (u.path ? 0 : 0.25)) {
+    if (g > reichweite(this, u, a) + (u.path ? 0 : 0.25)) {
       if (!chase) return false;
-      const direct = t.kind === 'unit' && g < 7 && this.path.clear(u.x, u.z, t.x, t.z);
+      const direct = t.kind === 'unit' && !u.o && !t.o && g < 7 && this.path.clear(u.x, u.z, t.x, t.z);
       if (direct) { u.path = [[t.x, t.z]]; u.pi = 0; u.key = 'd'; this.follow(u); u.path = null; } else this.goto(u, t.x, t.z, t.id);
       this.setAnim(u, 'walk');
       return true;
@@ -586,7 +601,7 @@ export class Sim {
   shoot(u, t, a, dmg) {
     const d = Mh.hypot(t.x - u.x, t.z - u.z), mortar = a.proj === 'shell', nade = a.proj === 'grenade';
     const dur = nade ? 0.5 + d * 0.04 : mortar ? 1.2 + d * 0.05 : 0.15 + d / 34;
-    this.projectiles.push({ id: this.nextId++, kind: a.proj, x: u.x, z: u.z, y: this.h(u.x, u.z) + 0.7, tx: t.x, tz: t.z, ty: this.h(t.x, t.z) + (t.kind === 'building' ? 1 : 0.4), t: 0, dur, arc: nade ? 1.6 : mortar ? 9 : d * 0.05, a, dmg, o: u.owner, uid: u.id, target: t.id });
+    this.projectiles.push({ id: this.nextId++, kind: a.proj, x: u.x, z: u.z, y: hoehe(this, u) + 0.7, tx: t.x, tz: t.z, ty: (t.kind === 'unit' ? hoehe(this, t) : this.h(t.x, t.z)) + (t.kind === 'building' ? 1 : 0.4), t: 0, dur, arc: nade ? 1.6 : mortar ? 9 : d * 0.05, a, dmg, o: u.owner, uid: u.id, target: t.id });
     if (!nade) this.emit('cannon', { x: u.x, z: u.z, dir: u.dir, id: u.id });
   }
   hurt(t, dmg, a, by) {
@@ -594,14 +609,14 @@ export class Sim {
     if (t.hp <= 0 || !this.ents.has(t.id) || (by && !this.hostile(by.owner, t.owner))) return;
     let m = 1;
     if (t.kind === 'unit') { for (const g of t.def.tags) if (a.mult[g]) m *= a.mult[g]; m *= 1 - (t.def.armor[a.type] || 0); } else if (a.type !== 'siege') m = 0.35;
-    t.hp -= dmg * m; t.hit = this.tick;
+    m *= deckung(this, t, a, by); t.hp -= dmg * m; t.hit = this.tick;
     const p = this.players[t.owner];
     if (p && by && by.owner !== t.owner) {
       if (t.kind === 'building') p.hurtAt = { x: t.x, z: t.z, t: this.tick };
       if (!(p.alert > this.tick)) { p.alert = this.tick + 200; this.emit('alert', { p: t.owner, x: t.x, z: t.z }); }
       this.ais[t.owner]?.attacked(t, by);
     }
-    if (t.kind === 'unit' && !t.order && !t.eng && by && by.kind === 'unit' && !t.def.tags.includes('civil') && t.stance !== 'hold') { t.post ||= [t.x, t.z]; t.eng = by.id; }
+    if (t.kind === 'unit' && !t.order && !t.eng && by && by.kind === 'unit' && !t.def.tags.includes('civil') && t.stance !== 'hold') { t.post ||= [t.x, t.z, t.o || 0]; t.eng = by.id; }
     if (t.hp <= 0) t.kind === 'unit' ? this.kill(t, by, a) : this.destroy(t, by);
   }
   kill(u, by, a) {
@@ -614,7 +629,7 @@ export class Sim {
     if (u.type === 'regent' && p) this.checkLoss(p);
   }
   destroy(b, by) {
-    b.hp = 0; this.removeEnt(b, this.buildings); if (b.cells) this.setCells(b, 0); else this.block(b.x, b.z, b.size, 0); if (b.feld) belege(this, b, 0);
+    b.hp = 0; this.removeEnt(b, this.buildings); if (b.cells) { this.setCells(b, 0); stuerze(this, b, by); } else this.block(b.x, b.z, b.size, 0); if (b.feld) belege(this, b, 0);
     const p = this.players[b.owner]; this.leave(b); if (by) lagerVerlust(this, b);
     if (b.done) p.popCap = Math.min(MAX_POP, this.buildings.reduce((s, o) => s + (o.owner === b.owner && o.done ? this.capOf(o) : 0), this.rules.popStart));
     for (const q of b.queue) { if (q.age) p.aging = false; if (q.tech) p.techs.delete(q.tech + '?'); }
@@ -687,6 +702,7 @@ export class Sim {
   updateUnit(u) {
     u.px = u.x; u.pz = u.z; u.moving = false; this.path.who = u.owner;
     if (u.cd > 0) u.cd -= DT; if (u.snare > 0) u.snare -= DT; if (u.repath > 0) u.repath -= DT;
+    if (u.o && !oben(this, u.x, u.z)) { u.o = 0; u.path = null; u.key = ''; } // Abriss unter den Füßen
     if (u.innen && hinaus(this, u)) return;
     if (u.trag && (u.order?.t !== 'gather' || u.order.id !== u.trag.b)) ablegen(this, u); // was er trägt, geht beim Wechsel der Arbeit nicht verloren
     const o = u.order, slow = (this.tick + u.id) % 8 === 0;
@@ -694,12 +710,12 @@ export class Sim {
     if (u.eng) { // laufendes Gefecht unter Angriffsbewegung oder in Ruhe
       const t = this.ents.get(u.eng);
       const at = u.home || (!o && u.post), leash = at && Mh.hypot(u.x - at[0], u.z - at[1]) > 14;
-      if (!t || leash || (!o && u.stance === 'defensive' && t && Mh.hypot(t.x - u.x, t.z - u.z) > 14)) { u.eng = 0; u.path = null; u.key = ''; if (leash) { this.setOrder(u, { t: 'move', x: at[0], z: at[1] }); return; } }
+      if (!t || leash || (!o && u.stance === 'defensive' && t && Mh.hypot(t.x - u.x, t.z - u.z) > 14)) { u.eng = 0; u.path = null; u.key = ''; if (leash) { this.setOrder(u, { t: 'move', x: at[0], z: at[1], o: at[2] }); return; } }
       else { if (slow && t.kind === 'building') { const n = this.acquire(u, u.def.los * 0.8); if (n && n.kind === 'unit' && (u.breach !== t.id || this.gap(u, n) <= (this.attackFor(u, n)?.range || 0))) u.eng = n.id; } if (this.fight(u, t, u.stance !== 'hold')) return; u.eng = 0; }
     }
     if (!o) {
       this.setAnim(u, 'idle');
-      if (slow && !u.def.tags.includes('civil') && u.type !== 'explorer') { const t = this.acquire(u, u.stance === 'aggressive' ? u.def.los : u.def.r?.range || 4); if (t && t.kind === 'unit') { u.post ||= [u.x, u.z]; u.eng = t.id; } else if (u.post) { const q = u.post; u.post = null; if (Mh.hypot(u.x - q[0], u.z - q[1]) > 2) this.setOrder(u, { t: 'move', x: q[0], z: q[1] }); } }
+      if (slow && !u.def.tags.includes('civil') && u.type !== 'explorer') { const t = this.acquire(u, u.stance === 'aggressive' ? u.def.los : u.def.r?.range || 4); if (t && t.kind === 'unit') { u.post ||= [u.x, u.z, u.o || 0]; u.eng = t.id; } else if (u.post) { const q = u.post; u.post = null; if (Mh.hypot(u.x - q[0], u.z - q[1]) > 2) this.setOrder(u, { t: 'move', x: q[0], z: q[1], o: q[2] }); } }
       return;
     }
     switch (o.t) {
@@ -707,11 +723,11 @@ export class Sim {
         if (o.t !== 'move' && slow) { const t = this.acquire(u, u.def.los); if (t) { u.eng = t.id; u.key = ''; return; } }
         const d = Mh.hypot(o.x - u.x, o.z - u.z);
         this.setAnim(u, 'walk');
-        const end = d < 0.25 || this.goto(u, o.x, o.z, 0, o.speed && d < 25 ? o.speed : 0);
+        const end = (d < 0.25 && (u.o || 0) === (o.o || 0)) || this.goto(u, o.x, o.z, 0, o.speed && d < 25 ? o.speed : 0);
         if (Mh.hypot(u.x - u.px, u.z - u.pz) < 0.02) u.stuck++; else if (u.stuck > 0) u.stuck -= 0.5;
         if (u.stuck > 16) { u.stuck = 0; u.key = ''; u.repath = 0; u.tries = (u.tries || 0) + 1; }
         if (end && (u.key || d < 0.25) || u.tries > 3) {
-          if (o.t === 'patrol') { this.setOrder(u, { t: 'patrol', x: o.bx, z: o.bz, bx: o.x, bz: o.z }); return; }
+          if (o.t === 'patrol') { this.setOrder(u, { t: 'patrol', x: o.bx, z: o.bz, o: o.bo, bx: o.x, bz: o.z, bo: o.o }); return; }
           if (o.dir != null) u.dir = o.dir;
           this.next(u);
         }
@@ -765,7 +781,7 @@ export class Sim {
     this.setAnim(u, 'walk'); this.goto(u, t.x, t.z, t.id); return true;
   }
   approach(u, t, reach) {
-    if (this.gap(u, t) <= reach) { u.path = null; u.stuck = 0; this.turn(u, Mh.atan2(t.x - u.x, t.z - u.z), 0.3); return true; }
+    if (!u.o && this.gap(u, t) <= reach) { u.path = null; u.stuck = 0; this.turn(u, Mh.atan2(t.x - u.x, t.z - u.z), 0.3); return true; }
     this.setAnim(u, 'walk');
     const end = this.goto(u, t.x, t.z, t.id);
     if (Mh.hypot(u.x - u.px, u.z - u.pz) < 0.02) u.stuck++; else if (u.stuck > 0) u.stuck -= 0.5;
@@ -833,7 +849,7 @@ export class Sim {
     const p = this.players[b.owner];
     b.prog += k; b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.9 * k);
     if (b.prog < 1) return;
-    b.prog = 1; b.done = true; if (b.feld) feldBestellt(b); this.addCap(p, this.capOf(b));
+    b.prog = 1; b.done = true; if (b.def.gang) gangFelder(this, b, true); if (b.feld) feldBestellt(b); this.addCap(p, this.capOf(b));
     this.xp(p, RES.reduce((s, r) => s + (b.def.cost[r] || 0), 0) * 0.2); this.emit('built', { id: b.id, p: b.owner, wall: !!b.cells });
     b.vor = 0; // schon verteilte Arbeitsplätze
     for (const w of this.units) if (w.order?.t === 'build' && w.order.id === b.id) {
