@@ -6,6 +6,7 @@
 - Die Passagierliste zeigt, wer an Bord ist. Ein Klick setzt einzelne Leute ab. Geht das Schiff unter, sind alle an Bord verloren.
 - Wer zu Fuß übers Meer soll, geht bis zum Strand, und Ihr bekommt einen Hinweis.
 - Die Computergegner bauen auf Inseln Transportschiffe, landen an Eurer Küste und besiedeln Neuland.
+- Das Laden geht auf schwächeren Rechnern deutlich schneller: Hinter dem Ladebild wird nicht mehr gezeichnet.
 
 ## Seefahrt und Handelsrouten
 - Vier Gebäude am Ufer: Hafen, Werft, Fischerei und Leuchtturm. Sie drehen sich beim Platzieren von selbst zum Wasser und bekommen einen Steg.

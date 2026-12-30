@@ -40,7 +40,7 @@ async function menu(tab) {
   game?.autosave(); game?.destroy(); game = null; const stand = schirm(ui); await stand(0.25, 'Die Karten werden ausgerollt …');
   sim = new Sim({ seed: 7, ai: [true, true], start: 'reich', level: 'hard' }); for (let i = 0; i < 20 * 200; i++) sim.step1();
   sim.events.length = 0; await stand(0.6, 'Das Land wird vermessen …'); view = newView(sim); view.menu = true; scape.enter(sim, view); view.look.dist = view.look.tdist = 26; view.focus(BASES[0].x, BASES[0].z + 2, true); view.abend(); view.ride = fahrt;
-  await stand(0.95, 'Die Fahnen werden gehisst …'); await laden(); await Promise.race([bilder(), new Promise((r) => setTimeout(r, 6000))]); music.enter(null); start.show(ui, play, tab, { music, sound, view: () => view, netz: () => netz, trete, verlasse: () => { if (netz) netz.gehen(); netz = null; } });
+  await stand(0.95, 'Die Fahnen werden gehisst …'); await laden(); await Promise.race([bilder(), new Promise((r) => setTimeout(r, 6000))]); view.frame(0.016, 0, time); music.enter(null); start.show(ui, play, tab, { music, sound, view: () => view, netz: () => netz, trete, verlasse: () => { if (netz) netz.gehen(); netz = null; } });
 }
 const ruhig = matchMedia('(prefers-reduced-motion:reduce)'), maus = { x: 0, y: 0, gx: 0, gy: 0 };
 addEventListener('pointermove', (e) => { maus.gx = e.clientX / innerWidth - 0.5; maus.gy = e.clientY / innerHeight - 0.5; });
@@ -92,7 +92,8 @@ async function holeAuf(s, stand, alt) {
 /** Nach dem Neuladen der Seite die eigene erkundete Karte behalten; andere kennen sie nicht */
 function karteHolen(s, lauf) { try { const [l, k] = (sessionStorage.getItem('age-of-lands:erkundet') || '').split(':'); if (k && l === String(lauf)) { for (let i = 0; i < s.explored.length; i++) if (k[i] === '1') s.explored[i] = 1; } } catch { /* privates Fenster */ } }
 function loop(now) {
-  requestAnimationFrame(loop); if (!bildDran(now)) return; const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now; if (!view) return; time += dt;
+  requestAnimationFrame(loop); if (!bildDran(now)) return; const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now; if (!view || document.getElementById('load')) return; // hinter dem Ladebild wird nichts gezeichnet, das bremst sonst nur das Laden
+  time += dt;
   const drain = leere;
   if (game?.netz) { // Der Server gibt den Takt vor. Ein kleiner Vorrat gleicht Schwankungen der Leitung aus.
     const v = netz ? netz.vorrat(sim) : 0, end = performance.now() + 30; if (v > 30) acc = Math.max(acc, Math.min(v - 6, 200) * DT); else acc = Math.min(acc + dt * game.speed * (1 + Math.max(-0.12, Math.min(0.4, (v - 4) * 0.04))), 0.6);
