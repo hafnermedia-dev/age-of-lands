@@ -9,6 +9,7 @@ import { faktor, knapp, laeuft } from './ereignis.js';
 import { vorrat } from './wirtschaft.js';
 import { zaehle } from './arbeit.js';
 import { landNeu } from './landung.js';
+import { eigene, ort, imOrt, raumIm, entnimm, lege } from './lager.js';
 
 /** Überseehäfen: Fahrzeit je Richtung in Sekunden, Aufschlag für gesuchte und Preis für angebotene Waren im Verhältnis zum Grundpreis */
 export const UEBERSEE = {
@@ -83,13 +84,35 @@ function bewegt(p, ziel, g, n) { const K = ((p.w.see ||= {})[ziel] ||= {}); K[g]
 // ---------- Routen ----------
 export const haefen = (s, pid) => s.buildings.filter((b) => b.owner === pid && b.done && b.def.hafen && b.kai);
 export const flotte = (s, pid, r) => s.units.filter((u) => u.owner === pid && u.rt === r.id);
+/** Ziel einer Route zwischen zwei eigenen Häfen: r.hafen ist der Abgang, r.nach die Gegenseite. Jeder Hafen bedient die Lager, die ihm am nächsten liegen. */
+export const HEIMAT = 'eigen';
+export const heimisch = (r) => r.ziel === HEIMAT;
+/** Was eine Route aus- oder einführen kann. Zwischen eigenen Häfen fahren alle Waren mit eigenem Lagerort. */
+export const angebot = (r, k) => (heimisch(r) ? WAREN : UEBERSEE[r.ziel][k === 'aus' ? 'will' : 'hat']);
+/** Führt Wasser von einem Kai zum anderen? */
+export function verbunden(s, a, b) {
+  if (!a?.kai || !b?.kai || a === b) return false; const T = fahrwasser(s).terrain, z = (b.kai.z | 0) * N + (b.kai.x | 0), q = [(a.kai.z | 0) * N + (a.kai.x | 0)], da = new Uint8Array(N * N); da[q[0]] = 1;
+  for (let k = 0; k < q.length; k++) { if (q[k] === z) return true; for (const o of [1, -1, N, -N]) { const j = q[k] + o; if (!da[j] && !T[j]) { da[j] = 1; q.push(j); } } } return false;
+}
+const gegen = (s, r) => { const b = s.ents.get(r.nach), a = s.ents.get(r.hafen); return b?.kai && b.done && b.owner === a?.owner && b !== a ? b : null; };
+/** Lager am Abgangshafen und an der Gegenseite */
+export function orte(s, r) { const a = s.ents.get(r.hafen), b = gegen(s, r); if (!a?.kai || !b) return null; const H = haefen(s, a.owner); return [ort(s, H, a), ort(s, H, b)]; }
+/** Laden und Löschen zwischen eigenen Lagern: die Ware zieht um, die Bilanz des Volkes bleibt gleich */
+function lade(s, p, u, L, g, n) { const m = Math.floor(entnimm(L, g, Math.floor(n))); if (m > 0) { p.w.lager[g] = Math.max(0, (p.w.lager[g] || 0) - m); u.lad = { g, n: m }; } return m; }
+function raeumeAus(s, p, u, L, r) { if (!u.lad) return 0; const { g, n } = u.lad, m = lege(s, L, g, n); p.w.lager[g] = (p.w.lager[g] || 0) + m; r.befoerdert = (r.befoerdert || 0) + m; u.lad = m < n - 1e-6 ? { g, n: n - m } : null; return m; }
+/** Wie viel ein Schiff am Abgang laden und drüben holen könnte */
+function mengen(s, r, laden) {
+  const O = orte(s, r); if (!O) return null; const f = (L, Z, q, rest) => (q ? Math.floor(Math.min(laden, imOrt(L, q.g) - rest, raumIm(s, Z, q.g))) : 0);
+  return { O, hin: f(O[0], O[1], r.aus, r.aus?.min || 0), her: r.ein ? Math.floor(Math.min(f(O[1], O[0], r.ein, 0), r.ein.max - imOrt(O[0], r.ein.g))) : 0 };
+}
 const holeRoute = (p, id) => p.w.routen?.find((r) => r.id === id);
 const platz = (p, g) => (WAREN[g] ? Math.max(0, p.w.kap - (p.w.lager[g] || 0)) : 1e9);
 const nimm = (s, p, g, n) => { if (WAREN[g]) { p.w.lager[g] = Math.max(0, (p.w.lager[g] || 0) - n); } else p[g] -= n; zaehle(s, p, 'v', g, n); };
 const gib = (s, p, g, n) => { if (WAREN[g]) { const m = Math.min(n, platz(p, g)); p.w.lager[g] = (p.w.lager[g] || 0) + m; zaehle(s, p, 'e', g, m); } else { p[g] += n; zaehle(s, p, 'e', g, n); } };
 /** Warum ein Schiff dieser Route gerade nicht ausläuft; '' = bereit */
 export function haelt(s, p, r, u) {
-  if (!r.an) return 'pause'; if (laeuft(p, 'blockade')) return 'blockade'; const L = u ? u.def.laden : 60; if (!r.aus && !r.ein) return 'leer';
+  if (!r.an) return 'pause'; if (!heimisch(r) && laeuft(p, 'blockade')) return 'blockade'; const L = u ? u.def.laden : 60; if (!r.aus && !r.ein) return 'leer';
+  if (heimisch(r)) { if (!eigene(s)) return 'gemeinsam'; const m = mengen(s, r, L); return !m ? 'nach' : m.hin >= SEEWERT.rest || m.her >= SEEWERT.rest ? '' : r.aus && imOrt(m.O[0], r.aus.g) - r.aus.min >= SEEWERT.rest ? 'voll' : 'ware'; }
   const da = r.aus ? Math.min(L, Math.floor(vorrat(p, r.aus.g) - r.aus.min)) : 0; if (da >= SEEWERT.rest) return ''; if (!r.ein) return 'ware';
   if (vorrat(p, r.ein.g) + SEEWERT.rest > r.ein.max || platz(p, r.ein.g) < SEEWERT.rest) return r.aus ? 'ware' : 'voll'; return p.coin * SEEWERT.kasse >= seePreis(s, p, r.ziel, r.ein.g, true) * SEEWERT.rest ? '' : 'geld';
 }
@@ -99,12 +122,20 @@ export function routeSchritt(s, u, o) {
   let b = s.ents.get(r.hafen); if (!b?.kai || !b.done || b.owner !== u.owner) { b = haefen(s, u.owner)[0]; if (b) r.hafen = b.id; }
   if (u.fern) { if (s.tick < u.fern) return; if (!b) { u.fern = s.tick + 200; return; } handelt(s, p, u, r); u.fern = 0; const q = ausfahrt(s, b) || [u.x, u.z]; u.x = u.px = q[0]; u.z = u.pz = q[1]; u.dir = Mh.atan2(b.kai.x - u.x, b.kai.z - u.z); u.path = null; u.key = ''; o.st = 'heim'; return; }
   if (!b) { u.warte = 'hafen'; s.setAnim(u, 'idle'); return; }
+  if (heimisch(r) && (o.st === 'hin' || o.st === 'dort')) return drueben(s, u, o, p, r, b);
   if (o.st === 'hin') { const q = ausfahrt(s, b); if (!q) return; if (fahre(s, u, q, 1.5)) { u.fern = s.tick + Math.round((UEBERSEE[r.ziel].fahrt * 40) / (1 + turm(s, u.owner))); u.path = null; s.emit('ausfahrt', { p: u.owner, id: u.id, x: u.x, z: u.z }); } return; }
   if (o.st !== 'kai') { if (fahre(s, u, [b.kai.x, b.kai.z], 3.2)) { o.st = 'kai'; o.bis = s.tick + SEEWERT.laden; loesche(s, p, u, r); } return; }
   s.setAnim(u, 'idle'); if (s.tick < o.bis) return; u.warte = haelt(s, p, r, u); if (u.warte) { o.bis = s.tick + 40; return; }
+  if (heimisch(r)) { const m = mengen(s, r, u.def.laden); if (r.aus && m.hin > 0) lade(s, p, u, m.O[0], r.aus.g, m.hin); u.kasse = u.will = 0; o.st = 'hin'; o.bis = 0; return; }
   const n = r.aus ? Math.max(0, Math.min(u.def.laden, Math.floor(vorrat(p, r.aus.g) - r.aus.min))) : 0; u.lad = n > 0 ? { g: r.aus.g, n } : null; if (n) nimm(s, p, r.aus.g, n);
   if (r.ein) { const pr = seePreis(s, p, r.ziel, r.ein.g, true), m = Math.max(0, Math.min(u.def.laden, Math.floor(r.ein.max - vorrat(p, r.ein.g)), platz(p, r.ein.g), Math.floor((p.coin * SEEWERT.kasse) / pr))); u.kasse = Math.ceil(m * pr); u.will = m; p.coin -= u.kasse; } else u.kasse = u.will = 0;
   o.st = 'hin'; o.bis = 0;
+}
+/** Am eigenen Hafen gegenüber: löschen, laden, heimfahren */
+function drueben(s, u, o, p, r, b) {
+  const z = gegen(s, r); if (!z) { o.st = 'heim'; return; }
+  if (o.st === 'hin') { if (fahre(s, u, [z.kai.x, z.kai.z], 3.2)) { o.st = 'dort'; o.bis = s.tick + SEEWERT.laden; const O = orte(s, r); if (O) raeumeAus(s, p, u, O[1], r); } return; }
+  s.setAnim(u, 'idle'); if (s.tick < o.bis) return; if (!u.lad && r.an) { const m = mengen(s, r, u.def.laden); if (m && m.her > 0) lade(s, p, u, m.O[1], r.ein.g, m.her); } u.path = null; u.key = ''; o.st = 'heim'; o.dort = true;
 }
 const turm = (s, pid) => (s.buildings.some((b) => b.owner === pid && b.done && b.type === 'leuchtturm') ? SEEWERT.turm : 0);
 export function fahre(s, u, q, nah) { if (Mh.hypot(q[0] - u.x, q[1] - u.z) < nah) { u.path = null; u.key = ''; return true; } s.setAnim(u, 'walk'); s.goto(u, q[0], q[1], 0); return false; }
@@ -114,6 +145,7 @@ function handelt(s, p, u, r) {
   if (r.ein && u.will) { const pr = seePreis(s, p, r.ziel, r.ein.g, true), m = pr > 0 ? Math.min(u.will, Math.floor(bar / pr)) : 0; if (m > 0) { bar -= m * pr; r.kosten = (r.kosten || 0) + m * pr; u.lad = { g: r.ein.g, n: m }; bewegt(p, r.ziel, r.ein.g, m); } } u.kasse = bar; u.will = 0;
 }
 function loesche(s, p, u, r) {
+  if (heimisch(r)) { const O = orte(s, r) || [ort(s, haefen(s, p.id), s.ents.get(r.hafen))], n = raeumeAus(s, p, u, O[0], r); if (u.lad) { gib(s, p, u.lad.g, u.lad.n); u.lad = null; } if (u.order.dort) { delete u.order.dort; r.fahrten = (r.fahrten || 0) + 1; s.emit('gelandet', { p: u.owner, r: r.id, id: u.id, coin: 0, ...(n && { n }), x: u.x, z: u.z }); } return; }
   if (u.lad) { gib(s, p, u.lad.g, u.lad.n); if (u.brutto != null && r.ein?.g === u.lad.g) r.geholt = (r.geholt || 0) + u.lad.n; } const bar = Math.floor(u.kasse || 0); if (bar) p.coin += bar;
   if (u.brutto != null) { r.fahrten = (r.fahrten || 0) + 1; p.stats.gathered += u.brutto; delete u.brutto; s.emit('gelandet', { p: u.owner, r: r.id, id: u.id, coin: bar, ...(u.lad && { g: u.lad.g, n: u.lad.n }), x: u.x, z: u.z }); } u.lad = null; u.kasse = 0;
 }
@@ -135,18 +167,20 @@ export function versenkt(s, u, by) {
 /** Befehle des Routenblatts */
 export function routeBefehl(s, p, c) {
   if (!zaehltSee(s)) return false; const L = (p.w.routen ||= []), r = holeRoute(p, c.id), H = haefen(s, p.id);
-  if (c.k === 'neu') { if (!H.length || L.length >= SEEWERT.routen || !Object.hasOwn(UEBERSEE, c.ziel)) return false; const n = { id: (p.w.rnr = (p.w.rnr || 0) + 1), hafen: H.some((b) => b.id === c.hafen) ? c.hafen : H[0].id, ziel: c.ziel, aus: null, ein: null, an: true }; L.push(n); ware(n, 'aus', c.aus, c.min); ware(n, 'ein', c.ein, c.max); for (const u of s.units) if (u.owner === p.id && u.def.laden && !u.rt && !u.order) { heuert(s, p, u, n.id); break; } return true; }
+  if (c.k === 'neu') { const heim = c.ziel === HEIMAT, A = H.find((b) => b.id === c.hafen) || H[0], Z = heim && H.find((b) => (c.to ? b.id === c.to : b !== A && verbunden(s, A, b))); if (!H.length || L.length >= SEEWERT.routen || (heim ? !eigene(s) || !Z || !verbunden(s, A, Z) : !Object.hasOwn(UEBERSEE, c.ziel))) return false; const n = { id: (p.w.rnr = (p.w.rnr || 0) + 1), hafen: H.some((b) => b.id === c.hafen) ? c.hafen : H[0].id, ziel: c.ziel, ...(heim && { nach: Z.id }), aus: null, ein: null, an: true }; L.push(n); ware(n, 'aus', c.aus, c.min); ware(n, 'ein', c.ein, c.max); for (const u of s.units) if (u.owner === p.id && u.def.laden && !u.rt && !u.order) { heuert(s, p, u, n.id); break; } return true; }
   if (!r) return false;
   switch (c.k) {
     case 'weg': p.w.routen = L.filter((q) => q !== r); return true; // Schiffe auf See bringen ihre Ladung noch heim, siehe routeSchritt
     case 'an': r.an = !r.an; return true;
-    case 'ziel': if (!Object.hasOwn(UEBERSEE, c.v) || flotte(s, p.id, r).some((u) => u.fern || u.order?.st === 'hin')) return false; r.ziel = c.v; if (r.aus && !UEBERSEE[c.v].will[r.aus.g]) r.aus = null; if (r.ein && !UEBERSEE[c.v].hat[r.ein.g]) r.ein = null; return true;
+    case 'hafen': case 'nach': { const b = H.find((q) => q.id === c.to), and = s.ents.get(c.k === 'hafen' ? r.nach : r.hafen); if (!b || (c.k === 'nach' && !heimisch(r)) || flotte(s, p.id, r).some((u) => u.fern || u.lad || u.order?.st === 'hin') || (heimisch(r) && !verbunden(s, b, and))) return false; r[c.k] = b.id; return true; }
+    case 'ziel': if (c.v === HEIMAT) { const A = s.ents.get(r.hafen), Z = H.find((b) => (c.to ? b.id === c.to : verbunden(s, A, b))); if (!eigene(s) || !Z || !verbunden(s, A, Z) || flotte(s, p.id, r).some((u) => u.fern || u.lad || u.order?.st === 'hin')) return false; r.ziel = HEIMAT; r.nach = Z.id; for (const k of ['aus', 'ein']) if (r[k] && !WAREN[r[k].g]) r[k] = null; return true; }
+      if (!Object.hasOwn(UEBERSEE, c.v) || flotte(s, p.id, r).some((u) => u.fern || u.order?.st === 'hin' || (heimisch(r) && u.lad))) return false; r.ziel = c.v; delete r.nach; if (r.aus && !UEBERSEE[c.v].will[r.aus.g]) r.aus = null; if (r.ein && !UEBERSEE[c.v].hat[r.ein.g]) r.ein = null; return true;
     case 'aus': return ware(r, 'aus', c.g, c.n); case 'ein': return ware(r, 'ein', c.g, c.n);
     case 'schiff': { if (c.d > 0) { const frei = s.units.filter((u) => u.owner === p.id && u.def.laden && u.rt !== r.id && !u.fern && !u.lad).sort((a, b) => (a.rt ? 1 : 0) - (b.rt ? 1 : 0) || a.id - b.id)[0]; return !!frei && heuert(s, p, frei, r.id); } const u = flotte(s, p.id, r).find((q) => !q.fern && !q.lad); if (!u) return false; u.rt = 0; s.setOrder(u, null); return true; }
   }
   return false;
 }
-function ware(r, k, g, n) { if (g === null || g === undefined || g === '') { r[k] = null; return true; } const M = UEBERSEE[r.ziel][k === 'aus' ? 'will' : 'hat']; if (!Object.hasOwn(M, g)) return false; const m = Math.max(0, Math.min(9999, Math.floor(Number.isFinite(+n) ? +n : k === 'aus' ? 20 : 80))); r[k] = k === 'aus' ? { g, min: m } : { g, max: m }; return true; }
+function ware(r, k, g, n) { if (g === null || g === undefined || g === '') { r[k] = null; return true; } const M = angebot(r, k); if (!Object.hasOwn(M, g)) return false; const m = Math.max(0, Math.min(9999, Math.floor(Number.isFinite(+n) ? +n : k === 'aus' ? 20 : 80))); r[k] = k === 'aus' ? { g, min: m } : { g, max: m }; return true; }
 
 /** Einmal je Sekunde: Kurse erholen sich, Schiffe an der Werft werden ausgebessert, freie Handelsschiffe finden ihre Route */
 export function seeTick(s) {

@@ -2,24 +2,27 @@
 import * as Mh from './mathe.js';
 import { N, UNITS } from './data.js';
 import { NEU, WAREN } from './bau.js';
-import { UEBERSEE, SEEWERT, seePreis, haefen, flotte, ausfahrt, fahrwasser, kaiFinden, zaehltSee } from './see.js';
+import { UEBERSEE, SEEWERT, seePreis, haefen, flotte, ausfahrt, fahrwasser, kaiFinden, zaehltSee, heimisch, verbunden, HEIMAT } from './see.js';
 import { vorrat, baubar } from './wirtschaft.js';
 import { mangel } from './planer.js';
 import { laeuft } from './ereignis.js';
+import { eigene } from './lager.js';
 import { soldat, abgabe } from './ruestung.js';
 import { land, frei, gewicht, getrennt } from './landung.js';
 
 /** Handelsschiffe je Zeitalter, Vorrat für die eigene Stadt, Bestand, bis zu dem eingekauft wird */
 const SCHIFFE = [0, 1, 2, 3, 4], EIGEN = { food: 700, wood: 700 }, EIGENE_WARE = 25, EINKAUF = 60;
+/** Was eine Kolonie fördert: Betrieb, Ware und bis zu welchem Bestand das Schiff sie heimholt */
+const KOLONIE = [['quarry', 'stone', 130], ['coalmine', 'coal', 90], ['ironmine', 'ore', 90], ['claypit', 'clay', 90]];
 
 /** Bauplatz am Ufer, möglichst nah an der Stadt und mit kurzem Steg */
 export function uferplatz(ai, type, tc, weit = 44, eng = false) {
-  let best = null, bw = 1e9; const s = ai.s, g = NEU[type].size % 2 / 2, T = fahrwasser(s).terrain;
+  let best = null, bw = 1e9; const s = ai.s, g = NEU[type].size % 2 / 2, T = fahrwasser(s).terrain, h = ai.home(), fern = h && getrennt(s, h.x, h.z, tc.x, tc.z) ? land(s, tc.x, tc.z) : 0; // fern: Kolonie auf einer anderen Insel
   for (let z = 4; z < N - 4; z += eng ? 1 : 2) for (let x = 4; x < N - 4; x += eng ? 1 : 2) {
     const d = Mh.hypot(x - tc.x, z - tc.z); if (d > weit || d + 4 >= bw) continue; let nah = false; for (const [a, b] of [[7, 0], [-7, 0], [0, 7], [0, -7]]) { const X = x + a, Z = z + b; if (X > 1 && Z > 1 && X < N - 2 && Z < N - 2 && s.h(X + 0.5, Z + 0.5) < -0.3) nah = true; } if (!nah && T.length) continue;
-    const X = x + g, Z = z + g; if (!ai.platz(type, X, Z, eng ? 0 : 1)) continue; const k = kaiFinden(s, type, X, Z), w = d + k.l * 1.5; if (w < bw) { bw = w; best = [X, Z]; }
+    const X = x + g, Z = z + g; if (fern ? land(s, X, Z) !== fern || !s.canPlace(type, X, Z, eng ? 0 : 1) : !ai.platz(type, X, Z, eng ? 0 : 1)) continue; const k = kaiFinden(s, type, X, Z), w = d + k.l * 1.5; if (w < bw) { bw = w; best = [X, Z]; }
   }
-  return best || eng ? best : uferplatz(ai, type, tc, weit + 10, true); // am dicht bebauten Ufer genauer suchen
+  return best || eng || (fern && weit > 34) ? best : uferplatz(ai, type, tc, weit + 10, true); // am dicht bebauten Ufer genauer suchen
 }
 /** Beste Ausfuhr und Einfuhr für einen Hafen */
 function geschaeft(s, p, ziel, m) {
@@ -48,13 +51,32 @@ export function seePlan(ai, p, tc, settlers, B, darf) {
 }
 
 function routen(s, ai, p, B, U) {
-  const m = mangel(s, p, B), L = p.w.routen || [], frei = Object.keys(UEBERSEE).filter((z) => !L.some((r) => r.ziel === z)).map((z) => [z, geschaeft(s, p, z, m)]).filter(([, g]) => g.aus || g.ein).sort((a, b) => b[1].w - a[1].w)[0];
+  heimholen(s, ai, p, B);
+  const m = mangel(s, p, B), L = (p.w.routen || []).filter((r) => !heimisch(r)), frei = Object.keys(UEBERSEE).filter((z) => !L.some((r) => r.ziel === z)).map((z) => [z, geschaeft(s, p, z, m)]).filter(([, g]) => g.aus || g.ein).sort((a, b) => b[1].w - a[1].w)[0];
   if (frei && L.length < Math.min(3, SCHIFFE[p.age])) { ai.do({ c: 'route', k: 'neu', ziel: frei[0], aus: frei[1].aus?.g, min: frei[1].aus?.min, ein: frei[1].ein?.g, max: frei[1].ein?.max }); return; }
   for (const r of L) {
     const g = geschaeft(s, p, r.ziel, m); if (r.aus?.g !== g.aus?.g) ai.do({ c: 'route', id: r.id, k: 'aus', g: g.aus?.g ?? null, n: g.aus?.min }); if (r.ein?.g !== g.ein?.g) ai.do({ c: 'route', id: r.id, k: 'ein', g: g.ein?.g ?? null, n: g.ein?.max });
     if (!g.aus && !g.ein && frei && !flotte(s, p.id, r).some((u) => u.fern || u.order?.st === 'hin')) ai.do({ c: 'route', id: r.id, k: 'ziel', v: frei[0] });
   }
-  if (L.length) for (const u of U) if (u.def.laden && !u.rt && !u.order) { ai.do({ c: 'route', k: 'schiff', id: [...L].sort((a, b) => flotte(s, p.id, a).length - flotte(s, p.id, b).length || a.id - b.id)[0].id, d: 1 }); break; }
+  const A = p.w.routen || []; if (A.length) for (const u of U) if (u.def.laden && !u.rt && !u.order) { ai.do({ c: 'route', k: 'schiff', id: [...A].sort((a, b) => flotte(s, p.id, a).length - flotte(s, p.id, b).length || a.id - b.id)[0].id, d: 1 }); break; }
+}
+
+/** Route zwischen dem Heimathafen und dem Hafen einer Kolonie: holt, was dort gefördert wird */
+function heimholen(s, ai, p, B) {
+  if (!eigene(s)) return; const L = p.w.routen || [], H = haefen(s, p.id), tc = B.find((b) => b.type === 'towncenter' && b.done); if (!tc) return; const heim = H.find((h) => !getrennt(s, h.x, h.z, tc.x, tc.z)); if (!heim) return;
+  for (const h of H) {
+    if (h === heim || !getrennt(s, h.x, h.z, tc.x, tc.z)) continue; const r = L.find((q) => heimisch(q) && q.nach === h.id), k = KOLONIE.find(([t]) => B.some((b) => b.type === t && b.done && !getrennt(s, b.x, b.z, h.x, h.z)));
+    if (!r) { if (k && L.length < SEEWERT.routen && verbunden(s, heim, h)) { ai.do({ c: 'route', k: 'neu', ziel: HEIMAT, hafen: heim.id, to: h.id, ein: k[1], max: k[2] }); return; } continue; }
+    if (!flotte(s, p.id, r).length) { ai.do({ c: 'route', k: 'schiff', id: r.id, d: 1 }); return; }
+  }
+}
+/** Baut eine Kolonie mit Handelsposten aus: erst ein Betrieb, der Rohstoffe fördert, dann ein Hafen für die Verbindung nach Hause */
+function ausbau(ai, p, leute, l, blds) {
+  const s = ai.s; if (!eigene(s) || !zaehltSee(s) || p.age < 1) return false; const B = blds.filter((b) => land(s, b.x, b.z) === l), post = B.find((b) => b.type === 'post' && b.done); if (!post) return false;
+  const ids = leute.map((u) => u.id), werk = B.find((b) => KOLONIE.some(([t]) => t === b.type));
+  if (!werk) { const m = mangel(s, p, blds), t = KOLONIE.map(([k, g], i) => [k, (m[g] || 0) - i * 0.05]).filter(([k]) => s.aged(p, NEU[k].age)).sort((a, b) => b[1] - a[1])[0][0]; if (!s.can(p, s.cost(p, t))) return false; let at = null; for (let r = 5; r < 22 && !at; r += 1.5) for (let k = 0; k < 16 && !at; k++) { const q = s.snap(t, post.x + Mh.sin(k * 0.3927) * r, post.z + Mh.cos(k * 0.3927) * r); if (land(s, ...q) === l && s.canPlace(t, ...q, 1)) at = q; } return !!at && ai.do({ c: 'build', ids, type: t, x: at[0], z: at[1] }); }
+  if (!B.some((b) => b.type === 'hafen') && !(ai.zu.kolonie > 0) && s.can(p, s.cost(p, 'hafen')) && p.wood > 420) { const at = uferplatz(ai, 'hafen', post, 30); if (at && land(s, at[0], at[1]) === l) return ai.do({ c: 'build', ids, type: 'hafen', x: at[0], z: at[1] }); ai.zu.kolonie = 200; }
+  if (werk.done && werk.workers < Math.min(werk.def.jobs, 3)) return ai.do({ c: 'gather', ids: ids.slice(0, 3 - werk.workers), t: werk.id }); return false;
 }
 
 /** Fregatten: angegriffene Handelsschiffe schützen, fremde Schiffe aufbringen, sonst vor dem Hafen kreuzen, angeschlagen in die Werft */
@@ -96,6 +118,7 @@ export function kolonie(ai, p, tc, settlers, blds) {
   const platz = (l) => s.sites.filter((o) => { const k = land(s, o.x, o.z); return k && k !== heim && !F.has(k) && (!l || k === l) && s.canPlace('post', o.x, o.z) && !s.closed(p.id, o.x, o.z); }).sort((a, b) => Mh.hypot(a.x - tc.x, a.z - tc.z) - Mh.hypot(b.x - tc.x, b.z - tc.z) || a.x - b.x)[0];
   for (const u of T) if (u.inside?.length && !u.order && u.inside.every((q) => q.type === 'settler')) { const o = platz(); ai.do(o ? { c: 'landen', ids: [u.id], x: o.x, z: o.z } : { c: 'landen', ids: [u.id], x: tc.x, z: tc.z }); }
   const fort = settlers.filter((u) => { const l = land(s, u.x, u.z); return l && l !== heim; });
+  if (fort.length && ai.n % 8 === 5) for (const l of new Set(fort.map((u) => land(s, u.x, u.z)))) if (!blds.some((b) => !b.done && land(s, b.x, b.z) === l) && ausbau(ai, p, fort.filter((u) => land(s, u.x, u.z) === l), l, blds)) return;
   for (const u of fort) if (!u.order) { const l = land(s, u.x, u.z), o = platz(l), bau = blds.find((b) => !b.done && land(s, b.x, b.z) === l); if (bau) { ai.do({ c: 'smart', ids: [u.id], t: bau.id, x: bau.x, z: bau.z }); continue; } if (o && s.can(p, s.cost(p, 'post')) && ai.do({ c: 'build', ids: fort.filter((q) => !q.order && land(s, q.x, q.z) === l).map((q) => q.id), type: 'post', x: o.x, z: o.z })) break; const n = s.nearestRes(u.x, u.z, 'coin', 40, null, 0, p.id) || s.nearestRes(u.x, u.z, 'food', 40, null, 0, p.id) || s.nearestRes(u.x, u.z, 'wood', 40, null, 0, p.id); if (n) ai.do({ c: 'gather', ids: [u.id], t: n.id }); }
   if (fort.length || settlers.length < 18 || ai.threat || ai.attack.size || !platz() || settlers.some((u) => u.order?.t === 'bord') || T.some((u) => u.inside?.length)) return;
   const u = T.find((q) => !q.order && !q.inside?.length); if (u && s.can(p, s.cost(p, 'post'))) ai.do({ c: 'bord', ids: ai.pick(settlers, u.x, u.z, 4), t: u.id });

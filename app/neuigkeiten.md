@@ -1,3 +1,12 @@
+## Jedes Lager für sich, Schiffe zwischen eigenen Häfen
+- Jedes Lager hat jetzt seinen eigenen Bestand. Karren holen Rohstoffe dort, wo sie liegen, und bringen fertige Ware ins nächste Lager mit Platz.
+- Geht ein Lager verloren, ist genau das weg, was darin lag.
+- Im Blatt Lagerbestände seht Ihr, was wo liegt, und legt je Lager fest, wie viel einer Ware dort bereitliegen soll. Die Karren kümmern sich darum.
+- Handelsschiffe fahren auch zwischen Euren eigenen Häfen: Ihr wählt Abgang, Ziel, Ware und Mindestbestand. So versorgt Ihr Kolonien auf anderen Inseln oder holt deren Rohstoffe heim.
+- Betriebe auf einer Insel ohne Lager melden das und warten auf eines.
+- Computergegner bauen auf Inselkarten eigene Rohstoffkolonien mit Hafen und holen die Ware per Schiff nach Hause.
+- Im Sandkasten lassen sich die getrennten Bestände abschalten.
+
 ## Hohe und niedrige Mauern
 - Hohe Burgmauer: Ihr Wehrgang liegt höher. Schützen treffen von dort noch weiter und stehen besser gedeckt. Türme, Torhäuser und Treppen gibt es passend dazu in hoher Bauweise.
 - Eine vorhandene Burgmauer lässt sich erhöhen, Stück für Stück oder im Ganzen. Zwischen hohem und gewöhnlichem Wehrgang führt eine Stiege, Eure Truppen gehen einfach hinüber.

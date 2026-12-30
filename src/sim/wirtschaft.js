@@ -10,8 +10,9 @@ import { gilt } from './schalter.js';
 import { kaeufer, DAUER, hausReif } from './schichten.js';
 import { netzTick } from './dienst.js';
 import { faktor, knapp, laeuft, unterWasser } from './ereignis.js';
+import { eigene, istLager, abgleich, nahe, umlagern, entnimm, lege, liegt, raum, passt, LAGERWERT } from './lager.js';
 
-const GRUNDLAGER = 150, GRUNDKARREN = 3, GRUNDWASSER = 4, LADUNG = 12, TEMPO = 3.2; // Felder je Sekunde
+const GRUNDLAGER = LAGERWERT.zentrum, GRUNDKARREN = 3, GRUNDWASSER = 4, LADUNG = 12, TEMPO = 3.2; // Felder je Sekunde
 const KASSE = 200; // darunter kauft der Markt nicht von selbst ein
 const RESERVE = 60; // so viel Holz, Nahrung und Münzen bleiben für die Bauherren liegen
 
@@ -42,8 +43,8 @@ export function betrieb(s, b) {
   if (d.feld) return feldBetrieb(b);
   if (!d.jobs) { b.not = d.wasser && netz < 1 ? 'wasser' : netz < 1 ? 'strom' : ''; b.eff = netz; return; }
   if (!(b.takt > 0)) {
-    for (const g in d.aus) if ((b.aus?.[g] || 0) >= d.aus[g] * 3) { b.not = 'voll'; return; }
-    for (const g in d.ein) if (rein(b, g) < d.ein[g]) { b.not = 'rohstoff'; b.fehlt = g; return; }
+    for (const g in d.aus) if ((b.aus?.[g] || 0) >= d.aus[g] * 3) { b.not = b.abseits ? 'lager' : 'voll'; return; }
+    for (const g in d.ein) if (rein(b, g) < d.ein[g]) { b.not = b.abseits ? 'lager' : 'rohstoff'; b.fehlt = g; return; }
   }
   const leute = Math.min(1, b.workers / d.jobs); if (!leute) { b.not = 'arbeiter'; return; }
   if (!(b.takt > 0)) { for (const g in d.ein) { b.ein[g] -= d.ein[g]; zaehle(s, p, 'v', g, d.ein[g]); } b.takt = 1e-9; } // ab jetzt ist der Rohstoff im Werk
@@ -106,37 +107,43 @@ function selbst(s, p, B) {
 /** Nächster Ort, an dem Waren ein- und ausgehen: Stadtzentrum oder Lager, gemessen am wirklichen Weg; Straßen verkürzen ihn */
 function lagerbei(s, B, b) { const o = b.lw && s.ents.get(b.lw[0]); if (o && o.done && o.owner === b.owner) return [o, b.lw[1]]; let best = null, bd = 1e9; for (const o of B) if (o !== b && (o.type === 'towncenter' || o.def.lager)) { const d = Mh.hypot(o.x - b.x, o.z - b.z); if (d < bd) { bd = d; best = o; } } return best && [best, bd]; }
 function fahrplan(s, p, B) {
-  const sofort = !gilt(s, 'karren'); let wagen = sofort ? 1e6 : p.w.karren; for (const f of s.fuhren) if (f.p === p.id) wagen--;
+  const orte = eigene(s), S = orte ? abgleich(s, p) : null, sofort = !gilt(s, 'karren'); let wagen = sofort ? 1e6 : p.w.karren; for (const f of s.fuhren) if (f.p === p.id) wagen--;
   if (wagen <= 0) return;
-  const los = (b, g, n, hin, L) => { if (sofort) { if (hin) { b.ein ||= {}; b.ein[g] = (b.ein[g] || 0) + n; } else if (RES.includes(g)) p[g] += n; else p.w.lager[g] = (p.w.lager[g] || 0) + n; return; } const t = Math.max(1, Math.ceil(L[1] / (TEMPO * (1 + p.w.tempo)))) * 20; s.fuhren.push({ p: p.id, b: b.id, l: L[0].id, g, n, hin, von: s.tick, bis: s.tick + t }); wagen--; };
+  const los = (b, g, n, hin, L) => { if (sofort) { if (hin) { b.ein ||= {}; b.ein[g] = (b.ein[g] || 0) + n; } else if (RES.includes(g)) p[g] += n; else { p.w.lager[g] = (p.w.lager[g] || 0) + n; if (orte) lege(s, [L[0]], g, n); } return; } const t = Math.max(1, Math.ceil(L[1] / (TEMPO * (1 + p.w.tempo)))) * 20; s.fuhren.push({ p: p.id, b: b.id, l: L[0].id, g, n, hin, von: s.tick, bis: s.tick + t }); wagen--; };
   // wer am längsten wartet, kommt zuerst: die Reihenfolge wandert jede Sekunde weiter
   const W = B.filter((b) => b.def.jobs), k = W.length ? Math.floor(s.tick / 20) % W.length : 0, J = [2, 1, 0].flatMap((v) => W.map((_, i) => W[(i + k) % W.length]).filter((b) => (b.vorrang ?? 1) === v)); // Vorrang geht vor
   for (let i = 0; i < J.length && wagen > 0; i++) {
-    const b = J[i], d = b.def, L = lagerbei(s, B, b); if (!L) return;
-    for (const g in b.aus) { if (wagen <= 0) return; let platz = grenze(p, g) - (p.w.lager[g] || 0); for (const f of s.fuhren) if (f.p === p.id && !f.hin && f.g === g) platz -= f.n; const n = Math.min(b.aus[g], LADUNG, Math.floor(platz)); if (n >= Math.min(d.aus[g], LADUNG)) { b.aus[g] -= n; los(b, g, n, false, L); } }
+    const b = J[i], d = b.def, L0 = orte ? null : lagerbei(s, B, b), O = orte ? nahe(s, S, b) : L0 ? [L0] : []; if (!O.length) { if (!orte) return; b.abseits = true; continue; } if (b.abseits) delete b.abseits; let L = O[0];
+    for (const g in b.aus) { if (wagen <= 0) return; let platz = grenze(p, g) - (p.w.lager[g] || 0); for (const f of s.fuhren) if (f.p === p.id && !f.hin && f.g === g) platz -= f.n; if (orte && !RES.includes(g)) { const m = Math.min(b.aus[g], LADUNG, platz); L = O.find(([o]) => passt(o, g) && raum(s, o, g) >= m) || O.find(([o]) => raum(s, o, g) >= m); if (!L) continue; platz = Math.min(platz, raum(s, L[0], g)); } else L = O[0]; const n = Math.min(b.aus[g], LADUNG, Math.floor(platz)); if (n >= Math.min(d.aus[g], LADUNG)) { b.aus[g] -= n; los(b, g, n, false, L); } }
     if (b.pause || b.streik) continue;
     for (const g in d.ein) {
       if (wagen <= 0) return; const fehlt = d.ein[g] * Math.ceil(2 * (stufe(b).tempo || 1)) - rein(b, g) - unterwegs(s, b, g); if (fehlt < d.ein[g]) continue;
-      const n = Math.min(Math.max(d.ein[g], LADUNG), fehlt, Math.floor(RES.includes(g) ? p[g] - RESERVE : frei(p, g))); if (n <= 0) continue;
+      let n = Math.min(Math.max(d.ein[g], LADUNG), fehlt, Math.floor(RES.includes(g) ? p[g] - RESERVE : frei(p, g))); if (n <= 0) continue; L = O[0];
+      if (orte && !RES.includes(g)) { L = O.find(([o]) => liegt(o, g) >= n) || O.reduce((a, o) => (liegt(o[0], g) > liegt(a[0], g) ? o : a)); n = Math.min(n, Math.floor(liegt(L[0], g))); if (n <= 0) continue; entnimm([L[0]], g, n); } // geholt wird dort, wo die Ware wirklich liegt
       zahlWaren(p, { [g]: n }); los(b, g, n, true, L);
     }
   }
+  if (orte && wagen > 0) umlagern(s, S, LADUNG, (ziel, von, weg, g, n) => {
+    entnimm([von], g, n); if (sofort) { lege(s, [ziel], g, n); return true; }
+    zahlWaren(p, { [g]: n }); s.fuhren.push({ p: p.id, b: ziel.id, l: von.id, g, n, hin: true, um: true, von: s.tick, bis: s.tick + Math.max(1, Math.ceil(weg / (TEMPO * (1 + p.w.tempo)))) * 20 }); return --wagen > 0;
+  });
 }
 
 export function wirtTick(s) {
   if (s.fuhren.length) s.fuhren = s.fuhren.filter((f) => {
     if (s.tick < f.bis) return true;
     const b = s.ents.get(f.b), p = s.players[f.p];
-    if (f.hin && b && b.owner === f.p) { b.ein ||= {}; b.ein[f.g] = (b.ein[f.g] || 0) + f.n; } else if (RES.includes(f.g)) p[f.g] += f.n; else p.w.lager[f.g] = Math.min(Math.max(p.w.kap, p.w.lager[f.g] || 0), (p.w.lager[f.g] || 0) + f.n);
+    if (f.hin && !f.um && b && b.owner === f.p) { b.ein ||= {}; b.ein[f.g] = (b.ein[f.g] || 0) + f.n; } else if (RES.includes(f.g)) p[f.g] += f.n; else { const alt = p.w.lager[f.g] || 0, z = s.ents.get(f.um ? f.b : f.l); p.w.lager[f.g] = Math.min(Math.max(p.w.kap, alt), alt + f.n); if (eigene(s) && z && z.done && z.owner === f.p && istLager(z)) lege(s, [z], f.g, p.w.lager[f.g] - alt); }
     return false;
   });
   for (const p of s.players) if (!p.out && (s.tick + p.id * 5) % 20 === 0) sekunde(s, p);
 }
 
-/** Wird ein Lager zerstört, geht sein Anteil am Bestand mit verloren */
+/** Wird ein Lager zerstört, geht verloren, was darin lag; teilen sich alle Lager einen Bestand, dann sein Anteil daran */
 export function lagerVerlust(s, b) {
   const p = s.players[b.owner], d = b.def; if (!p || !b.done || !d.lager) return; const k = Math.min(0.5, d.lager / Math.max(1, p.w.kap)); let n = 0;
-  for (const g in p.w.lager) { const q = Math.floor(p.w.lager[g] * k); p.w.lager[g] -= q; n += q; } if (d.stapel) for (const g of ['food', 'wood']) if (d.stapel.was.includes(g)) { const q = Math.floor(p[g] * 0.15); p[g] -= q; n += q; }
+  if (eigene(s)) { for (const g in b.lg) { const q = Math.min(p.w.lager[g] || 0, b.lg[g]); p.w.lager[g] -= q; n += q; } n = Math.floor(n); delete b.lg; }
+  else for (const g in p.w.lager) { const q = Math.floor(p.w.lager[g] * k); p.w.lager[g] -= q; n += q; } if (d.stapel) for (const g of ['food', 'wood']) if (d.stapel.was.includes(g)) { const q = Math.floor(p[g] * 0.15); p[g] -= q; n += q; }
   if (n) s.emit('lagerweg', { p: p.id, n, x: b.x, z: b.z });
 }
 

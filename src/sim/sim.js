@@ -7,6 +7,7 @@ import { PathFinder } from './path.js';
 import { AI } from './ai.js';
 import { BASE, MODES, STARTS, PACKS, MILESTONES, TRUCE, packCost } from './modes.js';
 import { neuesKonto, wirtTick, betrieb, stufe, zug, hatWaren, zahlWaren, preisVon, baubar, mitStufe, ausbauStart, ausbauSchritt, lagerVerlust, handle } from './wirtschaft.js';
+import { sollBefehl } from './lager.js';
 import { regelBefehl, werkBefehl, zaehle } from './arbeit.js';
 import { ruestplan, sperre, einberufen, abbrechen, entlassen } from './ruestung.js';
 import { WAREN } from './bau.js';
@@ -407,6 +408,7 @@ export class Sim {
       case 'ereignis': return ereignisBefehl(this, p, c);
       case 'pause': if (!b || b.owner !== pid || !b.def.jobs) return false; b.pause = !b.pause; return true;
       case 'ware': return handle(this, p, c.g, Math.min(100, Math.floor(c.n)), !!c.buy);
+      case 'soll': return sollBefehl(this, p, b, c);
       case 'regel': return regelBefehl(p, c);
       case 'werk': return werkBefehl(this, p, b, c);
       case 'rally': if (b && b.owner === pid) b.rally = { x: c.x, z: c.z, t: c.t || 0 }; return true;
@@ -653,6 +655,8 @@ export class Sim {
     if (t.kind === 'unit' && !t.order && !t.eng && by && by.kind === 'unit' && !t.def.tags.includes('civil') && t.stance !== 'hold') { t.post ||= [t.x, t.z, t.o || 0]; t.eng = by.id; }
     if (t.hp <= 0) t.kind === 'unit' ? this.kill(t, by, a) : this.destroy(t, by);
   }
+  /** Liegt Wasser zwischen zwei Punkten? */
+  getrennt(ax, az, bx, bz) { return getrennt(this, ax, az, bx, bz); }
   kill(u, by, a) {
     u.hp = 0; this.removeEnt(u, this.units); if (u.def.see) { versenkt(this, u, by); if (u.inside?.length) mitgerissen(this, u, by); }
     const p = this.players[u.owner], k = by && this.players[by.owner];

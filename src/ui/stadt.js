@@ -1,6 +1,7 @@
 // Baumenü: Kategorienleiste am unteren Rand, darüber die aufklappbare Lade mit Karten, Suche und Vorschau. Dazu die Zusatzzeilen für ausgewählte Gebäude. Alles kommt aus dem Register in src/sim/bau.js.
 import { RES, RES_NAME, AGES, UNITS, TECHS, BUILDINGS, BUILD_ORDER } from '../sim/data.js';
 import { NEU, WAREN, WARE, STUFEN } from '../sim/bau.js';
+import { eigene, istLager, liegt } from '../sim/lager.js';
 import { vorrat, naechste, ausbauGrund, stufe, baubar, hatWaren } from '../sim/wirtschaft.js';
 import { sprache, uebersetze } from '../sprache/sprache.js';
 import { ICON } from './icons.js';
@@ -83,7 +84,7 @@ export class Stadt {
   /** Zusatzzeilen für ein ausgewähltes Gebäude */
   feld(b) {
     const d = b.def; let x = ''; if (b.umbau) x += `<div class="bar num go"><i style="transform:scaleX(${(b.umbau.t / b.umbau.total).toFixed(3)})"></i><span>${Math.round((b.umbau.t / b.umbau.total) * 100)} %</span></div>`;
-    if (d.stapel) { const p = this.g.p, v = p.w.stadt, da = Object.fromEntries(d.stapel.was.map((g) => [g, Math.floor(RES.includes(g) ? p[g] : p.w.lager[g] || 0)]).filter(([, n]) => n > 0)); x += `<div class="stats">${liste(da) || '<span>Das Lager ist leer.</span>'}</div>`; if (d.spart && v && aktiv(this.g.sim)) x += `<p><b>${RATIONEN[v.ration].name}</b> · <span>Nahrung je Monat</span> <b class="num">${Math.round(bedarf(v))}</b></p>`; }
+    const orte = eigene(this.g.sim) && istLager(b) && b.done; if (d.stapel || orte) { const p = this.g.p, v = p.w.stadt, da = Object.fromEntries((orte ? [...(d.stapel ? RES.filter((g) => d.stapel.was.includes(g)) : []), ...WARE.filter((g) => liegt(b, g) >= 1)] : d.stapel.was).map((g) => [g, Math.floor(RES.includes(g) ? p[g] : orte ? liegt(b, g) : p.w.lager[g] || 0)]).filter(([, n]) => n > 0)); x += `<div class="stats">${liste(da) || '<span>Das Lager ist leer.</span>'}</div>`; if (d.spart && v && aktiv(this.g.sim)) x += `<p><b>${RATIONEN[v.ration].name}</b> · <span>Nahrung je Monat</span> <b class="num">${Math.round(bedarf(v))}</b></p>`; }
     x += this.dienste(b); if (!d.jobs) return x + (wohnraum(b) && aktiv(this.g.sim) ? `<p><span>Wohnraum</span> <b class="num">${wohnraum(b)}</b> · <span>${SCHICHTEN[rang(b)].name}</span></p>` : '') + (d.gibt?.wasser && !b.umbau ? `<p>Wasser: <b>${Math.round(d.gibt.wasser * (stufe(b).wasser || 1))}</b></p>` : '');
     const teil = (o, l) => Object.keys(o || {}).map((g) => `<span class="wa" title="${wname(g)}">${RES.includes(g) ? ICON[g] : `<i class="w w-${g}"></i>`}<b class="num">${Math.floor(l?.[g] || 0)}</b></span>`).join('');
     return `${x}<div class="bar num xp"><i style="transform:scaleX(${(b.takt || 0).toFixed(3)})"></i><span>${Math.round((b.eff || 0) * 100)} %</span></div><div class="stats"><span>Arbeiter <b>${b.workers}/${d.jobs}</b></span>${d.ein ? `<span class="wa">${teil(d.ein, b.ein)}</span><i class="pf">→</i>` : ''}<span class="wa">${teil(d.aus, b.aus)}</span></div>${b.not && b.not !== 'umbau' ? `<p><b>${NOT[b.not]}</b></p>` : ''}<p><span>${LAST[b.last ?? 2].name}</span>${(b.vorrang ?? 1) !== 1 ? ` · <span>${VORRANG[b.vorrang]}</span>` : ''}${b.muede > 0.01 ? ` · <span>Erschöpfung</span> <b class="num">${Math.round(b.muede * 100)} %</b>` : ''}</p>`;
@@ -108,6 +109,7 @@ export class Stadt {
   }
   /** Befehle für den Ausbau und das Anhalten */
   befehle(b, out) {
+    if (eigene(this.g.sim) && istLager(b) && b.done && b.type !== 'towncenter') out[9] = { icon: 'supply', name: 'Bestand und Nachschub', desc: 'Zeigt, was hier liegt, und legt fest, welche Waren die Karren hierher schaffen.', fn: () => { this.statistik.lagerauf = b.id; this.wirtschaft(true, 'lager'); } };
     if (b.def.hafen) out[0] = { icon: 'ship', name: 'Handelsrouten', desc: 'Legt fest, welche Waren Eure Schiffe nach Übersee bringen und was sie zurückholen.', fn: () => this.wirtschaft(true, 'routen') };
     const g = this.g, n = naechste(b), v = g.p.w.stadt; if (b.def.spart && v && aktiv(g.sim)) { for (const [i, k, name, badge] of [[10, -1, 'Ration senken', '−'], [11, 1, 'Ration erhöhen', '+']]) { const R = RATIONEN[v.ration + k]; out[i] = { icon: 'food', badge, name, desc: R ? R.name : 'Mehr geht nicht.', more: R ? `Zufriedenheit: ${R.zuf > 0 ? '+' : ''}${R.zuf}` : '', why: R ? '' : 'Grenze erreicht', fn: () => { if (g.cmd({ c: 'stadt', k: 'ration', v: v.ration + k })) g.sound.play('click'); } }; } out[12] = { icon: 'pop', name: 'Einwohner ansehen', desc: 'Öffnet Steuern, Rationen und Zufriedenheit.', fn: () => { this.blatt = 'leute'; this.wirtschaft(true); } }; }
     if (b.feld) out[10] = { pic: bildFrucht(b.feld.art), name: 'Feldfrucht wählen', desc: 'Bestimmt, was als Nächstes ausgesät wird.', fn: () => { g.page = 'frucht'; } }; if (b.def.jobs) out[12] = { icon: b.pause ? 'play' : 'stop', name: b.pause ? 'Betrieb fortsetzen' : 'Betrieb anhalten', desc: 'Angehaltene Betriebe verbrauchen nichts.', act: b.pause, fn: () => g.cmd({ c: 'pause', b: b.id }) };

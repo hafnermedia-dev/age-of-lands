@@ -2406,3 +2406,25 @@ Ganze Mauer erhöhen|Raise the whole wall|Elevar toda la muralla|Rialza tutte le
 Erhöht alle verbundenen Stücke, Türme und Torhäuser, solange Holz und Stein reichen. Preis je Stück.|Raises all connected sections, towers and gatehouses as long as wood and stone last. Price per section.|Eleva todos los tramos, torres y puertas conectados mientras alcancen la madera y la piedra. Precio por tramo.|Rialza tutti i tratti, le torri e le porte collegati finché bastano legno e pietra. Prezzo per tratto.|Надстраивает все соединённые участки, башни и ворота, пока хватает дерева и камня. Цена за участок.
 Niedrige Steinmauer ziehen|Draw low stone wall|Trazar muro bajo de piedra|Traccia muretto di pietra|Протянуть низкую каменную стену
 Hohe Burgmauer ziehen|Draw high castle wall|Trazar muralla alta|Traccia mura alte|Протянуть высокую крепостную стену
+Jedes Lager hat seinen eigenen Bestand|Each store keeps its own stock|Cada almacén tiene sus propias existencias|Ogni magazzino ha la propria scorta|У каждого склада свой запас
+Aus: Alle Lager eines Volkes teilen sich einen Bestand.|Off: all stores of a nation share one stock.|Desactivado: todos los almacenes de un pueblo comparten existencias.|Disattivato: tutti i magazzini di un popolo condividono una scorta.|Выкл.: все склады народа делят один запас.
+Auf dieser Insel fehlt ein Lager.|This island has no store.|Falta un almacén en esta isla.|Su quest'isola manca un magazzino.|На этом острове нет склада.
+Bestände je Lager|Stock by store|Existencias por almacén|Scorte per magazzino|Запасы по складам
+Soll hier liegen|Target stock here|Existencias deseadas aquí|Scorta desiderata qui|Должно лежать здесь
+Vorgabe senken|Lower target|Reducir objetivo|Riduci obiettivo|Уменьшить норму
+Vorgabe erhöhen|Raise target|Aumentar objetivo|Aumenta obiettivo|Увеличить норму
+Karren holen fehlende Waren aus dem Lager mit dem größten Überschuss auf derselben Insel.|Carts fetch missing goods from the store with the largest surplus on the same island.|Los carros traen lo que falta del almacén con mayor excedente de la misma isla.|I carri prendono le merci mancanti dal magazzino con più eccedenza sulla stessa isola.|Телеги везут недостающее со склада с наибольшим излишком на том же острове.
+Bestand und Nachschub|Stock and supply|Existencias y suministro|Scorte e rifornimento|Запас и подвоз
+Zeigt, was hier liegt, und legt fest, welche Waren die Karren hierher schaffen.|Shows what is stored here and sets which goods the carts bring in.|Muestra lo que hay aquí y fija qué mercancías traen los carros.|Mostra cosa c'è qui e stabilisce quali merci portano i carri.|Показывает, что здесь лежит, и задаёт, какие товары подвозят телеги.
+Der Zielhafen fehlt|The destination harbour is missing|Falta el puerto de destino|Manca il porto di destinazione|Порт назначения отсутствует
+Alle Lager teilen sich einen Bestand|All stores share one stock|Todos los almacenes comparten existencias|Tutti i magazzini condividono una scorta|Все склады делят один запас
+Abgangshafen|Port of departure|Puerto de salida|Porto di partenza|Порт отправления
+Hafen {#}|Harbour {}|Puerto {}|Porto {}|Порт {}
+Eigener Hafen|Own harbour|Puerto propio|Porto proprio|Свой порт
+Eigene Häfen|Own harbours|Puertos propios|Porti propri|Свои порты
+Von|From|Desde|Da|Из
+Nach|To|Hacia|A|В
+Befördert|Carried|Transportado|Trasportato|Перевезено
+Das Schiff kommt leer zurück.|The ship returns empty.|El barco vuelve vacío.|La nave torna vuota.|Корабль возвращается пустым.
+In den Lagern ringsum liegt nichts.|The stores around it are empty.|Los almacenes cercanos están vacíos.|I magazzini vicini sono vuoti.|На складах поблизости пусто.
+Für eine Route braucht es einen zweiten Hafen am selben Meer.|A route needs a second harbour on the same sea.|Una ruta necesita un segundo puerto en el mismo mar.|Una rotta richiede un secondo porto sullo stesso mare.|Для маршрута нужен второй порт на том же море.

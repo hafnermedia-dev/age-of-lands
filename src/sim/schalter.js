@@ -14,6 +14,7 @@ export const SYSTEME = {
   stromnetz: ['Strombedarf', 'Aus: Betriebe laufen ohne Kraftwerk.'],
   karren: ['Karren bringen die Waren', 'Aus: Waren sind sofort im Lager und im Betrieb.'],
   lagerplatz: ['Begrenzter Lagerplatz', 'Aus: Jede Ware passt in beliebiger Menge ins Lager.'],
+  lagerorte: ['Jedes Lager hat seinen eigenen Bestand', 'Aus: Alle Lager eines Volkes teilen sich einen Bestand.'],
   baustoffe: ['Bauen braucht Steine, Bretter und Ziegel', 'Aus: Gebäude und Ausbau kosten nur Holz, Münzen und Nahrung.'],
   kurse: ['Schwankende Preise', 'Aus: Am Markt gilt immer der Grundpreis.'],
   seehandel: ['Seehandel mit Übersee', ''],

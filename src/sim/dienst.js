@@ -1,6 +1,7 @@
 // Öffentliche Versorgung: Jedes öffentliche Gebäude erreicht Wohnhäuser über freie Wege, auf Straßen weiter, und hat Platz für eine begrenzte Zahl Einwohner.
 // Wer welches Haus erreicht, steht am Gebäude (b.netz) und wird nur bei Änderungen neu gesucht. Alle Startwerte stehen oben.
 import { gilt } from './schalter.js';
+import { eigene, istLager } from './lager.js';
 import { N } from './data.js';
 import { STUFEN } from './bau.js';
 import { welle, FELD } from './strasse.js';
@@ -24,7 +25,7 @@ const JE_SEKUNDE = 6;
 /** Szenarien behalten ihre eigene Wirtschaft, in der Sandbox ist die Reichweite abschaltbar */
 export const zaehltWeg = (s) => !s.sc && gilt(s, 'reichweite');
 export const plaetze = (b, k) => DIENST[b.type][k][1] * (k === 'wasser' ? STUFEN[b.type]?.[b.st]?.wasser || 1 : 1);
-const lager = (o) => o.type === 'towncenter' || !!o.def.lager;
+const NAHE = 4; // so viele Lager merkt sich ein Betrieb mit ihrem Weg auf Straßen
 
 /** Häuser in Reichweite: [Nummer, Kosten], das nächste zuerst. Ein ringsum zugebautes Haus wird durch seinen Nachbarn hindurch erreicht. */
 export function erreicht(s, owner, type, x, z, size, id = 0) {
@@ -38,11 +39,11 @@ export function erreicht(s, owner, type, x, z, size, id = 0) {
 function erneuere(s, b) {
   b.nv = s.netzV || 0; b.nt = s.tick;
   if (DIENST[b.type]) { b.netz = erreicht(s, b.owner, b.type, b.x, b.z, b.size, b.id); if (wohnraum(b)) b.netz.unshift([b.id, 0]); }
-  if (b.def.jobs) { b.lw = null; welle(s, b.x, b.z, b.size, LAGERWEG * FELD, (e, d) => { if (e.owner !== b.owner || !e.done || !lager(e) || e === b) return false; b.lw = [e.id, d / FELD]; return true; }); }
+  if (b.def.jobs || b.soll) { const mehr = eigene(s) ? NAHE : 1; b.lws = []; welle(s, b.x, b.z, b.size, LAGERWEG * FELD, (e, d) => { if (e.owner !== b.owner || !e.done || !istLager(e) || e === b) return false; return b.lws.push([e.id, d / FELD]) >= mehr; }); b.lw = b.lws[0] || null; }
 }
 /** Einmal je Sekunde: veraltete Wege neu suchen, höchstens ein paar auf einmal, die ältesten zuerst */
 export function netzTick(s, B) {
-  const alt = B.filter((b) => (b.def.jobs || DIENST[b.type]) && (b.nt == null || b.nv !== (s.netzV || 0) || s.tick - b.nt >= FRIST)).sort((a, b) => (a.nt ?? -1) - (b.nt ?? -1) || a.id - b.id);
+  const alt = B.filter((b) => (b.def.jobs || b.soll || DIENST[b.type]) && (b.nt == null || b.nv !== (s.netzV || 0) || s.tick - b.nt >= FRIST)).sort((a, b) => (a.nt ?? -1) - (b.nt ?? -1) || a.id - b.id);
   let n = 0; for (const b of alt) { if (b.nt != null && ++n > JE_SEKUNDE) break; erneuere(s, b); }
 }
 /** Köpfe in einem Haus: seine Schicht verteilt sich gleichmäßig auf ihre Häuser */

@@ -3,13 +3,14 @@ import * as THREE from 'three';
 import { STAPEL } from '../sim/bau.js';
 import { form } from './asset.js';
 import { plast } from './stoff.js';
-import { verteile } from './lagerplan.js';
+import { eigene } from '../sim/lager.js';
+import { verteile, verteileEigen } from './lagerplan.js';
 
 const stand = new WeakMap(); let mat = null;
 /** Verteilung eines Volkes, höchstens zweimal je Sekunde neu gerechnet */
 function plan(sim, p) {
   let e = stand.get(p); if (!e) stand.set(p, (e = { t: -99, m: new Map() })); if (sim.tick >= e.t && sim.tick - e.t < 10) return e.m;
-  const alt = new Map(); for (const [k, [g]] of e.m) alt.set(k, g); e.t = sim.tick; return (e.m = verteile(p, sim.buildings.filter((b) => b.owner === p.id && b.done && b.def.stapel), alt));
+  const alt = new Map(); for (const [k, [g]] of e.m) alt.set(k, g); e.t = sim.tick; return (e.m = (eigene(sim) ? verteileEigen : verteile)(p, sim.buildings.filter((b) => b.owner === p.id && b.done && b.def.stapel), alt));
 }
 /** Stellt die Stapel eines Lagers in dessen Gruppe; ein leerer Platz bleibt leer */
 export class Lagerbild {

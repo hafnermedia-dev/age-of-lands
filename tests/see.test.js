@@ -6,7 +6,10 @@ import { snapshot, restore } from '../src/sim/save.js';
 import { sandboxOptions } from '../src/sim/sandbox.js';
 import { N, UNITS, BUILDINGS } from '../src/sim/data.js';
 import { WAREN } from '../src/sim/bau.js';
-import { UEBERSEE, SEEWERT, seePreis, fahrwasser, kaiFinden, ausfahrt, haelt, flotte, zaehltSee } from '../src/sim/see.js';
+import { UEBERSEE, SEEWERT, seePreis, fahrwasser, kaiFinden, ausfahrt, haelt, flotte, zaehltSee, verbunden, orte } from '../src/sim/see.js';
+import { land } from '../src/sim/landung.js';
+import { imOrt } from '../src/sim/lager.js';
+import { befehl } from '../src/net/regeln.js';
 import { starte, laeuft } from '../src/sim/ereignis.js';
 
 const lauf = (s, n, f) => { const L = []; for (let i = 0; i < n; i++) { s.step1(); f?.(i); L.push(...s.events); s.events.length = 0; } return L; };
@@ -77,4 +80,15 @@ test('Gegner baut Hafen und Werft und handelt', () => {
 test('Zum ersten fertigen Hafen gehört ein Handelsschiff, zum zweiten keines', () => {
   const { s, p, bau } = kueste(); const a = bau('hafen'); a.done = false; a.prog = 0; const pop = p.pop; s.raise(a, 1); const U = () => s.units.filter((u) => u.def.see && u.owner === 0); assert.equal(U().length, 1); assert.equal(p.pop, pop + 1);
   const t = restore(JSON.parse(JSON.stringify(snapshot(s)))); assert.equal(t.players[0].w.erstes, true); s.raise(Object.assign(a, { done: false, prog: 0 }), 1); assert.equal(U().length, 1); assert.ok(route(s)); assert.equal(U()[0].order?.t, 'route');
+});
+
+test('Route zwischen eigenen Häfen: Ware zieht um, Mindest- und Höchstbestand gelten am Ort, die Summe bleibt', () => {
+  const s = new Sim({ ai: [false, false], civs: ['albion', 'sahran'], level: 'normal', seed: 5, rules: { ereignisse: 'aus', land: 'inseln' } }), p = s.players[0]; p.age = 2; Object.assign(p, { food: 5000, wood: 5000, coin: 5000 }); const tc = s.buildings.find((b) => b.owner === 0 && b.type === 'towncenter'), l0 = land(s, tc.x, tc.z);
+  const such = (ok) => { let b = null; for (let z = 4; z < N - 4; z++) for (let x = 4; x < N - 4; x++) { const d = Math.hypot(x - tc.x, z - tc.z); if ((!b || d < b[2]) && ok(land(s, x, z)) && s.canPlace('hafen', x, z)) b = [x, z, d]; } return s.addBuilding('hafen', 0, b[0], b[1], true); };
+  const A = such((l) => l === l0), B = such((l) => l && l !== l0); fahrwasser(s); assert.ok(A.kai && B.kai && verbunden(s, A, B)); p.w.lager.stone = 150; p.w.lager.coal = 40; lauf(s, 40); for (const b of s.buildings) if (b.lg) delete b.lg.coal; B.lg = { ...(B.lg || {}), coal: 40 }; if (B.lg.stone) { tc.lg.stone = (tc.lg.stone || 0) + B.lg.stone; delete B.lg.stone; }
+  assert.equal(s.cmd(0, befehl({ c: 'route', k: 'neu', ziel: 'eigen', hafen: A.id, to: B.id, aus: 'stone', min: 50, ein: 'coal', max: 30 })), true); const r = p.w.routen.at(-1); if (!flotte(s, 0, r).length) { const u = s.addUnit('handelsschiff', 0, A.kai.x, A.kai.z); s.cmd(0, { c: 'route', k: 'schiff', id: r.id, d: 1 }); assert.ok(u); }
+  let i = 0; while (!(r.fahrten >= 2) && i++ < 9000) lauf(s, 1); assert.ok(r.fahrten >= 2, `Fahrten ${r.fahrten}`); lauf(s, 40);
+  assert.ok(B.lg.stone > 60, String(B.lg.stone)); const heim = imOrt(orte(s, r)[0], 'stone'); assert.ok(heim >= 49.9, `bleibt ${heim}`); const an = imOrt(orte(s, r)[0], 'coal'); assert.ok(an > 8 && an <= 30.01, `Kohle ${an}`); const S = (g) => s.buildings.reduce((n, b) => n + (b.lg?.[g] || 0), 0) + s.units.reduce((n, u) => n + (u.lad?.g === g ? u.lad.n : 0), 0); assert.ok(Math.abs(S('stone') - 150) < 0.01, String(S('stone')));
+  const n = JSON.parse(JSON.stringify(snapshot(s))), q = restore(n); lauf(s, 300); lauf(q, 300); assert.deepEqual(q.players[0].w.routen, p.w.routen); assert.deepEqual(q.players[0].w.lager, p.w.lager);
+  s.destroy(B, null); lauf(s, 1500); assert.equal(haelt(s, p, r), 'nach'); assert.equal(s.cmd(0, { c: 'route', k: 'neu', ziel: 'eigen', hafen: A.id, to: B.id }), false);
 });

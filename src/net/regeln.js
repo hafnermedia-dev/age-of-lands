@@ -32,7 +32,7 @@ export function partie(plaetze, r, zufall = Math.random) {
   const orte = L.map((p) => p.ort ?? zieh(frei)), farben = L.map((p) => p.farbe ?? zieh(bunt)), k = Object.fromEntries(Object.keys(KARTE).map((n) => [n, r[n]])); // wer nichts gewählt hat, bekommt einen freien Startpunkt
   return { platz, opts: { mode: r.mode, civs: L.map((p) => p.civ), teams: L.map((p) => p.team), ai: L.map((p) => p.art === 'ki'), names: L.map((p) => (p.art === 'mensch' ? p.name : '')), level: r.level, start: r.start, seed: r.seed, farben, rules: { startAge: r.startAge, treaty: r.frieden, ...(r.buendnis && L.length > 2 && new Set(L.map((p) => p.team)).size === L.length && { diplo: true }), orte, ...k }, mapN: PLAETZE, mp: true } };
 }
-const ERLAUBT = new Set('smart move amove patrol stop stance gather post attack build wall gate lock garrison ungarrison alarm train cancel research age ship rally trade package ally break tribute resign delete ausbau stadt regel werk pause ware ruestung entlassen strasse plan planweg planbau versetzen route bord landen ereignis frucht treppe turm staerken erhoehen'.split(' '));
+const ERLAUBT = new Set('smart move amove patrol stop stance gather post attack build wall gate lock garrison ungarrison alarm train cancel research age ship rally trade package ally break tribute resign delete ausbau stadt regel werk pause ware ruestung entlassen strasse plan planweg planbau versetzen route bord landen ereignis frucht treppe turm staerken erhoehen soll'.split(' '));
 const WORT = /^\w{1,24}$/, wort = (v) => typeof v === 'string' && WORT.test(v) && !(v in Object.prototype);
 /** Lässt nur bekannte Befehle mit sinnvollen Werten durch; sonst null */
 export function befehl(c) {

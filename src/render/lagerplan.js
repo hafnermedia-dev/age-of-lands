@@ -1,4 +1,4 @@
-// Verteilt den Bestand eines Volkes auf die Stellplätze seiner Lager. Reine Anzeige: die Simulation kennt nur die Gesamtmenge.
+// Verteilt den Bestand eines Volkes auf die Stellplätze seiner Lager. Mit eigenen Beständen zeigt jedes Lager, was wirklich darin liegt; Nahrung und Holz verteilen sich gleichmäßig auf alle, die sie aufnehmen.
 import { RES } from '../sim/data.js';
 
 const FASST = { food: 220, wood: 220 }, JE = 50;
@@ -18,4 +18,9 @@ export function verteile(p, bauten, alt = new Map()) {
   for (const [k, was] of orte) if (!neu.has(k)) { let g = null, f = 0; for (const q of was) if (will[q] - hat[q] > f) { f = will[q] - hat[q]; g = q; } if (g) { neu.set(k, g); hat[g]++; } }
   const rest = {}, aus = new Map(); for (const [k] of orte) { const g = neu.get(k); if (!g) continue; rest[g] ??= menge(p, g); const n = Math.min(rest[g], fasst(g)) / fasst(g); rest[g] -= fasst(g); aus.set(k, [g, n < 0.34 ? 0 : n < 0.75 ? 1 : 2]); }
   return aus;
+}
+/** Wie verteile, aber jedes Lager für sich mit seinem eigenen Bestand */
+export function verteileEigen(p, bauten, alt = new Map()) {
+  const aus = new Map(), zahl = (g) => bauten.filter((b) => b.def.stapel.was.includes(g)).length || 1, food = p.food / zahl('food'), wood = p.wood / zahl('wood');
+  for (const b of bauten) for (const [k, q] of verteile({ food, wood, w: { lager: b.lg || {} } }, [b], alt)) aus.set(k, q); return aus;
 }
