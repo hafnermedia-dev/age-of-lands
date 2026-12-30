@@ -84,8 +84,8 @@ export const haefen = (s, pid) => s.buildings.filter((b) => b.owner === pid && b
 export const flotte = (s, pid, r) => s.units.filter((u) => u.owner === pid && u.rt === r.id);
 const holeRoute = (p, id) => p.w.routen?.find((r) => r.id === id);
 const platz = (p, g) => (WAREN[g] ? Math.max(0, p.w.kap - (p.w.lager[g] || 0)) : 1e9);
-const nimm = (s, p, g, n) => { if (WAREN[g]) { p.w.lager[g] = Math.max(0, (p.w.lager[g] || 0) - n); zaehle(s, p, 'v', g, n); } else p[g] -= n; };
-const gib = (s, p, g, n) => { if (WAREN[g]) { const m = Math.min(n, platz(p, g)); p.w.lager[g] = (p.w.lager[g] || 0) + m; zaehle(s, p, 'e', g, m); } else p[g] += n; };
+const nimm = (s, p, g, n) => { if (WAREN[g]) { p.w.lager[g] = Math.max(0, (p.w.lager[g] || 0) - n); } else p[g] -= n; zaehle(s, p, 'v', g, n); };
+const gib = (s, p, g, n) => { if (WAREN[g]) { const m = Math.min(n, platz(p, g)); p.w.lager[g] = (p.w.lager[g] || 0) + m; zaehle(s, p, 'e', g, m); } else { p[g] += n; zaehle(s, p, 'e', g, n); } };
 /** Warum ein Schiff dieser Route gerade nicht ausläuft; '' = bereit */
 export function haelt(s, p, r, u) {
   if (!r.an) return 'pause'; if (laeuft(p, 'blockade')) return 'blockade'; const L = u ? u.def.laden : 60; if (!r.aus && !r.ein) return 'leer';

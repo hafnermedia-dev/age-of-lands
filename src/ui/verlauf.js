@@ -1,0 +1,11 @@
+// Kleine Verlaufskurven für das Statistikfenster: eine Reihe je Bild, Werte beim Überfahren, letzter Wert beschriftet.
+import { zahl } from './zahlen.js';
+
+/** punkte: [{ x: Beschriftung, y: Zahl, mehr?: Zusatz }]. art: 'linie' oder 'balken' (um die Nulllinie). von, bis: feste Grenzen */
+export function verlauf(punkte, { name, art = 'linie', von, bis } = {}) {
+  if (punkte.length < 2) return `<div class="kurve leer"><h4>${name}</h4><p>Der Verlauf beginnt nach zwei Monaten.</p></div>`;
+  const Y = punkte.map((p) => p.y), n = punkte.length, hi = bis ?? Math.max(1, ...Y), lo = von ?? Math.min(0, ...Y), h = hi - lo || 1, y = (v) => ((hi - v) / h) * 100, x = (i) => (art === 'balken' ? ((i + 0.5) / n) * 100 : (i / (n - 1)) * 100), letzt = punkte[n - 1];
+  const spalte = (p, i) => { const b = 100 / (art === 'balken' ? n : n - 1), l = Math.max(0, x(i) - b / 2), r = Math.min(100, x(i) + b / 2); return `<i class="sp ${i > n * 0.6 ? 'links' : ''}" style="left:${l.toFixed(2)}%;width:${(r - l).toFixed(2)}%"><u style="left:${(((x(i) - l) / (r - l)) * 100).toFixed(1)}%;top:${y(p.y).toFixed(1)}%"></u><span><span>${p.x}</span> <b class="num">${zahl(p.y)}</b>${p.mehr || ''}</span></i>`; };
+  const bild = art === 'balken' ? Y.map((v, i) => `<i class="bk ${v < 0 ? 'rot' : 'gut'}" style="left:${(x(i) - 36 / n).toFixed(2)}%;width:${(72 / n).toFixed(2)}%;top:${Math.min(y(v), y(0)).toFixed(1)}%;height:${Math.abs(y(v) - y(0)).toFixed(1)}%"></i>`).join('') : `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="M0 ${y(Math.max(lo, 0)).toFixed(1)}L${Y.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}L100 ${y(Math.max(lo, 0)).toFixed(1)}Z"/><path class="li" d="M${Y.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}"/></svg><i class="ende" style="top:${y(letzt.y).toFixed(1)}%"></i>`;
+  return `<div class="kurve"><h4><span>${name}</span><b class="num">${zahl(letzt.y)}</b></h4><div class="feldk"><em class="num" style="top:0">${zahl(hi)}</em><em class="num" style="top:100%">${zahl(lo)}</em><div>${lo < 0 && hi > 0 ? `<i class="null" style="top:${y(0).toFixed(1)}%"></i>` : ''}${bild}${punkte.map(spalte).join('')}</div></div><footer><span>${punkte[0].x}</span><span>${letzt.x}</span></footer></div>`;
+}

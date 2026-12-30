@@ -15,7 +15,7 @@ export class Lage {
       const b = e.target.closest('button'); if (!b) return; game.sound.play('click');
       if (b.dataset.k) { this.antwort(b.dataset.k, b.dataset.ja === '1'); return; }
       if (b.dataset.klapp) { const k = b.dataset.klapp; if (b.classList.contains('klapp')) this.zu.add(k); else { this.zu.delete(k); this.vorn = k; } this.sig = ''; this.takt(); return; }
-      if (b.dataset.lage) { game.stadt.blatt = 'leute'; game.stadt.wirtschaft(true); }
+      if (b.dataset.lage) { game.stadt.wirtschaft(true, 'zufrieden'); }
     });
   }
   antwort(k, ja) { if (this.g.cmd({ c: 'ereignis', k, ja }) === false) this.g.sound.play('error'); this.sig = ''; }

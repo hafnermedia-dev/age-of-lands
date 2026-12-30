@@ -24,6 +24,8 @@ export async function setze(k, merken = true) {
   if (k !== 'de') wache.observe(ui, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
   for (const s of document.querySelectorAll('select[data-sprache]')) { s.value = k; s.previousElementSibling.src = flagge(k); }
 }
+/** Ein einzelner Text in der gewählten Sprache, etwa für die Suche */
+export const uebersetze = (x) => t(x);
 export const fehlt = () => [...(t.fehlt || [])];
 /** Auswahlliste mit Flaggen; reagiert überall von selbst */
 export const auswahl = () => `<span class="sprachwahl" translate="no"><img src="${flagge(jetzt)}" alt=""><select data-sprache aria-label="Sprache / Language">${SPRACHEN.map(([k, n]) => `<option value="${k}" data-bild="${flagge(k)}" lang="${k}" ${k === jetzt ? 'selected' : ''}>${n}</option>`).join('')}</select></span>`;

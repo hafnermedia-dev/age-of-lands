@@ -48,6 +48,6 @@ export function schiffText(g, u) {
 /** Befehle für Handelsschiffe */
 export function seeBefehle(g, l, out) {
   const L = l.filter((u) => u.def.laden); if (!L.length) return; const R = g.p.w.routen || [];
-  out[0] = { icon: 'ship', name: 'Handelsrouten', desc: 'Öffnet das Blatt mit allen Routen, Kursen und Erlösen.', fn: () => { g.stadt.blatt = 'routen'; g.stadt.wirtschaft(true); } };
+  out[0] = { icon: 'ship', name: 'Handelsrouten', desc: 'Öffnet das Blatt mit allen Routen, Kursen und Erlösen.', fn: () => { g.stadt.wirtschaft(true, 'routen'); } };
   out[1] = { icon: 'patrol', name: 'Route aufnehmen', desc: 'Das Schiff fährt von selbst auf der Route mit den wenigsten Schiffen.', why: R.length ? '' : 'Legt zuerst eine Handelsroute an', fn: () => { const h = haefen(g.sim, g.me)[0]; if (h && g.cmd({ c: 'smart', ids: L.map((u) => u.id), t: h.id, x: h.x, z: h.z })) g.sound.play('order'); } };
 }

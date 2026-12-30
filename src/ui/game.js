@@ -1,8 +1,8 @@
 // HUD, Auswahl, Befehle und Tastatur.
 import { sprache } from '../sprache/sprache.js';
 import * as ein from './einstellungen.js';
-import { RES, RES_NAME, AGES, UNITS, BUILDINGS, BUILD_ORDER, TECHS, CARDS, POLITICIANS, CIVS, RESOURCES, POST_RATE, MONO, GATE_COST, canHide, costText } from '../sim/data.js';
-import { ICON, UI, BILD, bild, ZEIGER } from './icons.js';
+import { RES, RES_NAME, AGES, UNITS, BUILDINGS, TECHS, CARDS, POLITICIANS, CIVS, RESOURCES, POST_RATE, MONO, GATE_COST, canHide, costText } from '../sim/data.js';
+import { ICON, BILD, bild, ZEIGER } from './icons.js';
 import { Versorgung, WEGE } from './versorgung.js';
 import { Lage } from './lage.js';
 import { Minimap } from './minimap.js';
@@ -17,14 +17,15 @@ import { PERSPEKTIVEN, GRAD } from '../render/kamera.js';
 import { Stadt, liste } from './stadt.js';
 import { schiffText, seeBefehle } from './routen.js';
 import { bordText, bordBefehle, absetzen, meerHinweis } from './passagiere.js';
-import { anBord } from '../sim/landung.js';
+import { anBord, getrennt } from '../sim/landung.js';
 import { kaiFinden } from '../sim/see.js';
-import { nameVon, baubar } from '../sim/wirtschaft.js';
+import { nameVon, baubar, vorrat } from '../sim/wirtschaft.js';
 import { aktiv } from '../sim/buerger.js';
 import { ruestplan, sperre, soldat, abgabe, gilt, freieLeute } from '../sim/ruestung.js';
 /** Woher der nächste Rekrut seine Sachen bekommt */
 const ausruestung = (q) => ['eigen', 'fremd'].filter((k) => Object.keys(q[k]).length).map((k) => `<div class="cost num ruest"><span>${k === 'eigen' ? 'Aus dem Lager' : 'Zugekauft, im Preis enthalten'}</span><div>${liste(q[k])}</div></div>`).join('') + (q.leute === 0 ? '<p class="ruest"><b>Keine freien Einwohner.</b> Söldner brauchen 15 % länger.</p>' : '');
 import { istTor, istTurm, treppenSeite } from '../sim/burg.js';
+import { Kopf } from './kopf.js';
 import { hatPlaetze, hoechstens, belegt, liegt, FAELLEN, ENTASTEN } from '../sim/beruf.js';
 import { goalText, goalNow } from '../sim/sandbox.js';
 
@@ -42,15 +43,14 @@ const TIER = ['', 'Veteran: ', 'Garde: ', 'Kaiserlich: '];
 export class Game {
   constructor(root, sim, view, sound, pics, onExit, onLoad, extra, netz) {
     Object.assign(this, { root, sim, view, sound, pics, onExit, onLoad, netz }); this.p = sim.players[sim.me]; this.sel = []; this.groups = {}; this.mode = null; this.page = null; this.paused = false; this.speed = 1; this.sig = {}; this.keys = new Set(); this.mouse = { x: innerWidth / 2, y: innerHeight / 2, in: false }; this.ac = new AbortController();
-    root.innerHTML = `<div id="log" aria-live="polite"></div><div id="lage" hidden></div>
-    <div id="top" class="wood on"><div class="sc" id="age"></div><div class="num" id="time"></div><div><div class="bar xp xpb num"><i></i><span></span></div></div><button id="shipb" data-tip="ship" aria-label="Lieferungen">${ICON.ship}<span>Lieferungen</span><b class="num"></b></button><button id="dipb" data-tip="dip" aria-label="Mitspieler">${ICON.pact}<span>Mitspieler</span></button><button id="wirtb" aria-label="Wirtschaft">${ICON.market || ICON.coin}<span>Wirtschaft</span><b class="num" title="Zufriedenheit"></b></button><button id="menub" aria-label="Menü">${ICON.menu}</button></div>
-    <button id="idle" class="wood on" data-tip="idle">${ICON.idle}<span class="num"></span></button><div id="hint" hidden></div><div id="mono"></div><div id="side" class="on" hidden></div><div id="story" class="paper on" hidden></div>
-    <div id="hud"><div id="mapbox"><div id="map"><canvas aria-label="Übersichtskarte"></canvas></div><button id="kompass" data-tip="kompass" aria-label="Kamera zurücksetzen"><svg viewBox="0 0 40 40"><path d="M20 4l6 16H14z" fill="#d6452c"/><path d="M20 36l6-16H14z" fill="#f1e3c0"/><circle cx="20" cy="20" r="2.6" fill="#3a200f"/></svg></button><button id="kamb" data-tip="kamera" aria-label="Kamera"><svg viewBox="0 0 40 40"><path d="M5 13h7l3-5h10l3 5h7v20H5z" fill="none" stroke="#f1e3c0" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="22" r="6.4" fill="none" stroke="#f1e3c0" stroke-width="2.6"/></svg></button><div id="kam" class="paper on" hidden></div></div><div id="res" class="wood">${[...RES, 'pop'].map((r) => `<div class="r" data-r="${r}" data-tip="${r}">${ICON[r]}<b class="num"></b><small class="num"></small></div>`).join('')}</div><div id="sel"></div><div id="cmd"></div></div>
+    root.innerHTML = `<div id="top" class="platte on"></div><div id="links"><div id="lage" hidden></div><div id="log" aria-live="polite"></div></div>
+    <div id="rechts"><div id="waren" class="platte on"></div><div id="side" class="on" hidden></div></div><div id="hint" hidden></div><div id="mono"></div><div id="story" class="paper on" hidden></div>
+    <div id="hud"><div id="mapbox"><div id="map"><canvas aria-label="Übersichtskarte"></canvas></div><button id="kompass" data-tip="kompass" aria-label="Kamera zurücksetzen"><svg viewBox="0 0 40 40"><path d="M20 4l6 16H14z" fill="#d6452c"/><path d="M20 36l6-16H14z" fill="#f1e3c0"/><circle cx="20" cy="20" r="2.6" fill="#3a200f"/></svg></button><button id="kamb" data-tip="kamera" aria-label="Kamera"><svg viewBox="0 0 40 40"><path d="M5 13h7l3-5h10l3 5h7v20H5z" fill="none" stroke="#f1e3c0" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="22" r="6.4" fill="none" stroke="#f1e3c0" stroke-width="2.6"/></svg></button><div id="kam" class="paper on" hidden></div></div><div id="mitte"><div id="bau" class="platte on" hidden></div><div id="leiste" class="platte on" role="toolbar" aria-label="Bauen"></div></div><div id="wahl" class="platte" hidden><div id="sel"></div><div id="cmd"></div></div></div><div id="wirt" class="on" role="dialog" aria-label="Statistik" hidden></div>
     <div id="tip" class="paper" hidden></div><div id="dlg"></div>`;
-    this.el = {}; for (const k of ['log', 'age', 'time', 'shipb', 'idle', 'hint', 'hud', 'res', 'sel', 'cmd', 'tip', 'dlg', 'menub', 'mono', 'side', 'story', 'dipb', 'kompass', 'kamb', 'kam']) this.el[k] = $('#' + k, root);
+    this.kopf = new Kopf(this, $('#top', root), $('#waren', root));
+    this.el = {}; for (const k of ['log', 'shipb', 'idle', 'hint', 'hud', 'wahl', 'sel', 'cmd', 'tip', 'dlg', 'menub', 'mono', 'side', 'story', 'dipb', 'kompass', 'kamb', 'kam']) this.el[k] = $('#' + k, root);
     this.map = new Minimap($('#map canvas', root), sim, view); this.kino = new Kino(this); this.stadt = new Stadt(this); this.versorgung = new Versorgung(this); this.lage = new Lage(this, $('#lage', root)); this.orte = []; this.marken = extra?.marken || {}; this.ov = $('#overlay').getContext('2d'); this.bind(); this.resize();
-    if (sim.sb) this.sb = new SandboxUI(this, extra?.keep); const R = sim.rules; if (!R.ships) { this.el.shipb.style.display = 'none'; $('.xpb', root).parentElement.style.display = 'none'; } if (sim.players.length < 3 || sim.sc || sim.sb) this.el.dipb.style.display = 'none';
-    $('#wirtb', root).onclick = () => this.stadt.wirtschaft();
+    if (sim.sb) this.sb = new SandboxUI(this, extra?.keep); const R = sim.rules; if (!R.ships) this.el.shipb.style.display = 'none'; if (sim.players.length < 3 || sim.sc || sim.sb) this.el.dipb.style.display = 'none';
     this.el.dipb.onclick = () => this.diplomacy(); this.el.story.onclick = () => this.nextStory(); this.stories = [];
     this.el.mono.onclick = (e) => { const b = e.target.closest('[data-k]')?.dataset.k; if (b === 'hill') return view.focus(sim.hill.x, sim.hill.z); if (b !== 'mono') return; const l = sim.buildings.filter((b) => b.def.post && b.owner === sim.mono?.p); if (l.length) { this.mi = ((this.mi ?? -1) + 1) % l.length; view.focus(l[this.mi].x, l[this.mi].z); } };
     if (extra) { this.groups = extra.groups || {}; this.speed = extra.speed || 1; this.log('Spielstand geladen.'); this.sb?.open(this.sb.panel); } else if (!sim.sc && !sim.sb) this.log(`${CIVS[this.p.civ].leader} entsendet Euch. ${{ supremacy: 'Sammelt Nahrung für den Aufstieg in die Handelszeit.', treaty: `Der Vertrag gilt ${R.treaty} Minuten.`, hill: 'Nehmt die Festung in der Kartenmitte ein.', regicide: 'Bringt Euren Regenten in Sicherheit.', empire: 'Eure Bauwagen errichten je ein Gebäude ohne Kosten.', tycoon: `Erreicht als Erste ${R.score.toLocaleString(sprache())} Punkte.`, diplomacy: 'Sucht Euch einen Verbündeten.' }[sim.opts.mode] || MODES[sim.opts.mode].text}`);
@@ -98,9 +98,10 @@ export class Game {
   }
   key(e) {
     if (e.target.matches('input:not([type=range],[type=checkbox]),select,textarea')) return; if (!this.over && this.sb?.key(e)) return; if (e.code === 'F11' || e.code === 'F10') { e.preventDefault(); if (e.repeat || this.modal || this.over) return; if (e.code === 'F11') this.nurBild(!document.body.classList.contains('nohud')); else if (this.kino.an) this.kino.stop(); else this.kino.start('regie'); return; }
-    if (e.code === 'Escape') { if (this.modal) this.close(); else if (this.kino.an) this.kino.stop(); else if (document.body.classList.contains('nohud')) this.nurBild(false); else if (!this.el.kam.hidden) this.el.kam.hidden = true; else if (!this.stadt.bau.hidden || !this.stadt.wirt.hidden) { this.stadt.auf(false); this.stadt.wirtschaft(false); } else if (this.versorgung.dienst) this.versorgung.schalte(null); else if (this.mode || this.page) { this.setMode(null); this.page = null; } else if (this.sel.length) this.select([]); else this.menu(); return; }
+    if (e.code === 'Escape') { if (this.modal) this.close(); else if (this.kino.an) this.kino.stop(); else if (document.body.classList.contains('nohud')) this.nurBild(false); else if (!this.el.kam.hidden) this.el.kam.hidden = true; else if (!this.stadt.bau.hidden || this.stadt.statistik.offen) { this.stadt.auf(false); this.stadt.wirtschaft(false); } else if (this.versorgung.dienst) this.versorgung.schalte(null); else if (this.mode || this.page) { this.setMode(null); this.page = null; } else if (this.sel.length) this.select([]); else this.menu(); return; }
     if (['Enter', 'KeyT'].includes(e.code) && this.netz && !this.modal && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); return this.chat(e.shiftKey); } if (this.modal || this.over) return; this.keys.add(e.code);
     if (/^Arrow|Space|Tab|^F\d+$/.test(e.code) && e.code !== 'F5' && e.code !== 'F12' || e.code === 'Home' || e.code === 'Backspace' || (KAM.includes(e.code) && (e.ctrlKey || e.altKey))) e.preventDefault(); if (this.kino.an) this.kino.taste(e.code);
+    if (e.code === 'F9' && !e.repeat) return this.stadt.wirtschaft(); if (e.code === 'F8' && !e.repeat) return this.stadt.auf();
     if (/^F[1-4]$/.test(e.code)) { if (!e.repeat) this.marke(e.code[1], e.ctrlKey || e.shiftKey); return; }
     if (/^Digit\d$/.test(e.code)) { const n = e.code[5]; e.preventDefault(); if (e.ctrlKey || e.altKey) { if (this.sel.length) { this.groups[n] = [...this.sel]; this.log(`Gruppe ${n} zugewiesen`); } } else if (this.groups[n]) { const l = this.groups[n].filter((i) => this.sim.get(i)), again = this.lastG === n && performance.now() - this.lastT < 350; this.lastG = n; this.lastT = performance.now(); this.select(l); if (again) this.center(); } return; }
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
@@ -165,16 +166,21 @@ export class Game {
     const atk = this.isFoe(e); this.cmd({ c: 'smart', ids: this.sel, x: g.x, z: g.z, t: e?.id, q }); if (!e?.def?.traegt) meerHinweis(this, e ? e.x : g.x, e ? e.z : g.z); this.view.mark(e ? e.x : g.x, e ? e.z : g.z, atk); this.sound.play('order'); this.voice(atk ? 'atk' : e && (e.kind === 'res' || (e.kind === 'building' && (!e.done || e.def.gather || e.def.jobs))) ? 'work' : 'go');
   }
   placeWall(q) {
-    const m = this.mode, g = m.to || m.from, a = m.from, why = this.buildWhy(m.type), n = !why && this.cmd({ c: 'wall', art: m.type, ids: this.sel, x: a.x, z: a.z, x1: g.x, z1: g.z, q: m.used }, true); m.from = m.to = null;
-    if (!n) { this.sound.play('error'); return this.log(why || 'Hier lässt sich keine Mauer bauen.', 1); }
+    const m = this.mode, g = m.to || m.from, a = m.from, why = this.buildWhy(m.type), ids = (m.ids ||= this.bauleute(a.x, a.z)), n = !why && ids.length && this.cmd({ c: 'wall', art: m.type, ids, x: a.x, z: a.z, x1: g.x, z1: g.z, q: m.used }, true); m.from = m.to = null;
+    if (!n) { this.sound.play('error'); return this.log(why || (ids.length ? 'Hier lässt sich keine Mauer bauen.' : 'Kein Siedler ist frei zum Bauen.'), 1); }
     this.sound.play('build'); m.used = true; if (!q) { this.setMode(null); this.page = null; }
+  }
+  /** Wer baut: die gewählten Siedler oder Bauwagen, sonst die nächsten freien Siedler, notfalls ein Sammler aus der Nähe */
+  bauleute(x, z) {
+    const s = this.sim, w = this.ents().filter((u) => u.owner === this.me && (u.type === 'settler' || u.type === 'wagon')); if (w.length) return w.map((u) => u.id);
+    const L = s.units.filter((u) => u.owner === this.me && u.type === 'settler' && u.order?.t !== 'build' && !getrennt(s, u.x, u.z, x, z)).map((u) => [Math.hypot(u.x - x, u.z - z), u]).sort((a, b) => a[0] - b[0]), frei = L.filter((q) => !q[1].order); return (frei.length ? frei.slice(0, 3) : L.slice(0, 1)).map((q) => q[1].id);
   }
   bauHinweis(t) { return `${BUILDINGS[t]?.name} platzieren. R: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.`; }
   setMode(m) { this.view.walls.ghost(null); this.view.reich.strasse(null); if (m && this.versorgung?.dienst) this.versorgung.schalte(null); this.mode = m; this.view.setGhost(m?.t === 'build' ? m.type : null); this.view.canvas.style.cursor = m ? ZEIGER.ziel : ''; this.hint(m ? { build: this.bauHinweis(m.type), wall: WALL_HINT, strasse: this.versorgung?.hinweis(m.art), garrison: 'Eigenes Stadtzentrum oder eigenen Wachturm wählen', amove: 'Ziel für den Angriffsmarsch wählen', patrol: 'Wendepunkt der Patrouille wählen', landen: 'Landestelle oder Ziel an Land wählen' }[m.t] : ''); this.sig.cmd = null; }
   modeClick(mx, my, q) { const g = this.view.ground(mx, my); if (g) this.modeAt(g, this.view.pick(mx, my), q); }
   modeAt(g, e, q) {
     const m = this.mode;
-    if (m.t === 'build') { const why = this.buildWhy(m.type) || (this.sim.canPlace(m.type, ...this.sim.snap(m.type, g.x, g.z)) ? '' : m.type === 'post' ? 'Handelsposten stehen nur auf Handelsplätzen (goldene Rauten auf der Übersichtskarte).' : BUILDINGS[m.type]?.kueste && !kaiFinden(this.sim, m.type, ...this.sim.snap(m.type, g.x, g.z)) ? 'Dieses Gebäude steht nur am Ufer. Der Steg muss tiefes Wasser erreichen.' : 'Hier ist kein Platz für dieses Gebäude.'); if (why) { this.sound.play('error'); return this.log(why, 1); } this.cmd({ c: 'build', ids: this.sel, type: m.type, x: g.x, z: g.z, rot: m.rot, q: q && m.used }); m.used = true; this.sound.play('build'); if (!q) { this.setMode(null); this.page = null; } return; }
+    if (m.t === 'build') { const why = this.buildWhy(m.type) || (this.sim.canPlace(m.type, ...this.sim.snap(m.type, g.x, g.z)) ? '' : m.type === 'post' ? 'Handelsposten stehen nur auf Handelsplätzen (goldene Rauten auf der Übersichtskarte).' : BUILDINGS[m.type]?.kueste && !kaiFinden(this.sim, m.type, ...this.sim.snap(m.type, g.x, g.z)) ? 'Dieses Gebäude steht nur am Ufer. Der Steg muss tiefes Wasser erreichen.' : 'Hier ist kein Platz für dieses Gebäude.'); if (why) { this.sound.play('error'); return this.log(why, 1); } const ids = (m.ids ||= this.bauleute(g.x, g.z)); if (!ids.length) { m.ids = null; this.sound.play('error'); return this.log('Kein Siedler ist frei zum Bauen.', 1); } this.cmd({ c: 'build', ids, type: m.type, x: g.x, z: g.z, rot: m.rot, q: q && m.used }); m.used = true; this.sound.play('build'); if (!q) { this.setMode(null); this.page = null; } return; }
     if (m.t === 'garrison') { if (e?.owner !== this.me || !e.def?.hold || !e.done) { this.sound.play('error'); return this.log('Nur Stadtzentrum und Wachturm nehmen Einheiten auf.', 1); } if (this.sim.room(e) <= 0) { this.sound.play('error'); return this.log('Dieses Gebäude ist voll besetzt.', 1); } this.cmd({ c: 'garrison', ids: this.sel, t: e.id, q }); this.view.mark(e.x, e.z); this.sound.play('order'); if (!q) this.setMode(null); return; }
     if (e?.done && e.def?.gang === 1 && !this.isFoe(e)) g = { x: e.x, z: e.z, o: 1 };
     if (m.t === 'amove' && this.isFoe(e) && e.id > 0) this.cmd({ c: 'attack', ids: this.sel, t: e.id, q }); else this.cmd({ c: m.t, ids: this.sel, x: g.x, z: g.z, o: g.o, q }); this.view.mark(g.x, g.z, m.t === 'amove'); this.sound.play('order'); this.voice(m.t === 'amove' ? 'atk' : 'go'); if (!q) this.setMode(null);
@@ -227,7 +233,7 @@ export class Game {
     if (e.type !== 'towncenter') out[14] = { icon: 'delete', name: 'Abreißen', desc: 'Zerstört das eigene Gebäude ohne Erstattung.', fn: () => this.del() }; return out;
   }
   runCmd(i, shift) {
-    const c = this.commands()[i]; if (!c) return; if (c.why) { this.sound.play('error'); this.log(c.why, 1); if (c.cost) for (const r of RES) if (this.p[r] < (c.cost[r] || 0)) { const n = $(`[data-r=${r}]`, this.el.res); n.classList.remove('low'); void n.offsetWidth; n.classList.add('low'); } return; }
+    const c = this.commands()[i]; if (!c) return; if (c.why) { this.sound.play('error'); this.log(c.why, 1); if (c.cost) for (const r of RES) if (this.p[r] < (c.cost[r] || 0)) this.kopf.blitz(r); if (c.waren) for (const r in c.waren) if (vorrat(this.p, r) < c.waren[r]) this.kopf.blitz(r); return; }
     this.sound.play('click'); c.fn(shift); this.sig = {}; this.refresh();
   }
 
@@ -369,16 +375,14 @@ export class Game {
   // ---------- Anzeige ----------
   set(k, el, html) { if (this.sig[k] !== html) { this.sig[k] = html; el.innerHTML = html; } }
   refresh() {
-    const s = this.sim, p = this.p, t = Math.floor(s.tick / 20); if (this.sel.some((i) => !s.get(i))) { this.sel = this.sel.filter((i) => s.get(i)); this.view.sel = new Set(this.sel); }
-    const w = { food: 0, wood: 0, coin: 0 }; let idle = 0; for (const u of s.units) if (u.owner === this.me && u.type === 'settler') { if (!u.order) idle++; else if (u.order.t === 'gather' && u.order.res) w[u.order.res]++; }
-    for (const r of [...RES, 'pop']) { const n = (this.rn ||= {})[r] ||= $(`[data-r=${r}]`, this.el.res); this.set('r' + r, n.children[1], r === 'pop' ? p.popCap && p.popCap < 9999 ? `${p.pop}/${p.popCap}` : p.pop : Math.floor(p[r]).toLocaleString(sprache())); if (r !== 'pop') this.set('w' + r, n.children[2], w[r] ? String(w[r]) : ''); else n.classList.toggle('full', p.popCap > 0 && p.pop >= p.popCap); }
-    this.set('age', this.el.age, `${ICON['zeit' + p.age]}${AGES[p.age].name}`); this.set('time', this.el.time, `${(t / 60) | 0}:${String(t % 60).padStart(2, '0')}`); const nx = s.xpNeed(p), xb = $('.xpb', this.root); xb.firstChild.style.transform = `scaleX(${p.xp / nx})`; this.set('xp', xb.lastChild, `${p.xp | 0} / ${nx}`); this.set('ship', $('b', this.el.shipb), String(p.ships)); { const v = aktiv(s) && p.w.stadt, b = $('#wirtb b', this.root); b.hidden = !v || v.n < 0; if (v) { this.set('laune', b, String(Math.round(v.zuf))); b.className = `num ${v.zuf >= 60 ? 'gut' : v.zuf < 40 ? 'rot' : ''}`; } } this.el.shipb.classList.toggle('go', p.ships > 0);
-    this.el.idle.hidden = !idle; this.el.idle.style.display = idle && !this.sb?.tool ? '' : 'none'; this.set('idle', $('span', this.el.idle), `${idle} untätig`); this.drawSel(); this.versorgung.takt(); this.lage.takt(); this.drawMode();
-    const c = this.commands(); this.cc = c; this.set('cmd', this.el.cmd, c.map((x, i) => (x ? `<button class="c ${x.why ? 'no' : ''} ${x.act ? 'act' : ''}" data-i="${i}" aria-label="${x.name}">${x.pic ? `<img src="${x.pic}" alt="">` : ICON[x.icon] || ICON.tech}<kbd>${LABEL[i]}${x.badge ? ` ${x.badge}` : ''}</kbd></button>` : '<div class="c e"></div>')).join('')); this.map.draw();
+    const s = this.sim; if (this.sel.some((i) => !s.get(i))) { this.sel = this.sel.filter((i) => s.get(i)); this.view.sel = new Set(this.sel); }
+    this.kopf.takt(); this.drawSel(); this.versorgung.takt(); this.lage.takt(); this.drawMode();
+    const c = this.commands(), voll = [0, 1, 2].filter((r) => c.slice(r * 5, r * 5 + 5).some(Boolean)); this.cc = c; // leere Reihen fallen weg, die Tasten behalten ihren Platz
+    this.set('cmd', this.el.cmd, voll.flatMap((r) => c.slice(r * 5, r * 5 + 5).map((x, k) => (x ? `<button class="c ${x.why ? 'no' : ''} ${x.act ? 'act' : ''}" data-i="${r * 5 + k}" aria-label="${x.name}">${x.pic ? `<img src="${x.pic}" alt="">` : ICON[x.icon] || ICON.tech}<kbd>${LABEL[r * 5 + k]}${x.badge ? ` ${x.badge}` : ''}</kbd></button>` : '<div class="c e"></div>'))).join('')); this.map.draw();
   }
   drawSel() {
     this.stadt.takt(); const l = this.ents(), e = l[0], el = this.el.sel;
-    if (!e) return this.set('sel', el, `<img class="wapp" src="${UI}wappen_${this.p.civ}.webp" alt=""><div class="info"><h2>${CIVS[this.p.civ].name}</h2><p>${CIVS[this.p.civ].text}</p></div>`);
+    this.el.wahl.hidden = !e; if (!e) return this.set('sel', el, '');
     if (l.length > 1) { const g = {}; for (const u of l) (g[u.type] ||= []).push(u); if (l.length > 16) return this.set('sel', el, `<div class="cards">${Object.entries(g).map(([t, a]) => `<button class="uc" data-t="${t}" title="${UNITS[t].name}"><img src="${this.pics[t]}" alt="${UNITS[t].name}"><em>${a.length}</em><u><i style="transform:scaleX(${(a.reduce((q, u) => q + u.hp / u.maxHp, 0) / a.length).toFixed(2)})"></i></u></button>`).join('')}</div>`); return this.set('sel', el, `<div class="cards">${l.map((u) => `<button class="uc" data-t="${u.type}" title="${UNITS[u.type].name}"><img src="${this.pics[u.type]}" alt="${UNITS[u.type].name}"><u><i style="transform:scaleX(${(u.hp / u.maxHp).toFixed(2)})"></i></u></button>`).join('')}</div>`); }
     const bar = (v, m, c = '', t = `${Math.ceil(v)} / ${Math.round(m)}`) => `<div class="bar num ${c}"><i style="transform:scaleX(${Math.min(1, v / m).toFixed(3)})"></i><span>${t}</span></div>`;
     if (e.kind === 'res') { const d = RESOURCES[e.type]; return this.set('sel', el, `<div class="port">${ICON[e.res]}</div><div class="info"><h2>${d.name}</h2>${bar(e.amount, e.max, 'go', `${Math.ceil(e.amount)} ${RES_NAME[e.res]}`)}${hatPlaetze(e) ? `<div class="stats"><span>Arbeitsplätze <b>${belegt(this.sim, e)}/${hoechstens(e)}</b></span>${e.type === 'tree' ? `<span>${!liegt(e) ? 'Steht noch' : e.k < FAELLEN + ENTASTEN ? 'Äste werden abgeschlagen' : 'Stamm wird zersägt'}</span>` : ''}</div>` : ''}<p>Siedler auswählen und mit rechts anklicken, um zu sammeln.</p></div>`); }
@@ -392,9 +396,10 @@ export class Game {
     this.set('sel', el, `<div class="port"><img src="${this.pics[e.type]}" alt=""></div><div class="info"><h2>${e.kind === 'unit' && this.sim.players[e.owner] && !d.tags.includes('civil') && e.type !== 'explorer' ? TIER[this.sim.players[e.owner].tier] : ''}${e.kind === 'building' ? nameVon(e) : d.name}</h2>${bar(e.hp, e.maxHp)}${e.kind === 'unit' ? schiffText(this, e) + bordText(this, e) : ''}${e.krank ? '<p><b>Krank.</b> Ein Feldscher in der Nähe heilt schneller.</p>' : ''}${x}</div>`);
   }
   tipFor(e) {
-    const c = e.target.closest?.('.c[data-i]'), t = e.target.closest?.('[data-tip]'), el = this.el.tip; let h = '';
+    let t = e.target.closest?.('[data-tip]'); const c = e.target.closest?.('.c[data-i]'), el = this.el.tip; let h = '';
     if (c && this.cc) { const x = this.cc[+c.dataset.i]; if (x) h = `<h3>${x.name}</h3>${x.cost ? `<div class="cost num">${RES.filter((r) => x.cost[r]).map((r) => `<span class="${this.p[r] < x.cost[r] ? 'miss' : ''}">${ICON[r]}${x.cost[r]}</span>`).join('')}${x.pop ? `<span>${ICON.pop}${x.pop}</span>` : ''}</div>` : ''}${x.waren ? `<div class="cost num">${liste(x.waren)}</div>` : ''}${x.plan ? ausruestung(x.plan) : ''}${x.desc || ''}${x.more ? `<div><b>${x.more}</b></div>` : ''}${x.why ? `<div class="why">${x.why}</div>` : ''}`; }
-    else if (t) { const k = t.dataset.tip; h = RES.includes(k) ? `<h3>${RES_NAME[k]}</h3>Rechts steht, wie viele Siedler daran arbeiten.` : { pop: '<h3>Bevölkerung</h3>Wohnhäuser erhöhen die Grenze um 10, höchstens auf 200.', ship: '<h3>Lieferungen (Tabulator)</h3>Erfahrung durch Bauen, Ausbilden, Schätze und Siege schaltet Lieferungen aus der Heimat frei.', dip: '<h3>Mitspieler (Komma)</h3>Bündnisse, Tribut und Punktestand.', kompass: '<h3>Kompass (Pos1)</h3>Die rote Spitze zeigt nach Norden. Ein Klick stellt die gewohnte Ansicht wieder her.', kamera: '<h3>Kamera</h3>Perspektiven, gemerkte Plätze und die Kinokamera (F10).', idle: '<h3>Untätige Siedler (Punkt)</h3>Springt zum nächsten Siedler ohne Arbeit.' }[k]; }
+    else if (t) { const k = t.dataset.tip; h = { kompass: '<h3>Kompass (Pos1)</h3>Die rote Spitze zeigt nach Norden. Ein Klick stellt die gewohnte Ansicht wieder her.', kamera: '<h3>Kamera</h3>Perspektiven, gemerkte Plätze und die Kinokamera (F10).' }[k] || this.kopf.tip(k); }
+    else if ((t = e.target.closest?.('[data-gruppe]')) && this.stadt.bau.hidden) h = `<h3>${t.dataset.gruppe}</h3>`; else t = null;
     el.hidden = !h; if (!h) return; if (this.tipH !== h) { this.tipH = h; el.innerHTML = h; } const z = ein.lupe(), r = (c || t).getBoundingClientRect(), H = el.offsetHeight, o = r.top / z; el.style.left = Math.max(8, Math.min(innerWidth / z - 320, (r.left + r.width / 2) / z - 155)) + 'px'; el.style.top = (o > H + 14 ? o - H - 10 : r.bottom / z + 10) + 'px';
   }
   overlay() {

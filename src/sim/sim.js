@@ -7,7 +7,7 @@ import { PathFinder } from './path.js';
 import { AI } from './ai.js';
 import { BASE, MODES, STARTS, PACKS, MILESTONES, TRUCE, packCost } from './modes.js';
 import { neuesKonto, wirtTick, betrieb, stufe, zug, hatWaren, zahlWaren, preisVon, baubar, mitStufe, ausbauStart, ausbauSchritt, lagerVerlust, handle } from './wirtschaft.js';
-import { regelBefehl, werkBefehl } from './arbeit.js';
+import { regelBefehl, werkBefehl, zaehle } from './arbeit.js';
 import { ruestplan, sperre, einberufen, abbrechen, entlassen } from './ruestung.js';
 import { WAREN } from './bau.js';
 import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, ablegen, genug, fruechte } from './feld.js';
@@ -843,7 +843,7 @@ export class Sim {
     this.setAnim(u, anim);
     let g = rate * p.gather[o.res] * DT * (this.sb?.gather || 1) * (1 + p.w.zuf * 0.2) * (p.w.zieh.length ? zug(p, o.res, t.x, t.z) : 1);
     if (t.kind === 'res') { const k = Math.min(rate * DT, t.amount); if (!this.sb?.infinite || t.type === 'crate') t.amount -= k; if (t.type === 'crate') g = k; if (t.amount <= 0.001) this.removeRes(t); }
-    p[o.res] += g; p.stats.gathered += g; if (o.res === 'food' && t.kind === 'res' && t.type !== 'crate') sorte(p, this, t.type);
+    p[o.res] += g; p.stats.gathered += g; zaehle(this, p, 'e', o.res, g); if (o.res === 'food' && t.kind === 'res' && t.type !== 'crate') sorte(p, this, t.type);
   }
   /** Nächstes Vorkommen mit freiem, zugänglichem Platz; von = Standort des Siedlers, wenn um einen anderen Punkt gesucht wird */
   nearestRes(x, z, res, max, prefer, skip, owner, von = null) {
@@ -932,7 +932,7 @@ export class Sim {
         if (q.age) { p.age = q.age; p.aging = false; this.grant(p, POLITICIANS[q.age][q.pol]); this.xp(p, 150); this.emit('age', { p: p.id, age: q.age }); }
       }
     }
-    if (b.def.post) { const r = (b.give ||= this.rules.ships ? 'xp' : 'coin'); if (r === 'xp') this.xp(p, POST_RATE.xp * DT); else { p[r] += POST_RATE[r] * DT; p.stats.gathered += POST_RATE[r] * DT; } }
+    if (b.def.post) { const r = (b.give ||= this.rules.ships ? 'xp' : 'coin'); if (r === 'xp') this.xp(p, POST_RATE.xp * DT); else { p[r] += POST_RATE[r] * DT; p.stats.gathered += POST_RATE[r] * DT; zaehle(this, p, 'e', r, POST_RATE[r] * DT); } }
     if (b.def.atk) {
       if (b.cd > 0) { b.cd -= DT; return; }
       const a = b.def.atk; let best = null, bd = a.range + b.size / 2;

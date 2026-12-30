@@ -2,7 +2,7 @@
 import { RESOURCES, BUILDINGS } from './data.js';
 import { WAREN } from './bau.js';
 import { FRUCHT } from './feld.js';
-import { belastung } from './arbeit.js';
+import { belastung, zaehle } from './arbeit.js';
 import { leer5, umziehen, bewege, pflege, wirkung, steuerkraft, wohnraum, rang } from './schichten.js';
 import { zaehltWeg } from './dienst.js';
 import { EREIGNIS, launen, faktor, ereignisTick } from './ereignis.js';
@@ -70,6 +70,15 @@ export function einfluesse(s, p, B) {
   return G;
 }
 
+/** Zahl der Truppen, auch in Gebäuden und an Bord */
+export function heer(s, p) {
+  const z = (n, u) => n + (u.owner === p.id && !u.def.tags.includes('civil') ? 1 : 0) + (u.inside || []).reduce(z, 0); return s.units.reduce(z, 0) + s.buildings.reduce((n, b) => (b.owner === p.id ? b.inside.reduce(z, n) : n), 0);
+}
+/** Zuzug in freie Häuser, Abwanderung bis auf einen Kern, in Einwohnern; wer keine Wohnung hat, geht zuerst. sek: Dauer in Sekunden */
+export function zuzug(v, sek = 1) {
+  let zug = (stimmung(v.zuf).zug * Math.max(1, v.raum / 100) * sek) / 60; if (v.n > v.raum) zug = Math.min(zug, (-Math.max(6, (v.n - v.raum) * 0.5) * sek) / 60);
+  return zug > 0 ? Math.min(zug, v.raum - v.n) : -Math.min(-zug, Math.max(0, v.n - v.raum * KERN));
+}
 /** Einmal je Sekunde und Spieler, nach Netzen und Handel. bank, handel, unterhalt: Münzen dieser Sekunde */
 export function stadtTick(s, p, B, geld) {
   const v = (p.w.stadt ||= neueStadt()), alt = stimmung(v.zuf); if (!v.leute) Object.assign(v, { leute: leer5(), reif: leer5(), da: {} }); // Spielstände vor den Schichten
@@ -79,14 +88,12 @@ export function stadtTick(s, p, B, geld) {
   if (!v.raum && v.n < 1) { v.n = 0; p.w.zuf = 0; return; } // Heerlager ohne Häuser
   v.spar = [...new Set(B.map((b) => b.type))].reduce((n, t) => n * (BUILDINGS[t].spart || 1), 1); // jede Art zählt einmal
   // Essen: was fehlt, spürt die Stadt nach und nach
-  const will = bedarf(v) / 60, isst = Math.min(p.food, will), M = v.monat; p.food -= isst; M.essen += isst; v.hunger = Math.min(1, Math.max(0, v.hunger + (will > 0 && isst < will * 0.99 ? 0.05 : -0.05)));
+  const will = bedarf(v) / 60, isst = Math.min(p.food, will), M = v.monat; p.food -= isst; M.essen += isst; if (isst > 0) zaehle(s, p, 'v', 'food', isst); v.hunger = Math.min(1, Math.max(0, v.hunger + (will > 0 && isst < will * 0.99 ? 0.05 : -0.05)));
   const gast = zaehltReiz(s) ? besucher(v) / 60 : 0; if (gast > 0) { M.gaeste = (M.gaeste || 0) + gast; M.fremd = (M.fremd || 0) + gast * GAST; p.coin += gast * GAST; p.stats.gathered += gast * GAST; }
   ereignisTick(s, p, B); M.bank += geld.bank; M.handel += geld.handel; M.unterhalt += geld.unterhalt;
   v.gruende = einfluesse(s, p, B); v.ziel = Math.max(0, Math.min(100, v.gruende.reduce((n, g) => n + g[1], 50)));
   v.zuf += Math.max(-TEMPO, Math.min(TEMPO, v.ziel - v.zuf)); const q = stimmung(v.zuf);
-  // Zuzug in freie Häuser, Abwanderung bis auf einen Kern; wer keine Wohnung hat, geht zuerst
-  let zug = q.zug * Math.max(1, v.raum / 100) / 60; if (v.n > v.raum) zug = Math.min(zug, -Math.max(6, (v.n - v.raum) * 0.5) / 60); if (zug > 0) zug = Math.min(zug, v.raum - v.n); else zug = -Math.min(-zug, Math.max(0, v.n - v.raum * KERN));
-  bewege(v, zug); if (zug > 0) M.zu += zug; else M.ab -= zug;
+  const zug = zuzug(v); bewege(v, zug); if (zug > 0) M.zu += zug; else M.ab -= zug;
   p.w.zuf = q.arbeit;
   // Gemeldet wird eine Stufe erst, wenn sie deutlich erreicht ist; an der Grenze springt sonst jede Sekunde die Meldung
   v.sagt ??= alt.ab; if (q.ab !== v.sagt && (q.ab > v.sagt ? v.zuf >= q.ab + 2 : v.zuf < v.sagt - 2)) { const auf = q.ab > v.sagt; v.sagt = q.ab; if (s.tick > 200) s.emit('stimmung', { p: p.id, name: q.name, auf }); }
@@ -96,7 +103,7 @@ export function stadtTick(s, p, B, geld) {
     const st = steuern(v); M.steuer = st < 0 ? -Math.min(p.coin, -st) : st * (v.hunger >= 1 ? 0.5 : 1) * faktor(p, 'steuer'); p.coin += M.steuer; if (M.steuer > 0) p.stats.gathered += M.steuer;
     if (v.krimi > 0.05 && M.steuer > 0) { M.diebstahl = M.steuer * v.krimi * BEUTE; p.coin = Math.max(0, p.coin - M.diebstahl); }
     if (v.zuf < 20 && !p.w.burg?.schatz) { M.pluenderung = p.coin * (v.zuf < 10 ? 0.1 : 0.05); p.coin -= M.pluenderung; s.emit('aufruhr', { p: p.id, n: Math.round(M.pluenderung) }); }
-    v.berichte.push({ t: s.tick, n: Math.round(v.n), zuf: Math.round(v.zuf), ...M }); if (v.berichte.length > 12) v.berichte.shift(); v.monat = leer(); s.emit('monat', { p: p.id, n: Math.round(M.steuer) });
+    v.berichte.push({ t: s.tick, n: Math.round(v.n), zuf: Math.round(v.zuf), geld: Math.round(p.coin), heer: heer(s, p), ...M }); if (v.berichte.length > 12) v.berichte.shift(); v.monat = leer(); s.emit('monat', { p: p.id, n: Math.round(M.steuer) });
   }
 }
 export const saldo = (m) => m.steuer + m.bank + m.handel - m.unterhalt + (m.fremd || 0) - (m.diebstahl || 0) - (m.pluenderung || 0);

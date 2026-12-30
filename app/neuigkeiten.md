@@ -1,3 +1,12 @@
+## Neue Oberfläche und Statistik
+- Aufgeräumte Anzeige: oben eine schmale Leiste mit Münzen, Monatsbilanz, Datum, Tempo, Nahrung, Holz, Stein, Eisen, Bevölkerung, freien Siedlern, Zufriedenheit und Zeitalter. Das Auswahlfeld erscheint nur noch, wenn Ihr etwas ausgewählt habt.
+- Neues Baumenü unten in der Mitte (F8): zwölf Kategorien mit Unterkategorien, Lieblinge, zuletzt Gebautes, Suche, Kosten und Warenweg.
+- Bauen geht jetzt ohne ausgewählte Siedler: Die nächsten freien Siedler kommen von selbst.
+- Neues Statistikfenster (F9) mit zehn Blättern: Finanzen, Bevölkerung, Produktion, Verbrauch, Lagerbestände, Arbeitskräfte, Handelsrouten, Zufriedenheit, Militär und Stadtattraktivität. Ein Klick auf eine Ware zeigt alle Betriebe, ihre Auslastung und Engpässe.
+- Ein Klick auf das Herz zeigt, was die Stimmung bestimmt: alle Einflüsse, das größte Problem, Vorschläge, erwarteter Zuzug, Werte nach Schicht und Stadtteil und den Verlauf.
+- Die Warenübersicht rechts lässt sich einklappen, Ereignisse und Warnungen stehen links.
+- Sandkasten: Die Tempoleiste verdeckt das Werkzeugfeld nicht mehr.
+
 ## Inselwelt und Truppentransporte
 - Neue Karte Inselwelt: Jedes Volk hat seine eigene Insel, dazwischen liegt tiefes Wasser. Unbewohnte Inseln locken mit Erz, Wild, Beeren und Handelsplätzen.
 - Neu in der Werft: das Transportschiff mit Platz für 20 Leute. Reiter brauchen zwei Plätze, Geschütze vier.

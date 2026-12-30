@@ -3,6 +3,7 @@ import '@fontsource/alegreya-sans/500.css';
 import '@fontsource/alegreya-sans/700.css';
 import '@fontsource/alegreya-sans/800.css';
 import './ui/style.css';
+import './ui/hud.css';
 import { Sim } from './sim/sim.js';
 import { DT, N } from './sim/data.js';
 import { SUBMODES } from './sim/sandbox.js';

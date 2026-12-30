@@ -4,6 +4,7 @@
 import * as Mh from './mathe.js';
 import { DT, RESOURCES } from './data.js';
 import { zug } from './wirtschaft.js';
+import { zaehle } from './arbeit.js';
 
 /** Handgriffe: t Ticks je Umlauf, treffer: Ticks nach Beginn, in denen das Werkzeug trifft. Die Bewegungen im Bild haben dieselbe Dauer */
 export const GRIFF = {
@@ -144,7 +145,7 @@ export function berufsArbeit(s, u, o, t) {
   if (baum && !liegt(t)) { t.k = (t.k || 0) + 1; if (liegt(t)) faellt(s, u, t); return; }
   if (baum && u.anim === 'asten') { t.k++; t.lk = t.amount; }
   const roh = (R.rate * DT * G.t * (baum ? NACHSCHLAG : 1)) / G.treffer.length, k = Math.min(roh, t.amount), g = k * p.gather[o.res] * (s.sb?.gather || 1) * (1 + p.w.zuf * 0.2) * (p.w.zieh.length ? zug(p, o.res, t.x, t.z) : 1);
-  p[o.res] += g; p.stats.gathered += g; if (!s.sb?.infinite) t.amount -= k; if (t.amount <= 0.001) s.removeRes(t);
+  p[o.res] += g; p.stats.gathered += g; zaehle(s, p, 'e', o.res, g); if (!s.sb?.infinite) t.amount -= k; if (t.amount <= 0.001) s.removeRes(t);
 }
 function haengt(s, u, o, t) {
   if (Mh.hypot(u.x - u.px, u.z - u.pz) < 0.02) u.stuck++; else if (u.stuck > 0) u.stuck -= 0.5; if (u.stuck <= 24) return;

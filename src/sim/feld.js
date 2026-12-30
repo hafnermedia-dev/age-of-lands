@@ -96,7 +96,7 @@ export function feldTick(s, b) {
 export function ablegen(s, u) {
   const t = u.trag; u.trag = null; if (!t || !(t.n > 0)) return; const p = s.players[u.owner]; if (!p) return; t.n *= faktor(p, 'ernte'); if (t.res === 'food') sorte(p, s, t.c);
   if (t.res === 'grain') { const b = s.ents.get(t.b); zaehle(s, p, 'e', 'grain', t.n); p.w.gemacht.grain = (p.w.gemacht.grain || 0) + t.n; if (b) { b.aus ||= {}; b.aus.grain = (b.aus.grain || 0) + t.n; } else p.w.lager.grain = Math.min(Math.max(p.w.kap, p.w.lager.grain || 0), (p.w.lager.grain || 0) + t.n); return; }
-  p[t.res] += t.n; p.stats.gathered += t.n; s.emit('ernte', { p: u.owner, b: t.b, res: t.res, n: t.n });
+  p[t.res] += t.n; p.stats.gathered += t.n; zaehle(s, p, 'e', t.res, t.n); s.emit('ernte', { p: u.owner, b: t.b, res: t.res, n: t.n });
 }
 const voll = (b) => !!b.def.aus && (b.aus?.grain || 0) >= b.def.aus.grain * 5;
 

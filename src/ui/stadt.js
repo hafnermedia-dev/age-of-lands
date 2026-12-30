@@ -1,14 +1,14 @@
-// Bauverzeichnis und Wirtschaftsübersicht. Alles kommt aus dem Register in src/sim/bau.js.
+// Baumenü: Kategorienleiste am unteren Rand, darüber die aufklappbare Lade mit Karten, Suche und Vorschau. Dazu die Zusatzzeilen für ausgewählte Gebäude. Alles kommt aus dem Register in src/sim/bau.js.
 import { RES, RES_NAME, AGES, UNITS, TECHS, BUILDINGS, BUILD_ORDER } from '../sim/data.js';
-import { NEU, WAREN, WARE, KATEGORIEN, STUFEN } from '../sim/bau.js';
-import { vorrat, preisVon, naechste, ausbauGrund, stufe, baubar, hatWaren } from '../sim/wirtschaft.js';
-import { sprache } from '../sprache/sprache.js';
+import { NEU, WAREN, WARE, STUFEN } from '../sim/bau.js';
+import { vorrat, naechste, ausbauGrund, stufe, baubar, hatWaren } from '../sim/wirtschaft.js';
+import { sprache, uebersetze } from '../sprache/sprache.js';
 import { ICON } from './icons.js';
 import { SCHICHTEN, dingName, liste as bedarfe } from '../sim/schichten.js';
 import { aktiv, rang, wohnraum, RATIONEN, bedarf } from '../sim/buerger.js';
-import { LAST, VORRANG, bilanz, regel } from '../sim/arbeit.js';
-import { Einwohner } from './einwohner.js';
-import { Routen } from './routen.js';
+import { LAST, VORRANG } from '../sim/arbeit.js';
+import { Statistik, NOT } from './statistik.js';
+import { GRUPPEN } from './zahlen.js';
 import { WEGE, bau } from './versorgung.js';
 import { DIENST, ANBIETER, plaetze, zaehltWeg } from '../sim/dienst.js';
 import { SCHOEN, schmutz, hausWert, zaehltReiz } from '../sim/reiz.js';
@@ -20,27 +20,23 @@ const LIEB = 'age-of-lands:favoriten', GRUND = ['house', 'market', 'lumber', 'fa
 const WEG = Object.fromEntries(WARE.map((g) => [g, Object.keys(NEU).filter((k) => NEU[k].aus?.[g])])), ZIEL = Object.fromEntries(WARE.map((g) => [g, Object.keys(NEU).filter((k) => NEU[k].ein?.[g])]));
 export const wname = (g) => WAREN[g]?.name || RES_NAME[g];
 const liste = (o, n = 1) => Object.entries(o || {}).map(([g, k]) => `<span class="wa">${RES.includes(g) ? ICON[g] : `<i class="w w-${g}"></i>`}<b class="num">${(Math.round(k * n * 10) / 10).toLocaleString(sprache())}</b> <span>${wname(g)}</span></span>`).join('');
-/** Warum ein Betrieb steht oder langsam läuft */
-export const NOT = { brand: 'Es brennt! Siedler können beim Löschen helfen.', flut: 'Das Hochwasser hält den Betrieb an.', arbeiter: 'Es fehlen Arbeiter.', rohstoff: 'Rohstoffe fehlen.', strom: 'Zu wenig Strom.', wasser: 'Zu wenig Wasser.', voll: 'Das Lager ist voll.', pause: 'Angehalten.', umbau: 'Wird umgebaut.', streik: 'Die Belegschaft streikt.' };
 
 /** Kette vom ersten Rohstoff bis zum Abnehmer, immer über den einfachsten Betrieb */
 export function kette(type) {
   const vor = [], nach = [], gesehen = new Set([type]); let k = type;
   for (let g; (g = Object.keys(NEU[k]?.ein || {})[0]) && vor.length < 6; ) { const e = WEG[g]?.find((q) => !gesehen.has(q)); vor.unshift([e, g]); if (!e) break; gesehen.add(e); k = e; }
-  k = type; for (let g; (g = Object.keys(NEU[k]?.aus || {})[0]) && nach.length < 6; ) { const e = WAREN[g].bedarf ? null : ZIEL[g].find((q) => !gesehen.has(q)); nach.push([g, e]); if (!e) break; gesehen.add(e); k = e; }
+  k = type; for (let g; (g = Object.keys(NEU[k]?.aus || {})[0]) && nach.length < 6; ) { const e = WAREN[g]?.bedarf || !ZIEL[g] ? null : ZIEL[g].find((q) => !gesehen.has(q)); nach.push([g, e]); if (!e) break; gesehen.add(e); k = e; }
   return { vor, nach };
 }
 
 export class Stadt {
   constructor(game) {
-    this.g = game; this.kat = 'alle'; this.such = ''; this.neu = new Set(); this.wahl = null; let l = null; try { l = JSON.parse(localStorage.getItem(LIEB)); } catch { /* Speicher gesperrt */ } this.lieb = new Set(Array.isArray(l) ? l.filter(bau) : GRUND);
-    for (const id of ['bau', 'wirt']) { const d = document.createElement('div'); d.id = id; d.className = 'paper on'; d.hidden = true; game.root.querySelector('#hud').before(d); this[id] = d; }
+    this.g = game; this.kat = 'lieb'; this.unter = ''; this.such = ''; this.neu = new Set(); this.zuletzt = []; this.wahl = null; let l = null; try { l = JSON.parse(localStorage.getItem(LIEB)); } catch { /* Speicher gesperrt */ } this.lieb = new Set(Array.isArray(l) ? l.filter(bau) : GRUND);
+    this.bau = game.root.querySelector('#bau'); this.leiste = game.root.querySelector('#leiste'); this.statistik = new Statistik(game, game.root.querySelector('#wirt'));
+    this.leiste.innerHTML = `<button data-k="lieb" data-gruppe="Lieblinge"><b class="stern">★</b></button>${Object.entries(GRUPPEN).map(([k, [n, i]]) => `<button data-k="${k}" data-gruppe="${n}">${ICON[i]}</button>`).join('')}<button data-k="alle" data-gruppe="Alle Gebäude, Suche">${ICON.inspektor}</button>`; for (const b of this.leiste.children) b.setAttribute('aria-label', b.dataset.gruppe);
+    this.leiste.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k) return; game.sound.play('click'); if (!this.bau.hidden && this.kat === k) return this.auf(false); this.kat = k; this.unter = ''; this.such = ''; this.auf(true); if (k === 'alle') this.bau.querySelector('input').focus(); });
     this.bau.addEventListener('click', (e) => this.klick(e)); this.bau.addEventListener('input', (e) => { if (e.target.matches('input')) { this.such = e.target.value.trim().toLowerCase(); this.karten(); } });
-    this.bau.addEventListener('pointerover', (e) => { const t = e.target.closest('[data-t]')?.dataset.t; if (t && t !== this.wahl) { this.wahl = t; this.neu.delete(t); this.info(); } });
-    this.wirt.addEventListener('pointerdown', () => { this.druck = true; }); addEventListener('pointerup', () => { this.druck = false; }); // nicht unter dem Finger neu zeichnen
-    this.wirt.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.ware) { this.offen = this.offen === b.dataset.ware ? null : b.dataset.ware; game.sound.play('click'); this.sig = null; return this.takt(); }
-      if (b.dataset.regel) { const [w, k, n] = b.dataset.regel.split('|'), r = regel(game.p, w); if (game.cmd({ c: 'regel', g: w, k, v: n ? Math.max(0, r[k] + +n) : !r[k] })) game.sound.play('click'); this.sig = null; return setTimeout(() => this.takt(), 60); }
-      if (b.dataset.zu) return this.wirtschaft(false); if (b.dataset.blatt) { game.sound.play('click'); return this.blaettere(b.dataset.blatt); } if (b.dataset.ort) { const o = game.sim.get(+b.dataset.ort); if (o) { game.select([o.id]); game.view.focus(o.x, o.z); } return; } if (b.dataset.g && game.cmd({ c: 'ware', g: b.dataset.g, n: 10, buy: b.dataset.k === '1' })) { game.sound.play('coins'); this.sig = null; } });
+    for (const ev of ['pointerover', 'focusin']) this.bau.addEventListener(ev, (e) => { const t = e.target.closest('[data-t]')?.dataset.t; if (t && t !== this.wahl) { this.wahl = t; this.neu.delete(t); this.info(); } });
   }
   zeitalter(a) { for (const t in NEU) if (NEU[t].age === a) this.neu.add(t); this.grund = null; if (!this.bau.hidden) this.auf(true); }
   /** Was ein neues Zeitalter bringt: Bilder der Gebäude und Einheiten, Zahl der Forschungen */
@@ -50,53 +46,39 @@ export class Stadt {
   }
   /** Belegung der Schnellwahl: Lieblinge, höchstens 13 */
   schnell() { return ALLES.filter((t) => this.lieb.has(t)).slice(0, 13); }
-  // ---------- Bauverzeichnis ----------
+  // ---------- Baumenü ----------
   auf(an = this.bau.hidden) {
-    this.bau.hidden = !an; if (!an) return; this.wirt.hidden = true; const L = ALLES.filter((t) => t !== 'gate'), n = (k) => L.filter((t) => bau(t).kat === k).length;
-    this.bau.innerHTML = `<header><h2>Bauverzeichnis</h2><input type="search" placeholder="Gebäude suchen" aria-label="Gebäude suchen" value="${this.such.replace(/"/g, '')}"><button class="btn alt" data-zu="1">Schließen</button></header><nav>${[['alle', 'Alle Gebäude'], ['lieb', 'Lieblinge'], ['neu', 'Neu freigeschaltet'], ...Object.entries(KATEGORIEN).filter(([k]) => n(k))].map(([k, t]) => `<button class="mini ${this.kat === k ? 'act' : ''}" data-k="${k}"><span>${t}</span></button>`).join('')}</nav><div class="karten"></div><aside></aside>`; this.karten(); this.info();
+    this.bau.hidden = !an; for (const b of this.leiste.children) b.setAttribute('aria-pressed', an && b.dataset.k === this.kat); if (!an) return; this.statistik.zu(); const g = this.g; if (g.mode) g.setMode(null); g.el.tip.hidden = true;
+    const G = GRUPPEN[this.kat], L = ALLES.filter((t) => t !== 'gate'), U = G ? Object.entries(G[2]).filter(([k]) => L.some((t) => bau(t).kat === k)) : [], reiter = G ? (U.length > 1 ? [['', 'Alle'], ...U] : []) : [['lieb', 'Lieblinge'], ['zuletzt', 'Zuletzt gebaut'], ['neu', 'Neu freigeschaltet'], ['alle', 'Alle Gebäude']];
+    this.bau.innerHTML = `<header><h2>${G ? G[0] : 'Bauen'}</h2><nav>${reiter.map(([k, t]) => `<button class="reiter" data-u="${k}" aria-pressed="${(G ? this.unter : this.kat) === k}"><span>${t}</span></button>`).join('')}</nav><input type="search" placeholder="Gebäude suchen" aria-label="Gebäude suchen" value="${this.such.replace(/"/g, '')}"><button class="schluss" data-zu="1" aria-label="Schließen">${ICON.zu}</button></header><div class="karten"></div><aside></aside>`; this.karten(); if (!this.auswahl().includes(this.wahl)) this.wahl = this.bau.querySelector('.karten [data-t]')?.dataset.t; this.info(); this.bau.querySelector('nav [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  /** Gebäude der offenen Kategorie; eine Suche geht über alle */
+  auswahl() {
+    const L = ALLES.filter((t) => t !== 'gate'), G = GRUPPEN[this.kat], s = this.such; if (s) return L.filter((t) => (bau(t).name + ' ' + uebersetze(bau(t).name)).toLowerCase().includes(s));
+    return this.kat === 'zuletzt' ? this.zuletzt.filter((t) => L.includes(t)) : L.filter((t) => (G ? bau(t).kat in G[2] && (!this.unter || bau(t).kat === this.unter) : this.kat === 'alle' || (this.kat === 'lieb' ? this.lieb : this.neu).has(t)));
   }
   karten() {
-    const g = this.g, s = this.such, L = ALLES.filter((t) => (this.kat === 'alle' || (this.kat === 'lieb' ? this.lieb.has(t) : this.kat === 'neu' ? this.neu.has(t) : bau(t).kat === this.kat)) && (!s || (bau(t).name + ' ' + this.uebersetzt(t)).toLowerCase().includes(s))); let alt = -1;
-    this.bau.querySelector('.karten').innerHTML = [...L].sort((a, b) => bau(a).age - bau(b).age).map((t) => { const d = bau(t), kopf = d.age !== alt ? `<h3>${AGES[(alt = d.age)].name}</h3>` : '', zu = !g.sim.aged(g.p, d.age) || (!WEGE[t] && !baubar(g.sim, g.p, t)); return `${kopf}<button data-t="${t}" class="${zu ? 'zu' : g.buildWhy(t) ? 'no' : ''}" aria-label="${d.name}"><img src="${g.pics[t]}" alt=""><b>${d.name}</b>${this.neu.has(t) ? '<em>Neu</em>' : ''}${this.lieb.has(t) ? '<u>★</u>' : ''}</button>`; }).join('') || '<p>Nichts gefunden.</p>';
+    const g = this.g, L = this.auswahl(), frei = (t) => g.sim.aged(g.p, bau(t).age) && (WEGE[t] || baubar(g.sim, g.p, t)), O = this.kat === 'zuletzt' && !this.such ? L : [...L].sort((a, b) => frei(b) - frei(a) || bau(a).age - bau(b).age);
+    this.bau.querySelector('.karten').innerHTML = O.map((t) => { const d = bau(t), auf = frei(t), c = WEGE[t] ? d.cost : g.sim.cost(g.p, t), fehlt = auf && g.buildWhy(t); return `<button data-t="${t}" class="${!auf ? 'zu' : fehlt ? 'no' : ''}" aria-label="${d.name}"><img src="${g.pics[t]}" alt=""><b>${d.name}</b><small>${auf ? Object.entries({ ...c, ...d.waren }).filter(([, n]) => n).slice(0, 3).map(([q, n]) => `<span class="${vorrat(g.p, q) < n && !g.sim.gratis(g.p) ? 'miss' : ''}">${RES.includes(q) ? ICON[q] : `<i class="w w-${q}"></i>`}${n}</span>`).join('') : `${ICON.lock}<span>${g.sim.aged(g.p, d.age) ? BUILDINGS[d.braucht]?.name || '' : AGES[d.age].name}</span>`}</small>${this.neu.has(t) ? '<em>Neu</em>' : ''}${this.lieb.has(t) ? '<u>★</u>' : ''}</button>`; }).join('') || `<p>${this.such ? 'Kein Gebäude gefunden.' : 'Hier steht noch nichts.'}</p>`;
   }
-  uebersetzt(t) { return this.bau.querySelector(`[data-t="${t}"] b`)?.textContent || ''; }
   info() {
-    const el = this.bau.querySelector('aside'), g = this.g, t = this.wahl; if (!el) return; if (!t) { el.innerHTML = '<p>Zeigt auf ein Gebäude, um Kosten, Arbeitsplätze und Warenwege zu sehen.</p>'; return; }
+    const el = this.bau.querySelector('aside'), g = this.g, t = this.wahl; if (!el) return; if (!t || !bau(t)) { el.innerHTML = '<p>Zeigt auf ein Gebäude, um Kosten, Arbeitsplätze und Warenwege zu sehen.</p>'; return; }
     const d = bau(t), c = WEGE[t] ? d.cost : g.sim.cost(g.p, t), why = g.buildWhy(t), k = NEU[t] ? kette(t) : null, S = STUFEN[t]?.filter(Boolean), min = d.t ? 60 / d.t : 0;
     const zeile = (a, b) => (b ? `<div class="z"><span>${a}</span><span>${b}</span></div>` : ''), pf = '<i class="pf">→</i>';
     el.innerHTML = `<img class="gross" src="${g.pics[t]}" alt=""><h2>${d.name}</h2><p>${d.desc}</p>${zeile(WEGE[t] ? 'Preis je Feld' : 'Kosten', liste({ ...c, ...d.waren }))}${Object.entries(DIENST[t] || {}).map(([k, [w, n]]) => zeile(dingName(k), `<b class="num">${n}</b> <span>Plätze</span> · <b class="num">${w}</b> <span>Felder weit</span>`)).join('')}${zeile('Schönheit', SCHOEN[t] && `<b class="num">+${SCHOEN[t][0]}</b> · <b class="num">${SCHOEN[t][1]}</b> <span>Felder weit</span>`)}${zeile('Rauch und Lärm', !WEGE[t] && schmutz(d) && `<b class="num">−${Math.round(schmutz(d)[0])}</b> · <b class="num">${schmutz(d)[1]}</b> <span>Felder weit</span>`)}${zeile('Arbeitsplätze', d.jobs)}${zeile('Verbraucht je Minute', d.ein && liste(d.ein, min))}${zeile('Liefert je Minute', d.aus && liste(d.aus, min))}${zeile('Wasser', d.wasser && `−${d.wasser}`)}${zeile('Strom', d.strom && `−${d.strom}`)}${zeile('Unterhalt je Minute', d.unterhalt && liste({ coin: d.unterhalt }))}${zeile('Benötigt', d.braucht && `<span>${BUILDINGS[d.braucht].name}</span>`)}${zeile('Höchstens', d.limit)}
-      ${k && (k.vor.length || k.nach.length) ? `<h3>Warenweg</h3><div class="kette">${k.vor.map(([e, w]) => `${e ? `<span>${NEU[e].name}</span>${pf}` : ''}<span class="wa">${RES.includes(w) ? ICON[w] : `<i class="w w-${w}"></i>`}<span>${wname(w)}</span></span>${pf}`).join('')}<b>${d.name}</b>${k.nach.map(([w, e]) => `${pf}<span class="wa"><i class="w w-${w}"></i><span>${wname(w)}</span></span>${e ? `${pf}<span>${NEU[e].name}</span>` : WAREN[w].bedarf ? `${pf}<span>Einwohner</span>` : ''}`).join('')}</div>` : ''}
+      ${k && (k.vor.length || k.nach.length) ? `<h3>Warenweg</h3><div class="kette">${k.vor.map(([e, w]) => `${e ? `<span>${NEU[e].name}</span>${pf}` : ''}<span class="wa">${RES.includes(w) ? ICON[w] : `<i class="w w-${w}"></i>`}<span>${wname(w)}</span></span>${pf}`).join('')}<b>${d.name}</b>${k.nach.map(([w, e]) => `${pf}<span class="wa">${RES.includes(w) ? ICON[w] : `<i class="w w-${w}"></i>`}<span>${wname(w)}</span></span>${e ? `${pf}<span>${NEU[e].name}</span>` : w === 'food' || WAREN[w]?.bedarf ? `${pf}<span>Einwohner</span>` : ''}`).join('')}</div>` : ''}
       ${S?.length > 1 ? `<h3>Ausbaustufen</h3><ol>${S.map((q) => `<li>${q.name}</li>`).join('')}</ol>` : ''}${why ? `<p class="why">${why}</p>` : ''}<div class="row"><button class="btn" data-bauen="${t}" ${why ? 'disabled' : ''}>Bauen</button><button class="mini" data-lieb="${t}">${this.lieb.has(t) ? 'Aus Lieblingen entfernen' : 'Zu Lieblingen'}</button></div>`;
   }
   klick(e) {
     const b = e.target.closest('button'), g = this.g; if (!b) return; const D = b.dataset; g.sound.play('click');
-    if (D.zu) return this.auf(false); if (D.k) { this.kat = D.k; for (const q of this.bau.querySelectorAll('nav button')) q.classList.toggle('act', q === b); return this.karten(); }
+    if (D.zu) return this.auf(false); if (D.u != null) { if (GRUPPEN[this.kat]) this.unter = D.u; else this.kat = D.u; this.such = ''; return this.auf(true); }
     if (D.lieb) { this.lieb.has(D.lieb) ? this.lieb.delete(D.lieb) : this.lieb.add(D.lieb); try { localStorage.setItem(LIEB, JSON.stringify([...this.lieb])); } catch { /* gilt bis zum Neuladen */ } g.sig.cmd = null; this.karten(); return this.info(); }
-    const t = D.bauen || D.t; if (!t) return; const why = g.buildWhy(t); this.wahl = t; this.info(); if (why) { g.sound.play('error'); return g.log(why, 1); } this.auf(false); g.setMode(WEGE[t] ? { t: 'strasse', type: t, art: WEGE[t].art } : { t: BUILDINGS[t].wall ? 'wall' : 'build', type: t });
+    const t = D.bauen || D.t; if (!t) return; const why = g.buildWhy(t); this.wahl = t; this.info(); if (why) { g.sound.play('error'); return g.log(why, 1); } this.gewaehlt(t); this.auf(false); g.setMode(WEGE[t] ? { t: 'strasse', type: t, art: WEGE[t].art } : { t: BUILDINGS[t].wall ? 'wall' : 'build', type: t });
   }
-  // ---------- Übersicht ----------
-  wirtschaft(an = this.wirt.hidden) {
-    this.wirt.hidden = !an; this.sig = null; if (!an) return; this.bau.hidden = true; const mit = aktiv(this.g.sim); if (!mit && this.blatt !== 'routen') this.blatt = 'waren';
-    if (!this.leute) { this.wirt.innerHTML = `<header><h2>Wirtschaft</h2><nav><button class="mini" data-blatt="leute">Einwohner</button><button class="mini" data-blatt="waren">Waren und Betriebe</button><button class="mini" data-blatt="routen">Handelsrouten</button></nav><button class="btn alt" data-zu="1">Schließen</button></header><div class="leuteblatt"></div><div class="warenblatt"></div><div class="routenblatt"></div>`; this.routen = new Routen(this.wirt.querySelector('.routenblatt'), this.g); this.leute = new Einwohner(this.wirt.querySelector('.leuteblatt'), this.g); }
-    this.wirt.querySelector('[data-blatt=leute]').hidden = !mit; this.blaettere(this.blatt || 'leute');
-  }
-  blaettere(k) { this.blatt = k; for (const b of this.wirt.querySelectorAll('nav button')) b.classList.toggle('act', b.dataset.blatt === k); this.wirt.querySelector('.leuteblatt').hidden = k !== 'leute'; this.wirt.querySelector('.warenblatt').hidden = k !== 'waren'; this.wirt.querySelector('.routenblatt').hidden = k !== 'routen'; this.sig = null; this.takt(); }
-  takt() {
-    if (this.wirt.hidden) return; const g = this.g, p = g.p, w = p.w, s = g.sim, sek = (s.tick / 20) | 0; if (this.sig === sek || this.druck) return; this.sig = sek; if (this.blatt === 'leute') return this.leute.zeige(); if (this.blatt === 'routen') return this.routen.zeige(); const el = this.wirt.querySelector('.warenblatt'), stadt = aktiv(s) && w.stadt; const B = s.buildings.filter((b) => b.owner === p.id && b.done && b.def.jobs), markt = s.buildings.some((b) => b.owner === p.id && b.done && b.def.trade), pro = (x) => `${Math.round(x * 100)} %`;
-    const da = WARE.filter((q) => w.lager[q] > 0 || w.gemacht[q] || (WAREN[q].bedarf && p.age >= WAREN[q].ab)), leute = B.reduce((n, b) => n + b.workers, 0), plaetze = B.reduce((n, b) => n + b.def.jobs, 0), fuhren = s.fuhren.filter((f) => f.p === p.id).length;
-    const roll = this.wirt.querySelector('.rolle')?.scrollTop || 0, rollt = el.scrollTop, engpass = B.filter((b) => b.not && b.not !== 'umbau');
-    el.innerHTML = `<div class="werte">${[['Zufriedenheit', stadt ? Math.round(stadt.zuf) : pro(w.zuf)], ['Arbeiter', `${leute} / ${plaetze}`], ['Fuhren', `${fuhren} / ${w.karren}`], ['Wasser', `${Math.round(w.wasser[0])} / ${Math.round(w.wasser[1])}`, w.wasser[0] > w.wasser[1]], ['Strom', `${Math.round(w.strom[0])} / ${Math.round(w.strom[1])}`, w.strom[0] > w.strom[1]], ['Lagerplatz je Ware', w.kap], [stadt ? 'Bank und Verwaltung' : 'Steuern je Minute', Math.round(w.steuer * p.pop)], ['Unterhalt je Minute', Math.round(w.unterhalt)]].map(([a, b, rot]) => `<div class="${rot ? 'rot' : ''}"><span>${a}</span><b class="num">${b}</b></div>`).join('')}</div>
-      <div class="rolle"><table><tr><th>Ware</th><th>Lager</th><th>Erzeugt</th><th>Verbraucht</th><th>Bilanz</th><th>Preis</th><th>Versorgung</th><th>Handel</th></tr>${da.map((q) => { const v = w.lager[q] || 0, pr = preisVon(p, q); const [ein, aus] = bilanz(s, p, q).map(Math.round), plus = ein - aus; return `<tr class="${this.offen === q ? 'auf' : ''}"><td><button class="ware" data-ware="${q}" aria-expanded="${this.offen === q}"><i class="w w-${q}"></i> <span>${WAREN[q].name}</span></button></td><td class="num"><span class="mess"><i style="transform:scaleX(${Math.min(1, v / w.kap).toFixed(2)})"></i></span>${Math.floor(v)}</td><td class="num">${ein}</td><td class="num">${aus}</td><td class="num ${plus < 0 ? 'minus' : plus ? 'plus' : ''}">${plus > 0 ? '+' : plus < 0 ? '−' : ''}${Math.abs(plus)}</td><td class="num">${pr.toLocaleString(sprache(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td><td class="num">${WAREN[q].bedarf && p.age >= WAREN[q].ab ? pro(w.deckung[q] || 0) : ''}</td><td><button class="mini" data-g="${q}" data-k="1" title="Kaufen" aria-label="Kaufen" ${!markt || p.coin < Math.ceil(pr * 16) ? 'disabled' : ''}>+10</button><button class="mini" data-g="${q}" title="Verkaufen" aria-label="Verkaufen" ${!markt || v < 10 ? 'disabled' : ''}>−10</button></td></tr>${this.offen === q ? `<tr class="mehr"><td colspan="8">${this.ware(q, B, markt)}</td></tr>` : ''}`; }).join('')}</table><p class="fein">Erzeugt, verbraucht und Bilanz: gezählt in der letzten Minute.</p>
-      <h3>Engpässe</h3>${engpass.length ? `<ul>${engpass.slice(0, 12).map((b) => `<li><button class="mini" data-ort="${b.id}">${stufe(b).name || b.def.name}</button> <span>${NOT[b.not]}</span>${b.not === 'rohstoff' ? ` <span class="wa"><i class="w w-${b.fehlt}"></i><span>${wname(b.fehlt)}</span></span>` : ''}</li>`).join('')}</ul>` : '<p>Alle Betriebe laufen.</p>'}</div>`; this.wirt.querySelector('.rolle').scrollTop = roll; el.scrollTop = rollt;
-  }
-  /** Aufgeklappte Ware: wer sie herstellt und braucht, wie gut es läuft, und die Vorgaben für das Lager */
-  ware(q, B, markt) {
-    const r = regel(this.g.p, q), zeile = (b) => `<li><button class="mini" data-ort="${b.id}">${stufe(b).name || b.def.name}</button> <b class="num">${Math.round((b.eff || 0) * 100)} %</b>${b.not && b.not !== 'umbau' ? ` <span>${NOT[b.not]}</span>${b.not === 'rohstoff' ? ` <i class="w w-${b.fehlt}" title="${wname(b.fehlt)}"></i>` : ''}` : ''}</li>`;
-    const teil = (t, L, X) => `<div><h4>${t}</h4>${L.length ? `<ul>${L.slice(0, 6).map(zeile).join('')}</ul>` : `<p>${X.length ? X.slice(0, 2).map((k) => `<span>${NEU[k].name}</span>`).join(', ') : ''}${X.length ? ' ' : ''}<span>Keiner gebaut.</span></p>`}</div>`;
-    const grenze = (t, k) => `<div class="z"><span>${t}</span><span class="stell"><button class="mini" data-regel="${q}|${k}|-10" aria-label="${t}: weniger" ${r[k] ? '' : 'disabled'}>−</button><b class="num">${r[k] || '–'}</b><button class="mini" data-regel="${q}|${k}|10" aria-label="${t}: mehr">+</button></span></div>`;
-    const wahl = (t, k, ok) => `<div class="z"><span>${t}</span><button class="mini ${r[k] ? 'act' : ''}" data-regel="${q}|${k}|" aria-pressed="${r[k]}" ${ok || r[k] ? '' : 'disabled'}>${r[k] ? 'An' : 'Aus'}</button></div>`;
-    return `<div class="warendetail">${teil('Hersteller', B.filter((b) => b.def.aus?.[q]), WEG[q])}${ZIEL[q].length ? teil('Abnehmer', B.filter((b) => b.def.ein?.[q]), ZIEL[q]) : `<div><h4>Abnehmer</h4><p><span>${WAREN[q].bedarf ? 'Einwohner' : 'Nur Bauten'}</span></p></div>`}<div><h4>Vorgaben</h4>${grenze('Mindestbestand', 'min')}${grenze('Höchstbestand', 'max')}${wahl('Fehlendes einkaufen', 'kauf', r.min)}${wahl('Überschuss verkaufen', 'verkauf', r.max)}${markt ? '' : '<p>Zum Handeln fehlt ein Markt.</p>'}</div></div>`;
-  }
+  gewaehlt(t) { this.zuletzt = [t, ...this.zuletzt.filter((q) => q !== t)].slice(0, 12); }
+  /** Öffnet oder schließt das Statistikfenster */
+  wirtschaft(an = !this.statistik.offen, blatt) { if (an) this.statistik.zeige(blatt); else this.statistik.zu(); }
+  takt() { this.statistik.takt(); if (this.bau.hidden || this.sek === (this.g.sim.tick / 20 | 0)) return; this.sek = this.g.sim.tick / 20 | 0; const L = this.auswahl().map((t) => !!this.g.buildWhy(t)).join(); if (L !== this.stand) { this.stand = L; const y = this.bau.querySelector('.karten').scrollTop; this.karten(); this.bau.querySelector('.karten').scrollTop = y; } }
   // ---------- Auswahlfeld ----------
   /** Zusatzzeilen für ein ausgewähltes Gebäude */
   feld(b) {
@@ -126,7 +108,7 @@ export class Stadt {
   }
   /** Befehle für den Ausbau und das Anhalten */
   befehle(b, out) {
-    if (b.def.hafen) out[0] = { icon: 'ship', name: 'Handelsrouten', desc: 'Legt fest, welche Waren Eure Schiffe nach Übersee bringen und was sie zurückholen.', fn: () => { this.blatt = 'routen'; this.wirtschaft(true); } };
+    if (b.def.hafen) out[0] = { icon: 'ship', name: 'Handelsrouten', desc: 'Legt fest, welche Waren Eure Schiffe nach Übersee bringen und was sie zurückholen.', fn: () => this.wirtschaft(true, 'routen') };
     const g = this.g, n = naechste(b), v = g.p.w.stadt; if (b.def.spart && v && aktiv(g.sim)) { for (const [i, k, name, badge] of [[10, -1, 'Ration senken', '−'], [11, 1, 'Ration erhöhen', '+']]) { const R = RATIONEN[v.ration + k]; out[i] = { icon: 'food', badge, name, desc: R ? R.name : 'Mehr geht nicht.', more: R ? `Zufriedenheit: ${R.zuf > 0 ? '+' : ''}${R.zuf}` : '', why: R ? '' : 'Grenze erreicht', fn: () => { if (g.cmd({ c: 'stadt', k: 'ration', v: v.ration + k })) g.sound.play('click'); } }; } out[12] = { icon: 'pop', name: 'Einwohner ansehen', desc: 'Öffnet Steuern, Rationen und Zufriedenheit.', fn: () => { this.blatt = 'leute'; this.wirtschaft(true); } }; }
     if (b.feld) out[10] = { pic: bildFrucht(b.feld.art), name: 'Feldfrucht wählen', desc: 'Bestimmt, was als Nächstes ausgesät wird.', fn: () => { g.page = 'frucht'; } }; if (b.def.jobs) out[12] = { icon: b.pause ? 'play' : 'stop', name: b.pause ? 'Betrieb fortsetzen' : 'Betrieb anhalten', desc: 'Angehaltene Betriebe verbrauchen nichts.', act: b.pause, fn: () => g.cmd({ c: 'pause', b: b.id }) };
     if (b.def.jobs) {

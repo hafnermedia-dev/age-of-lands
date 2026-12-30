@@ -2136,3 +2136,161 @@ Von hier führt kein Weg zu einem Strand, an dem ein Schiff ankern kann.|No path
 Dazwischen liegt das Meer. Baut in der Werft ein Transportschiff.|The sea lies between. Build a transport ship at the shipyard.|El mar está en medio. Construid un barco de transporte en el astillero.|In mezzo c'è il mare. Costruite una nave da trasporto nel cantiere navale.|Между вами море. Постройте на верфи транспортный корабль.
 Landestelle oder Ziel an Land wählen|Choose a landing place or a target on land|Elegid un punto de desembarco o un destino en tierra|Scegliete un punto di sbarco o una meta a terra|Выберите место высадки или цель на суше
 Alle sind an Land.|Everyone is ashore.|Todos están en tierra.|Tutti sono a terra.|Все на берегу.
+März|March|Marzo|Marzo|Март
+Januar|January|Enero|Gennaio|Январь
+Februar|February|Febrero|Febbraio|Февраль
+April|April|Abril|Aprile|Апрель
+Mai|May|Mayo|Maggio|Май
+Juni|June|Junio|Giugno|Июнь
+Juli|July|Julio|Luglio|Июль
+August|August|Agosto|Agosto|Август
+September|September|Septiembre|Settembre|Сентябрь
+Oktober|October|Octubre|Ottobre|Октябрь
+November|November|Noviembre|Novembre|Ноябрь
+Dezember|December|Diciembre|Dicembre|Декабрь
+Jahr {#}|Year {}|Año {}|Anno {}|Год {}
+Freie Arbeitskräfte|Free workers|Trabajadores libres|Lavoratori liberi|Свободные работники
+Statistik|Statistics|Estadísticas|Statistiche|Статистика
+Warenübersicht|Goods overview|Resumen de bienes|Panoramica merci|Обзор товаров
+Waren|Goods|Bienes|Merci|Товары
+Noch keine Waren im Lager.|No goods in store yet.|Aún no hay bienes en el almacén.|Ancora nessuna merce in magazzino.|На складе пока нет товаров.
+Betriebe mit Problemen|Workshops with problems|Talleres con problemas|Officine con problemi|Мастерские с проблемами
+Einnahmen im letzten Monat|Income last month|Ingresos del último mes|Entrate del mese scorso|Доходы за прошлый месяц
+Ausgaben im letzten Monat|Expenses last month|Gastos del último mes|Uscite del mese scorso|Расходы за прошлый месяц
+Die erste Abrechnung kommt am Monatsende.|The first accounts come at the end of the month.|Las primeras cuentas llegan a fin de mes.|I primi conti arrivano a fine mese.|Первый отчёт придёт в конце месяца.
+Die erste Abrechnung kommt nach einem Monat, also nach einer Minute.|The first accounts come after one month, which is one minute.|Las primeras cuentas llegan tras un mes, es decir, un minuto.|I primi conti arrivano dopo un mese, cioè un minuto.|Первый отчёт придёт через месяц, то есть через минуту.
+Siedler in der Mine|Settlers in the mine|Colonos en la mina|Coloni in miniera|Поселенцы на руднике
+Siedler bei der Arbeit|Settlers at work|Colonos trabajando|Coloni al lavoro|Поселенцы за работой
+Siedler bei der Arbeit:|Settlers at work:|Colonos trabajando:|Coloni al lavoro:|Поселенцы за работой:
+Erzeugt je Minute|Produced per minute|Producido por minuto|Prodotto al minuto|Производится в минуту
+Truppen und Schiffe|Troops and ships|Tropas y barcos|Truppe e navi|Войска и корабли
+Zuzug je Monat|Moving in per month|Llegadas al mes|Arrivi al mese|Приезжает в месяц
+Fortzug je Monat|Moving out per month|Partidas al mes|Partenze al mese|Уезжает в месяц
+Ein Klick zeigt alle Einflüsse.|Click to see every influence.|Un clic muestra todos los factores.|Un clic mostra tutti i fattori.|Щелчок покажет все причины.
+Ein Monat dauert eine Minute. Am Monatsende rechnet die Stadtkasse ab.|A month lasts one minute. The treasury settles its accounts at the end of each month.|Un mes dura un minuto. A fin de mes, la tesorería ajusta cuentas.|Un mese dura un minuto. A fine mese la tesoreria fa i conti.|Месяц длится минуту. В конце месяца казна подводит итог.
+Der Aufstieg läuft.|Advancing to the next age.|El avance está en marcha.|L'avanzamento è in corso.|Идёт переход в новую эпоху.
+Der Aufstieg beginnt im Stadtzentrum.|Advance to the next age at the town centre.|El avance de época comienza en el centro urbano.|L'avanzamento parte dal centro cittadino.|Переход в новую эпоху начинается в городском центре.
+Freie Arbeitskräfte (Punkt)|Free workers (Period)|Trabajadores libres (Punto)|Lavoratori liberi (Punto)|Свободные работники (точка)
+Statistik (F9)|Statistics (F9)|Estadísticas (F9)|Statistiche (F9)|Статистика (F9)
+Finanzen, Waren, Arbeitskräfte, Zufriedenheit und mehr.|Finances, goods, workers, contentment and more.|Finanzas, bienes, trabajadores, satisfacción y más.|Finanze, merci, lavoratori, soddisfazione e altro.|Финансы, товары, работники, довольство и другое.
+Menü (Esc)|Menu (Esc)|Menú (Esc)|Menu (Esc)|Меню (Esc)
+Befehle sind weiterhin möglich.|You can still give orders.|Aún puedes dar órdenes.|Puoi ancora dare ordini.|Приказы отдавать по-прежнему можно.
+Alle|All|Todo|Tutti|Все
+Häuser|Houses|Casas|Case|Дома
+Rohstoffe|Raw materials|Materias primas|Materie prime|Сырьё
+Produktion|Production|Producción|Produzione|Производство
+Gesellschaft|Society|Sociedad|Società|Общество
+Burgbau|Castle works|Fortificación|Fortificazioni|Крепость
+Höfe und Felder|Farms and fields|Granjas y campos|Fattorie e campi|Фермы и поля
+Holz, Stein und Bergbau|Wood, stone and mining|Madera, piedra y minería|Legno, pietra e miniere|Лес, камень и рудники
+Märkte und Banken|Markets and banks|Mercados y bancos|Mercati e banche|Рынки и банки
+Straßen und Wasser|Roads and water|Caminos y agua|Strade e acqua|Дороги и вода
+Mauern und Türme|Walls and towers|Murallas y torres|Mura e torri|Стены и башни
+Burggebäude|Castle buildings|Edificios del castillo|Edifici del castello|Замковые здания
+Kasernen und Waffen|Barracks and arms|Cuarteles y armas|Caserme e armi|Казармы и оружие
+Häfen und Werften|Ports and shipyards|Puertos y astilleros|Porti e cantieri|Порты и верфи
+Parks und Bäume|Parks and trees|Parques y árboles|Parchi e alberi|Парки и деревья
+Denkmäler|Monuments|Monumentos|Monumenti|Памятники
+Regierung|Government|Gobierno|Governo|Управление
+Zuletzt gebaut|Recently built|Construido hace poco|Costruiti di recente|Недавно построено
+Alle Gebäude, Suche|All buildings, search|Todos los edificios, buscar|Tutti gli edifici, cerca|Все здания, поиск
+Hier steht noch nichts.|Nothing here yet.|Aún no hay nada aquí.|Qui non c'è ancora nulla.|Здесь пока пусто.
+Kein Siedler ist frei zum Bauen.|No settler is free to build.|Ningún colono está libre para construir.|Nessun colono è libero di costruire.|Нет поселенца, свободного для стройки.
+Finanzen|Finances|Finanzas|Finanze|Финансы
+Verbrauch|Consumption|Consumo|Consumo|Потребление
+Lagerbestände|Stocks|Existencias|Scorte|Запасы
+Arbeitskräfte|Workforce|Mano de obra|Manodopera|Рабочая сила
+Stadtattraktivität|Town appeal|Atractivo de la ciudad|Fascino della città|Привлекательность города
+Letzter Monat|Last month|Último mes|Mese scorso|Прошлый месяц
+Öffentliche Versorgung|Public services|Servicios públicos|Servizi pubblici|Городские службы
+Erwarteter Zuzug im Monat|Expected to move in per month|Llegadas previstas al mes|Arrivi previsti al mese|Ожидается приезд в месяц
+Erwarteter Fortzug im Monat|Expected to move out per month|Partidas previstas al mes|Partenze previste al mese|Ожидается отъезд в месяц
+Größtes Problem|Biggest problem|Mayor problema|Problema maggiore|Главная проблема
+Vorschläge|Suggestions|Sugerencias|Suggerimenti|Советы
+Gebt untätigen Siedlern Arbeit.|Give idle settlers work.|Dad trabajo a los colonos ociosos.|Date lavoro ai coloni inattivi.|Дайте работу праздным поселенцам.
+Deckt die Grundbedürfnisse der Schichten.|Meet the basic needs of each class.|Cubrid las necesidades básicas de cada clase.|Soddisfate i bisogni di base di ogni ceto.|Обеспечьте основные нужды сословий.
+Baut Wohnhäuser oder baut bestehende aus.|Build houses or upgrade existing ones.|Construid casas o ampliad las existentes.|Costruite case o ampliate quelle esistenti.|Стройте дома или расширяйте имеющиеся.
+Baut eine Stadtwache.|Build a town watch.|Construid una guardia urbana.|Costruite una guardia cittadina.|Постройте городскую стражу.
+Baut einen Brunnen in die Nähe der trockenen Häuser.|Build a well near the houses without water.|Construid un pozo cerca de las casas sin agua.|Costruite un pozzo vicino alle case senz'acqua.|Постройте колодец рядом с домами без воды.
+Baut einen Brunnen oder ein Wasserwerk.|Build a well or a waterworks.|Construid un pozo o una planta de agua.|Costruite un pozzo o un acquedotto.|Постройте колодец или водокачку.
+Beschafft Nahrung: mehr Felder, Jagd oder Einkauf am Markt.|Get food: more fields, hunting or buying at the market.|Conseguid comida: más campos, caza o compras en el mercado.|Procurate cibo: più campi, caccia o acquisti al mercato.|Добудьте еду: больше полей, охота или закупка на рынке.
+Erhöht die Rationen.|Raise the rations.|Aumentad las raciones.|Aumentate le razioni.|Увеличьте пайки.
+Erleichtert die Arbeit in den Betrieben.|Ease the working conditions in the workshops.|Aliviad el trabajo en los talleres.|Alleggerite il lavoro nelle officine.|Облегчите труд в мастерских.
+Löscht die Brände.|Put out the fires.|Apagad los incendios.|Spegnete gli incendi.|Потушите пожары.
+Pflanzt Bäume und legt Parks an. Betriebe mit Rauch gehören an den Stadtrand.|Plant trees and lay out parks. Smoky workshops belong at the edge of town.|Plantad árboles y cread parques. Los talleres con humo van a las afueras.|Piantate alberi e create parchi. Le officine fumose vanno in periferia.|Сажайте деревья и разбивайте парки. Дымным мастерским место на окраине.
+Senkt die Steuern.|Lower the taxes.|Bajad los impuestos.|Abbassate le tasse.|Снизьте налоги.
+Vermeidet Verluste im Feld.|Avoid losses in battle.|Evitad bajas en combate.|Evitate perdite in battaglia.|Избегайте потерь в бою.
+Es fehlt:|Missing:|Falta:|Manca:|Не хватает:
+Gesamt|Total|Total|Totale|Итого
+Zufriedenheit am Monatsende|Contentment at month's end|Satisfacción a fin de mes|Soddisfazione a fine mese|Довольство в конце месяца
+Einwohner am Monatsende|Residents at month's end|Habitantes a fin de mes|Abitanti a fine mese|Жители в конце месяца
+Stadtkasse am Monatsende|Treasury at month's end|Tesorería a fin de mes|Tesoreria a fine mese|Казна в конце месяца
+Truppen am Monatsende|Troops at month's end|Tropas a fin de mes|Truppe a fine mese|Войска в конце месяца
+Der Verlauf beginnt nach zwei Monaten.|The chart starts after two months.|El gráfico empieza tras dos meses.|Il grafico inizia dopo due mesi.|График появится через два месяца.
+Nach Schicht|By class|Por clase|Per ceto|По сословиям
+Nach Stadtteil|By district|Por barrio|Per quartiere|По районам
+Stadtteil|District|Barrio|Quartiere|Район
+Stadtmitte|Town centre|Centro|Centro|Центр
+Nordviertel|North quarter|Barrio norte|Quartiere nord|Северный район
+Ostviertel|East quarter|Barrio este|Quartiere est|Восточный район
+Südviertel|South quarter|Barrio sur|Quartiere sud|Южный район
+Westviertel|West quarter|Barrio oeste|Quartiere ovest|Западный район
+Noch keine Wohnhäuser.|No houses yet.|Aún no hay casas.|Ancora nessuna casa.|Домов пока нет.
+Wirkung|Effect|Efecto|Effetto|Влияние
+Verschönerungen|Decorations|Adornos|Abbellimenti|Украшения
+Stadtkasse|Treasury|Tesorería|Tesoreria|Казна
+Monatsbilanz|Monthly balance|Balance mensual|Bilancio mensile|Итог месяца
+Monatsbilanz in Münzen|Monthly balance in coins|Balance mensual en monedas|Bilancio mensile in monete|Итог месяца в монетах
+Bergbau je Minute|Mining per minute|Minería por minuto|Miniere al minuto|Добыча в минуту
+Seehandel insgesamt|Sea trade in total|Comercio marítimo total|Commercio marittimo totale|Морская торговля всего
+Einnahmen durch Besucher im letzten Monat|Income from visitors last month|Ingresos por visitantes el último mes|Entrate dai visitatori il mese scorso|Доход от гостей за прошлый месяц
+Kein laufender Betrieb stört die Nachbarn.|No running workshop bothers the neighbours.|Ningún taller en marcha molesta a los vecinos.|Nessuna officina attiva disturba i vicini.|Ни одна работающая мастерская не мешает соседям.
+Noch keine. Im Baumenü stehen sie unter Dekoration.|None yet. Find them under Decoration in the build menu.|Aún ninguno. Están en Decoración, en el menú de construcción.|Ancora nessuno. Si trovano in Decorazione nel menu di costruzione.|Пока нет. Они в меню строительства, в разделе «Украшения».
+Nur Mangelwaren|Shortages only|Solo lo que falta|Solo carenze|Только нехватка
+Gezählt in der letzten Minute. Ein Klick auf eine Ware zeigt die Betriebe.|Counted over the last minute. Click a good to see its workshops.|Contado en el último minuto. Pulsa un bien para ver sus talleres.|Contato nell'ultimo minuto. Clicca una merce per vedere le officine.|Подсчёт за последнюю минуту. Щёлкните по товару, чтобы увидеть мастерские.
+Zurzeit fehlt nichts.|Nothing is short right now.|Ahora no falta nada.|Al momento non manca nulla.|Сейчас всего хватает.
+Produktion je Minute|Production per minute|Producción por minuto|Produzione al minuto|Производство в минуту
+Verbrauch je Minute|Consumption per minute|Consumo por minuto|Consumo al minuto|Расход в минуту
+Bilanz je Minute|Balance per minute|Balance por minuto|Bilancio al minuto|Итог в минуту
+Betriebe|Workshops|Talleres|Officine|Мастерские
+Betrieb|Workshop|Taller|Officina|Мастерская
+Auslastung|Utilisation|Utilización|Utilizzo|Загрузка
+Leistung|Output|Rendimiento|Resa|Отдача
+Vorrang|Priority|Prioridad|Priorità|Приоритет
+Vorrat|Stock|Reserva|Scorta|Запас
+Bestand|Stock|Existencias|Scorta|Запас
+Reicht für|Lasts for|Alcanza para|Basta per|Хватит на
+fehlt|missing|falta|manca|нет
+gedeckt|covered|cubierto|coperto|хватает
+unter 1 min|under 1 min|menos de 1 min|meno di 1 min|меньше 1 мин
+{#} min|{} min|{} min|{} min|{} мин
+{#} Monate|{} months|{} meses|{} mesi|{} мес.
+Einwohner versorgt|Residents supplied|Habitantes abastecidos|Abitanti serviti|Обеспечено жителей
+Fuhren unterwegs|Hauls under way|Portes en camino|Trasporti in viaggio|Перевозки в пути
+Mindest|Min.|Mín.|Min.|Мин.
+Höchst|Max.|Máx.|Max.|Макс.
+Ohne Arbeit|Without work|Sin trabajo|Senza lavoro|Без дела
+Beim Sammeln|Gathering|Recolectando|Alla raccolta|На сборе
+Beim Bauen|Building|Construyendo|Alla costruzione|На стройке
+Arbeitsplätze besetzt|Jobs filled|Puestos cubiertos|Posti occupati|Занято рабочих мест
+Noch keine Betriebe gebaut.|No workshops built yet.|Aún no hay talleres.|Ancora nessuna officina.|Мастерских пока нет.
+Gemischt|Mixed|Mixto|Misto|По-разному
+Läuft|Running|En marcha|Attivo|Работает
+Stand|Status|Estado|Stato|Состояние
+Ein Klick auf einen Betrieb wählt ihn auf der Karte aus. Dort stellt Ihr Arbeitsbedingungen und Vorrang ein.|Click a workshop to select it on the map. There you set working conditions and priority.|Pulsad un taller para seleccionarlo en el mapa. Allí ajustáis las condiciones y la prioridad.|Cliccate un'officina per selezionarla sulla mappa. Lì regolate condizioni e priorità.|Щёлкните по мастерской, чтобы выбрать её на карте. Там настраиваются условия труда и приоритет.
+Wehrfähige Einwohner|Residents fit to serve|Habitantes aptos para el servicio|Abitanti arruolabili|Годные к службе жители
+Besiegte Feinde|Enemies defeated|Enemigos vencidos|Nemici sconfitti|Побеждено врагов
+Eigene Verluste|Own losses|Bajas propias|Perdite proprie|Свои потери
+Ausgebildet|Trained|Entrenados|Addestrati|Обучено
+Einheit|Unit|Unidad|Unità|Отряд
+Ausrüstung im Lager|Equipment in store|Equipo en almacén|Equipaggiamento in magazzino|Снаряжение на складе
+Noch keine Truppen ausgebildet.|No troops trained yet.|Aún no hay tropas entrenadas.|Ancora nessuna truppa addestrata.|Войск пока нет.
+Truppen brauchen in dieser Partie keine Ausrüstung.|Troops need no equipment in this game.|En esta partida las tropas no necesitan equipo.|In questa partita le truppe non richiedono equipaggiamento.|В этой партии войскам снаряжение не нужно.
+{}: weniger|{}: less|{}: menos|{}: meno|{}: меньше
+{}: mehr|{}: more|{}: más|{}: più|{}: больше
+In der letzten Minute wurde nichts verbraucht.|Nothing was used in the last minute.|En el último minuto no se consumió nada.|Nell'ultimo minuto non è stato consumato nulla.|За последнюю минуту ничего не израсходовано.
+Einnahmen|Income|Ingresos|Entrate|Доходы
+Ausgaben|Expenses|Gastos|Uscite|Расходы
+Dienste|Services|Servicios|Servizi|Службы
+F8, F9|F8, F9|F8, F9|F8, F9|F8, F9
+Baumenü, Statistik|Build menu, statistics|Menú de construcción, estadísticas|Menu di costruzione, statistiche|Меню строительства, статистика
