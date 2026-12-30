@@ -37,6 +37,11 @@ export const fbm = (x, y, s, o = 4) => {
 };
 const sym = (x, z, f, s) => 0.5 + (fbm(x * f, z * f, s) + fbm((N - x) * f, (N - z) * f, s) - 1) * 0.72;
 
+/** Inselwelt: Mittelpunkt und Halbmesser jeder Insel. Zuerst die Heimatinseln, dann Neuland. Alles liegt punktsymmetrisch. */
+export function inselplan(four, gr) {
+  const m = N / 2, I = (dx, dz, r, frei) => ({ x: m + dx * gr, z: m + dz * gr, r: r * (0.35 + 0.65 * gr), frei });
+  return four ? [I(-43, 43, 30), I(43, -43, 30), I(-43, -43, 30), I(43, 43, 30), I(0, 0, 17, 1)] : [I(-43, 43, 38), I(43, -43, 38), I(-45, -45, 25, 1), I(45, 45, 25, 1), I(0, 0, 12, 1)];
+}
 export const BASES = [{ x: 37, z: 123 }, { x: 123, z: 37 }, { x: 37, z: 37 }, { x: 123, z: 123 }];
 
 /** Startpunkte einer Karte; kleinere Inseln rücken sie zur Mitte */
@@ -46,7 +51,7 @@ export function generateMap(seed, { n: count = 2, hill = false, plain = false, f
   const four = count > 2, gr = GROESSEN[groesse]?.f ?? 1, BASES = basen(groesse), bases = BASES.slice(0, four ? 4 : 2), wildF = (HIRSCHE[hirsche]?.f ?? 1) * (land === 'steppe' ? 1.5 : 1), dist = (x, z) => bases.map((b) => Mh.hypot(x - b.x, z - b.z)), away = (x, z, d) => dist(x, z).every((v) => v >= d);
   const W = N + 1;
   const h = new Float32Array(W * W), terrain = new Uint8Array(N * N), reach = new Uint8Array(N * N);
-  const half = N / 2, weit = half * gr;
+  const half = N / 2, weit = half * gr, inseln = land === 'inseln' && !plain && !flat ? inselplan(four, gr) : null;
   for (let versuch = 0; versuch < 5; versuch++) { // Berge und Seen dürfen keinen Startpunkt abschneiden; sonst wird das Gelände schrittweise sanfter
   terrain.fill(0); reach.fill(0);
   for (let z = 0; z <= N; z++) for (let x = 0; x <= N; x++) {
@@ -56,7 +61,7 @@ export function generateMap(seed, { n: count = 2, hill = false, plain = false, f
     const s = (x + z) / 2; // Position entlang des Flusses
     const dv = x - half + Mh.sin(dz * Math.PI * 1.3) * 5, dh = z - half + Mh.sin(dx * Math.PI * 1.3) * 5;
     const d = plain ? 99 : four ? (Math.abs(dv) < Math.abs(dh) ? dv : dh) : (x - z) / Math.SQRT2 + Mh.sin(((s - half) / weit) * Math.PI * 1.3) * 8;
-    const river = land === 'seen' ? 0 : 1 - smooth(2.2, 7.5, Math.abs(d));
+    const river = land === 'seen' || inseln ? 0 : 1 - smooth(2.2, 7.5, Math.abs(d));
     let base = 9;
     for (const b of bases) base = Math.min(base, Mh.hypot(x - b.x, z - b.z) / 22);
     const wild = plain ? 0 : smooth(0.8, 1.35, base) * (1 - smooth(0, 1, 1 - smooth(7, 16, Math.abs(d))));
@@ -71,6 +76,9 @@ export function generateMap(seed, { n: count = 2, hill = false, plain = false, f
     y = y + (bed - y) * river;
     if (hill) { const k = 1 - smooth(8, 15, Mh.hypot(x - half, z - half)); y += (1.3 - y) * k; }
     if (flat) y = 1.1;
+    if (inseln) { // jede Insel hat ihre eigene Küste, dazwischen ist tiefes Wasser
+      const rau = (sym(x, z, 0.07, seed + 5) - 0.5) * 9 * (versuch > 2 ? 0.4 : 1); let k = 0; for (const e of inseln) k = Math.max(k, 1 - smooth(e.r - 6, e.r + 3, Mh.hypot(x - e.x, z - e.z) + rau)); y = -2.6 + (y + 2.6) * k * coast; h[z * W + x] = y; continue;
+    }
     y = -2.6 + (y + 2.6) * coast;
     h[z * W + x] = y;
   }
@@ -81,11 +89,14 @@ export function generateMap(seed, { n: count = 2, hill = false, plain = false, f
     if (lo < -0.32 || hi - lo > 0.85 || x < 2 || z < 2 || x > N - 3 || z > N - 3) terrain[z * N + x] = 1;
   }
   // Erreichbarkeit ab Basis 0
-  const st = [(BASES[0].z | 0) * N + (BASES[0].x | 0)];
-  reach[st[0]] = 1;
+  const st = (inseln || [BASES[0]]).map((b) => (b.z | 0) * N + (b.x | 0)).filter((i) => !terrain[i]);
+  for (const i of st) reach[i] = 1;
   while (st.length) {
     const i = st.pop();
     for (const o of [1, -1, N, -N]) if (!terrain[i + o] && !reach[i + o]) { reach[i + o] = 1; st.push(i + o); }
+  }
+  if (inseln) { // die Heimatinseln müssen getrennt und groß genug sein
+    const nr = new Uint8Array(N * N); let gut = true; bases.forEach((b, k) => { const i0 = (b.z | 0) * N + (b.x | 0), q = [i0]; if (terrain[i0] || nr[i0]) { gut = false; return; } nr[i0] = k + 1; for (let j = 0; j < q.length; j++) for (const o of [1, -1, N, -N]) if (!terrain[q[j] + o] && !nr[q[j] + o]) { nr[q[j] + o] = k + 1; q.push(q[j] + o); } if (q.length < 900) gut = false; }); if (gut) break; continue;
   }
   if (land === 'fluss' || plain || flat || bases.every((b) => reach[(b.z | 0) * N + (b.x | 0)])) break;
   }
@@ -143,6 +154,9 @@ export function generateMap(seed, { n: count = 2, hill = false, plain = false, f
     const t = i % 3;
     cluster(t === 0 ? 'mine' : t === 1 ? 'deer' : 'berry', t === 0 ? 1 : t === 1 ? Math.round(6 * wildF) : 4, x, z, 3.5);
   }
+  if (inseln) for (const e of inseln) if (e.frei && (e.x < half || (e.x === half && e.z <= half))) { // Neuland lohnt die Überfahrt; die Gegeninsel entsteht durch Spiegelung
+    const a = R() * 6.283, q = (k, d) => [e.x + Mh.cos(a + k) * e.r * d, e.z + Mh.sin(a + k) * e.r * d]; cluster('mine', e.r > 20 ? 2 : 1, ...q(0, 0.35), 3); cluster('berry', 6, ...q(2.1, 0.4), 2.5); cluster('deer', Math.round(6 * wildF), ...q(4.2, 0.4), 3.5); cluster('tree', e.r > 20 ? 34 : 14, ...q(3.1, 0.55), 5);
+  }
   if (land === 'gebirge') for (let i = 0, da = 0; i < 40 && da < 3; i++) { const x = 20 + R() * (N - 40), z = 20 + R() * (N - 40); if (away(x, z, 22) && put('mine', x, z)) da++; }
   for (let i = 0; i < 40 && treasures.length < 8; i++) {
     const x = half + (16 + R() * (N - 32) - half) * gr, z = half + (16 + R() * (N - 32) - half) * gr;
@@ -190,7 +204,7 @@ export function generateMap(seed, { n: count = 2, hill = false, plain = false, f
   for (const q of links) {
     const goal = ((B.z + 5) | 0) * N + (B.x | 0), from = new Map([[(q.z | 0) * N + (q.x | 0), -1]]), dq = [[...from.keys()], []]; let end = -1;
     for (let k = 0; dq[k]?.length && end < 0; k++) for (let i = 0; i < dq[k].length; i++) { // Kosten = zu fällende Bäume
-      const c = dq[k][i]; if (c === goal) { end = c; break; }
+      const c = dq[k][i]; if (inseln ? terrain[c + 1] || terrain[c - 1] || terrain[c + N] || terrain[c - N] : c === goal) { end = c; break; } // auf Inseln führt die Schneise zum Strand
       for (const o of [1, -1, N, -N]) { const n = c + o; if (from.has(n) || terrain[n] || rock.has(n)) continue; from.set(n, c); (dq[k + (wood.has(n) ? 1 : 0)] ||= []).push(n); }
       dq[k + 1] ||= [];
     }

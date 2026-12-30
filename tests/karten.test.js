@@ -12,7 +12,7 @@ import { zerlege, sammler } from '../src/net/leitung.js';
 
 function erreichbar(m) { const r = new Uint8Array(N * N), B = m.bases, st = [B[0].z * N + B[0].x]; r[st[0]] = 1; while (st.length) { const i = st.pop(); for (const o of [1, -1, N, -N]) if (!m.terrain[i + o] && !r[i + o]) { r[i + o] = 1; st.push(i + o); } } return B.every((b) => r[b.z * N + b.x]); }
 test('Jede Landschaft in jeder Größe verbindet alle Startpunkte und hat Rohstoffe', () => {
-  for (const land in LANDE) for (const groesse in GROESSEN) for (const seed of [3, 71, 905]) { const m = generateMap(seed, { n: 4, land, groesse, woelfe: 'rudel' }), was = `${land} ${groesse} ${seed}`; assert.ok(erreichbar(m), was); assert.equal(m.sites.length, 4, was); assert.ok(m.res.filter((r) => r.type === 'mine').length >= 6 && m.res.filter((r) => r.type === 'tree').length > 150, was); assert.ok(m.rudel.length, was); }
+  for (const land in LANDE) for (const groesse in GROESSEN) for (const seed of [3, 71, 905]) { const m = generateMap(seed, { n: 4, land, groesse, woelfe: 'rudel' }), was = `${land} ${groesse} ${seed}`; assert.equal(erreichbar(m), land !== 'inseln', was); /* auf Inseln trennt das Meer die Startpunkte, siehe landung.test.js */ assert.equal(m.sites.length, 4, was); assert.ok(m.res.filter((r) => r.type === 'mine').length >= 6 && m.res.filter((r) => r.type === 'tree').length > 150, was); assert.ok(m.rudel.length, was); }
 });
 test('Tiere, Größe und Startbedingungen wirken', () => {
   const w = (h) => generateMap(5, { n: 4, hirsche: h }).res.filter((r) => r.type === 'deer').length; assert.equal(w('keine'), 0); assert.ok(w('viele') > w('normal') && w('normal') > w('wenige'));

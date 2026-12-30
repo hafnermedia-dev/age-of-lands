@@ -5,7 +5,7 @@ import { UNITS, NEUTRAL, N } from './data.js';
 
 const M = N / 2, min = (s) => s.tick / 1200, sec = (s) => s.tick / 20;
 const home = (s, o) => s.buildings.find((b) => b.owner === o && b.type === 'towncenter');
-const alive = (s, ids) => ids.filter((i) => s.get(i) || s.buildings.some((b) => b.inside.some((u) => u.id === i))).length;
+const alive = (s, ids) => ids.filter((i) => s.get(i) || s.buildings.some((b) => b.inside.some((u) => u.id === i)) || s.units.some((b) => b.inside?.some((u) => u.id === i))).length;
 const say = (s, who, text) => s.emit('story', { who, text });
 const look = (s, x, z) => s.emit('look', { x, z });
 const mmss = (t) => `${(t / 60) | 0}:${String(Math.floor(t % 60)).padStart(2, '0')}`;

@@ -1,4 +1,4 @@
-"""Seefahrt: Hafen, Werft, Fischerei, Leuchtturm sowie Handelsschiff, Fregatte, Fischerboot und Stegteile.
+"""Seefahrt: Hafen, Werft, Fischerei, Leuchtturm sowie Handelsschiff, Fregatte, Transportschiff, Beiboot, Fischerboot und Stegteile.
 
 Aufruf: blender -b --factory-startup -P tools/blender/generate_schiffe.py -- <gebäude|flotte> [--schau]
 Der Bug zeigt nach +z, der Wasserspiegel liegt bei y = 0. Die Bauphasen der Rümpfe (Kiel, Spanten, Planken, Deck, Masten, Takelage) zeigt das Spiel auf der Helling der Werft.
@@ -54,22 +54,23 @@ def segel(b, y0, y1, w0, w1, z, bauch=0.16, c=TUCH, zeichen=False):
     """Rahsegel mit Wölbung nach vorn; zeichen: breiter Streifen in der Farbe der Seite"""
     n, m = (9, 6) if b.fein else (3, 2); b.teil(0.96, 0.25); V = [((x := i / n - 0.5) * (w0 + (w1 - w0) * j / m) * (1 - 0.06 * math.sin(PI * j / m)), y0 + (y1 - y0) * j / m + 0.05 * (1 - 4 * x * x) * (1 - j / m), z + bauch * math.sin(PI * (j / m * 0.86 + 0.1)) * (1 - 2.6 * x * x)) for j in range(m + 1) for i in range(n + 1)]
     for i in range(n): b.netz([V[j * (n + 1) + i + q] for j in range(m + 1) for q in (0, 1)], [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(m)], TEAM if zeichen and (n // 2 == i or (b.fein and abs(i - n // 2) == 1)) else c if b.fein else TUCH, SACK)
-def dreieck(b, A, B, C, bauch=0.1, c=TUCH):
+def dreieck(b, A, B, C, bauch=0.1, c=TUCH, zeichen=False):
     """Stagsegel, Besan und Bootssegel"""
     n = 6 if b.fein else 2; A, B, C = (np.array(q, float) for q in (A, B, C)); V, F, k = [], [], {}
     b.teil(0.96, 0.25)
     for i in range(n + 1):
         for j in range(n + 1 - i): u, v = i / n, j / n; w = 1 - u - v; k[i, j] = len(V); V.append(tuple(A * w + B * u + C * v + np.array([bauch * 6 * u * v + bauch * 5 * w * min(u, v) * 0.6, 0, 0])))
+    G = []
     for i in range(n):
-        for j in range(n - i): F.append((k[i, j], k[i + 1, j], k[i, j + 1])); (i + j < n - 1) and F.append((k[i + 1, j], k[i + 1, j + 1], k[i, j + 1]))
-    b.netz(V, F, c, SACK)
+        for j in range(n - i): Z = G if zeichen and i in ((2, 3) if b.fein else (1,)) else F; Z.append((k[i, j], k[i + 1, j], k[i, j + 1])); (i + j < n - 1) and Z.append((k[i + 1, j], k[i + 1, j + 1], k[i, j + 1]))
+    b.netz(V, F, c, SACK); G and b.netz(V, G, TEAM, SACK)
 def rolle(b, y, w, z, c=TUCH):
     """Aufgetuchtes Segel unter der Rah"""
     b.teil(0.96, 0.3); n = 7 if b.fein else 3; b.rohr([[(i / n - 0.5) * w * 0.96, y - 0.045 - 0.014 * math.sin(i * 2.2), z + 0.02, 0.018 + 0.026 * math.sin(PI * (0.1 + 0.8 * i / n))] for i in range(n + 1)], c, SACK, 7)
-def mast(b, z, y0, h, r, rahen, wanten, neigung=0.0):
+def mast(b, z, y0, h, r, rahen, wanten, neigung=0.0, korb=True):
     """Mast mit Rahen [(Höhe, Breite)] und Wanten zu den Schandecks; wanten = halbe Breite, Höhe"""
     b.teil(0.76, 0.75); b.rohr([[0, y0, z, r], [0, y0 + h * 0.55, z - neigung * 0.55, r * 0.8], [0, y0 + h, z - neigung, r * 0.35]], 0x9a7446, HOLZ, 8)
-    if h > 1.4: b.teil(0.8, 0.7); b.dreh([[r * 1.2, 0], [r * 3.2, 0.03], [r * 3.4, 0.07], [r * 3, 0.07], [r, 0.03]], 0, y0 + h * 0.5, z - neigung * 0.5, 0x7a5630, HOLZ, 10)
+    if korb and h > 1.4: b.teil(0.8, 0.7); b.dreh([[r * 1.2, 0], [r * 3.2, 0.03], [r * 3.4, 0.07], [r * 3, 0.07], [r, 0.03]], 0, y0 + h * 0.5, z - neigung * 0.5, 0x7a5630, HOLZ, 10)
     for y, w in rahen: b.teil(0.84, 0.6); b.rohr([[-w / 2, y, z + r * 1.6, r * 0.28], [0, y, z + r * 1.6, r * 0.55], [w / 2, y, z + r * 1.6, r * 0.28]], 0x5f452e, HOLZ, 6)
     X, Y = wanten; b.teil(0.89, 0.55)
     for s in (-1, 1):
@@ -133,6 +134,59 @@ def fischerboot(b):
     V = lambda u, v: (0.1 * math.sin(PI * u) * math.sin(PI * v), 0.3 + v * 0.75 + u * (0.02 + 0.08 * v), 0.13 - u * 0.62); n = 5; b.teil(0.9, 0.3); b.netz([V(i / n, j / n) for i in range(n + 1) for j in range(n + 1)], [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(n) for j in range(n)], 0xa65a3a, SACK)
     b.fels(0.13, 0.02, 0.1, -0.42, 0x8a8468, SACK, 0.55, 2, 0); [b.dreh([[0.05, 0], [0.07, 0.08], [0.06, 0.08], [0.001, 0.05]], x, 0.06, z, 0xa98452, STROH, 9) for x, z in ((-0.1, 0.02), (0.1, -0.12))]; b.fels(0.05, -0.1, 0.13, 0.02, 0x9db0b8, METALL, 0.5, 1, 0); [b.stange(s * 0.22, 0.24, -0.1, s * 0.5, 0.02, -0.28, 0.009, 0x9a7446) for s in (-1, 1)]
 
+TR = Rumpf(4.1, 1.5, 0.25, 0.5, 0.24, 0.8, 3.0)
+def transporter(b):
+    """Breites Transportschiff: offener Laderaum mit Bänken, Seitenpforten mit Planke, zwei Masten mit Lateinersegeln"""
+    R = TR; R.bauen(b, lambda w: (TEER, HOLZ) if w < 0.42 else (0x7b6a4c, BRETT) if w < 0.7 else (0x5b4a35, BRETT), 22, 10); R.leiste(b, 0.52, 0.026, WALE); R.leiste(b, 0.72, 0.024, WALE); R.leiste(b, 1.0, 0.028, 0x6d4d2e)
+    R.deck(b, 0.56, 0.16, 0.9); R.deck(b, 0.96, 0.0, 0.24, ph=0.69, schott=0.4); R.deck(b, 0.94, 0.82, 0.985, ph=0.69, schott=-0.38); heckfenster(b, R, 0.72, 4, 0.12, 0.11); y = R.punkt(0.5, 0.56)[1]
+    for t in ((0.3, 0.38, 0.46, 0.6, 0.68, 0.76) if b.fein else (0.36, 0.64)): x = R.punkt(t, 0.7)[0]; b.teil(0.72, 0.5); b.kasten(x * 1.86, 0.035, 0.13, 0, y + 0.17, R.z(t), b.ton(HELLHOLZ), BRETT, 0.005); [b.kasten(0.05, 0.16, 0.1, s * x * 0.6, y + 0.08, R.z(t), 0x6d4d2e, HOLZ, 0.005) for s in (-1, 1)]
+    for s in (-1, 1): # Seitenpforte und angelehnte Planke
+        x, yy, z = R.punkt(0.53, 0.84); b.teil(0.74, 0.5); b.kasten(0.05, 0.24, 0.3, s * x, yy, z, 0x8c6237, BRETT, 0.006); [b.kasten(0.06, 0.02, 0.28, s * (x + 0.012), yy + q, z, EISEN, METALL, 0.003) for q in (-0.07, 0.07)]
+        if b.fein: b.stange(s * (x + 0.03), R.punkt(0.62, 1)[1] + 0.02, R.z(0.6), s * (x + 0.03), R.punkt(0.3, 1)[1] + 0.02, R.z(0.32), 0.022, HELLHOLZ); [b.dreh([[0.085, -0.02], [0.095, 0], [0.085, 0.02], [0.03, 0.03], [0.001, 0.03]], s * R.punkt(t, 0.86)[0] * 1.02, R.punkt(t, 0.86)[1], R.z(t), 0x4a4038, HOLZ, 10) for t in (0.34, 0.42, 0.68)]
+    if b.fein:
+        b.teil(0.75, 0.5); b.fass(0.25, R.z(0.24) + 0.2, 0.2, 0.09, y); b.fass(0.02, R.z(0.24) + 0.18, 0.2, 0.09, y); b.kiste(-0.3, R.z(0.26) + 0.1, 0.2, y, 0.2); [b.sack(x, R.z(0.8) - 0.05, y) for x in (-0.25, 0.05, 0.3)]
+        [b.stange(s * R.punkt(t, 1)[0] * 0.95, R.punkt(t, 0.96)[1], R.punkt(t, 1)[2], s * R.punkt(t, 1)[0] * 0.95, R.punkt(t, 1)[1] + 0.14, R.punkt(t, 1)[2], 0.011, 0x6d4d2e) for t in (0.01, 0.08, 0.15, 0.22) for s in (-1, 1)]; [b.rohr([[s * R.punkt(t, 1)[0] * 0.95, R.punkt(t, 1)[1] + 0.14, R.punkt(t, 1)[2], 0.013] for t in (0.01, 0.08, 0.15, 0.22)], 0x6d4d2e, HOLZ, 5) for s in (-1, 1)]
+        with b.bei(0, R.punkt(0.1, 0.96)[1] + 0.13, R.z(0.13)): b.rad(0.11, 0, 0, 0, 0, 0, 0x7a5230, 8, 0.022); b.stange(0, -0.13, -0.03, 0, 0.0, -0.03, 0.022, 0x5f452e)
+    zb = R.punkt(1, 1); b.teil(0.78, 0.6); b.rohr([[0, zb[1] - 0.06, zb[2] - 0.25, 0.036], [0, zb[1] + 0.14, zb[2] + 0.45, 0.016]], 0x9a7446, HOLZ, 7)
+    for z, h in ((0.62, 1.95), (-0.72, 2.3)):
+        t = z / R.L + 0.5; mast(b, z, y, h, 0.05, [], R.punkt(t - 0.02, 1)[:2], 0.05, False); b.teil(0.84, 0.6); b.rohr([[0.07, y + 0.62, z + 0.95, 0.016], [0.07, y + h * 0.82, z, 0.034], [0.07, y + h * 1.22, z - 0.92, 0.012]], 0x5f452e, HOLZ, 6)
+    stag(b, (0, zb[1] + 0.12, zb[2] + 0.4), (0, y + 1.9, 0.58)); hecklaterne(b, R.punkt(0, 1)[1] + 0.13, R.punkt(0, 1)[2] - 0.02)
+def t_segel(b):
+    y = TR.punkt(0.5, 0.56)[1]
+    for z, h in ((0.62, 1.95), (-0.72, 2.3)):
+        dreieck(b, (0.07, y + 0.64, z + 0.9), (0.07, y + h * 1.2, z - 0.88), (0.07, y + 0.5, z - 0.92), 0.13, zeichen=True)
+    flagge(b, 0.8, -2.08)
+def t_gerefft(b):
+    y = TR.punkt(0.5, 0.56)[1]
+    for z, h in ((0.62, 1.95), (-0.72, 2.3)): b.teil(0.96, 0.3); n = 9 if b.fein else 4; b.rohr([[0.1, y + 0.64 + (h * 1.2 - 0.64) * i / n - 0.05, z + 0.9 - 1.78 * i / n, 0.02 + 0.028 * math.sin(PI * (0.1 + 0.8 * i / n))] for i in range(n + 1)], TUCH, SACK, 7)
+    flagge(b, 0.8, -2.08)
+
+# Beiboot, Prahm und Riemen bleiben leer: Ruderer und Mitfahrer sind die Figuren aus dem Spiel. Boden und Bänke passen zu src/render/bootsleute.js
+BODEN, BANK = 0.02, 0.325
+def dollen(b, R, Z):
+    for z in Z:
+        t = z / R.L + 0.5; x, y, _ = R.punkt(t, 1); [(b.kasten(0.05, 0.03, 0.16, s * x, y - 0.005, z, 0x6d4d2e, HOLZ, 0.006), [b.stange(s * x, y + 0.01, z + d, s * x, y + 0.075, z + d, 0.011, 0x4a3a2a, HOLZ) for d in (-0.035, 0.035)]) for s in (-1, 1)]
+def bank(b, R, z, tiefe=0.2):
+    t = z / R.L + 0.5; w = min(1, max(0.2, (BANK + R.T) / (R.oben(t) + R.T))); x = R.punkt(t, w)[0]; b.kasten(x * 2 - 0.02, 0.026, tiefe, 0, BANK - 0.026, z, b.ton(HELLHOLZ), BRETT, 0.005); [b.kasten(0.05, BANK - 0.04 - BODEN, 0.1, s * x * 0.45, BODEN, z, b.ton(HELLHOLZ, 0.1), HOLZ, 0.004) for s in (-1, 1)]
+def beiboot(b):
+    """Ruderboot für zwei Ruderer und vier Mitfahrer"""
+    R = Rumpf(3.2, 1.1, 0.16, 0.4, 0.3, 0.62, 2.8); R.bauen(b, lambda w: (0x5b4a35, HOLZ) if w < 0.45 else (0x9a7446, BRETT) if w < 0.84 else (0x33424f, BRETT), 18, 7); R.leiste(b, 1.0, 0.02, 0x6d4d2e); R.deck(b, (BODEN + R.T) / (R.H + R.T), 0.05, 0.88, 0x7a5a38, 0.6)
+    b.teil(0.7, 0.5); [bank(b, R, z) for z in (-1.2, -0.42, 0.22, 0.98)]; dollen(b, R, (-0.72, -0.08)); b.kiste(0.0, -1.42, 0.2, BODEN, 0.12)
+def prahm(b):
+    """Flacher Lastkahn mit niedriger Bugklappe für Pferde und Geschütze, Ruderer sitzen achtern"""
+    L, B, H = 3.9, 1.9, 0.38; b.teil(0.1, 0.5); n = 12
+    q = [(-L / 2, 0.16), (-L / 2 + 0.45, -0.14), (L / 2 - 0.75, -0.14), (L / 2, 0.12)]
+    for (z0, y0), (z1, y1) in zip(q, q[1:]):
+        m = max(2, round((z1 - z0) / 0.17)); [b.stange(-B / 2, (y0 + (y1 - y0) * (i + 0.5) / m), z0 + (z1 - z0) * (i + 0.5) / m, B / 2, (y0 + (y1 - y0) * (i + 0.5) / m), z0 + (z1 - z0) * (i + 0.5) / m, 0.075, b.ton(0x5b4a35, 0.12), HOLZ) for i in range(m)]
+    b.teil(0.35, 0.5); [b.kasten(0.07, 0.125, L - 0.5 + 0.12 * k, s * B / 2, -0.12 + 0.125 * k, -0.06, b.ton(0x8a6840 if k < 3 else 0x33424f, 0.08), BRETT, 0.008) for s in (-1, 1) for k in range(4)]; [b.kasten(0.12, 0.035, L - 0.1, s * B / 2, H - 0.01, -0.06, 0x6d4d2e, HOLZ, 0.008) for s in (-1, 1)]
+    [b.kasten(0.06, 0.46, 0.07, s * (B / 2 - 0.06), -0.1, z, b.ton(HELLHOLZ, 0.1), HOLZ, 0.006) for s in (-1, 1) for z in np.linspace(-1.65, 1.3, 7 if b.fein else 4)]; [b.kasten((B - 0.12) / n - 0.008, 0.03, L - 0.9, (i - (n - 1) / 2) * (B - 0.12) / n, BODEN - 0.03, -0.12, b.ton(0x7a5a38, 0.12), BRETT, 0.004) for i in range(n)]
+    b.kasten(B, 0.42, 0.06, 0, -0.02, -L / 2 + 0.05, 0x6d4d2e, BRETT, 0.01); [b.kasten(B * 0.94, 0.05, 0.15, 0, 0.1 + 0.035 * i, L / 2 - 0.42 + 0.14 * i, b.ton(0x7a5a38, 0.1), BRETT, 0.006) for i in range(4)]; [b.rohr([[s * B / 2, 0.36, L / 2 - 0.6, 0.012], [s * (B / 2 - 0.03), 0.27, L / 2 - 0.3, 0.012], [s * (B / 2 - 0.06), 0.26, L / 2, 0.012]], TAU, SACK, 5) for s in (-1, 1)]
+    b.teil(0.7, 0.4)
+    for z in (-1.5, -0.9): b.kasten(B - 0.1, 0.03, 0.2, 0, BANK - 0.03, z, b.ton(HELLHOLZ), BRETT, 0.005); [(b.kasten(0.05, 0.03, 0.16, s * B / 2, H + 0.02, z - 0.3, 0x6d4d2e, HOLZ, 0.006), [b.stange(s * B / 2, H + 0.03, z - 0.3 + d, s * B / 2, H + 0.1, z - 0.3 + d, 0.011, 0x4a3a2a, HOLZ) for d in (-0.035, 0.035)]) for s in (-1, 1)]
+def riemen(b):
+    """Ein Riemen längs x, Drehpunkt in der Dolle im Ursprung, Griff bei -x"""
+    b.teil(0.8, 0.3); b.rohr([[-0.46, 0, 0, 0.014], [-0.3, 0, 0, 0.014], [-0.28, 0, 0, 0.02], [0.3, 0, 0, 0.02], [1.02, 0, 0, 0.015]], HELLHOLZ, HOLZ, 8); b.rohr([[-0.08, 0, 0, 0.025], [0.08, 0, 0, 0.025]], 0x4a3323, SACK, 8); b.kasten(0.44, 0.13, 0.016, 1.2, -0.065, 0, b.ton(HELLHOLZ, 0.05), BRETT, 0.006); b.kasten(0.05, 0.13, 0.019, 1.4, -0.065, 0, 0x33424f, BRETT, 0.004)
+
 # ---------- Stege: 1 Feld lang, Bohlen auf y = 0 ----------
 def steg(b):
     b.teil(0.5); [b.stange(s * 0.52, -1.9, z, s * 0.52, 0.1 + (0.24 if z > 0 else 0), z, 0.055, b.ton(0x5a4531, 0.1)) for s in (-1, 1) for z in (-0.25, 0.28)]; [b.kasten(0.07, 0.09, 1.02, s * 0.42, -0.08, 0, 0x5f452e, HOLZ, 0.008) for s in (-1, 1)]; b.kasten(1.12, 0.08, 0.08, 0, -0.15, 0.28, 0x5f452e, HOLZ, 0.008)
@@ -188,18 +242,18 @@ def leuchtturm(b, s, v):
     b.sockel(0.95, 0.85, 0.1, -0.9, 0.85); b.koerper(0.95, 0.72, 0.85, -0.9, 0.1, 0.85, giebel=0.42); b.sattel(0.95, 0.85, 0.42, -0.9, 0.82, 0.85); b.tuer(-0.9, 0.1, 1.29, w=0.3, h=0.56, c=0x6b4e32); b.fass(0.1, 1.15); b.kiste(0.45, 1.2, 0.26); b.fahne = [-0.9, 1.3, 0.5, 0.45]
 
 
-FLOTTE = (('handelsschiff', handelsschiff, 5.6), ('handelsschiff_segel', h_segel, 5.6), ('handelsschiff_gerefft', h_gerefft, 5.6), ('fregatte', fregatte, 6.8), ('fregatte_segel', f_segel, 6.8), ('fregatte_gerefft', f_gerefft, 6.8), ('fischerboot', fischerboot, 2.6), ('steg', steg, 2.6), ('stegkopf', stegkopf, 4))
+FLOTTE = (('handelsschiff', handelsschiff, 5.6), ('handelsschiff_segel', h_segel, 5.6), ('handelsschiff_gerefft', h_gerefft, 5.6), ('fregatte', fregatte, 6.8), ('fregatte_segel', f_segel, 6.8), ('fregatte_gerefft', f_gerefft, 6.8), ('transporter', transporter, 5.8), ('transporter_segel', t_segel, 5.8), ('transporter_gerefft', t_gerefft, 5.8), ('beiboot', beiboot, 3.8), ('prahm', prahm, 4.6), ('riemen', riemen, 2.4), ('fischerboot', fischerboot, 2.6), ('steg', steg, 2.6), ('stegkopf', stegkopf, 4))
 def flotte():
     """Alle Schiffe in feiner (…) und einfacher Form (…_b), Segel getrennt, dazu Stegteile"""
     lib.leer(); O = {}; zahl = {}
     for n, f, _ in FLOTTE:
         for art, fein in (('', True), ('_b', False)):
-            if art and n in ('steg', 'stegkopf', 'fischerboot'): continue
+            if art and n in ('steg', 'stegkopf', 'fischerboot', 'beiboot', 'prahm', 'riemen'): continue
             b = Haus(sum(map(ord, n)), fein, 1); f(b); o = b.objekt(n + art); lib.verschatte(o, 0.3 if 'segel' in n else 0.5, 24 if fein else 12, boden=False); 'steg' in n and lib.verwittere(o, 0.3, 0.3); O[n + art] = o; zahl[n + art] = lib.dreiecke(o)
     if '--schau' in lib.argumente(): print('ZAHL', zahl)
     else: gr = lib.ausgeben(list(O.values()), os.path.join(lib.MODELLE, 'landschaft', 'schiffe.glb')); lib.melden('modell', 'schiffe', netze=len(O), dreiecke=zahl, bytes=gr, bewegt=0)
     [lib.bekleide(o) for o in O.values()]; bpy.context.view_layer.update(); lib.studio(); bpy.context.scene.cycles.samples = 16; P = []
-    for zeigt, w, h, W in ((('handelsschiff', 'handelsschiff_segel'), 5.8, 1.1, (0.7, 2.3)), (('handelsschiff', 'handelsschiff_gerefft'), 5.8, 1.1, (3.9, 1.6)), (('fregatte', 'fregatte_segel'), 7.4, 1.3, (0.7, 2.3)), (('fregatte', 'fregatte_gerefft'), 7.4, 1.3, (3.9, 1.6)), (('handelsschiff',), 5, 0.9, (0.9,)), (('fischerboot',), 2.8, 0.4, (0.8, 2.6)), (('steg',), 2.6, -0.2, (0.8,)), (('stegkopf',), 4.4, 0, (0.8,))):
+    for zeigt, w, h, W in ((('handelsschiff', 'handelsschiff_segel'), 5.8, 1.1, (0.7, 2.3)), (('handelsschiff', 'handelsschiff_gerefft'), 5.8, 1.1, (3.9, 1.6)), (('fregatte', 'fregatte_segel'), 7.4, 1.3, (0.7, 2.3)), (('fregatte', 'fregatte_gerefft'), 7.4, 1.3, (3.9, 1.6)), (('handelsschiff',), 5, 0.9, (0.9,)), (('transporter', 'transporter_segel'), 6.0, 1.0, (0.7, 2.3)), (('transporter', 'transporter_gerefft'), 6.0, 1.0, (3.9, 1.6)), (('beiboot',), 4.0, 0.2, (0.8, 2.6)), (('prahm',), 4.8, 0.2, (0.8,)), (('riemen',), 2.4, 0.0, (0.5,)), (('fischerboot',), 2.8, 0.4, (0.8, 2.6)), (('steg',), 2.6, -0.2, (0.8,)), (('stegkopf',), 4.4, 0, (0.8,))):
         for n, o in O.items(): o.hide_render = n not in zeigt
         for a in W: P.append(lib.schau((0, h, 0), w, a, 0.3, os.path.join(lib.BILDER, 'buildings', f'_schiffe_{len(P)}.png'), 460, 400, 60))
     lib.tafel(P, os.path.join(lib.BILDER, 'buildings', 'schiffe.jpg'), 4)

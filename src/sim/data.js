@@ -121,6 +121,10 @@ export const UNITS = {
     name: 'Handelsschiff', desc: 'Fährt selbsttätig auf Euren Handelsrouten nach Übersee, bringt Waren hin und holt andere. Unbewaffnet.', tags: ['civil', 'schiff'],
     cost: { wood: 160, coin: 60 }, pop: 1, time: 40, hp: 650, speed: 3.6, los: 14, armor: { ranged: 0.55, melee: 0.9 }, age: 1, see: 1, laden: 60, wende: 0.045,
   },
+  transporter: {
+    name: 'Transportschiff', desc: 'Bringt bis zu 20 Leute über das Meer. Wählt Einheiten und klickt mit rechts auf das Schiff, danach mit rechts an Land. Reiter brauchen zwei Plätze, Geschütze vier. Unbewaffnet.', tags: ['schiff', 'civil'],
+    cost: { wood: 180, coin: 40 }, pop: 1, time: 36, hp: 900, speed: 3.9, los: 16, armor: { ranged: 0.6, melee: 0.9 }, age: 1, see: 1, traegt: 20, wende: 0.045,
+  },
   fregatte: {
     name: 'Fregatte', desc: 'Schnelles Kriegsschiff mit Breitseiten. Schützt Eure Handelsschiffe, bringt fremde auf und beschießt die Küste. Zwei Fregatten halten Freibeuter fern.', tags: ['schiff'],
     cost: { wood: 260, coin: 200 }, pop: 3, time: 55, hp: 1500, speed: 4.2, los: 20, armor: { ranged: 0.7, melee: 0.9 }, age: 2, see: 1, wende: 0.04,

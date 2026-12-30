@@ -8,8 +8,8 @@ import { belege, feldAnlegen } from './feld.js';
 import { plaetzeLaden } from './beruf.js';
 export const VERSION = 3; // 3: Waren, Fuhren und Ausbaustufen
 const RESF = ['id', 'type', 'x', 'z', 'amount', 'max', 'res', 'k', 'w', 'lk', 'bis']; // k, w, lk, bis: Hiebe, Fallrichtung und Stand am gefällten Baum
-const unit = ({ def, kind, rx, ry, rz, rd, oy, fuss, fxk, ...u }) => u;
-const loadUnit = (u) => ({ ...u, kind: 'unit', def: defOf(u) });
+const unit = ({ def, kind, rx, ry, rz, rd, oy, fuss, fxk, ...u }) => (u.inside ? { ...u, inside: u.inside.map(unit) } : u); // Schiffe tragen ihre Passagiere in inside
+const loadUnit = (u) => ({ ...u, kind: 'unit', def: defOf(u), ...(u.inside && { inside: u.inside.map(loadUnit) }) });
 
 export function snapshot(s) {
   return {

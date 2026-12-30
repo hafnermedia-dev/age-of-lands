@@ -142,7 +142,7 @@ function split(s, i) {
 /** Tauscht den Menschen (Seite 0) mit Seite k. So bleibt der Spieler überall die Nummer 0. */
 function possess(s, k) {
   const n = s.players.length; if (!(k > 0 && k < n)) return false; const f = (i) => (i === 0 ? k : i === k ? 0 : i), perm = (l) => l.map((_, i) => l[f(i)]);
-  for (const b of s.buildings) { b.owner = f(b.owner); for (const u of b.inside) u.owner = f(u.owner); } for (const u of s.units) u.owner = f(u.owner); for (const p of s.projectiles) p.o = f(p.o); for (const l of [s.shipments, s.respawn]) for (const q of l) q.p = f(q.p); for (const l of [s.sb.spawners, s.sb.dead]) for (const q of l) q.owner = f(q.owner);
+  for (const b of s.buildings) { b.owner = f(b.owner); for (const u of b.inside) u.owner = f(u.owner); } for (const u of s.units) { u.owner = f(u.owner); for (const q of u.inside || []) q.owner = u.owner; } for (const p of s.projectiles) p.o = f(p.o); for (const l of [s.shipments, s.respawn]) for (const q of l) q.p = f(q.p); for (const l of [s.sb.spawners, s.sb.dead]) for (const q of l) q.owner = f(q.owner);
   s.players = perm(s.players); s.players.forEach((p, i) => { p.id = i; }); const R = (a) => a.map((_, i) => a[f((i / n) | 0) * n + f(i % n)]); s.rel = R(s.rel); s.truce = R(s.truce); s.offers = {};
   s.ais = perm(s.ais); s.ais.forEach((a, i) => { if (a) { a.id = i; a.like = perm(a.like); } }); const ai = s.sb.ai; [ai[0], ai[k]] = [ai[k], ai[0]]; s.sb.trade = s.sb.trade.map((t) => t.map(f)); s.sb.vassal = Object.fromEntries(Object.entries(s.sb.vassal).map(([a, b]) => [f(+a), f(b)])); for (const g of [...s.sb.goals, ...s.sb.script]) if (g.p != null) g.p = f(g.p);
   const o = s.opts; o.civs = perm(o.civs); o.names = o.civs.map((_, i) => o.names[f(i)] || ''); s.masks(); for (const b of s.buildings) if (b.cells) s.setCells(b, b.id);
@@ -188,7 +188,7 @@ function turnBack(s, from, to) {
 function after(s) { sync(s); s.rebuildHash(); s.updateVision(); }
 /** Bevölkerung und Grenzen neu zählen */
 export function sync(s) {
-  for (const p of s.players) { p.pop = 0; p.popCap = s.rules.popStart; } for (const u of s.units) if (s.players[u.owner]) s.players[u.owner].pop += u.def.pop;
+  for (const p of s.players) { p.pop = 0; p.popCap = s.rules.popStart; } for (const u of s.units) if (s.players[u.owner]) { s.players[u.owner].pop += u.def.pop; for (const q of u.inside || []) s.players[u.owner].pop += q.def.pop; }
   for (const b of s.buildings) { const p = s.players[b.owner]; if (b.done) p.popCap += s.capOf(b); for (const u of b.inside) p.pop += u.def.pop; } for (const p of s.players) p.popCap = s.sb.noPop ? 9999 : Math.min(s.sb.maxPop, p.popCap);
 }
 
@@ -205,7 +205,7 @@ function gear(s, u, v) {
   const f = u.hp / u.maxHp; u.mod = m; u.def = defOf(u); u.maxHp = Math.round(s.maxHp(u.type, s.players[u.owner]) * modHp(u)); u.hp = u.maxHp * f; u.r = (u.def.tags.includes('artillery') ? 0.7 : u.def.mounted ? 0.5 : 0.32) * clamp(m.scale || 1, 0.5, 3);
 }
 function own(s, e, to) {
-  if (to !== NEUTRAL && !s.players[to]) return; if (e.kind === 'unit') { e.owner = to; e.order = null; e.queue = []; e.eng = 0; e.path = null; e.key = ''; e.post = e.resume = null; const f = e.hp / e.maxHp; e.maxHp = Math.round(s.maxHp(e.type, s.players[to]) * modHp(e)); e.hp = e.maxHp * f; if (s.players[to]) s.players[to].out = false; return; }
+  if (to !== NEUTRAL && !s.players[to]) return; if (e.kind === 'unit') { e.owner = to; for (const q of e.inside || []) q.owner = to; e.order = null; e.queue = []; e.eng = 0; e.path = null; e.key = ''; e.post = e.resume = null; const f = e.hp / e.maxHp; e.maxHp = Math.round(s.maxHp(e.type, s.players[to]) * modHp(e)); e.hp = e.maxHp * f; if (s.players[to]) s.players[to].out = false; return; }
   if (e.kind !== 'building' || to === NEUTRAL) return; for (const u of e.inside) u.owner = to; e.owner = to; e.queue = []; e.rally = null; if (e.cells) s.setCells(e, e.id); s.players[to].out = false; s.emit('swap', { id: e.id }); s.emit('building+', { id: e.id });
 }
 /** Räumt Bäume und Beeren für ein Gebäude weg. false, wenn dort schon ein Gebäude steht. */

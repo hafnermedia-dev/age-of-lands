@@ -15,6 +15,7 @@ import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
 import { sorte, verlust, stadtBefehl } from './buerger.js';
 import { ereignisBefehl, laeuft } from './ereignis.js';
 import { fahrwasser, raster, kaiFinden, segle, routeSchritt, routeBefehl, seeTick, versenkt, heuert, erstesSchiff, zaehltSee } from './see.js';
+import { einschiffen, ausschiffen, bordSchritt, ladeSchritt, landeSchritt, mitgerissen, land, getrennt, anDenStrand } from './landung.js';
 import { STRASSE, wegArt, strasseBauen, strassenPlan, unterbau, neuesNetz } from './strasse.js';
 import { SCENARIOS } from './scenarios.js';
 import { istTor, ZIEHBAR, gangFelder, stuerze, hoehe, reichweite, deckung, oben, aufMauer, burgBefehl } from './burg.js';
@@ -254,7 +255,7 @@ export class Sim {
     const old = u.resume || (u.order && ['gather', 'build'].includes(u.order.t) ? { ...u.order, on: false } : null);
     this.give(u, { t: 'garrison', id: b.id }, q); if (!q) u.resume = old;
   }
-  enter(u, b) { this.ents.delete(u.id); this.units.splice(this.units.indexOf(u), 1); u.eng = 0; u.path = null; b.inside.push(u); this.emit('enter', { id: u.id }); }
+  enter(u, b) { this.ents.delete(u.id); this.units.splice(this.units.indexOf(u), 1); u.eng = 0; u.path = null; (b.inside ||= []).push(u); this.emit('enter', { id: u.id }); }
   /** Lässt die Besatzung hinaus; Siedler nehmen ihre frühere Arbeit wieder auf. */
   leave(b, civilOnly = false) {
     const out = b.inside.filter((u) => !civilOnly || u.type === 'settler'), p = this.players[b.owner]; b.inside = b.inside.filter((u) => !out.includes(u)); this.path.who = b.owner;
@@ -280,6 +281,9 @@ export class Sim {
     switch (c.c) {
       case 'smart': {
         const us = this.mine(pid, c.ids);
+        const volle = us.filter((u) => u.inside?.length); // beladene Transportschiffe: Klick an Land heißt ausschiffen
+        if (volle.length && (!t || t.owner !== pid || t.kind === 'building') && land(this, c.x, c.z)) { const am = !!t && t.owner !== undefined && t.kind !== 'res' && this.hostile(pid, t.owner); for (const u of volle) ausschiffen(this, u, c.x, c.z, am); const r = us.filter((u) => !volle.includes(u)); return !r.length || this.cmd(pid, { ...c, ids: r.map((u) => u.id) }); }
+        if (t?.owner === pid && t.def?.traegt) { const n = einschiffen(this, t, us, c.q); const r = us.filter((u) => u.def.see && u !== t); if (r.length) this.cmd(pid, { c: 'move', ids: r.map((u) => u.id), x: c.x, z: c.z, q: c.q }); return n > 0 || r.length > 0 || this.deny(pid, 'Das Transportschiff hat keinen Platz oder kommt hier nicht an den Strand.'); }
         if (!t) return this.cmd(pid, { ...c, c: 'move' });
         if (t.owner === pid && t.def?.hafen && t.done) for (const u of us) if (u.def.laden && zaehltSee(this)) heuert(this, p, u); // zurück auf die Route
         const settlers = us.filter((u) => u.type === 'settler'), rest = us.filter((u) => u.type !== 'settler');
@@ -336,6 +340,8 @@ export class Sim {
       case 'treppe': case 'turm': case 'staerken': return burgBefehl(this, p, b, c);
       case 'frucht': if (!b || b.owner !== pid || !b.feld || !fruechte(b.type).includes(c.art)) return false; b.feld.art = c.art; return true;
       case 'lock': if (!b || b.owner !== pid || !istTor(b)) return false; b.locked = !b.locked; this.setCells(b, b.id); return true;
+      case 'bord': return t?.owner === pid && einschiffen(this, t, this.mine(pid, c.ids), c.q) > 0;
+      case 'landen': { let n = 0; for (const u of this.mine(pid, c.ids)) if (ausschiffen(this, u, c.x, c.z, !!c.am, Array.isArray(c.nur) ? c.nur : null)) n++; return n > 0; }
       case 'garrison': {
         if (!t || t.owner !== pid || !t.done || !t.def.hold) return false;
         const us = this.mine(pid, c.ids, (u) => canHide(u.def)).slice(0, this.room(t)); us.forEach((u) => this.sendIn(u, t, c.q)); return us.length > 0;
@@ -430,7 +436,7 @@ export class Sim {
       case 'ruestung': p.w.nurEigen = !!c.v; return true;
       case 'delete': {
         if (t && t.owner === pid) {
-          if (t.kind === 'building') { if (!t.done && !t.free) { this.pay(p, this.cost(p, t.type), -0.75); if (t.def.waren && !this.gratis(p)) for (const g in t.def.waren) p.w.lager[g] = (p.w.lager[g] || 0) + Math.floor(t.def.waren[g] * 0.75); } this.destroy(t, null); } else if (t.type !== 'explorer' && t.type !== 'regent') this.kill(t, null);
+          if (t.kind === 'building') { if (!t.done && !t.free) { this.pay(p, this.cost(p, t.type), -0.75); if (t.def.waren && !this.gratis(p)) for (const g in t.def.waren) p.w.lager[g] = (p.w.lager[g] || 0) + Math.floor(t.def.waren[g] * 0.75); } this.destroy(t, null); } else if (t.inside?.length) return this.deny(pid, 'Erst müssen alle von Bord.'); else if (t.type !== 'explorer' && t.type !== 'regent') this.kill(t, null);
         }
         return true;
       }
@@ -484,6 +490,7 @@ export class Sim {
     for (let b = z0; b <= z1; b++) for (let a = x0; a <= x1; a++) for (const u of this.hash[b * HN + a]) fn(u);
   }
   goto(u, x, z, goalId, speed) {
+    if (!u.def.see && !u.o) { const q = anDenStrand(this, u, x, z); if (q) { [x, z] = q; goalId = 0; } } // übers Wasser geht es nur mit dem Schiff
     const zu = goalId && this.ents.get(goalId), nach = goalId ? (zu?.kind === 'unit' ? zu.o || 0 : 0) : u.order?.o && u.order.x === x && u.order.z === z ? 1 : 0, key = (goalId ? 'e' + goalId : x.toFixed(1) + ',' + z.toFixed(1)) + (nach ? 'o' : '');
     if (u.key !== key || (!u.path && u.repath <= 0) || (goalId && u.repath <= 0 && this.ents.get(goalId)?.kind === 'unit')) {
       if (this.budget > 0) {
@@ -572,7 +579,7 @@ export class Sim {
     if (!u.def.r && !u.def.m && !u.def.s) return null; if (u.o && u.def.r) range = Math.max(range, reichweite(this, u, u.def.r));
     let best = null, bs = 1e9;
     this.near(u.x, u.z, range, (o) => {
-      if (!this.isEnemy(u, o) || o.hp <= 0) return; if (!o.def.see !== !u.def.see && Mh.hypot(o.x - u.x, o.z - u.z) > ((o.def.see ? u.def.r : u.def.r || u.def.s)?.range || 0)) return; // zwischen Land und Wasser nur, was schon in Reichweite ist
+      if (!this.isEnemy(u, o) || o.hp <= 0) return; if ((!o.def.see !== !u.def.see || (!u.def.see && this.laender > 1 && getrennt(this, u.x, u.z, o.x, o.z))) && Mh.hypot(o.x - u.x, o.z - u.z) > ((o.def.see ? u.def.r : u.def.r || u.def.s)?.range || 0)) return; // zwischen Land und Wasser nur, was schon in Reichweite ist
       if (u.owner !== NEUTRAL && o.owner === NEUTRAL && u.type !== 'explorer') return;
       const d = Mh.hypot(o.x - u.x, o.z - u.z); if (d > range) return;
       const a = this.attackFor(u, o); if (!a) return;
@@ -582,7 +589,7 @@ export class Sim {
     });
     if (!best && u.owner !== NEUTRAL && u.type !== 'explorer') for (const b of this.buildings) {
       if (b.cells || !this.hostile(u.owner, b.owner)) continue; // Mauern nur bei Bedarf angreifen
-      const g = this.gap(u, b); if (g < range && g + 8 < bs) { bs = g + 8; best = b; }
+      const g = this.gap(u, b); if (g < range && g + 8 < bs && (u.def.see || this.laender < 2 || g <= (u.def.s?.range || 0) || !getrennt(this, u.x, u.z, b.x, b.z))) { bs = g + 8; best = b; }
     }
     return best;
   }
@@ -594,7 +601,7 @@ export class Sim {
     if (g > reichweite(this, u, a) + (u.path ? 0 : 0.25)) {
       if (!chase) return false;
       const direct = t.kind === 'unit' && !u.o && !t.o && g < 7 && !u.def.see && !t.def.see && this.path.clear(u.x, u.z, t.x, t.z);
-      if (direct) { u.path = [[t.x, t.z]]; u.pi = 0; u.key = 'd'; this.follow(u); u.path = null; } else { const F = u.def.see || (t.kind === 'unit' && t.def.see) ? raster(this, u).nearestFree(t.x, t.z, 20) : null; if (F ? this.goto(u, F[0], F[1], 0) && ++u.tries > 6 : u.def.see) return false; if (!F) this.goto(u, t.x, t.z, t.id); } // zwischen Land und Wasser: bis ans Ufer, dann aufgeben
+      if (direct) { u.path = [[t.x, t.z]]; u.pi = 0; u.key = 'd'; this.follow(u); u.path = null; } else { const F = u.def.see || (t.kind === 'unit' && t.def.see) ? raster(this, u).nearestFree(t.x, t.z, 20) : anDenStrand(this, u, t.x, t.z); if (F ? this.goto(u, F[0], F[1], 0) && ++u.tries > 6 : u.def.see) return false; if (!F) this.goto(u, t.x, t.z, t.id); } // zwischen Land und Wasser: bis ans Ufer, dann aufgeben
       this.setAnim(u, 'walk');
       return true;
     }
@@ -637,7 +644,7 @@ export class Sim {
     if (t.hp <= 0) t.kind === 'unit' ? this.kill(t, by, a) : this.destroy(t, by);
   }
   kill(u, by, a) {
-    u.hp = 0; this.removeEnt(u, this.units); if (u.def.see) versenkt(this, u, by);
+    u.hp = 0; this.removeEnt(u, this.units); if (u.def.see) { versenkt(this, u, by); if (u.inside?.length) mitgerissen(this, u, by); }
     const p = this.players[u.owner], k = by && this.players[by.owner];
     if (p) { p.pop -= u.def.pop; p.stats.lost++; if (by) verlust(this, p); if (u.type === 'settler') p.stats.civil++; if (u.type === 'explorer') this.respawn.push({ p: p.id, t: 60 }); }
     if (k) { k.stats.kills++; this.xp(k, 8 + RES.reduce((s, r) => s + (u.def.cost[r] || 0), 0) * 0.12); }
@@ -662,7 +669,7 @@ export class Sim {
     switch (this.rules.win) {
       case 'tc': return own(this.buildings, (b) => b.type === 'towncenter');
       case 'all': return own(this.buildings, (b) => b.def.trains) || own(this.units, (u) => u.type === 'settler');
-      case 'regent': return own(this.units, (u) => u.type === 'regent') || own(this.buildings, (b) => b.inside.some((u) => u.type === 'regent'));
+      case 'regent': return own(this.units, (u) => u.type === 'regent' || u.inside?.some((q) => q.type === 'regent')) || own(this.buildings, (b) => b.inside.some((u) => u.type === 'regent'));
     }
     return true;
   }
@@ -717,6 +724,7 @@ export class Sim {
   // ---------- Einheiten ----------
   setAnim(u, a, restart) { if (u.anim !== a || restart) { u.anim = a; u.at = this.tick; } }
   updateUnit(u) {
+    if (u.bord) return; // eben an Bord gegangen
     u.px = u.x; u.pz = u.z; u.moving = false; this.path.who = u.owner;
     if (u.cd > 0) u.cd -= DT; if (u.snare > 0) u.snare -= DT; if (u.repath > 0) u.repath -= DT;
     if (u.o && !oben(this, u.x, u.z)) { u.o = 0; u.path = null; u.key = ''; } // Abriss unter den Füßen
@@ -737,6 +745,7 @@ export class Sim {
     }
     switch (o.t) {
       case 'route': return routeSchritt(this, u, o);
+      case 'bord': return bordSchritt(this, u, o); case 'laden': return ladeSchritt(this, u, o); case 'landen': return landeSchritt(this, u, o);
       case 'move': case 'amove': case 'patrol': {
         if (o.t !== 'move' && slow) { const t = this.acquire(u, u.def.los); if (t) { u.eng = t.id; u.key = ''; return; } }
         const d = Mh.hypot(o.x - u.x, o.z - u.z);
@@ -841,12 +850,12 @@ export class Sim {
     if (!res) return null; // Ziel verschwand vor dem ersten Schritt
     let best = null, bd = max, um = false; const P = this.path, who = P.who; P.who = owner;
     for (const r of this.res) {
-      if (r.res !== res || r.id === skip || (this.plaetze.has(r.id) && istVoll(this, r))) continue;
+      if (r.res !== res || r.id === skip || (this.laender > 1 && getrennt(this, von ? von.x : x, von ? von.z : z, r.x, r.z)) || (this.plaetze.has(r.id) && istVoll(this, r))) continue;
       const d = Mh.hypot(r.x - x, r.z - z) + (prefer && r.type !== prefer ? 6 : 0);
       if (d >= bd) continue; if (hatPlaetze(r)) { if (!um) { um = true; P.umkreis(von ? von.x : x, von ? von.z : z); } if (!zugang(this, r)) continue; } bd = d; best = r;
     }
     P.who = who;
-    for (const b of this.buildings) if (b.owner === owner && b.done && b.def.gather === res && b.workers < 10) { const d = Mh.hypot(b.x - x, b.z - z) + 4; if (d < bd) { bd = d; best = b; } }
+    for (const b of this.buildings) if (b.owner === owner && b.done && b.def.gather === res && b.workers < 10 && !(this.laender > 1 && getrennt(this, x, z, b.x, b.z))) { const d = Mh.hypot(b.x - x, b.z - z) + 4; if (d < bd) { bd = d; best = b; } }
     return best;
   }
   build(u, o) {

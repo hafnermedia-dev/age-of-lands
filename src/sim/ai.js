@@ -5,7 +5,8 @@ import { UNITS, BUILDINGS, AGES, CARDS, TECHS, TRAITS, NEUTRAL, N } from './data
 
 import { istTor, istTurm, treppenSeite, steigt, gangPlaetze } from './burg.js';
 import { planWirtschaft } from './planer.js';
-import { seePlan } from './seeplan.js';
+import { seePlan, seezug, kolonie, nurPerSchiff } from './seeplan.js';
+import { getrennt } from './landung.js';
 import { feldPlan } from './feld.js';
 import { verwalte } from './buerger.js';
 import { ereignisPlan } from './ereignis.js';
@@ -40,7 +41,7 @@ export class AI {
     this.sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort((a, b) => (b[0] - a[0]) * (m - cx) + (b[1] - a[1]) * (m - cz)).map(([nx, nz]) => ({ nx, nz, at: (i, out = 0) => [cx + nx * (RING + out) + nz * i, cz + nz * (RING + out) + nx * i] }));
   }
   /** Wartet ein Betrieb auf Holz und steht genug Heer bereit, bleiben hölzerne Truppen und Türme so lange zurück */
-  spart(c) { if (!(this.holz || this.meer) || this.threat || !this.stark) return false; return (c.c === 'build' && (c.type === 'tower' || c.type === 'foundry')) || (c.c === 'train' && UNITS[c.type]?.cost.wood > 0); }
+  spart(c) { if (!(this.holz || this.meer) || this.threat || !this.stark) return false; return (c.c === 'build' && (c.type === 'tower' || c.type === 'foundry')) || (c.c === 'train' && UNITS[c.type]?.cost.wood > 0 && !UNITS[c.type].traegt); }
   do(c) { return this.spart(c) ? false : this.s.cmd(this.id, c); }
   attacked(t, by) {
     const h = this.home(); if (by.owner < NEUTRAL) this.grudge(by.owner, 0.004);
@@ -118,7 +119,7 @@ export class AI {
     if (p.wood > 900) split.wood *= 0.4; if (p.food > 2600) split.food *= 0.5; if (p.coin > 2600) split.coin *= 0.5;
     const total = Math.max(1, settlers.length), sum = split.food + split.wood + split.coin;
     const need = (r) => (split[r] / sum) * total - cnt[r];
-    for (const u of settlers) if (!u.order) {
+    for (const u of settlers) if (!u.order && !getrennt(s, u.x, u.z, tc.x, tc.z)) {
       const order = ['food', 'wood', 'coin'].sort((a, b) => need(b) - need(a));
       for (const r of order) { const n = s.nearestRes(tc.x, tc.z, r, 60, null, 0, this.id); if (n) { this.do({ c: 'gather', ids: [u.id], t: n.id }); cnt[r]++; break; } }
     }
@@ -139,6 +140,7 @@ export class AI {
       if (c.length) this.do({ c: 'ship', card: c[0] });
     }
 
+    if (this.n % 4 === 1) kolonie(this, p, tc, settlers, blds);
     this.military(p, tc, army, blds, saving, time);
     this.scout(mine.find((u) => u.type === 'explorer'), tc);
   }
@@ -164,6 +166,10 @@ export class AI {
       return;
     }
     this.threat = null;
+    if (this.n % 2 === 0 && nurPerSchiff(this, tc)) { // Inselwelt: Angriffe setzen mit Transportschiffen über
+      const ruhig = army.filter((u) => !this.attack.has(u.id)), T = s.units.some((u) => u.owner === this.id && u.def.traegt); if (time > this.nextWave && T && ruhig.length >= Math.min(24, this.L.wave + this.waves * 3)) { this.say(1); this.waves++; this.nextWave = time + 150; ruhig.slice(0, 40).forEach((u) => this.attack.add(u.id)); }
+      seezug(this, p, tc, army); return;
+    } else if (s.laender > 1 && nurPerSchiff(this, tc)) return;
     const idle = army.filter((u) => !this.attack.has(u.id)), h = s.hill, rush = (s.mono && !s.friend(this.id, s.mono.p)) || (h && h.p !== null && !s.friend(this.id, h.p)), size = rush ? 6 : this.L.wave + this.waves * 4;
     if (s.mono?.p === this.id) this.say(2);
     // Verbündeten zu Hilfe eilen
@@ -287,19 +293,19 @@ export class AI {
   scout(e, tc) {
     if (!e || e.order || e.eng) return;
     if (e.hp < e.maxHp * 0.45) { e.hp = Math.min(e.maxHp, e.hp + 3); if (Mh.hypot(e.x - tc.x, e.z - tc.z) > 10) this.do({ c: 'move', ids: [e.id], x: tc.x + 5, z: tc.z + 5 }); return; }
-    const t = this.s.treasures.filter((q) => q.guards.filter((g) => this.s.get(g)).length < 3).sort((a, b) => Mh.hypot(a.x - e.x, a.z - e.z) - Mh.hypot(b.x - e.x, b.z - e.z))[0];
+    const t = this.s.treasures.filter((q) => !getrennt(this.s, e.x, e.z, q.x, q.z) && q.guards.filter((g) => this.s.get(g)).length < 3).sort((a, b) => Mh.hypot(a.x - e.x, a.z - e.z) - Mh.hypot(b.x - e.x, b.z - e.z))[0];
     if (t && Mh.hypot(t.x - tc.x, t.z - tc.z) < 75) this.do({ c: 'smart', ids: [e.id], t: t.id, x: t.x, z: t.z });
   }
-  pick(settlers, x, z, n) { return [...settlers].filter((u) => u.order?.t !== 'build').sort((a, b) => Mh.hypot(a.x - x, a.z - z) - Mh.hypot(b.x - x, b.z - z)).slice(0, n).map((u) => u.id); }
+  pick(settlers, x, z, n) { return [...settlers].filter((u) => u.order?.t !== 'build' && u.order?.t !== 'bord' && !getrennt(this.s, u.x, u.z, x, z)).sort((a, b) => Mh.hypot(a.x - x, a.z - z) - Mh.hypot(b.x - x, b.z - z)).slice(0, n).map((u) => u.id); }
   send(settlers, b, n) { const ids = this.pick(settlers, b.x, b.z, n); if (ids.length) this.do({ c: 'smart', ids, t: b.id, x: b.x, z: b.z }); }
   /** Freier Platz so nah wie möglich an einer Stelle, nicht auf einer Straße */
   nahe(type, x, z, weit = 18) {
     const s = this.s; for (let r = 0; r <= weit; r += 1.5) for (let k = 0, n = r ? Math.ceil(r * 3) : 1; k < n; k++) { const a = (k / n) * 6.283, q = s.snap(type, x + Mh.sin(a) * r, z + Mh.cos(a) * r); if (this.platz(type, ...q)) return q; } return null;
   }
-  platz(type, x, z) { const s = this.s, m = BUILDINGS[type].size / 2; if (!s.canPlace(type, x, z, 1) || s.buildings.some((b) => istTor(b) && Mh.hypot(b.x - x, b.z - z) < m + 4)) return false; for (let b = 0.5 - m; b < m; b++) for (let a = 0.5 - m; a < m; a++) if (s.weg[((z + b) | 0) * N + ((x + a) | 0)]) return false; return true; }
+  platz(type, x, z, rand = 1) { const s = this.s, m = BUILDINGS[type].size / 2, h = this.home(); if (!s.canPlace(type, x, z, rand) || (h && getrennt(s, h.x, h.z, x, z)) || s.buildings.some((b) => istTor(b) && Mh.hypot(b.x - x, b.z - z) < m + 4)) return false; for (let b = 0.5 - m; b < m; b++) for (let a = 0.5 - m; a < m; a++) if (s.weg[((z + b) | 0) * N + ((x + a) | 0)]) return false; return true; }
   spot(type, tc) {
     if (type === 'post') { // nächster freier Handelsplatz ohne Feinde in der Nähe
-      const q = this.s.sites.filter((o) => this.s.canPlace('post', o.x, o.z) && !this.s.closed(this.id, o.x, o.z) && !this.s.units.some((u) => this.s.hostile(this.id, u.owner) && Mh.hypot(u.x - o.x, u.z - o.z) < 14)).sort((a, b) => Mh.hypot(a.x - tc.x, a.z - tc.z) - Mh.hypot(b.x - tc.x, b.z - tc.z))[0];
+      const q = this.s.sites.filter((o) => this.s.canPlace('post', o.x, o.z) && !getrennt(this.s, tc.x, tc.z, o.x, o.z) && !this.s.closed(this.id, o.x, o.z) && !this.s.units.some((u) => this.s.hostile(this.id, u.owner) && Mh.hypot(u.x - o.x, u.z - o.z) < 14)).sort((a, b) => Mh.hypot(a.x - tc.x, a.z - tc.z) - Mh.hypot(b.x - tc.x, b.z - tc.z))[0];
       return q ? [q.x, q.z] : null;
     }
     let ersatz = null; const s = this.s, front = Mh.atan2(N / 2 - tc.x, N / 2 - tc.z), mil = ['barracks', 'stable', 'tower', 'foundry'].includes(type), r0 = type === 'house' ? 8 : 7;

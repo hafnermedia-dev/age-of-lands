@@ -7,6 +7,7 @@ import { PathFinder } from './path.js';
 import { faktor, knapp, laeuft } from './ereignis.js';
 import { vorrat } from './wirtschaft.js';
 import { zaehle } from './arbeit.js';
+import { landNeu } from './landung.js';
 
 /** Überseehäfen: Fahrzeit je Richtung in Sekunden, Aufschlag für gesuchte und Preis für angebotene Waren im Verhältnis zum Grundpreis */
 export const UEBERSEE = {
@@ -34,7 +35,7 @@ export function seeNeu(s) {
   T.fill(1); for (let z = 2; z < N - 2; z++) for (let x = 2; x < N - 2; x++) { const i = z * N + x; if (tief[i] && tief[i - 1] && tief[i + 1] && tief[i - N] && tief[i + N]) T[i] = 0; }
   const st = []; for (let k = 2; k < N - 2; k++) for (const i of [2 * N + k, (N - 3) * N + k, k * N + 2, k * N + N - 3]) if (!T[i] && !M[i]) { M[i] = 1; st.push(i); }
   while (st.length) { const i = st.pop(); for (const o of [1, -1, N, -N]) if (!T[i + o] && !M[i + o]) { M[i + o] = 1; st.push(i + o); } }
-  s.seeAlt = false; for (const b of s.buildings || []) if (b.def.kueste && (!b.kai || T[(b.kai.z | 0) * N + (b.kai.x | 0)])) { b.kai = kaiFinden(s, b.type, b.x, b.z, b.id); delete b.raus; } else if (b.raus && T[(b.raus[1] | 0) * N + (b.raus[0] | 0)]) delete b.raus;
+  s.seeAlt = false; landNeu(s); for (const b of s.buildings || []) if (b.def.kueste && (!b.kai || T[(b.kai.z | 0) * N + (b.kai.x | 0)])) { b.kai = kaiFinden(s, b.type, b.x, b.z, b.id); delete b.raus; } else if (b.raus && T[(b.raus[1] | 0) * N + (b.raus[0] | 0)]) delete b.raus;
 }
 export const fahrwasser = (s) => { if (!s.see || s.seeAlt) seeNeu(s); return s.see; };
 /** Raster, auf dem eine Einheit läuft oder fährt */
@@ -105,7 +106,7 @@ export function routeSchritt(s, u, o) {
   o.st = 'hin'; o.bis = 0;
 }
 const turm = (s, pid) => (s.buildings.some((b) => b.owner === pid && b.done && b.type === 'leuchtturm') ? SEEWERT.turm : 0);
-function fahre(s, u, q, nah) { if (Mh.hypot(q[0] - u.x, q[1] - u.z) < nah) { u.path = null; u.key = ''; return true; } s.setAnim(u, 'walk'); s.goto(u, q[0], q[1], 0); return false; }
+export function fahre(s, u, q, nah) { if (Mh.hypot(q[0] - u.x, q[1] - u.z) < nah) { u.path = null; u.key = ''; return true; } s.setAnim(u, 'walk'); s.goto(u, q[0], q[1], 0); return false; }
 /** Im fremden Hafen: verkaufen und einkaufen. Das Geld kommt erst mit dem Schiff nach Hause. */
 function handelt(s, p, u, r) {
   let bar = u.kasse || 0; u.brutto = 0; if (u.lad) { const e = u.lad.n * seePreis(s, p, r.ziel, u.lad.g, false); bar += e; u.brutto = e; r.erloes = (r.erloes || 0) + e; bewegt(p, r.ziel, u.lad.g, -u.lad.n); u.lad = null; }

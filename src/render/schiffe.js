@@ -5,9 +5,10 @@ import { plast } from './stoff.js';
 import { form } from './asset.js';
 import { N, UNITS } from '../sim/data.js';
 import { fahrwasser, ausfahrt } from '../sim/see.js';
+import { Bootsleute } from './bootsleute.js';
 
 const DATEI = 'landschaft/schiffe', V = new THREE.Vector3(), HELLING = [0.63, 0.42, 0.25], KLEIN = 0.76, STAPEL = 3.2;
-const LANG = { handelsschiff: 3.5, fregatte: 4.5 };
+const LANG = { handelsschiff: 3.5, transporter: 4.1, fregatte: 4.5 };
 const stoff = (o, x = {}) => plast({ build: true, fuss: 0, side: THREE.DoubleSide, own: { uBuild: { value: 99 }, uBurn: { value: 0 }, uPhase: { value: 2 }, uSchad: { value: 0 }, uTeam: { value: TEAM[o] || TEAM[8] }, ...x } });
 /** Rumpf, Segel und aufgetuchte Segel eines Schiffs; für Karte, Helling und Bild */
 export function schiffBild(type, owner, fein = true, segel = true) {
@@ -18,7 +19,7 @@ for (const t in LANG) for (const n of ['', '_segel', '_gerefft']) for (const a o
 let brett = null; const holz = () => (brett ||= plast({ fuss: 0, side: THREE.DoubleSide }));
 
 export class Schiffe {
-  constructor(view) { this.v = view; this.da = new Map(); this.stege = new Map(); this.bau = new Map(); this.boote = new Map(); this.wracks = []; this.stapel = new Map(); this.licht = new Map(); }
+  constructor(view) { this.v = view; this.da = new Map(); this.stege = new Map(); this.bau = new Map(); this.boote = new Map(); this.wracks = []; this.stapel = new Map(); this.leute = new Bootsleute(view, stoff); this.licht = new Map(); }
   dreh(q, fein) { if (q.fein === fein) return; q.fein = fein; const a = fein ? '' : '_b'; q.rumpf.geometry = form(DATEI, q.type + a); if (q.segel) { q.segel.geometry = form(DATEI, `${q.type}_segel${a}`); q.gerefft.geometry = form(DATEI, `${q.type}_gerefft${a}`); } }
   weg(q) { this.v.scene.remove(q.g); q.m.dispose(); }
   /** Frisch vom Stapel: gleitet von der Helling ins Wasser */
@@ -40,7 +41,7 @@ export class Schiffe {
     }
     for (const [id, q] of this.da) if (!da.has(id)) { this.weg(q); this.da.delete(id); }
     for (let i = this.wracks.length; i--;) { const q = this.wracks[i]; q.t += dt; const k = q.t / 7; if (k > 1) { this.weg(q); this.wracks.splice(i, 1); continue; } q.g.rotation.z += dt * 0.09 * q.seite; q.g.rotation.x += dt * 0.05; q.g.position.y -= dt * (0.12 + k * 0.7); q.u.uSchad.value = 0.4 + k * 0.12; if (Math.random() < dt * 20) this.gischt(q.g.position.x + (Math.random() - 0.5) * 2, Y, q.g.position.z + (Math.random() - 0.5) * 2, 0.8); if (k < 0.5 && Math.random() < dt * 12) { fx.fire(q.g.position.x, Y + 0.6, q.g.position.z); fx.smoke(q.g.position.x, Y + 1, q.g.position.z, 0.7, 0.15, 0.6); } }
-    this.seewege(time, Y); this.kueste(alpha, dt, time, Y);
+    this.leute.update(alpha, dt, time, Y, (...a) => this.gischt(...a)); this.seewege(time, Y); this.kueste(alpha, dt, time, Y);
   }
   gischt(x, y, z, k = 1, vx = 0, vz = 0) { this.v.fx.add(x, y + 0.05, z, vx, 0.06, vz, 1.8 + Math.random() * 1.2, 0.1 * k, 1.15 * k, 0.8, 0.9, 0.93, 0.17, 0.05, 0.9); }
 

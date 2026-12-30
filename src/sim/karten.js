@@ -7,6 +7,7 @@ export const LANDE = {
   gebirge: { name: 'Bergland', text: 'Hohe Kämme und Pässe, dazu mehr Silberminen.' },
   steppe: { name: 'Steppe', text: 'Trockenes, offenes Land mit wenig Holz und viel Wild.' },
   seen: { name: 'Seenplatte', text: 'Kein Strom, dafür viele Seen und verschlungene Landwege.' },
+  inseln: { name: 'Inselwelt', text: 'Jedes Volk hat seine eigene Insel. Angriff, Hilfe und neue Siedlungen brauchen Schiffe.' },
   winter: { name: 'Winterland', text: 'Flussland unter Schnee mit weniger Beeren.' },
 };
 export const GROESSEN = { klein: { name: 'Klein', f: 0.75 }, mittel: { name: 'Mittel', f: 0.88 }, gross: { name: 'Groß', f: 1 } };

@@ -3330,19 +3330,19 @@
   "schiffe_flotte": {
    "gruppe": "schiffe",
    "skript": "tools/blender/generate_schiffe.py",
-   "marke": "2e02d89cfb1acc5c",
+   "marke": "83aa190188846c4b",
    "quelle": "blender/props/schiffe.blend",
    "dateien": [
     {
      "pfad": "public/assets/models/landschaft/schiffe.glb",
-     "bytes": 810404
+     "bytes": 1255720
     }
    ],
    "eintraege": [
     {
      "typ": "modell",
      "name": "schiffe",
-     "netze": 15,
+     "netze": 24,
      "dreiecke": {
       "handelsschiff": 7378,
       "handelsschiff_b": 1365,
@@ -3356,11 +3356,20 @@
       "fregatte_segel_b": 118,
       "fregatte_gerefft": 790,
       "fregatte_gerefft_b": 274,
+      "transporter": 8691,
+      "transporter_b": 1261,
+      "transporter_segel": 106,
+      "transporter_segel_b": 30,
+      "transporter_gerefft": 306,
+      "transporter_gerefft_b": 114,
+      "beiboot": 3748,
+      "prahm": 2740,
+      "riemen": 192,
       "fischerboot": 2984,
       "steg": 476,
       "stegkopf": 2419
      },
-     "bytes": 810404,
+     "bytes": 1255720,
      "bewegt": 0
     }
    ]
@@ -3368,7 +3377,7 @@
   "schiffe_hafen": {
    "gruppe": "schiffe",
    "skript": "tools/blender/generate_schiffe.py",
-   "marke": "7f3cf61fa09d631d",
+   "marke": "c9345533e6293e6e",
    "quelle": "blender/buildings/hafen.blend",
    "dateien": [
     {
@@ -3395,7 +3404,7 @@
   "schiffe_werft": {
    "gruppe": "schiffe",
    "skript": "tools/blender/generate_schiffe.py",
-   "marke": "e45d9f66e966e7ea",
+   "marke": "f45fcc93888b3c50",
    "quelle": "blender/buildings/werft.blend",
    "dateien": [
     {
@@ -3422,7 +3431,7 @@
   "schiffe_fischerei": {
    "gruppe": "schiffe",
    "skript": "tools/blender/generate_schiffe.py",
-   "marke": "9b9909d61493b7d0",
+   "marke": "575cae8294903b8d",
    "quelle": "blender/buildings/fischerei.blend",
    "dateien": [
     {
@@ -3449,7 +3458,7 @@
   "schiffe_leuchtturm": {
    "gruppe": "schiffe",
    "skript": "tools/blender/generate_schiffe.py",
-   "marke": "a1dc5ec23784b565",
+   "marke": "3e148674dc3da00a",
    "quelle": "blender/buildings/leuchtturm.blend",
    "dateien": [
     {
@@ -6009,7 +6018,7 @@
   "bild_schiffe": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "bf4d27891f300c78",
+   "marke": "f53fc901514aa46a",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/hafen.webp",

@@ -1,3 +1,12 @@
+## Inselwelt und Truppentransporte
+- Neue Karte Inselwelt: Jedes Volk hat seine eigene Insel, dazwischen liegt tiefes Wasser. Unbewohnte Inseln locken mit Erz, Wild, Beeren und Handelsplätzen.
+- Neu in der Werft: das Transportschiff mit Platz für 20 Leute. Reiter brauchen zwei Plätze, Geschütze vier.
+- Einheiten wählen und mit rechts auf das Schiff klicken. Es kommt an den Strand, und ein Beiboot holt alle ab. Danach mit rechts an Land klicken, und Eure Leute gehen am nächsten Strand von Bord.
+- Im Boot sitzen genau die Leute, die Ihr geschickt habt, mit ihrer Kleidung und ihren Waffen. Pferde, Geschütze und Wagen setzen mit einem flachen Prahm über.
+- Die Passagierliste zeigt, wer an Bord ist. Ein Klick setzt einzelne Leute ab. Geht das Schiff unter, sind alle an Bord verloren.
+- Wer zu Fuß übers Meer soll, geht bis zum Strand, und Ihr bekommt einen Hinweis.
+- Die Computergegner bauen auf Inseln Transportschiffe, landen an Eurer Küste und besiedeln Neuland.
+
 ## Seefahrt und Handelsrouten
 - Vier Gebäude am Ufer: Hafen, Werft, Fischerei und Leuchtturm. Sie drehen sich beim Platzieren von selbst zum Wasser und bekommen einen Steg.
 - Zum ersten Hafen gehört gleich ein Handelsschiff. Weitere entstehen sichtbar auf der Helling, laufen vom Stapel und fahren selbsttätig zu vier Häfen in Übersee.
