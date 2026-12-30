@@ -1720,10 +1720,520 @@
     }
    ]
   },
+  "grund_towncenter": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "f455217bc25a48e6",
+   "quelle": "blender/buildings/towncenter.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/towncenter.glb",
+     "bytes": 3267420
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "towncenter",
+     "netze": 10,
+     "dreiecke": {
+      "0_a": 9147,
+      "0_b": 2936,
+      "1_a": 21082,
+      "1_b": 5382,
+      "2_a": 22168,
+      "2_b": 4739,
+      "3_a": 31248,
+      "3_b": 6445,
+      "4_a": 25513,
+      "4_b": 6083
+     },
+     "bytes": 3267420,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_house0": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "1fc8bd21594d1a57",
+   "quelle": "blender/buildings/house0.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/house0.glb",
+     "bytes": 763376
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "house0",
+     "netze": 12,
+     "dreiecke": {
+      "0v0_a": 3778,
+      "0v0_b": 1118,
+      "0v1_a": 3252,
+      "0v1_b": 1218,
+      "0v2_a": 3855,
+      "0v2_b": 1135,
+      "0v3_a": 3067,
+      "0v3_b": 933,
+      "0v4_a": 4898,
+      "0v4_b": 1588,
+      "0v5_a": 3328,
+      "0v5_b": 1040
+     },
+     "bytes": 763376,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_house1": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "612c01efc4f13f00",
+   "quelle": "blender/buildings/house1.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/house1.glb",
+     "bytes": 1679076
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "house1",
+     "netze": 12,
+     "dreiecke": {
+      "1v0_a": 8214,
+      "1v0_b": 1874,
+      "1v1_a": 8590,
+      "1v1_b": 2022,
+      "1v2_a": 10069,
+      "1v2_b": 2401,
+      "1v3_a": 9563,
+      "1v3_b": 2153,
+      "1v4_a": 9336,
+      "1v4_b": 2312,
+      "1v5_a": 10116,
+      "1v5_b": 2244
+     },
+     "bytes": 1679076,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_house2": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "352b15fb63af4e41",
+   "quelle": "blender/buildings/house2.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/house2.glb",
+     "bytes": 1891156
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "house2",
+     "netze": 12,
+     "dreiecke": {
+      "2v0_a": 10794,
+      "2v0_b": 2214,
+      "2v1_a": 11902,
+      "2v1_b": 2578,
+      "2v2_a": 11373,
+      "2v2_b": 2437,
+      "2v3_a": 9245,
+      "2v3_b": 1943,
+      "2v4_a": 10780,
+      "2v4_b": 2412,
+      "2v5_a": 11876,
+      "2v5_b": 2108
+     },
+     "bytes": 1891156,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_house3": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "34565fb8b0e11e55",
+   "quelle": "blender/buildings/house3.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/house3.glb",
+     "bytes": 1892264
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "house3",
+     "netze": 12,
+     "dreiecke": {
+      "3v0_a": 9690,
+      "3v0_b": 2198,
+      "3v1_a": 10334,
+      "3v1_b": 2600,
+      "3v2_a": 8906,
+      "3v2_b": 1980,
+      "3v3_a": 9789,
+      "3v3_b": 2521,
+      "3v4_a": 11940,
+      "3v4_b": 2484,
+      "3v5_a": 10062,
+      "3v5_b": 2106
+     },
+     "bytes": 1892264,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_house4": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "c413b51a0c1d9565",
+   "quelle": "blender/buildings/house4.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/house4.glb",
+     "bytes": 2128252
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "house4",
+     "netze": 12,
+     "dreiecke": {
+      "4v0_a": 10836,
+      "4v0_b": 2852,
+      "4v1_a": 13256,
+      "4v1_b": 3668,
+      "4v2_a": 9651,
+      "4v2_b": 2327,
+      "4v3_a": 11900,
+      "4v3_b": 3072,
+      "4v4_a": 10545,
+      "4v4_b": 2769,
+      "4v5_a": 11372,
+      "4v5_b": 3160
+     },
+     "bytes": 2128252,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_market": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "de6ae2f14dbfc191",
+   "quelle": "blender/buildings/market.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/market.glb",
+     "bytes": 2033372
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "market",
+     "netze": 10,
+     "dreiecke": {
+      "0_a": 7288,
+      "0_b": 2298,
+      "1_a": 11225,
+      "1_b": 2809,
+      "2_a": 16742,
+      "2_b": 3620,
+      "3_a": 14319,
+      "3_b": 3722,
+      "4_a": 14134,
+      "4_b": 3674
+     },
+     "bytes": 2033372,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_post": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "beebfee58a18378e",
+   "quelle": "blender/buildings/post.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/post.glb",
+     "bytes": 650008
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "post",
+     "netze": 6,
+     "dreiecke": {
+      "0_a": 5954,
+      "0_b": 1982,
+      "1_a": 7702,
+      "1_b": 2114,
+      "3_a": 6622,
+      "3_b": 1834
+     },
+     "bytes": 650008,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_barracks": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "3de0dc290625fbb8",
+   "quelle": "blender/buildings/barracks.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/barracks.glb",
+     "bytes": 2193892
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "barracks",
+     "netze": 8,
+     "dreiecke": {
+      "1_a": 15996,
+      "1_b": 4104,
+      "2_a": 18742,
+      "2_b": 4648,
+      "3_a": 18726,
+      "3_b": 5499,
+      "4_a": 19444,
+      "4_b": 5529
+     },
+     "bytes": 2193892,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_stable": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "2463365c087dfc6c",
+   "quelle": "blender/buildings/stable.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/stable.glb",
+     "bytes": 919796
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "stable",
+     "netze": 6,
+     "dreiecke": {
+      "1_a": 10654,
+      "1_b": 2936,
+      "2_a": 9950,
+      "2_b": 2552,
+      "3_a": 9022,
+      "3_b": 2616
+     },
+     "bytes": 919796,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_foundry": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "4c4cf503dfb185ce",
+   "quelle": "blender/buildings/foundry.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/foundry.glb",
+     "bytes": 1127176
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "foundry",
+     "netze": 6,
+     "dreiecke": {
+      "2_a": 13078,
+      "2_b": 4032,
+      "3_a": 13798,
+      "3_b": 4452,
+      "4_a": 14583,
+      "4_b": 4639
+     },
+     "bytes": 1127176,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_tower": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "29bd7bebffbb7231",
+   "quelle": "blender/buildings/tower.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/tower.glb",
+     "bytes": 573920
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "tower",
+     "netze": 10,
+     "dreiecke": {
+      "1_a": 5668,
+      "1_b": 1368,
+      "2_a": 4648,
+      "2_b": 1548,
+      "3_a": 4460,
+      "3_t0": 576,
+      "3_b": 1526,
+      "4_a": 1674,
+      "4_t0": 2136,
+      "4_b": 673
+     },
+     "bytes": 573920,
+     "bewegt": 2
+    }
+   ]
+  },
+  "grund_wall": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "ad1bf5285d7a6af7",
+   "quelle": "blender/buildings/wall.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/wall.glb",
+     "bytes": 51028
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "wall",
+     "netze": 4,
+     "dreiecke": {
+      "holz_pfosten": 118,
+      "holz_stueck": 272,
+      "stein_pfosten": 856,
+      "stein_stueck": 496
+     },
+     "bytes": 51028,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_gate": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "3daef0a31932b3b5",
+   "quelle": "blender/buildings/gate.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/gate.glb",
+     "bytes": 393384
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "gate",
+     "netze": 7,
+     "dreiecke": {
+      "holz_gerade": 1408,
+      "stein_gerade": 5092,
+      "fluegel_gerade": 840,
+      "holz_schraeg": 1504,
+      "stein_schraeg": 5380,
+      "fluegel_schraeg": 1016,
+      "riegel": 88
+     },
+     "bytes": 393384,
+     "bewegt": 0
+    }
+   ]
+  },
+  "grund_mill": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "6feec8a9ff1cf3bf",
+   "quelle": "blender/buildings/mill.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/mill.glb",
+     "bytes": 863924
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "mill",
+     "netze": 9,
+     "dreiecke": {
+      "1_a": 8124,
+      "1_t0": 948,
+      "1_b": 2730,
+      "2_a": 7924,
+      "2_t0": 948,
+      "2_b": 2570,
+      "3_a": 7924,
+      "3_t0": 948,
+      "3_b": 2570
+     },
+     "bytes": 863924,
+     "bewegt": 3
+    }
+   ]
+  },
+  "grund_plantation": {
+   "gruppe": "buildings",
+   "skript": "tools/blender/generate_grund.py",
+   "marke": "53774e4a0629d6f9",
+   "quelle": "blender/buildings/plantation.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/plantation.glb",
+     "bytes": 809440
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "plantation",
+     "netze": 6,
+     "dreiecke": {
+      "2_a": 8437,
+      "2_b": 2039,
+      "3_a": 8423,
+      "3_b": 2661,
+      "4_a": 9191,
+      "4_b": 3025
+     },
+     "bytes": 809440,
+     "bewegt": 0
+    }
+   ]
+  },
   "bild_waren": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "fb881f333e155bdc",
+   "marke": "704cbf4995186b2b",
    "dateien": [
     {
      "pfad": "public/assets/icons/waren/grain.webp",
@@ -1912,7 +2422,7 @@
   "bild_haus1": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "5bb85f30af7351fb",
+   "marke": "04a6386125376dee",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/lumber.webp",
@@ -1960,7 +2470,7 @@
     },
     {
      "pfad": "public/assets/icons/gebaeude/parliament.webp",
-     "bytes": 8780
+     "bytes": 8776
     }
    ],
    "eintraege": [
@@ -2022,14 +2532,14 @@
     {
      "typ": "bild",
      "name": "gebaeude/parliament",
-     "bytes": 8780
+     "bytes": 8776
     }
    ]
   },
   "bild_haus2": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "9f1bb3b62877ccb7",
+   "marke": "0c8e30ab6500fe4d",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/hunter.webp",
@@ -2041,7 +2551,7 @@
     },
     {
      "pfad": "public/assets/icons/gebaeude/carpenter.webp",
-     "bytes": 7304
+     "bytes": 7290
     },
     {
      "pfad": "public/assets/icons/gebaeude/spinner.webp",
@@ -2077,7 +2587,7 @@
     },
     {
      "pfad": "public/assets/icons/gebaeude/arch.webp",
-     "bytes": 6936
+     "bytes": 6942
     }
    ],
    "eintraege": [
@@ -2094,7 +2604,7 @@
     {
      "typ": "bild",
      "name": "gebaeude/carpenter",
-     "bytes": 7304
+     "bytes": 7290
     },
     {
      "typ": "bild",
@@ -2139,14 +2649,14 @@
     {
      "typ": "bild",
      "name": "gebaeude/arch",
-     "bytes": 6936
+     "bytes": 6942
     }
    ]
   },
   "bild_haus3": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "7e00ed714e7ef33c",
+   "marke": "5f953c0df6ecf395",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/prospect.webp",
@@ -2178,7 +2688,7 @@
     },
     {
      "pfad": "public/assets/icons/gebaeude/theatre.webp",
-     "bytes": 8172
+     "bytes": 8086
     },
     {
      "pfad": "public/assets/icons/gebaeude/machineworks.webp",
@@ -2232,7 +2742,7 @@
     {
      "typ": "bild",
      "name": "gebaeude/theatre",
-     "bytes": 8172
+     "bytes": 8086
     },
     {
      "typ": "bild",
@@ -2254,7 +2764,7 @@
   "bild_haus4": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "325082ab02544cab",
+   "marke": "301582afa72a494a",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/well.webp",
@@ -2356,6 +2866,123 @@
      "typ": "bild",
      "name": "gebaeude/tradecentre",
      "bytes": 7636
+    }
+   ]
+  },
+  "bild_grund": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_icons.py",
+   "marke": "103244c003907359",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/towncenter.webp",
+     "bytes": 7666
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/house.webp",
+     "bytes": 7866
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/market.webp",
+     "bytes": 8664
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/post.webp",
+     "bytes": 6586
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/barracks.webp",
+     "bytes": 8608
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/stable.webp",
+     "bytes": 7240
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/foundry.webp",
+     "bytes": 7520
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/tower.webp",
+     "bytes": 5582
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/wall.webp",
+     "bytes": 7842
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/gate.webp",
+     "bytes": 8000
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/mill.webp",
+     "bytes": 7230
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/plantation.webp",
+     "bytes": 6470
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/towncenter",
+     "bytes": 7666
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/house",
+     "bytes": 7866
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/market",
+     "bytes": 8664
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/post",
+     "bytes": 6586
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/barracks",
+     "bytes": 8608
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/stable",
+     "bytes": 7240
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/foundry",
+     "bytes": 7520
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/tower",
+     "bytes": 5582
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/wall",
+     "bytes": 7842
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/gate",
+     "bytes": 8000
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/mill",
+     "bytes": 7230
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/plantation",
+     "bytes": 6470
     }
    ]
   }

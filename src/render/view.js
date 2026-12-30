@@ -2,13 +2,13 @@
 import * as THREE from 'three';
 import { N, NEUTRAL, UNITS, BUILDINGS } from '../sim/data.js';
 import { World } from './world.js';
-import { BuildingView, buildingModel, buildingMat } from './buildings.js';
+import { BuildingView } from './buildings.js';
 import { Figuren, ladeFiguren, bereit } from './figuren.js';
 import { ladeStoffe } from './stoff.js';
 import { ladeBaeume } from './baum.js';
 import { ladeLandschaft } from './asset.js';
 import { Fuhren } from './fuhren.js';
-import { ausBlender } from './gebaeude.js';
+import { blenderModell, ladeGrund } from './gebaeude.js';
 import { Post, Himmel } from './post.js';
 import { FX } from './fx.js';
 import { Walls } from './walls.js';
@@ -137,11 +137,11 @@ export class View {
   /** Pinselkreis, der dem Gelände folgt */
   brush(x, z, r, c = 0xffe7a0) { const b = this.bl; if (!b) return; b.visible = x != null; if (x == null) return; const p = b.geometry.attributes.position; for (let i = 0; i < 72; i++) { const a = (i / 72) * 6.2832, q = x + Math.cos(a) * r, w = z + Math.sin(a) * r; p.setXYZ(i, q, Math.max(0, this.sim.h(q, w)) + 0.12, w); } p.needsUpdate = true; b.material.color.set(c); }
   setGhost(type, owner = 0, rot = 0) {
-    if (this.ghost) { this.scene.remove(this.ghost); this.ghost.own?.dispose(); this.ghost = null; this.ghostType = null; } if (!type) return;
-    const p = this.sim.players[owner], m = buildingModel(type, p.civ, p.age, { look: 1 + this.sim.buildings.reduce((n, b) => (b.owner === owner && b.look > n ? b.look : n), 0), id: this.sim.nextId }), s = BUILDINGS[type].size, g = new THREE.Group(); if (m.own) g.own = m.geo;
-    g.mat = new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.42, depthWrite: false }); g.add(new THREE.Mesh(m.geo, g.mat));
+    if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostType = null; } if (!type) return;
+    const p = this.sim.players[owner], b = { look: 1 + this.sim.buildings.reduce((n, b) => (b.owner === owner && b.look > n ? b.look : n), 0), id: this.sim.nextId }, m = blenderModell(type, p.age, b), s = BUILDINGS[type].size, g = new THREE.Group();
+    g.mat = new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.42, depthWrite: false }); g.add(new THREE.Mesh(m.geo, g.mat)); g.children[0].scale.set(...m.mass);
     const f = new THREE.Mesh(new THREE.PlaneGeometry(s, s).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.35, depthTest: false })); f.position.y = 0.12; g.f = f; g.add(f);
-    if (m.warte) m.warte.then(() => { if (this.ghost === g) { const c = g.children[0]; c.geometry = buildingModel(type, p.civ, p.age).geo; } }, () => {});
+    if (m.warte) m.warte.then(() => { if (this.ghost === g) { const c = g.children[0], n = blenderModell(type, p.age, b); c.geometry = n.geo; c.scale.set(...n.mass); } }, () => {});
     g.rotation.y = (rot * Math.PI) / 2; this.ghost = g; this.ghostType = type; this.scene.add(g);
   }
   moveGhost(x, z, ok, free) { const g = this.ghost, p = free ? [Math.round(x), Math.round(z)] : this.sim.snap(this.ghostType, x, z); g.position.set(p[0], this.sim.h(p[0], p[1]) + 0.05, p[1]); const c = ok ? 0x9dffa8 : 0xff5a45; g.mat.color.set(c); g.f.material.color.set(c); }
@@ -239,14 +239,13 @@ const WHITE = new THREE.Color(0xf6efd8), RED = new THREE.Color(0xff4a35), GREEN 
 const startStufe = (r) => { const g = r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; return /intel|swiftshader|llvmpipe|mali|adreno [1-6]|basic render/i.test(n) ? 1 : 2; };
 
 /** Modelle und Oberflächen laden; vor der ersten Partie abwarten */
-export const laden = () => Promise.all([ladeFiguren(), ladeStoffe(), ladeBaeume(), ladeLandschaft()]);
-/** Rendert Porträts aller Einheiten und Gebäude aus denselben 3D-Modellen. Braucht geladene Modelle. */
+export const laden = () => Promise.all([ladeFiguren(), ladeStoffe(), ladeBaeume(), ladeGrund()]).then(ladeLandschaft);
+/** Porträts: Einheiten aus den Spielmodellen gerendert (braucht geladene Modelle), Gebäude als fertige Bilder aus Blender */
 export function portraits(civ) {
   const out = {}, c = document.createElement('canvas'), r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(144, 144, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 60), l = new THREE.DirectionalLight(0xffe2b5, 3.6); l.position.set(-2, 3, 4); sc.add(l, new THREE.HemisphereLight(0xb8cbe0, 0x6b5a3c, 0.8)); sc.environment = new Himmel(r).tex(l.position.clone().normalize()); sc.environmentIntensity = 0.7; U.uFow.value = 0;
   const ur = new Figuren(sc), shot = (k) => { r.render(sc, cam); out[k] = c.toDataURL(); }; ur.civ = [civ]; ur.lod = 0; ur.setStufe(2);
   if (bereit()) for (const t in UNITS) { const big = ['falconet', 'mortar', 'wagon'].includes(t), h = ['hussar', 'dragoon'].includes(t), y = big ? 0.55 : h ? 1.15 : t === 'wolf' ? 0.42 : 0.9, d = big ? 5.4 : h ? 4.8 : t === 'wolf' ? 3 : 2.55; cam.position.set(0, y + d * 0.16, d); cam.lookAt(h ? 0.12 : 0, y, 0); cam.updateMatrixWorld(); ur.begin(cam, 144, 0.016, 1); M.makeRotationY(0.55); ur.zeige(t, t, 'idle', 1.2, 0.4, M, t === 'wolf' || t === 'outlaw' ? NEUTRAL : 0); ur.end(); shot(t); }
-  ur.begin(); ur.end(); r.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.12)]; const own = { uBuild: { value: 99 }, uBurn: { value: 0 } }, mat = buildingMat(own);
-  for (const t in BUILDINGS) { if (ausBlender(t)) { out[t] = `${import.meta.env.BASE_URL}assets/icons/gebaeude/${t}.webp`; continue; } const wl = BUILDINGS[t].wall, m = new THREE.Mesh(buildingModel(t, civ, Math.max(1, BUILDINGS[t].age)).geo, mat), d = wl ? 8.5 : Math.max(BUILDINGS[t].size * 2.6 + 2.6, BUILDINGS[t].h * 2.6 + 1.5); m.rotation.y = -0.55; sc.add(m); cam.position.set(0, d * 0.52, d); cam.lookAt(0, BUILDINGS[t].h * 0.36, 0); shot(t); sc.remove(m); }
+  for (const t in BUILDINGS) out[t] = `${import.meta.env.BASE_URL}assets/icons/gebaeude/${t}.webp`;
   U.uFow.value = 1; r.dispose(); r.forceContextLoss(); return out;
 }

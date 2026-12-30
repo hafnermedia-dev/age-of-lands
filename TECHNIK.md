@@ -10,7 +10,8 @@ Stand: 28. Dezember 2026. Beschreibt Grafik, Oberfläche, Mehrspieler und das Wi
 | `tools/backen.mjs` → `public/modelle` | Backt 18 Figurentypen mit Varianten und drei Detailstufen. Nach Änderungen an `mensch.mjs`, `figuren.mjs`, `tiere.mjs`, `bauen.mjs` neu starten |
 | `src/render/bewegung.js`, `skelett.js` | Skelette und alle Bewegungen als Formeln, läuft auch in Node |
 | `src/render/figuren.js` | Zeichnet Figuren als Instanzen, Bewegungen liegen in einer Knochentextur |
-| `src/render/geo.js`, `parts.js`, `houses.js`, `buildings.js`, `walls.js` | Baukasten und Gebäude. `new Geo(false)` erzeugt die Fernstufe |
+| `src/render/gebaeude.js`, `buildings.js`, `walls.js` | Alle Gebäude aus Blender: Dateien, Baustile, Hausarten; Gerüst, Fahne, Rauch, Schäden; Mauern und Tore als Instanzen |
+| `src/render/geo.js` | Kleiner Baukasten für Gerüste, Karren und Trümmer |
 | `src/render/stoff.js` | Gemeinsames PBR-Material für Gebautes. `aMat` = Ebene + 32 × Faserrichtung (0 x, 1 y, 2 z), 19 = Glas |
 | `src/render/baum.js`, `laub.js`, `wald.js`, `boden.js` | Bäume, Laubatlas, Wald mit Fernbildern, Boden, Wasser, Wiese |
 | `src/render/post.js`, `sky.js`, `leben.js` | Nachbearbeitung, Tages- und Jahreszeiten, Vögel, Falter, Laub, Fische |

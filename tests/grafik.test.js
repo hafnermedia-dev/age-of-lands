@@ -6,12 +6,11 @@ import { skelett, index } from '../src/render/skelett.js';
 import { lesen } from '../src/render/figuren.js';
 import { ARTEN, GESTALTEN } from '../src/render/baum.js';
 import { AZ } from '../src/render/laub.js';
-import { lese, pflanzeGeo } from '../src/render/asset.js';
+import { lese, pflanzeGeo, bauGeo } from '../src/render/asset.js';
 import { OBJEKT } from '../src/render/materialien.js';
-import { ausBlender, zerlege, stilVon } from '../src/render/gebaeude.js';
-import { NEU, WARE } from '../src/sim/bau.js';
-import { buildingModel } from '../src/render/buildings.js';
-import { UNITS, BUILDINGS, CIVS } from '../src/sim/data.js';
+import { zerlege, stilVon, FORMEN } from '../src/render/gebaeude.js';
+import { NEU, ALTE, WARE } from '../src/sim/bau.js';
+import { UNITS, BUILDINGS } from '../src/sim/data.js';
 
 const ort = (w) => (w ? (Array.isArray(w) ? w.slice(0, 3) : w.p || w.o) : null);
 
@@ -36,21 +35,23 @@ test('Bäume: acht Arten in je fünf Gestalten, Stufe 1 deutlich leichter', asyn
     for (let v = 0; v < GESTALTEN; v++) { const l = ['a', 'b'].map((q) => { const m = o[`${a}_${v}_${q}`]; assert.ok(m, `${a}_${v}_${q} fehlt`); return pflanzeGeo(m, AZ); }); assert.ok(l[0].tri > l[1].tri * 1.8, `${a}${v} ${l.map((x) => x.tri)}`); assert.ok(l[0].tri < 9000 && l[1].tri < 2600, `${a}${v} ${l.map((x) => x.tri)}`); assert.ok(l[0].attributes.position.array.every(Number.isFinite)); }
   }
 });
-test('Gebäude: gültige Materialien, Fernstufe unter 13.000 Dreiecken bei gleichem Umriss', () => {
-  for (const t in BUILDINGS) if (!ausBlender(t)) for (const civ of Object.keys(CIVS)) for (const age of [0, 2, 4]) { const [n, f] = [true, false].map((q) => buildingModel(t, civ, age, { id: 4, look: 4 }, q).geo); assert.ok(n.index.count / 3 < 70000, `${t} nah ${n.index.count / 3}`); assert.ok(f.index.count / 3 < 13000 && f.index.count < n.index.count, `${t} fern`);
-    for (const m of n.attributes.aMat.array) if (m % 32 > OBJEKT.length) assert.fail(`${t}: Material ${m}`); assert.ok(Math.abs(n.boundingBox.max.y - f.boundingBox.max.y) < 0.25, `${t} ${civ} ${age} Höhe ${n.boundingBox.max.y} ${f.boundingBox.max.y}`); }
-});
-
 test('Gebäude aus Blender: alle Arten mit Bauphasen, Schäden, Fernstufe und Bildern', async () => {
   const da = (p) => assert.ok(existsSync(new URL('../public/assets/' + p, import.meta.url)), p); for (const g of WARE) da(`icons/waren/${g}.webp`);
-  for (const t in NEU) {
-    da(`icons/gebaeude/${t}.webp`); const S = zerlege(await lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/gebaeude/${t}.glb`, import.meta.url))).buffer)); assert.ok(Object.keys(S).length, t); assert.ok(S[stilVon(S, NEU[t].age)] && S[stilVon(S, 4)], `${t}: kein Stil`);
+  const teile = async (n) => lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/gebaeude/${n}.glb`, import.meta.url))).buffer), haus = [0, 1, 2, 3, 4].map((e) => `house${e}`); assert.deepEqual(Object.keys(BUILDINGS).filter((t) => !(t in NEU) && !(t in ALTE)), []);
+  for (const t in BUILDINGS) da(`icons/gebaeude/${t}.webp`);
+  for (const t of [...Object.keys(BUILDINGS).filter((t) => !BUILDINGS[t].wall && t !== 'house'), ...haus]) {
+    const h = haus.includes(t), D = BUILDINGS[h ? 'house' : t], S = zerlege(await teile(t)); assert.ok(Object.keys(S).length, t); if (h) assert.equal(Object.keys(S).length, FORMEN, t); else assert.ok(S[stilVon(S, D.age)] && S[stilVon(S, 4)], `${t}: kein Stil`);
     for (const [st, q] of Object.entries(S)) {
-      const w = `${t} Stil ${st}`; assert.ok(q.a && q.b, w); const n = q.a.index.count / 3, f = q.b.index.count / 3; assert.ok(n < 30000 && f < 13000 && f < n, `${w}: ${n} und ${f} Dreiecke`); const V = q.a.attributes.aVs.array, ph = new Set(), sch = new Set(); for (let i = 0; i < V.length; i += 4) { ph.add(V[i]); sch.add(V[i + 1]); assert.ok(V[i + 2] < 4, `${w}: Farbgruppe`); }
+      const w = `${t} Stil ${st}`; assert.ok(q.a && q.b, w); const n = q.a.index.count / 3, f = q.b.index.count / 3; assert.ok(n < (D.size > 4 ? 33000 : 30000) && f < 13000 && f < n, `${w}: ${n} und ${f} Dreiecke`); const V = q.a.attributes.aVs.array, ph = new Set(), sch = new Set(); for (let i = 0; i < V.length; i += 4) { ph.add(V[i]); sch.add(V[i + 1]); assert.ok(V[i + 2] < 4, `${w}: Farbgruppe`); }
       assert.ok(ph.size > 3, `${w}: nur ${ph.size} Bauphasen`); assert.ok(sch.size > 1, `${w}: ohne Schadensteile`); for (const m of q.a.attributes.aMat.array) if (m % 32 > OBJEKT.length) assert.fail(`${w}: Material ${m}`);
-      const s = NEU[t].size / 2 + 0.6, B = q.a.boundingBox; assert.ok(B.max.x < s && B.min.x > -s && B.max.z < s && B.min.z > -s, `${w} ragt hinaus: ${JSON.stringify(B)}`); for (const p of q.teile) assert.ok(['dreh', 'pendel', 'hub'].includes(p.weise) && p.tempo, w);
+      const s = D.size / 2 + 0.6, B = q.a.boundingBox; assert.ok(B.max.x < s && B.min.x > -s && B.max.z < s && B.min.z > -s, `${w} ragt hinaus: ${JSON.stringify(B)}`); for (const p of q.teile) assert.ok(['dreh', 'pendel', 'hub'].includes(p.weise) && p.tempo, w);
     }
   }
+});
+test('Mauer und Tor: alle Bauteile vorhanden, Maße passen zueinander', async () => {
+  const [W, G] = await Promise.all(['wall', 'gate'].map(async (n) => lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/gebaeude/${n}.glb`, import.meta.url))).buffer))), box = (m) => { assert.ok(m); return bauGeo(m).boundingBox; };
+  for (const s of ['holz', 'stein']) { const p = box(W[`${s}_pfosten`]), v = box(W[`${s}_stueck`]); assert.ok(p.max.y > v.max.y - 0.25 && v.min.z < 0.15 && v.max.z > 0.44 && v.max.z < 0.6, s); }
+  for (const [r, L] of [['gerade', 3], ['schraeg', 4.243]]) { for (const s of ['holz', 'stein']) { const b = box(G[`${s}_${r}`]); assert.ok(b.max.x > L / 2 - 0.15 && b.max.x < L / 2 + 0.25, `${s} ${r} ${b.max.x}`); } const f = box(G[`fluegel_${r}`]); assert.ok(Math.abs(f.max.x - (L - 1.6) / 2) < 0.06 && f.min.x > -0.06, r); } assert.ok(box(G.riegel).max.x > 0.8);
 });
 test('Die knappe Lichtformel findet alle Bausteine von three.js und gilt nur auf Niedrig und Mittel', async () => {
   const { ShaderLib } = await import('three'), { licht, lochen, TEXTUR } = await import('../src/render/shared.js'), neu = () => ({ fragmentShader: ShaderLib.standard.fragmentShader }), alt = TEXTUR.fein;

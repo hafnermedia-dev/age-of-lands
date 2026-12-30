@@ -1,15 +1,22 @@
 // Zeigt die Warentransporte der Simulation: ein Träger mit Karren auf dem kürzesten freien Weg. Nur Bild, ohne Einfluss auf das Spiel.
 import * as THREE from 'three';
 import { N } from '../sim/data.js';
-import { Geo } from './geo.js';
-import { karren } from './parts.js';
+import { Geo, HOLZ, PLANK } from './geo.js';
 import { plast } from './stoff.js';
 
 const FARBE = { grain: 0xd2ae5a, flour: 0xeee6d2, bread: 0xb97a3c, stone: 0xa9a294, planks: 0xc99f63, wood: 0x7d6248, furniture: 0x7a4d2a, wool: 0xebe5d6, yarn: 0xc77f5a, cloth: 0x44698a, clothes: 0x7b2f3a, beer: 0x8a6238, ore: 0x9a5a3c, coal: 0x1b1a1a, iron: 0x6b6e72, tools: 0x8d9094, steel: 0x9aa0a6, machines: 0x3f5a4c, oil: 0x15130f, fuel: 0x8a2a22, cars: 0x223c5a, food: 0xc9a552, coin: 0xe0b548 };
 const M = new THREE.Matrix4(), C = new THREE.Color(), MAX = 160;
+/** Leerer Handkarren; die Ladung wird getrennt gezeichnet */
+function karren(g) {
+  for (const k of [-1, 1]) {
+    g.at(k * 0.3, 0.24, 0, Math.PI / 2, () => { const r = 0.24; g.add(new THREE.TorusGeometry(r * 0.93, r * 0.075, 5, 18), 0x7c5c3c, HOLZ); g.cyl(r * 0.15, r * 0.15, r * 0.3, 0, 0, 0, 0x6d4e30, HOLZ, 8, Math.PI / 2); for (let i = 0; i < 4; i++) g.box(r * 0.09, r * 1.75, r * 0.07, 0, 0, 0, 0x86643f, HOLZ, 0, 0, (i * Math.PI) / 4); });
+    g.kasten(0.04, 0.045, 1.25, k * 0.19, 0.3, 0.2, 0x7d5d3c, HOLZ, 0.01, 0.1); g.box(0.022, 0.18, 0.7, k * 0.22, 0.43, -0.05, 0x94714a, PLANK);
+  }
+  g.box(0.44, 0.03, 0.72, 0, 0.34, -0.05, 0x86643f, PLANK); g.box(0.44, 0.18, 0.022, 0, 0.43, -0.4, 0x94714a, PLANK);
+}
 export class Fuhren {
   constructor(view) {
-    this.v = view; const g = new Geo(); karren(g, 0, 0, 0); const l = new Geo(); l.fels(0.24, 0, 0.47, -0.05, 0xffffff, 3, 1, 0.7, 0);
+    this.v = view; const g = new Geo(); karren(g); const l = new Geo(); l.fels(0.24, 0, 0.47, -0.05, 0xffffff, 3, 1, 0.7, 0);
     this.k = new THREE.InstancedMesh(g.build(), plast({ fuss: 0, side: THREE.DoubleSide }), MAX); this.l = new THREE.InstancedMesh(l.build(), new THREE.MeshStandardMaterial({ roughness: 0.9 }), MAX); for (const m of [this.k, this.l]) { m.castShadow = true; m.frustumCulled = false; m.count = 0; view.scene.add(m); } this.wege = new Map();
   }
   /** Breitensuche auf den Feldern; Gebäude und Wasser sind gesperrt, Start- und Zielgebäude nicht */

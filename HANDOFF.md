@@ -3,7 +3,7 @@
 Stand: 30.12.2026. Diese Datei beschreibt, was wirklich vorhanden und geprüft ist.
 
 ## Phase
-Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 (Bäume, Landschaft), 2 (Kamera) und 3 (Wirtschaft, 46 Gebäude, Bauverzeichnis).
+Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 (Bäume, Landschaft), 2 (Kamera), 3 (Wirtschaft, 46 Gebäude, Bauverzeichnis) und 4 (die zwölf älteren Gebäudearten). Damit stammt jedes Gebäude aus Blender.
 
 ## Fertig
 - **Bäume**: 8 Arten zu je 5 Gestalten in 2 Netzstufen, Fernbild nimmt das Spiel selbst auf. Sommer, Herbst, Winter mit kahlen Zweigen und Schnee.
@@ -14,6 +14,8 @@ Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 
 - **Gebäuderegister** (`src/sim/bau.js`): Waren, Kategorien, 46 neue Gebäude, Ausbaustufen. `pruefe()` findet unbekannte Waren, fehlende Hersteller, unerreichbare Freischaltungen und Kreise.
 - **Wirtschaft** (`src/sim/wirtschaft.js`): Produktion mit Arbeitern, Wasser, Strom, örtlichen Lagern, Karren, Preisen, Zufriedenheit, Ausbau und Anhalten. Computergegner planen sie in `planer.js`. Spielstände der Fassung 2 werden übernommen.
 - **Gebäudemodelle**: Baukasten `tools/blender/haus.py`, Rezepte in `generate_buildings.py`, 1 bis 3 Baustile je Art, zwei Netzstufen, Bauphase und Schadensschwelle je Teil, bewegliche Teile mit Drehpunkt. `src/render/gebaeude.js` lädt sie erst bei Bedarf.
+- **Ältere Gebäude** (`tools/blender/generate_grund.py`): Stadtzentrum, Markt, Kaserne, Reiterhof, Gießerei, Wachturm, Mühle, Plantage, Handelsposten mit 3 bis 5 Baustilen, Mauern und Tore als Einzelteile (`wall.glb`, `gate.glb`). Eigenes Skript, damit Änderungen daran die 46 anderen nicht neu bauen. Feldfrüchte setzt weiterhin das Spiel.
+- **Wohnhäuser**: fünf Dateien `house0` bis `house4`, je sechs Grundrisse `<stil>v<form>`. `gebaeude.js: hausArt` leitet aus der Hausnummer Grundriss, Spiegelung, Maße und Farben ab, unverändert über Zeitalter und Spielstände. Stadtzentrum, Mauern und die ersten beiden Häuserdateien lädt `ladeGrund` vor der Partie, den Rest im Hintergrund; fehlt eine Datei noch, steht solange die nächstliegende Bauart da.
 - **Oberfläche** (`src/ui/stadt.js`): Bauverzeichnis, Wirtschaftsübersicht, Ausbau, Arbeiter zuweisen; Bilder aller Gebäude und Waren mit Blender gerendert.
 - **Zeitalterwechsel**: Tafel mit freigeschalteten Gebäuden und Einheiten, Kamerafahrt (abschaltbar), Gerüste und zeitversetzter Umbau.
 
@@ -29,7 +31,8 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 ## Geprüft
 - Alle 14 Blender-Aufträge neu gebaut: 12 GLB, 122 Netze, 175.065 Dreiecke, 0 Fehler
 - Alle 46 Gebäude und Bilder neu gebaut: insgesamt 58 GLB, 313 Netze, 982.680 Dreiecke, 0 Fehler
-- 125 Tests, Produktionsbuild
+- Ältere Gebäude neu gebaut: insgesamt 74 GLB, 455 Netze. Im Spiel angesehen: alle Arten in den Zeitaltern II bis V, 18 Wohnhäuser nebeneinander in allen fünf, Bauphasen, Schäden, Holz- und Steintor. Leistung im Vergleich zur Fassung davor (Stadt mit 51 Gebäuden, Stufe Mittel, 1280 x 800, drei Reihen im Wechsel): beide etwa 35 ms je Bild, bis zu 20 % weniger Dreiecke
+- 127 Tests, Produktionsbuild
 - Im Spiel: Warenketten bis Brot, Möbelholz und Automobil, Karren, Arbeiter zuweisen, Ausbau des Dorfzentrums, Bauphasen, Schäden, Zeitaltertafel. Nur in der Sandbox und mit dem ersten Volk angesehen; eine ganze Partie über alle Zeitalter von Hand steht aus
 - Im laufenden Spiel: dieselbe Siedlung aus acht Richtungen, flach und senkrecht; Tasten, Zoom, Perspektiven, alle neun Kinomodi
 
@@ -39,7 +42,7 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 ## Bekannte Mängel
 - Im Winter tragen einzelne Laubbäume noch wenige grüne Blattkarten.
 - Strg + W schließt in Browsern den Tab; dafür geht Alt als Langsam-Taste. Im Windows-Programm gibt es das Problem nicht.
-- Die älteren Gebäude (Stadtzentrum, Wohnhaus, Markt, Kaserne, Reiterhof, Gießerei, Wachturm, Mühle, Plantage, Handelsposten, Mauer), Figuren und Tiere stammen noch aus dem alten Baukasten, nicht aus Blender. Schiffe gibt es im Spiel nicht.
+- Figuren und Tiere stammen noch aus dem alten Baukasten, nicht aus Blender. Schiffe gibt es im Spiel nicht.
 - Neue Dateien unter `public` laden den Entwicklungsserver neu. Während Blender baut, im Spiel mit einem Server ohne Dateiüberwachung prüfen (`server.watch: null`).
 - Fabrikschornsteine: Eisenringe erscheinen im Bau vor dem Schaft, die Krone schwebt bei schwerem Schaden (`haus.py: schlot`, Phasen und Schwellen angleichen).
 - Leistung auf i5-10310U mit eingebauter Grafik, Stufe Mittel, 1600 x 900, volle Auflösung, Zeit je Bild vorher und jetzt (je eine Messreihe direkt nacheinander, Schwankung bis 30 %): Dorf 67 und 40 ms, Stadt mit 76 Gebäuden 74 und 47 ms, dichter Wald 88 und 44 ms, stehendes Heer mit 100 / 500 / 1000 / 2000 Einheiten 65 / 72 / 81 / 97 und 38 / 42 / 48 / 53 ms. Mit 70 % Auflösung, die die Automatik wählen darf, Dorf und Stadt 31 ms, Wald 26 ms. Im gepackten Programm zu Beginn einer Partie (Automatik, je eine Messung über 8 s): vorher 31, jetzt 43 Bilder je Sekunde. Kämpfende Massenheere sind nicht gemessen.
@@ -52,6 +55,5 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Fernbilder wirken steil von oben und sehr flach falsch: dort bleibt das Netz länger (`wald.js`).
 
 ## Als Nächstes
-1. Die älteren Gebäude in den Blender-Baukasten übernehmen
-2. Figuren, Tiere und Fahrzeuge aus Blender; Schiffe samt Häfen
-3. Aus der Bauliste fehlen: Straßen und Laternen, Eisenbahnnetz, Marine, weitere Militär- und Verwaltungsbauten, größere Grundflächen beim Ausbau, Umweltbelastung, Streiks, Brände, Zeitalter VI bis X
+1. Figuren, Tiere und Fahrzeuge aus Blender; Schiffe samt Häfen
+2. Aus der Bauliste fehlen: Straßen und Laternen, Eisenbahnnetz, Marine, weitere Militär- und Verwaltungsbauten, größere Grundflächen beim Ausbau, Umweltbelastung, Streiks, Brände, Zeitalter VI bis X

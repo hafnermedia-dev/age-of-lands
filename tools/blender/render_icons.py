@@ -1,6 +1,6 @@
 """Bilder für die Oberfläche: freigestellte WebP von Gebäuden (aus ihrer Quelldatei) und Waren (hier modelliert).
 
-Aufruf: blender -b --factory-startup -P tools/blender/render_icons.py -- gebaeude <name> … | waren
+Aufruf: blender -b --factory-startup -P tools/blender/render_icons.py -- gebaeude <name> … | waren      <name> darf auch <bild>=<quelldatei>:<stil> sein
 """
 import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,11 +21,13 @@ def aufnahme(o, pfad, px, dazu=()):
 
 
 def gebaeude(name):
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(lib.QUELLEN, 'buildings', name + '.blend')); s = bpy.context.scene; st = min(o.name.split('_')[0] for o in bpy.data.objects if o.name.endswith('_a')); haupt = bpy.data.objects[st + '_a']
+    name, _, q = name.partition('='); quelle, _, st = q.partition(':'); quelle = quelle or name
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(lib.QUELLEN, 'buildings', quelle + '.blend')); s = bpy.context.scene; st = st or min(o.name.split('_')[0] for o in bpy.data.objects if o.name.endswith('_a')); haupt = bpy.data.objects[st + '_a']
     for o in bpy.data.objects:
         if o.type == 'MESH': o.hide_render = not o.name.startswith(st + '_t')
     # Der Unterbau unter der Hofplatte wird in einer Schnittkopie weggelassen
-    ko = haupt.copy(); ko.data = haupt.data.copy(); s.collection.objects.link(ko); ko.hide_render = False; lib.aktiv(ko); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.bisect(plane_co=(0, 0, -0.06), plane_no=(0, 0, 1), clear_inner=True); bpy.ops.object.mode_set(mode='OBJECT')
+    ko = haupt.copy(); ko.data = haupt.data.copy(); s.collection.objects.link(ko); ko.hide_render = False; F = ko.data.attributes['Color'].data; c = np.empty(len(F) * 4, np.float32); F.foreach_get('color', c); c = c.reshape(-1, 4); c[(c[:, 0] > 0.95) & (c[:, 2] > 0.95) & (c[:, 1] < 0.05), :3] = (0.03, 0.09, 0.36); F.foreach_set('color', c.ravel()); lib.aktiv(ko); # Banner blau statt Platzhalter
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.bisect(plane_co=(0, 0, -0.06), plane_no=(0, 0, 1), clear_inner=True); bpy.ops.object.mode_set(mode='OBJECT')
     lib.melden('bild', 'gebaeude/' + name, bytes=aufnahme(ko, os.path.join(lib.WURZEL, 'public', 'assets', 'icons', 'gebaeude', name + '.webp'), 176, [o for o in bpy.data.objects if o.name.startswith(st + '_t')]))
 
 

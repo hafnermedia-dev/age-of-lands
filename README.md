@@ -130,7 +130,7 @@ Nicht enthalten: Schiffe und Seeschlachten, Temperaturfolgen, ein Technologie-Ed
 
 ## Wohnhäuser
 
-Jedes Wohnhaus ist ein Einzelstück: sechs Grundrisse je Zeitalter, dazu eigene Maße, Farben, Fenster und Beiwerk (`src/render/houses.js`). Es behält sein Aussehen auch nach dem Laden und wird bei jedem Aufstieg in der neuen Bauweise umgebaut.
+Jedes Wohnhaus ist ein Einzelstück: sechs Grundrisse je Zeitalter, dazu eigene Maße, Wand-, Dach- und Balkenfarben, die Hälfte davon seitenverkehrt (`hausArt` in `src/render/gebaeude.js`). Es behält sein Aussehen auch nach dem Laden und wird bei jedem Aufstieg in der neuen Bauweise umgebaut.
 
 ## Musik
 

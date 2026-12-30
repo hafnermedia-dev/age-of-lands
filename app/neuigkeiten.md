@@ -1,3 +1,9 @@
+## Alle Gebäude neu modelliert
+- Stadtzentrum, Wohnhäuser, Markt, Kaserne, Reiterhof, Gießerei, Wachturm, Mühle, Plantage, Handelsposten, Mauern und Tore sind jetzt in Blender modelliert, mit eigener Bauweise je Zeitalter, sichtbaren Bauphasen und Schäden.
+- Wohnhäuser: sechs neue Grundrisse in jedem der fünf Zeitalter. Maße und Farben sind bei jedem Haus anders, viele stehen seitenverkehrt.
+- Aus der Blockhütte des Anfangs wird Schritt für Schritt ein Rathaus mit Uhrturm und zuletzt ein Regierungssitz mit Kuppel.
+- Wachtürme tragen ab der Industriezeit ein Geschütz.
+
 ## Flüssigeres Spiel
 - Auf Rechnern mit eingebauter Grafik braucht ein Bild deutlich weniger Zeit: im Dorf und in der Stadt etwa ein Drittel, im dichten Wald rund die Hälfte weniger.
 - Die automatische Grafikstufe hält die Bildrate, indem sie die Landschaft etwas gröber rechnet und nachschärft. Schrift und Bedienung bleiben dabei immer scharf.
