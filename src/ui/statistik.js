@@ -1,4 +1,5 @@
 // Statistikfenster: zehn Blätter mit den gemessenen Zahlen der laufenden Partie. Produktion, Verbrauch und Bilanz sind in der letzten Minute gezählt (src/sim/arbeit.js).
+import { gilt as an } from '../sim/schalter.js';
 import { UNITS, BUILDINGS } from '../sim/data.js';
 import { NEU, WAREN, WARE } from '../sim/bau.js';
 import { preisVon, stufe, vorrat } from '../sim/wirtschaft.js';
@@ -80,7 +81,7 @@ export class Statistik {
   }
   lager(s, p, B) {
     const w = p.w, markt = this.markt(), fuhren = s.fuhren.filter((f) => f.p === p.id).length;
-    return `${this.werte([['Lagerplatz je Ware', zahl(w.kap)], ['Fuhren unterwegs', `${fuhren} / ${w.karren}`], ['Wasser', `${Math.round(w.wasser[0])} / ${Math.round(w.wasser[1])}`, w.wasser[0] > w.wasser[1] ? 'rot' : ''], ['Strom', `${Math.round(w.strom[0])} / ${Math.round(w.strom[1])}`, w.strom[0] > w.strom[1] ? 'rot' : '']])}
+    return `${this.werte([['Lagerplatz je Ware', an(s, 'lagerplatz') ? zahl(w.kap) : 'unbegrenzt'], ['Fuhren unterwegs', `${fuhren} / ${w.karren}`], ['Wasser', `${Math.round(w.wasser[0])} / ${Math.round(w.wasser[1])}`, w.wasser[0] > w.wasser[1] ? 'rot' : ''], ['Strom', `${Math.round(w.strom[0])} / ${Math.round(w.strom[1])}`, w.strom[0] > w.strom[1] ? 'rot' : '']])}
       <table><tr><th>Ware</th><th>Bestand</th><th>Bilanz je Minute</th><th>Mindest</th><th>Höchst</th><th>Preis</th><th>Handel</th></tr>${this.fluss(s, p).map(({ q, d, n }) => { if (GRUND.includes(q)) return `<tr><td>${this.knopf(q)}</td><td class="num">${zahl(Math.floor(n))}</td><td class="num ${vz(d)}">${plus(d)}</td><td></td><td></td><td></td><td></td></tr>`; const r = regel(p, q), pr = preisVon(p, q); return `<tr class="${this.auf_ === q ? 'auf' : ''}"><td>${this.knopf(q)}</td><td class="num"><span class="mess ${n >= w.kap * 0.98 ? 'voll' : ''}"><i style="transform:scaleX(${Math.min(1, n / w.kap).toFixed(2)})"></i></span>${zahl(Math.floor(n))}</td><td class="num ${vz(d)}">${plus(d)}</td><td class="num">${r.min || '–'}</td><td class="num">${r.max || '–'}</td><td class="num">${pr.toLocaleString(sprache(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td><td><button class="mini" data-g="${q}" data-k="1" title="Kaufen" aria-label="Kaufen" ${!markt || p.coin < Math.ceil(pr * 16) ? 'disabled' : ''}>+10</button><button class="mini" data-g="${q}" title="Verkaufen" aria-label="Verkaufen" ${!markt || n < 10 ? 'disabled' : ''}>−10</button></td></tr>${this.auf_ === q ? `<tr class="mehr"><td colspan="7">${this.ware(s, p, q, B)}</td></tr>` : ''}`; }).join('')}</table>${markt ? '' : '<p class="fein">Zum Handeln fehlt ein Markt.</p>'}`;
   }
   arbeit(s, p, B) {

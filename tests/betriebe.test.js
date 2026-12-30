@@ -40,3 +40,7 @@ test('Der Gegner erkennt die Kette: Fehlt Käse, fehlt auch Milch', () => {
 test('Jede Ware hat ein Bild in der Oberfläche und eine Ladung auf der Karre', () => {
   const css = readFileSync(new URL('../src/ui/style.css', import.meta.url), 'utf8'), f = readFileSync(new URL('../src/render/fuhren.js', import.meta.url), 'utf8').match(/const FARBE = \{(.*)\}/)[1]; for (const g of WARE) { assert.ok(css.includes(`.w-${g}{`), g); assert.ok(new RegExp(`\\b${g}: 0x`).test(f), g); }
 });
+test('Kein Betrieb vernichtet Wert: Zum Grundpreis bringt jeder Arbeiter mindestens acht Münzen je Minute', () => {
+  const w = (g) => WAREN[g]?.preis ?? (g === 'food' ? 0.8 : 1), sum = (o) => Object.entries(o || {}).reduce((n, [g, q]) => n + w(g) * q, 0);
+  for (const k in NEU) { const d = NEU[k]; if (!d.aus || !d.jobs) continue; const je = ((sum(d.aus) - sum(d.ein)) * 60) / d.t / d.jobs - (d.unterhalt || 0) / d.jobs; assert.ok(je >= 8, `${k}: ${je.toFixed(1)}`); }
+});

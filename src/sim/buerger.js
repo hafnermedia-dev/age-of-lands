@@ -1,4 +1,5 @@
 // Einwohner der Stadt: Steuern, Rationen, Zufriedenheit, Zuzug und Abwanderung. Alle Startwerte stehen oben, nur mathe.js, kein Zufall.
+import { gilt } from './schalter.js';
 import { RESOURCES, BUILDINGS } from './data.js';
 import { WAREN } from './bau.js';
 import { FRUCHT } from './feld.js';
@@ -40,7 +41,7 @@ export const steuern = (v, k = v.steuer) => (STEUERN[k].gold / 100) * (STEUERN[k
 
 export const stimmung = (z) => STIMMUNG.find((q) => z >= q.ab) || STIMMUNG[STIMMUNG.length - 1];
 /** Szenarien behalten ihre eigene Wirtschaft, in der Sandbox ist das System abschaltbar */
-export const aktiv = (s) => !s.sc && s.sb?.buerger !== false;
+export const aktiv = (s) => !s.sc && gilt(s, 'buerger');
 export const neueStadt = () => ({ n: -1, raum: 0, leute: leer5(), raeume: leer5(), reif: leer5(), da: {}, steuer: 4, ration: 4, spar: 1, zuf: 50, ziel: 50, gruende: [], sorten: {}, hunger: 0, verlust: [], monat: leer(), berichte: [], alarm: -1, nass: 1, krimi: 0, reiz: null });
 const leer = () => ({ steuer: 0, bank: 0, handel: 0, unterhalt: 0, essen: 0, zu: 0, ab: 0 });
 
@@ -55,12 +56,12 @@ export function verlust(s, p) { const v = p.w.stadt; if (v) { v.verlust.push(s.t
 /** Alle Einflüsse der jetzigen Lage; die Summe mit 50 ist der Zielwert. Nichts wird über die Zeit aufaddiert. */
 export function einfluesse(s, p, B) {
   const v = p.w.stadt, w = p.w, G = [], dazu = (k, n) => { n = Math.round(n); if (n) G.push([k, n]); }, hat = (...t) => B.some((b) => t.includes(b.type) && (!b.def.unterhalt || p.coin > 0));
-  const sz = STEUERN[v.steuer].zuf; dazu('steuern', v.steuer < 2 && p.coin <= 0 ? 0 : sz < 0 ? sz * (1 - (w.burg?.ordnung || 0)) : sz);
-  if (v.hunger > 0) dazu('hunger', -35 * v.hunger); else { dazu('ration', RATIONEN[v.ration].zuf); if (v.ration > 2) dazu('vielfalt', VIELFALT[Math.min(6, sortenDa(p, s).length)]); if (v.ration > 3 && p.food > bedarf(v) * 3 + 50) dazu('vorrat', 5); }
+  const sz = gilt(s, 'steuern') ? STEUERN[v.steuer].zuf : 0, kost = gilt(s, 'verpflegung'); dazu('steuern', v.steuer < 2 && p.coin <= 0 ? 0 : sz < 0 ? sz * (1 - (w.burg?.ordnung || 0)) : sz);
+  if (kost) if (v.hunger > 0) dazu('hunger', -35 * v.hunger); else { dazu('ration', RATIONEN[v.ration].zuf); if (v.ration > 2) dazu('vielfalt', VIELFALT[Math.min(6, sortenDa(p, s).length)]); if (v.ration > 3 && p.food > bedarf(v) * 3 + 50) dazu('vorrat', 5); }
   const [will, da] = w.wasser; if (will > da) dazu('wasser', -15 * (1 - da / will)); else if (hat('well', 'aqueduct', 'waterworks', 'burgbrunnen')) dazu('wasser', 8 * v.nass);
   const frei = v.raum ? 1 - v.n / v.raum : -1; if (frei >= 0) dazu('wohnen', 10 * Math.min(1, frei / 0.25)); else dazu('obdachlos', v.raum ? 25 * Math.max(-1, frei * 2.5) : -25);
   const E = v.da; dazu('kirche', 6 * E.kirche); dazu('taverne', 8 * E.taverne); dazu('medizin', 8 * E.medizin); dazu('hygiene', 5 * E.hygiene); dazu('trocken', -12 * (1 - v.nass)); dazu('unsicher', -10 * v.krimi);
-  const [gr, lu] = wirkung(p); dazu('grund', gr); dazu('luxus', lu);
+  const [gr, lu] = gilt(s, 'ansprueche') ? wirkung(p) : [0, 0]; dazu('grund', gr); dazu('luxus', lu);
   dazu('stadtbild', zaehltReiz(s) && v.reiz ? stadtbild(v.reiz) : Math.min(10, 3 * ['theatre', 'cathedral', 'aqueduct', 'parliament', 'arch', 'university', 'burggarten', 'thronsaal'].filter((t) => hat(t)).length));
   dazu('hof', w.burg?.hof || 0);
   let alle = 0, faul = 0; for (const u of s.units) if (u.owner === p.id && u.type === 'settler') { alle++; if (!u.order) faul++; } if (alle > 4 && faul / alle > 0.2) dazu('arbeitslos', -10 * Math.min(1, (faul / alle - 0.2) * 2));
@@ -88,7 +89,7 @@ export function stadtTick(s, p, B, geld) {
   if (!v.raum && v.n < 1) { v.n = 0; p.w.zuf = 0; return; } // Heerlager ohne Häuser
   v.spar = [...new Set(B.map((b) => b.type))].reduce((n, t) => n * (BUILDINGS[t].spart || 1), 1); // jede Art zählt einmal
   // Essen: was fehlt, spürt die Stadt nach und nach
-  const will = bedarf(v) / 60, isst = Math.min(p.food, will), M = v.monat; p.food -= isst; M.essen += isst; if (isst > 0) zaehle(s, p, 'v', 'food', isst); v.hunger = Math.min(1, Math.max(0, v.hunger + (will > 0 && isst < will * 0.99 ? 0.05 : -0.05)));
+  const will = gilt(s, 'verpflegung') ? bedarf(v) / 60 : 0, isst = Math.min(p.food, will), M = v.monat; p.food -= isst; M.essen += isst; if (isst > 0) zaehle(s, p, 'v', 'food', isst); v.hunger = Math.min(1, Math.max(0, v.hunger + (will > 0 && isst < will * 0.99 ? 0.05 : -0.05)));
   const gast = zaehltReiz(s) ? besucher(v) / 60 : 0; if (gast > 0) { M.gaeste = (M.gaeste || 0) + gast; M.fremd = (M.fremd || 0) + gast * GAST; p.coin += gast * GAST; p.stats.gathered += gast * GAST; }
   ereignisTick(s, p, B); M.bank += geld.bank; M.handel += geld.handel; M.unterhalt += geld.unterhalt;
   v.gruende = einfluesse(s, p, B); v.ziel = Math.max(0, Math.min(100, v.gruende.reduce((n, g) => n + g[1], 50)));
@@ -100,7 +101,7 @@ export function stadtTick(s, p, B, geld) {
   if (v.hunger >= 0.3 && v.alarm !== 1) { v.alarm = 1; s.emit('hunger', { p: p.id }); } else if (!v.hunger) v.alarm = 0;
   // Monatsende: Steuern und Bericht
   if (Math.floor(s.tick / MONAT) !== Math.floor((s.tick - 20) / MONAT) && s.tick >= MONAT) {
-    const st = steuern(v); M.steuer = st < 0 ? -Math.min(p.coin, -st) : st * (v.hunger >= 1 ? 0.5 : 1) * faktor(p, 'steuer'); p.coin += M.steuer; if (M.steuer > 0) p.stats.gathered += M.steuer;
+    const st = gilt(s, 'steuern') ? steuern(v) : 0; M.steuer = st < 0 ? -Math.min(p.coin, -st) : st * (v.hunger >= 1 ? 0.5 : 1) * faktor(p, 'steuer'); p.coin += M.steuer; if (M.steuer > 0) p.stats.gathered += M.steuer;
     if (v.krimi > 0.05 && M.steuer > 0) { M.diebstahl = M.steuer * v.krimi * BEUTE; p.coin = Math.max(0, p.coin - M.diebstahl); }
     if (v.zuf < 20 && !p.w.burg?.schatz) { M.pluenderung = p.coin * (v.zuf < 10 ? 0.1 : 0.05); p.coin -= M.pluenderung; s.emit('aufruhr', { p: p.id, n: Math.round(M.pluenderung) }); }
     v.berichte.push({ t: s.tick, n: Math.round(v.n), zuf: Math.round(v.zuf), geld: Math.round(p.coin), heer: heer(s, p), ...M }); if (v.berichte.length > 12) v.berichte.shift(); v.monat = leer(); s.emit('monat', { p: p.id, n: Math.round(M.steuer) });

@@ -2,7 +2,7 @@
 import * as Mh from './mathe.js';
 import { N } from './data.js';
 
-const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+const DX = [1, -1, 0, 0, 1, 1, -1, -1], DZ = [0, 0, 1, -1, 1, -1, 1, -1]; // die ersten vier gerade, dann die Schrägen
 
 export class PathFinder {
   constructor(terrain, occ) {
@@ -100,7 +100,7 @@ export class PathFinder {
       [tx, tz] = p;
       if (!von && this.clear(sx, sz, tx, tz) && !(this.weg && Mh.hypot(tx - sx, tz - sz) > 12 && this.nahWeg(sx, sz) && this.nahWeg(tx, tz))) return [[tx, tz]];
     }
-    const { g, f, from, seen, done, occ, terrain, weg } = this;
+    const { g, f, from, seen, done, occ, terrain, weg, gate, fuss } = this, tore = this.masks[this.who];
     const run = ++this.run, start = (sz | 0) * N + (sx | 0) + (von ? NN : 0), gx = tx | 0, gz = tz | 0, goal = gz * N + gx + (nach ? NN : 0);
     const H = (i) => { if (i >= NN) i -= NN; const dx = Math.abs((i % N) - gx), dz = Math.abs(((i / N) | 0) - gz); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
     this.heap.length = 0;
@@ -114,13 +114,14 @@ export class PathFinder {
       const h = H(i);
       if (h < bh && (i < NN || nach || von)) { bh = h; best = i; }
       const eb = i >= NN ? 1 : 0, k0 = eb ? i - NN : i, x = k0 % N, z = (k0 / N) | 0;
-      for (const [dx, dz, c] of DIRS) {
+      for (let r = 0; r < 8; r++) {
+        const dx = DX[r], dz = DZ[r], c = r < 4 ? 1 : 1.414;
         const nx = x + dx, nz = z + dz;
         if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
-        let j = nz * N + nx; const rauf = !eb && this.fuss[j] && this.auf[j] === j - k0;
+        let j = nz * N + nx; const rauf = !eb && fuss[j] && this.auf[j] === j - k0;
         if (eb || rauf) { const e = this.wechsel(k0, j, eb); if (e < 0 || (dx && dz && !e)) continue; if (e) j += NN; if (done[j] === run) continue; }
-        else if (done[j] === run || terrain[j] || (occ[j] && occ[j] !== goalId && !this.opens(j))) continue;
-        if (!eb && dx && dz && (!this.free(z * N + nx) || !this.free(nz * N + x))) continue;
+        else if (done[j] === run || terrain[j] || (occ[j] && occ[j] !== goalId && !(gate[j] && (tore >> gate[j]) & 1))) continue;
+        if (!eb && r > 3) { const a = z * N + nx, b = nz * N + x; if (terrain[a] || terrain[b] || (occ[a] && !(gate[a] && (tore >> gate[a]) & 1)) || (occ[b] && !(gate[b] && (tore >> gate[b]) & 1))) continue; }
         const ng = g[i] + (weg && !eb && weg[j] ? c * (weg[j] > 1 ? 0.65 : 0.8) : c);
         if (seen[j] === run && ng >= g[j]) continue;
         seen[j] = run; g[j] = ng; f[j] = ng + H(j) * 1.001; from[j] = i; this.push(j);

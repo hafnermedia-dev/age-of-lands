@@ -70,3 +70,7 @@ test('Karten lassen sich ausgeben und einlesen, beschädigte werden abgelehnt', 
   assert.throws(() => applyMap(b, { ...m, h: 'AAAA' })); assert.throws(() => applyMap(b, { ...m, g: '1:5' }));
 });
 test('Vorgaben sind vollständig', () => { for (const [k, d] of Object.entries(SUBMODES)) { assert.ok(d.name && d.text.length > 20, k); } assert.ok(BUILDINGS.house); });
+test('Rückgängig stellt eine überbaute Straße wieder her', () => {
+  const s = world(); let x = 0, z = 0; for (let i = 0; i < 400 && !x; i++) { const a = 60 + (i % 20) * 2 + 0.5, b = 60 + ((i / 20) | 0) * 2 + 0.5; if (s.canPlace('house', a, b, 1)) { x = a; z = b; } } const i = (z | 0) * N + (x | 0); s.weg[i] = 1;
+  assert.ok(edit(s, { do: 'place', type: 'house', owner: 0, x, z })); assert.equal(s.weg[i], 0); assert.ok(sb(s, { do: 'undo' })); assert.equal(s.weg[i], 1); assert.ok(sb(s, { do: 'redo' })); assert.equal(s.weg[i], 0);
+});

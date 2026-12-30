@@ -92,7 +92,7 @@ export class Werkzeuge {
     if (b && !(m.t === 'abriss' && g.drag && Math.hypot(M.x - g.drag.x, M.y - g.drag.y) > 6)) {
       let c = GRUEN; if (m.t === 'abriss') { c = ROT; h = this.zentrum(b) ? 'Das Stadtzentrum lässt sich nicht aufgeben.' : b.done ? `${b.def.name} abreißen. Es gibt keine Erstattung.` : `${b.def.name} abreißen. 75 % der Kosten kommen zurück.`; }
       else if (m.t === 'versetzen') { const P = versetzPreis(s, g.p, b), w = versetzGrund(s, g.p, b) || g.stadt.fehlt(P.cost, P.waren); if (w) c = ROT; h = w || `${b.def.name} versetzen: ${preis(P.cost, P.waren) || 'kostenlos'}`; }
-      else if (m.t === 'ausbau') { const n = naechste(b), w = ausbauGrund(s, g.p, b); c = !w ? GRUEN : w === 'kosten' ? GELB : ROT; h = w ? this.warum(b, w) : `Ausbau: ${n.name}. ${preis(n.cost, n.waren)}`; if (this.strich) this.pinsel(b); } else c = BLAU;
+      else if (m.t === 'ausbau') { const n = naechste(b), w = ausbauGrund(s, g.p, b); c = !w ? GRUEN : w === 'kosten' ? GELB : ROT; h = w ? this.warum(b, w) : `Ausbau: ${n.name}. ${preis(n.cost, s.waren(n.waren))}`; if (this.strich) this.pinsel(b); } else c = BLAU;
       if (!this.marken.length) { L.push([b.x, b.z, b.size, c]); } if (!this.marken.length && h !== this.alt) { this.alt = h; g.hint(h); }
     } else if (!this.marken.length && this.alt) { this.alt = null; g.hint(this.hinweis(m)); }
     if (m.t === 'abriss' && !b) { const o = v.ground(M.x, M.y), q = o && this.planBei(o.x, o.z); if (q) L.push([q.x, q.z, BUILDINGS[q.t]?.size || 1, ROT]); }

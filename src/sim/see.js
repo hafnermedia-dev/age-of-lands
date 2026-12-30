@@ -1,5 +1,6 @@
 // Seefahrt: Fahrwasser, Küstengebäude mit Kai, Schiffe, Überseehäfen und selbsttätige Handelsrouten. Alle Startwerte stehen oben.
 // Ein Schiff ist eine Einheit mit def.see: Es sucht seinen Weg auf einem eigenen Raster (s.see) und verlässt auf Handelsfahrt die Karte (u.fern).
+import { gilt } from './schalter.js';
 import * as Mh from './mathe.js';
 import { N, DT, BUILDINGS, UNITS } from './data.js';
 import { WAREN } from './bau.js';
@@ -25,7 +26,7 @@ export const ladung = (type) => UNITS[type].laden || 0;
 export const istSchiff = (u) => !!u.def.see;
 export const wareName = (g) => WAREN[g]?.name;
 /** Szenarien haben feste Regeln; im Sandkasten ist der Seehandel abschaltbar */
-export const zaehltSee = (s) => !s.sc && s.sb?.seehandel !== false;
+export const zaehltSee = (s) => !s.sc && gilt(s, 'seehandel');
 
 // ---------- Fahrwasser ----------
 /** Raster des tiefen Wassers. Ein Feld ist befahrbar, wenn es und seine Nachbarn tief genug sind; meer sagt, was mit dem Kartenrand verbunden ist. */

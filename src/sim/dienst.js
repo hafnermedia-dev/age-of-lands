@@ -1,5 +1,6 @@
 // Öffentliche Versorgung: Jedes öffentliche Gebäude erreicht Wohnhäuser über freie Wege, auf Straßen weiter, und hat Platz für eine begrenzte Zahl Einwohner.
 // Wer welches Haus erreicht, steht am Gebäude (b.netz) und wird nur bei Änderungen neu gesucht. Alle Startwerte stehen oben.
+import { gilt } from './schalter.js';
 import { N } from './data.js';
 import { STUFEN } from './bau.js';
 import { welle, FELD } from './strasse.js';
@@ -21,7 +22,7 @@ const LAGERWEG = 90, FRIST = 1200; // so weit fährt ein Karren höchstens; spä
 const JE_SEKUNDE = 6;
 
 /** Szenarien behalten ihre eigene Wirtschaft, in der Sandbox ist die Reichweite abschaltbar */
-export const zaehltWeg = (s) => !s.sc && s.sb?.reichweite !== false;
+export const zaehltWeg = (s) => !s.sc && gilt(s, 'reichweite');
 export const plaetze = (b, k) => DIENST[b.type][k][1] * (k === 'wasser' ? STUFEN[b.type]?.[b.st]?.wasser || 1 : 1);
 const lager = (o) => o.type === 'towncenter' || !!o.def.lager;
 
@@ -50,7 +51,7 @@ const will = (h, k) => JEDER.has(k) || SCHICHTEN[rang(h)].grund.includes(k) || S
 /** Teilt die Plätze zu, die nächsten Häuser zuerst. Am Haus steht danach je Dienst sein versorgter Anteil, am Gebäude die Belegung. */
 export function verteile(s, p, B) {
   const v = p.w.stadt, H = B.filter(wohnraum); for (const h of H) h.vers = {};
-  for (const b of B) { if (!DIENST[b.type]) continue; b.dl = {}; if (!b.netz || (b.def.unterhalt && p.coin <= 0)) continue;
+  for (const b of B) { if (!DIENST[b.type]) continue; b.dl = {}; if (!b.netz || (b.def.unterhalt && p.coin <= 0 && gilt(s, 'unterhalt'))) continue;
     for (const k in DIENST[b.type]) { const [weite] = DIENST[b.type][k], platz = plaetze(b, k); let rest = platz;
       for (const [id, d] of b.netz) { if (d > weite * FELD) break; const h = s.ents.get(id); if (!h?.vers || h.owner !== p.id || !h.done) continue; const da = h.vers[k] || 0; if (da >= 1) continue; const n = will(h, k) ? bewohner(v, h) : 0; if (n <= 0) { if (rest > 0) h.vers[k] = 1; continue; } const g = Math.min(rest, n * (1 - da)); if (g <= 0) continue; h.vers[k] = da + g / n > 0.999 ? 1 : da + g / n; rest -= g; }
       b.dl[k] = [platz - rest, platz]; } }

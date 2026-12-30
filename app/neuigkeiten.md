@@ -1,3 +1,10 @@
+## Sandkasten nach Maß
+- Im Sandkasten schaltet Ihr unter „Regeln“ jetzt 17 Teile der Wirtschaft einzeln an und ab: Einwohner, Steuern, Rationen, Ansprüche der Schichten, Reichweite der Dienste, Schönheit, Ereignisse, Unterhalt, Erschöpfung, Wasser, Strom, Karren, Lagerplatz, Baustoffe, Kursschwankungen, Seehandel und Ausrüstung. Zwei Knöpfe schalten alles auf einmal.
+- Rückgängig holt im Sandkasten auch Straßen zurück, die ein Gebäude überbaut hatte. Schnell laden liegt dort jetzt auf Umschalt+F9, F9 öffnet überall die Statistik.
+- Ausgewogener: Waffenschmiede und Maschinenfabrik kosteten bisher mehr, als ihre Waren wert waren. Beide liefern jetzt mehr, die Büchsenmacherei ebenso, und die Weberei braucht weniger Garn.
+- Computergegner bauen einen zweiten Hof, wenn ihren Betrieben das Korn ausgeht.
+- Flüssiger: Große Partien brauchen rund ein Drittel weniger Rechenzeit.
+
 ## Klügere Gegner
 - Computergegner wirtschaften besser: Sie ziehen mehr Siedler heran, kaufen bei Hunger Nahrung, tauschen vor dem Aufstieg das Fehlende ein und verkaufen volle Lager.
 - Sie bauen Feuerwachen, bessern beschädigte Gebäude aus und errichten fehlende Vorstufen für ihre Waffenwerkstätten.

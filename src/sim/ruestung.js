@@ -1,5 +1,6 @@
 // Einberufung mit echter Ausrüstung: Was im Lager liegt, bekommt der Rekrut, Fehlendes kauft die Kaserne zu.
 // Der Zukauf steckt im gewöhnlichen Preis der Truppe. Wer selbst herstellt, zahlt entsprechend weniger.
+import { gilt as an } from './schalter.js';
 import * as Mh from './mathe.js';
 import { RES, UNITS } from './data.js';
 import { aktiv } from './buerger.js';
@@ -16,7 +17,7 @@ export const ZUKAUF = { bows: { wood: 24 }, pikes: { wood: 14 }, armor: { wood: 
 /** Mindestens so viele Einwohner und dieser Teil des Wohnraums bleiben in der Stadt; darüber hinaus wirbt die Kaserne Söldner an */
 export const KERN = 5, ANTEIL = 0.5, SOELDNER = 1.15, NAEHE = 12;
 
-export const gilt = (s) => !s.sc && s.sb?.ruestung !== false;
+export const gilt = (s) => !s.sc && an(s, 'ruestung');
 export const soldat = (type) => !!AUSRUESTUNG[type];
 const da = (p, g) => Math.floor(p.w.lager[g] || 0);
 

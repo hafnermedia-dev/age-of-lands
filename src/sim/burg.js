@@ -69,8 +69,8 @@ export function treppenSeite(s, b) {
   }
   return best;
 }
-const zahlbar = (s, p, t) => s.can(p, s.cost(p, t)) && (s.gratis(p) || hatWaren(p, BUILDINGS[t].waren));
-const zahle = (s, p, t) => { s.pay(p, s.cost(p, t)); if (!s.gratis(p)) zahlWaren(p, BUILDINGS[t].waren); };
+const zahlbar = (s, p, t) => s.can(p, s.cost(p, t)) && (s.ohneWaren(p) || hatWaren(p, BUILDINGS[t].waren));
+const zahle = (s, p, t) => { s.pay(p, s.cost(p, t)); if (!s.ohneWaren(p)) zahlWaren(p, BUILDINGS[t].waren); };
 function ersetze(s, alt, type, cells, axis) {
   const k = alt.reduce((n, w) => n + w.hp / w.maxHp, 0) / alt.length, b = alt[0].cells.length === 1 && alt.length === 3 ? alt[1] : alt[0]; for (const w of alt) { s.setCells(w, 0); s.removeEnt(w, s.buildings); s.emit('swap', { id: w.id }); }
   const n = s.addBuilding(type, b.owner, b.x, b.z, true, cells, axis); n.hp = n.maxHp * k; return n;

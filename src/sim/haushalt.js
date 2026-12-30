@@ -57,7 +57,7 @@ export function haushalt(ai, p, tc, settlers, B, saving, mangel) {
     if (b) ai.send(settlers, b, 2);
   }
   if (ai.n % 16 === 9 && !saving && zaehltEreignis(s) && s.aged(p, 1) && !B.some((b) => b.type === 'feuerwache') && baubar(s, p, 'feuerwache')) {
-    const G = B.filter((b) => b.done && b.type !== 'towncenter'); if (G.length < H.feuer || !s.can(p, s.cost(p, 'feuerwache')) || !hatWaren(p, NEU.feuerwache.waren)) return;
+    const G = B.filter((b) => b.done && b.type !== 'towncenter'); if (G.length < H.feuer || !s.can(p, s.cost(p, 'feuerwache')) || !hatWaren(p, s.waren(NEU.feuerwache.waren))) return;
     const at = ai.nahe('feuerwache', G.reduce((n, b) => n + b.x, 0) / G.length, G.reduce((n, b) => n + b.z, 0) / G.length); if (!at) return;
     const w = ai.pick(settlers, at[0], at[1], 2); if (w.length) ai.do({ c: 'build', ids: w, type: 'feuerwache', x: at[0], z: at[1] });
   }

@@ -846,7 +846,7 @@ Alle Gebäude zerstören?|Destroy all buildings?|¿Destruir todos los edificios?
 Jedes Gebäude auf der Karte stürzt ein.|Every building on the map collapses.|Se derrumban todos los edificios del mapa.|Crolla ogni edificio della mappa.|Рухнет каждое здание на карте.
 Welt löschen?|Delete world?|¿Eliminar el mundo?|Eliminare il mondo?|Удалить мир?
 „{}“ wird endgültig gelöscht.|“{}” will be deleted permanently.|«{}» se eliminará para siempre.|«{}» verrà eliminato per sempre.|«{}» будет удалён навсегда.
-Schnell gespeichert (F9 lädt).|Quick-saved (F9 loads).|Guardado rápido (F9 carga).|Salvataggio rapido (F9 carica).|Быстро сохранено (F9 — загрузка).
+Schnell gespeichert (Umschalt+F9 lädt).|Quick-saved (Shift+F9 loads).|Guardado rápido (Mayús+F9 carga).|Salvataggio rapido (Maiusc+F9 carica).|Быстро сохранено (Shift+F9 — загрузка).
 Speichern fehlgeschlagen.|Saving failed.|No se pudo guardar.|Salvataggio non riuscito.|Не удалось сохранить.
 Noch kein Schnellspeicherstand vorhanden.|No quick save yet.|Aún no hay guardado rápido.|Nessun salvataggio rapido.|Быстрого сохранения ещё нет.
 {} Karte|{} map|{} mapa|{} mappa|{} карта
@@ -1079,7 +1079,7 @@ Alle zwei Spielminuten entsteht ein Haltepunkt. Er bleibt, solange diese Partie 
 Dateien|Files|Archivos|File|Файлы
 Welt speichern|Save world|Guardar mundo|Salva mondo|Сохранить мир
 Schnell speichern (F6)|Quick save (F6)|Guardado rápido (F6)|Salvataggio rapido (F6)|Быстрое сохранение (F6)
-Schnell laden (F9)|Quick load (F9)|Carga rápida (F9)|Caricamento rapido (F9)|Быстрая загрузка (F9)
+Schnell laden (Umschalt+F9)|Quick load (Shift+F9)|Carga rápida (Mayús+F9)|Caricamento rapido (Maiusc+F9)|Быстрая загрузка (Shift+F9)
 Noch keine gespeichert.|None saved yet.|Ninguno guardado todavía.|Ancora nessuno salvato.|Пока ничего не сохранено.
 + Jetzt|+ Now|+ Ahora|+ Adesso|+ Сейчас
 Welt ausgeben|Export world|Exportar mundo|Esporta mondo|Выгрузить мир
@@ -2335,3 +2335,30 @@ Hier wird noch gebaut.|Construction is still under way here.|Aquí todavía se e
 Das Gebäude brennt.|The building is on fire.|El edificio está en llamas.|L'edificio è in fiamme.|Здание горит.
 Erst müssen Ausbildung und Forschung enden.|Training and research must finish first.|Primero deben terminar el adiestramiento y la investigación.|Prima devono finire addestramento e ricerca.|Сначала должны закончиться обучение и исследования.
 Erst müssen alle das Gebäude verlassen.|Everyone must leave the building first.|Primero todos deben salir del edificio.|Prima tutti devono uscire dall'edificio.|Сначала все должны покинуть здание.
+Alle an|All on|Todos activados|Tutti attivi|Включить все
+Alle aus|All off|Todos desactivados|Tutti disattivati|Выключить все
+unbegrenzt|unlimited|ilimitado|illimitato|без ограничений
+Teilsysteme der Wirtschaft|Economic systems|Sistemas económicos|Sistemi economici|Системы экономики
+Einwohner und Zufriedenheit|Citizens and contentment|Habitantes y satisfacción|Abitanti e soddisfazione|Жители и довольство
+Hauptschalter: ohne ihn gibt es weder Einwohner noch Steuern, Rationen oder Stimmung.|Main switch: without it there are no citizens, taxes, rations or mood.|Interruptor principal: sin él no hay habitantes, impuestos, raciones ni ánimo.|Interruttore principale: senza di esso non ci sono abitanti, tasse, razioni né umore.|Главный переключатель: без него нет ни жителей, ни налогов, ни пайков, ни настроения.
+Aus: Am Monatsende fließt nichts, und die Steuer drückt nicht auf die Stimmung.|Off: nothing is collected at the end of the month and taxes do not affect the mood.|Desactivado: a fin de mes no se recauda nada y los impuestos no afectan al ánimo.|Disattivato: a fine mese non si incassa nulla e le tasse non incidono sull'umore.|Выкл.: в конце месяца ничего не взимается, и налоги не портят настроение.
+Rationen und Hunger|Rations and hunger|Raciones y hambre|Razioni e fame|Пайки и голод
+Aus: Die Einwohner brauchen keine Nahrung.|Off: citizens need no food.|Desactivado: los habitantes no necesitan comida.|Disattivato: gli abitanti non hanno bisogno di cibo.|Выкл.: жителям не нужна пища.
+Ansprüche der Schichten|Demands of the classes|Exigencias de las clases|Esigenze dei ceti|Запросы сословий
+Aus: Häuser steigen ohne Dienste und Waren auf, unerfüllte Wünsche stören niemanden.|Off: houses advance without services or goods and unmet wishes bother no one.|Desactivado: las casas mejoran sin servicios ni bienes y los deseos incumplidos no molestan a nadie.|Disattivato: le case migliorano senza servizi né merci e i desideri inappagati non disturbano nessuno.|Выкл.: дома улучшаются без услуг и товаров, неисполненные желания никого не беспокоят.
+Aus: Jedes Gebäude versorgt die ganze Stadt.|Off: every building serves the whole town.|Desactivado: cada edificio abastece a toda la ciudad.|Disattivato: ogni edificio serve tutta la città.|Выкл.: каждое здание обслуживает весь город.
+Aus: Betrieb und Verwaltung kosten keine Münzen.|Off: operation and administration cost no coins.|Desactivado: el funcionamiento y la administración no cuestan monedas.|Disattivato: gestione e amministrazione non costano monete.|Выкл.: работа и управление не стоят монет.
+Erschöpfung und Streiks|Exhaustion and strikes|Agotamiento y huelgas|Sfinimento e scioperi|Усталость и забастовки
+Aus: Überstunden ermüden niemanden, und kein Betrieb streikt.|Off: overtime tires no one and no workplace goes on strike.|Desactivado: las horas extra no cansan a nadie y ningún taller hace huelga.|Disattivato: gli straordinari non stancano nessuno e nessuna bottega sciopera.|Выкл.: сверхурочные никого не утомляют, и никто не бастует.
+Wasserbedarf|Water demand|Demanda de agua|Fabbisogno d'acqua|Потребность в воде
+Aus: Betriebe und Häuser haben immer Wasser.|Off: workplaces and houses always have water.|Desactivado: talleres y casas siempre tienen agua.|Disattivato: botteghe e case hanno sempre acqua.|Выкл.: у мастерских и домов всегда есть вода.
+Strombedarf|Power demand|Demanda de electricidad|Fabbisogno di corrente|Потребность в энергии
+Aus: Betriebe laufen ohne Kraftwerk.|Off: workplaces run without a power station.|Desactivado: los talleres funcionan sin central eléctrica.|Disattivato: le botteghe funzionano senza centrale.|Выкл.: мастерские работают без электростанции.
+Karren bringen die Waren|Carts deliver the goods|Los carros llevan los bienes|I carri portano le merci|Товары возят повозки
+Aus: Waren sind sofort im Lager und im Betrieb.|Off: goods reach storage and workplaces at once.|Desactivado: los bienes llegan al instante al almacén y al taller.|Disattivato: le merci arrivano subito in magazzino e in bottega.|Выкл.: товары сразу попадают на склад и в мастерскую.
+Begrenzter Lagerplatz|Limited storage|Almacenamiento limitado|Spazio di magazzino limitato|Ограниченный склад
+Aus: Jede Ware passt in beliebiger Menge ins Lager.|Off: any amount of any good fits into storage.|Desactivado: cualquier cantidad de bienes cabe en el almacén.|Disattivato: ogni merce entra in magazzino in qualsiasi quantità.|Выкл.: на склад помещается любое количество товара.
+Bauen braucht Steine, Bretter und Ziegel|Building needs stone, planks and bricks|Construir requiere piedra, tablas y ladrillos|Costruire richiede pietre, assi e mattoni|Для строительства нужны камень, доски и кирпич
+Aus: Gebäude und Ausbau kosten nur Holz, Münzen und Nahrung.|Off: buildings and upgrades cost only wood, coins and food.|Desactivado: los edificios y mejoras solo cuestan madera, monedas y comida.|Disattivato: edifici e migliorie costano solo legno, monete e cibo.|Выкл.: здания и улучшения стоят только дерево, монеты и пищу.
+Schwankende Preise|Fluctuating prices|Precios variables|Prezzi variabili|Колебания цен
+Aus: Am Markt gilt immer der Grundpreis.|Off: the market always uses the base price.|Desactivado: en el mercado siempre rige el precio base.|Disattivato: al mercato vale sempre il prezzo base.|Выкл.: на рынке всегда действует базовая цена.

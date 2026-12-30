@@ -1,4 +1,5 @@
 // Führung der Betriebe: Arbeitsbedingungen, Erschöpfung, Streik, Vorrang, Bestandsgrenzen, selbsttätiger Handel und die gemessene Warenbilanz.
+import { gilt } from './schalter.js';
 import { WAREN, WARE } from './bau.js';
 
 /** Arbeitsbedingungen eines Betriebs. tempo: Leistung, zuf: Wirkung auf die Stimmung, müde: Erschöpfung je Sekunde */
@@ -43,6 +44,7 @@ export function werkBefehl(s, p, b, c) {
 
 /** Einmal je Sekunde: Erschöpfung und Streik */
 export function schicht(s, p, B, zuf) {
+  if (!gilt(s, 'belastung')) { for (const b of B) if (b.def.jobs) { b.muede = 0; b.streik = false; } return; }
   let neu = 0, alt = 0;
   for (const b of B) {
     if (!b.def.jobs) continue; if (b.streik) alt++;

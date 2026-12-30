@@ -21,7 +21,7 @@ export function versetzGrund(s, p, b) {
   if (b.brand) return 'Das Gebäude brennt.'; if (b.queue.length) return 'Erst müssen Ausbildung und Forschung enden.'; if (b.inside.length) return 'Erst müssen alle das Gebäude verlassen.'; return '';
 }
 export function versetzPreis(s, p, b) {
-  const f = (o) => Object.fromEntries(Object.entries(o || {}).map(([g, n]) => [g, Math.ceil(n * VERSETZEN.anteil)]).filter(([, n]) => n > 0)); return { cost: f(s.cost(p, b.type)), waren: f(b.def.waren) };
+  const f = (o) => Object.fromEntries(Object.entries(o || {}).map(([g, n]) => [g, Math.ceil(n * VERSETZEN.anteil)]).filter(([, n]) => n > 0)); return { cost: f(s.cost(p, b.type)), waren: f(s.waren(b.def.waren)) };
 }
 /** Ist am neuen Ort Platz, wenn das Gebäude am alten nicht mehr stünde? Ändert nichts. */
 export function versetzPlatz(s, b, x, z) {
@@ -31,8 +31,8 @@ export function versetzPlatz(s, b, x, z) {
 export function versetzen(s, p, b, c) {
   if (![c.x, c.z].every(Number.isFinite) || versetzGrund(s, p, b)) return false; const [x, z] = s.snap(b.type, c.x, c.z), rot = (c.rot | 0) & 3, P = versetzPreis(s, p, b);
   if (s.closed(p.id, x, z)) return s.deny(p.id, 'Während des Waffenstillstands ist fremdes Gebiet gesperrt.');
-  if ((x === b.x && z === b.z && rot === (b.rot || 0)) || !s.can(p, P.cost) || (!s.gratis(p) && !hatWaren(p, P.waren)) || !versetzPlatz(s, b, x, z)) return false;
-  s.pay(p, P.cost); if (!s.gratis(p)) zahlWaren(p, P.waren); const alt = [b.x, b.z];
+  if ((x === b.x && z === b.z && rot === (b.rot || 0)) || !s.can(p, P.cost) || (!s.ohneWaren(p) && !hatWaren(p, P.waren)) || !versetzPlatz(s, b, x, z)) return false;
+  s.pay(p, P.cost); if (!s.ohneWaren(p)) zahlWaren(p, P.waren); const alt = [b.x, b.z];
   const leute = s.units.filter((u) => u.owner === p.id && u.type === 'settler' && u.order?.t === 'gather' && u.order.id === b.id); s.plaetze.delete(b.id);
   if (b.feld) { belege(s, b, 0); b.feld = null; } s.block(b.x, b.z, b.size, 0); unterbau(s, x, z, b.size); s.block(x, z, b.size, b.id);
   b.x = x; b.z = z; if (rot) b.rot = rot; else delete b.rot; let y = -9; for (const a of [-1, 0, 1]) for (const q of [-1, 0, 1]) y = Math.max(y, s.h(x + (a * b.size) / 2, z + (q * b.size) / 2)); b.y = y;
@@ -62,10 +62,10 @@ export function planGrund(s, p, q) {
   const w = WEGPLAN[q.t], d = w ? STRASSE[w] : BUILDINGS[q.t]; if (!s.aged(p, d.age)) return 'zeitalter'; if (!w && !baubar(s, p, q.t)) return 'braucht';
   if (!w && d.limit && !s.sb && s.buildings.filter((o) => o.owner === p.id && o.type === q.t).length >= d.limit) return 'grenze';
   if (!(w ? strasseFrei(s, feldNr(q.x, q.z)) : s.canPlace(q.t, q.x, q.z)) || s.closed(p.id, q.x, q.z)) return 'platz';
-  return s.can(p, w ? d.cost : s.cost(p, q.t)) && (s.gratis(p) || hatWaren(p, d.waren || {})) ? '' : 'kosten';
+  return s.can(p, w ? d.cost : s.cost(p, q.t)) && (s.ohneWaren(p) || hatWaren(p, d.waren || {})) ? '' : 'kosten';
 }
 /** Summe aller offenen Pläne */
-export function planKosten(s, p) { const K = {}; for (const q of p.w.plan || []) { const w = WEGPLAN[q.t], d = w ? STRASSE[w] : BUILDINGS[q.t]; for (const o of [w ? d.cost : s.cost(p, q.t), d.waren]) for (const g in o || {}) K[g] = (K[g] || 0) + o[g]; } return K; }
+export function planKosten(s, p) { const K = {}; for (const q of p.w.plan || []) { const w = WEGPLAN[q.t], d = w ? STRASSE[w] : BUILDINGS[q.t]; for (const o of [w ? d.cost : s.cost(p, q.t), s.waren(d.waren)]) for (const g in o || {}) K[g] = (K[g] || 0) + o[g]; } return K; }
 /** Untätige Siedler, der nächste zuerst */
 function freie(s, p, x, z) { return s.units.filter((u) => u.owner === p.id && u.type === 'settler' && !u.order && !u.innen && !getrennt(s, u.x, u.z, x, z)).map((u) => [Mh.hypot(u.x - x, u.z - z), u]).sort((a, b) => a[0] - b[0] || a[1].id - b[1].id).map((q) => q[1]); }
 /** Zweimal je Sekunde: Überbautes fällt heraus; ist der Bau freigegeben, entsteht der Reihe nach, was bezahlbar ist */
@@ -77,10 +77,10 @@ export function planTick(s) {
     if (!p.w.planan) continue; let n = 0, netz = false;
     for (const q of [...L]) {
       if (n >= PLAN.jeTakt) break; const g = planGrund(s, p, q); if (g === 'kosten') break; if (g) continue; const art = WEGPLAN[q.t];
-      if (art) { const d = STRASSE[art]; s.pay(p, d.cost); if (d.waren && !s.gratis(p)) zahlWaren(p, d.waren); s.weg[feldNr(q.x, q.z)] = art; netz = true; }
+      if (art) { const d = STRASSE[art]; s.pay(p, d.cost); if (d.waren && !s.ohneWaren(p)) zahlWaren(p, d.waren); s.weg[feldNr(q.x, q.z)] = art; netz = true; }
       else {
         let us = freie(s, p, q.x, q.z).slice(0, PLAN.leute); const wand = BUILDINGS[q.t].wall; if (!us.length && !(wand && s.units.some((u) => u.owner === p.id && u.order?.t === 'build' && Mh.hypot(u.x - q.x, u.z - q.z) < PLAN.nah))) break;
-        if (wand) { s.pay(p, s.cost(p, q.t)); if (BUILDINGS[q.t].waren && !s.gratis(p)) zahlWaren(p, BUILDINGS[q.t].waren); const b = s.addBuilding(q.t, p.id, q.x, q.z); for (const u of us) s.give(u, { t: 'build', id: b.id }); }
+        if (wand) { s.pay(p, s.cost(p, q.t)); if (BUILDINGS[q.t].waren && !s.ohneWaren(p)) zahlWaren(p, BUILDINGS[q.t].waren); const b = s.addBuilding(q.t, p.id, q.x, q.z); for (const u of us) s.give(u, { t: 'build', id: b.id }); }
         else if (!s.cmd(p.id, { c: 'build', ids: us.map((u) => u.id), type: q.t, x: q.x, z: q.z, rot: q.r || 0 })) continue;
       }
       L.splice(L.indexOf(q), 1); n++;

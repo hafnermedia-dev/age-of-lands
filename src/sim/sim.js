@@ -13,6 +13,7 @@ import { WAREN } from './bau.js';
 import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, ablegen, genug, fruechte } from './feld.js';
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
 import { sorte, verlust, stadtBefehl } from './buerger.js';
+import { gilt } from './schalter.js';
 import { ereignisBefehl, laeuft } from './ereignis.js';
 import { fahrwasser, raster, kaiFinden, segle, routeSchritt, routeBefehl, seeTick, versenkt, heuert, erstesSchiff, zaehltSee } from './see.js';
 import { einschiffen, ausschiffen, bordSchritt, ladeSchritt, landeSchritt, mitgerissen, land, getrennt, anDenStrand } from './landung.js';
@@ -37,7 +38,7 @@ export class Sim {
     this.path = new PathFinder(this.map.terrain, this.occ); this.weg = this.path.weg = new Uint8Array(N * N); this.netzV = 0; // Straßen und der Stand aller Wege
     this.tick = 0; this.nextId = 1; this.over = null;
     this.ents = new Map(); this.plaetze = new Map(); this.units = []; this.buildings = []; this.res = []; this.treasures = []; this.projectiles = [];
-    this.hash = Array.from({ length: HN * HN }, () => []);
+    this.hash = Array.from({ length: HN * HN }, () => []); this.voll = []; this.rehe = null; // rehe: das Wild aus res, nach jeder Änderung neu gesucht
     this.events = []; this.shipments = []; this.respawn = [];
     this.vis = new Uint8Array(F * F); this.explored = new Uint8Array(F * F);
     this.players = civs.map((c, id) => this.newPlayer(id, c, names[id], teams[id]));
@@ -126,6 +127,9 @@ export class Sim {
     for (const r of RES) if (d.cost[r]) c[r] = Math.round(d.cost[r] * k);
     return c;
   }
+  /** Baustoffe aus dem Lager: im Sandkasten abschaltbar */
+  ohneWaren(p) { return this.gratis(p) || !gilt(this, 'baustoffe'); }
+  waren(w) { return gilt(this, 'baustoffe') ? w : undefined; }
   can(p, c) { return this.gratis(p) || RES.every((r) => p[r] >= (c[r] || 0)); }
   pay(p, c, k = 1) { if (this.gratis(p)) return; for (const r of RES) if (c[r]) p[r] -= c[r] * k; }
   isEnemy(a, b) { return b.kind !== 'res' && b.kind !== 'treasure' && this.hostile(a.owner, b.owner); }
@@ -153,7 +157,7 @@ export class Sim {
   addRes(type, x, z, amount, res) {
     const d = RESOURCES[type];
     const e = { id: this.nextId++, kind: 'res', type, owner: NEUTRAL, x, z, r: d.r, amount: amount ?? d.amount, res: res || d.res, max: amount ?? d.amount, dead: false, px: x, pz: z, dir: (x * 7 + z * 3) % 6.28 };
-    this.ents.set(e.id, e); this.res.push(e);
+    this.ents.set(e.id, e); this.res.push(e); this.rehe = null;
     if (type === 'mine') this.block(x, z, 2, e.id);
     else if (type !== 'deer' && type !== 'crate') this.occ[(z | 0) * N + (x | 0)] = e.id;
     this.emit('res+', { id: e.id });
@@ -214,7 +218,7 @@ export class Sim {
   wallPlan(owner, x0, z0, x1, z1, type = 'wall') {
     const grab = !!BUILDINGS[type].grab; let [x, z] = this.snapWall(x0, z0, owner, grab), [tx, tz] = this.snapWall(x1, z1, owner, grab);
     if (x === tx && z === tz) { x = (x0 | 0) + 0.5; z = (z0 | 0) + 0.5; tx = (x1 | 0) + 0.5; tz = (z1 | 0) + 0.5; } // sonst ließe sich eine Lücke von einem Feld nie schließen
-    const p = this.players[owner], price = this.cost(p, type).wood, st = BUILDINGS[type].waren?.stone || 0, out = []; let left = this.gratis(p) ? N * 2 : Math.min(Math.floor(p.wood / price), st ? Math.floor((p.w.lager.stone || 0) / st) : N * 2), n = 0;
+    const p = this.players[owner], price = this.cost(p, type).wood, st = this.waren(BUILDINGS[type].waren)?.stone || 0, out = []; let left = this.gratis(p) ? N * 2 : Math.min(Math.floor(p.wood / price), st ? Math.floor((p.w.lager.stone || 0) / st) : N * 2), n = 0;
     for (let i = 0; i <= N * 2; i++) {
       if (!this.wallAt(x, z, owner, grab)) {
         let foe = false; this.near(x, z, 1.2, (u) => { if (u.owner !== owner && Math.abs(u.x - x) < 0.8 && Math.abs(u.z - z) < 0.8) foe = true; });
@@ -237,6 +241,7 @@ export class Sim {
     const i = list.indexOf(e); if (i >= 0) list.splice(i, 1);
   }
   removeRes(e) {
+    this.rehe = null;
     if (e.type === 'mine') this.block(e.x, e.z, 2, 0);
     else if (this.occ[(e.z | 0) * N + (e.x | 0)] === e.id) this.occ[(e.z | 0) * N + (e.x | 0)] = 0;
     this.removeEnt(e, this.res); this.emit('res-', { id: e.id, type: e.type, x: e.x, z: e.z });
@@ -316,9 +321,9 @@ export class Sim {
         const cost = wagon ? {} : this.cost(p, c.type), [x, z] = this.snap(c.type, c.x, c.z);
         if (this.closed(pid, x, z)) return this.deny(pid, 'Während des Waffenstillstands ist fremdes Gebiet gesperrt.');
         const us = wagon ? [wagon] : this.mine(pid, c.ids, (u) => u.type === 'settler');
-        if (!us.length || !this.aged(p, d.age) || !this.can(p, cost) || !this.canPlace(c.type, x, z) || !baubar(this, p, c.type) || (!wagon && !this.gratis(p) && !hatWaren(p, d.waren))) return false;
+        if (!us.length || !this.aged(p, d.age) || !this.can(p, cost) || !this.canPlace(c.type, x, z) || !baubar(this, p, c.type) || (!wagon && !this.ohneWaren(p) && !hatWaren(p, d.waren))) return false;
         if (d.limit && !this.sb && this.buildings.filter((o) => o.owner === pid && o.type === c.type).length >= d.limit) return false;
-        this.pay(p, cost); if (d.waren && !wagon && !this.gratis(p)) zahlWaren(p, d.waren);
+        this.pay(p, cost); if (d.waren && !wagon && !this.ohneWaren(p)) zahlWaren(p, d.waren);
         const nb = this.addBuilding(c.type, pid, x, z, false, null, null, c.rot | 0); if (wagon) nb.free = true;
         us.forEach((u) => this.give(u, { t: 'build', id: nb.id }, c.q));
         return nb.id;
@@ -327,13 +332,13 @@ export class Sim {
         const us = this.mine(pid, c.ids, (u) => u.type === 'settler'); const art = Object.hasOwn(ZIEHBAR, c.art) ? c.art : 'wall'; if (!us.length || !this.aged(p, BUILDINGS[art].age)) return false;
         if (this.closed(pid, c.x, c.z) || this.closed(pid, c.x1, c.z1)) return this.deny(pid, 'Während des Waffenstillstands ist fremdes Gebiet gesperrt.');
         const plan = this.wallPlan(pid, c.x, c.z, c.x1, c.z1, art); if (!plan.n) return false;
-        this.pay(p, { wood: plan.wood }); if (plan.stone && !this.gratis(p)) zahlWaren(p, { stone: plan.stone }); const made = plan.cells.filter((k) => k.ok).map((k) => this.addBuilding(art, pid, k.x, k.z));
+        this.pay(p, { wood: plan.wood }); if (plan.stone && !this.ohneWaren(p)) zahlWaren(p, { stone: plan.stone }); const made = plan.cells.filter((k) => k.ok).map((k) => this.addBuilding(art, pid, k.x, k.z));
         us.forEach((u, i) => { const near = made.slice().sort((a, b2) => Mh.hypot(a.x - u.x, a.z - u.z) - Mh.hypot(b2.x - u.x, b2.z - u.z)); this.give(u, { t: 'build', id: near[i % near.length].id }, c.q); });
         return plan.n;
       }
       case 'strasse': return strasseBauen(this, p, c);
       case 'gate': {
-        const g = b && b.owner === pid && this.gateSpan(b), neu = ZIEHBAR[b?.type], cost = neu === 'gate' ? GATE_COST : BUILDINGS[neu]?.cost, W = g && !this.gratis(p) ? BUILDINGS[neu].waren : null; if (!g || !this.can(p, cost) || (W && !hatWaren(p, W))) return false;
+        const g = b && b.owner === pid && this.gateSpan(b), neu = ZIEHBAR[b?.type], cost = neu === 'gate' ? GATE_COST : BUILDINGS[neu]?.cost, W = g && !this.ohneWaren(p) ? BUILDINGS[neu].waren : null; if (!g || !this.can(p, cost) || (W && !hatWaren(p, W))) return false;
         this.pay(p, cost); if (W) zahlWaren(p, W); const k = g.walls.reduce((s, w) => s + w.hp / w.maxHp, 0) / 3;
         for (const w of g.walls) { this.setCells(w, 0); this.removeEnt(w, this.buildings); this.emit('swap', { id: w.id }); }
         const n = this.addBuilding(neu, pid, b.x, b.z, true, g.walls.map((w) => [w.x, w.z]), g.axis); n.hp = n.maxHp * k; return n.id;
@@ -441,7 +446,7 @@ export class Sim {
       case 'ruestung': p.w.nurEigen = !!c.v; return true;
       case 'delete': {
         if (t && t.owner === pid) {
-          if (t.kind === 'building') { if (!t.done && !t.free) { this.pay(p, this.cost(p, t.type), -0.75); if (t.def.waren && !this.gratis(p)) for (const g in t.def.waren) p.w.lager[g] = (p.w.lager[g] || 0) + Math.floor(t.def.waren[g] * 0.75); } this.destroy(t, null); } else if (t.inside?.length) return this.deny(pid, 'Erst müssen alle von Bord.'); else if (t.type !== 'explorer' && t.type !== 'regent') this.kill(t, null);
+          if (t.kind === 'building') { if (!t.done && !t.free) { this.pay(p, this.cost(p, t.type), -0.75); if (t.def.waren && !this.ohneWaren(p)) for (const g in t.def.waren) p.w.lager[g] = (p.w.lager[g] || 0) + Math.floor(t.def.waren[g] * 0.75); } this.destroy(t, null); } else if (t.inside?.length) return this.deny(pid, 'Erst müssen alle von Bord.'); else if (t.type !== 'explorer' && t.type !== 'regent') this.kill(t, null);
         }
         return true;
       }
@@ -487,8 +492,8 @@ export class Sim {
 
   // ---------- Bewegung ----------
   rebuildHash() {
-    for (const c of this.hash) c.length = 0;
-    for (const u of this.units) if (!u.fern) this.hash[((u.z / CELL) | 0) * HN + ((u.x / CELL) | 0)].push(u);
+    for (const c of this.voll) c.length = 0; this.voll.length = 0; // nur belegte Fächer leeren
+    for (const u of this.units) if (!u.fern) { const c = this.hash[((u.z / CELL) | 0) * HN + ((u.x / CELL) | 0)]; if (!c.length) this.voll.push(c); c.push(u); }
   }
   near(x, z, r, fn) {
     const x0 = Math.max(0, ((x - r) / CELL) | 0), x1 = Math.min(HN - 1, ((x + r) / CELL) | 0), z0 = Math.max(0, ((z - r) / CELL) | 0), z1 = Math.min(HN - 1, ((z + r) / CELL) | 0);
@@ -998,7 +1003,7 @@ export class Sim {
     }
     wirtTick(this); planTick(this); if (this.tick % 20 === 0) seeTick(this);
     this.path.who = NEUTRAL;
-    for (const d of this.res) if (d.type === 'deer' && !d.dead) { // Wild streift umher
+    for (const d of (this.rehe ||= this.res.filter((r) => r.type === 'deer'))) if (!d.dead) { // Wild streift umher
       d.px = d.x; d.pz = d.z;
       if ((this.tick + d.id * 37) % 160 === 0) d.go = this.rand() < 0.5 ? { a: this.rand() * 6.283, t: 40 } : null;
       if (d.go && d.go.t-- > 0) { const x = d.x + Mh.sin(d.go.a) * 0.045, z = d.z + Mh.cos(d.go.a) * 0.045; d.dir = d.go.a; if (this.path.freeAt(x, z)) { d.x = x; d.z = z; } else d.go = null; }

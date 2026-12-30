@@ -64,7 +64,7 @@ export function strassenPlan(s, p, art, x0, z0, x1, z1) {
     Q.length = 0;
   }
   if (!gefunden) return leer; const P = []; for (let c = ziel; c >= 0; c = VON[c]) P.push(c); P.reverse();
-  const frei = s.gratis(p), K = { ...A.cost, ...A.waren }, hab = (g) => (RES.includes(g) ? p[g] : p.w.lager[g] || 0); let geld = frei || !art ? M : Math.min(...Object.keys(K).map((g) => Math.floor(hab(g) / K[g]))), n = 0;
+  const frei = s.gratis(p), K = { ...A.cost, ...s.waren(A.waren) }, hab = (g) => (RES.includes(g) ? p[g] : p.w.lager[g] || 0); let geld = frei || !art ? M : Math.min(...Object.keys(K).map((g) => Math.floor(hab(g) / K[g]))), n = 0;
   const cells = P.map((i) => { const neu = !tor[i] && (art ? s.weg[i] < art : s.weg[i] > 0), ok = neu && geld > 0; if (ok) { geld--; n++; } return { i, x: (i % N) + 0.5, z: ((i / N) | 0) + 0.5, neu, ok }; });
   return { cells, n, kosten: art && !frei ? Object.fromEntries(Object.entries(K).map(([g, k]) => [g, k * n])) : {} };
 }

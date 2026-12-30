@@ -39,7 +39,7 @@ export function restore(d) {
   Object.assign(s, { tick: d.tick, nextId: d.nextId, over: d.over, mono: d.mono, shipments: d.shipments, respawn: d.respawn, fuhren: d.fuhren, ...(d.rel && { rel: d.rel, truce: d.truce, offers: d.offers, hill: d.hill, sc: d.sc }), projectiles: d.projectiles, treasures: d.treasures });
   s.rand.set(d.rand);
   d.players.forEach((p, i) => Object.assign(s.players[i], p, { techs: new Set(p.techs) }));
-  s.res = d.res.map((r) => { const e = Array.isArray(r) ? Object.fromEntries(RESF.map((k, i) => [k, r[i] ?? undefined])) : r; return { ...e, kind: 'res', owner: NEUTRAL, r: RESOURCES[e.type].r, dead: !!e.dead, px: e.px ?? e.x, pz: e.pz ?? e.z, dir: e.dir ?? (e.x * 7 + e.z * 3) % 6.28 }; });
+  s.rehe = null; s.res = d.res.map((r) => { const e = Array.isArray(r) ? Object.fromEntries(RESF.map((k, i) => [k, r[i] ?? undefined])) : r; return { ...e, kind: 'res', owner: NEUTRAL, r: RESOURCES[e.type].r, dead: !!e.dead, px: e.px ?? e.x, pz: e.pz ?? e.z, dir: e.dir ?? (e.x * 7 + e.z * 3) % 6.28 }; });
   if (d.sb) reviveSandbox(s, d);
   if (d.natur) { s.natur = d.natur; [s.pace, s.farm] = d.wetter; landZurueck(s, d.map); }
   s.units = d.units.map(loadUnit);

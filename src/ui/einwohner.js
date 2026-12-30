@@ -1,6 +1,7 @@
 // Stadtblätter des Statistikfensters: Finanzen, Bevölkerung, Zufriedenheit, Stadtattraktivität. Alle Zahlen kommen aus der laufenden Partie.
 import { BUILDINGS } from '../sim/data.js';
 import { SCHICHTEN, liste, dingName, GENUG, mittel, wohnraum, rang } from '../sim/schichten.js';
+import { gilt } from '../sim/schalter.js';
 import { STEUERN, RATIONEN, EINFLUSS, steuern, stimmung, bedarf, sortenDa, sortenName, saldo, aktiv, zuzug } from '../sim/buerger.js';
 import { ANBIETER, zaehltWeg } from '../sim/dienst.js';
 import { SCHOEN, schmutz, hausWert, zaehltReiz, besucher } from '../sim/reiz.js';
@@ -44,6 +45,7 @@ export class Einwohner {
   monate(v, f) { return v.berichte.map((m) => ({ x: `<span>${KURZ(this.g.sim, m.t)}</span>`, ...f(m) })); }
 
   finanzen(s, p, v) {
+    this.el.querySelector('[data-regler=steuer]').hidden = !gilt(s, 'steuern');
     const i = this.regler('steuer', STEUERN, v), st = steuern(v, i), m = v.berichte.at(-1), min = bilanz(s, p, 'coin')[0], see = (p.w.routen || []).reduce((n, r) => n + gewinn(r), 0);
     this.male('.v-kasse', [['Stadtkasse', zahl(Math.floor(p.coin)), ''], ['Monatsbilanz', m ? plus(saldo(m)) : '–', m ? art(saldo(m)) : ''], ['Bergbau je Minute', zahl(min), ''], ['Seehandel insgesamt', plus(see), art(see)]].map((q) => zeile(...q)).join(''));
     this.male('[data-regler=steuer] .folge', zeile('Münzen je Monat', plus(st), art(st)) + zeile('Zufriedenheit', plus(STEUERN[i].zuf), art(STEUERN[i].zuf)));
@@ -53,6 +55,7 @@ export class Einwohner {
     this.male('.v-geld', verlauf(this.monate({ berichte: v.berichte.filter((q) => q.geld != null) }, (q) => ({ y: q.geld })), { name: 'Stadtkasse am Monatsende' }));
   }
   bevoelkerung(s, p, v) {
+    this.el.querySelector('[data-regler=ration]').hidden = !gilt(s, 'verpflegung');
     const i = this.regler('ration', RATIONEN, v), iss = bedarf(v, i), S = sortenDa(p, s), zug = v.berichte.at(-1);
     this.male('[data-regler=ration] .folge', zeile('Nahrung je Monat', plus(-iss), art(-iss)) + zeile('Zufriedenheit', plus(RATIONEN[i].zuf), art(RATIONEN[i].zuf)) + zeile('Vorrat reicht für', iss > 0 ? `<span>${Math.min(99, Math.floor(p.food / iss))} Monate</span>` : '–', iss > 0 && p.food < iss * 2 ? 'rot' : '') + `<div><span>Sorten</span><span class="sorten">${S.map((k) => `<span>${sortenName(k)}</span>`).join(', ') || '<span>keine frischen</span>'}</span></div>`);
     this.male('.leute', zeile('Wohnraum', `${zahl(v.n)} / ${zahl(v.raum)}`, v.n > v.raum ? 'rot' : '') + (zug ? zeile('Zugezogen im letzten Monat', zahl(zug.zu)) + zeile('Fortgezogen im letzten Monat', zahl(zug.ab), zug.ab >= 0.5 ? 'rot' : '') : '') + this.aussicht(v));

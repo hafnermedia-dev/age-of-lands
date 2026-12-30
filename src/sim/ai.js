@@ -203,9 +203,9 @@ export class AI {
   }
   /** Stadtmauer: erst auf jeder begehbaren Seite ein Tor, dann die Lücken dazwischen. So sperrt sich die KI nie selbst aus. */
   /** Nächstes Burggebäude, dem höchstens Stein fehlt; andere Waren kauft der Gegner dafür nicht ein */
-  hofwunsch(p, blds) { return HOFBAU.find((t) => !blds.some((b) => b.type === t) && baubar(this.s, p, t) && Object.entries(BUILDINGS[t].waren).every(([g, n]) => g === 'stone' || (p.w.lager[g] || 0) >= n)); }
+  hofwunsch(p, blds) { return HOFBAU.find((t) => !blds.some((b) => b.type === t) && baubar(this.s, p, t) && Object.entries(this.s.waren(BUILDINGS[t].waren) || {}).every(([g, n]) => g === 'stone' || (p.w.lager[g] || 0) >= n)); }
   hofbau(t, p, tc, settlers) {
-    if (!t || !this.s.can(p, this.s.cost(p, t)) || !hatWaren(p, BUILDINGS[t].waren) || (this.zu[t] || 0) > 0) return false; const at = this.spot(t, tc); if (!at) { this.zu[t] = 8; return false; }
+    if (!t || !this.s.can(p, this.s.cost(p, t)) || !hatWaren(p, this.s.waren(BUILDINGS[t].waren)) || (this.zu[t] || 0) > 0) return false; const at = this.spot(t, tc); if (!at) { this.zu[t] = 8; return false; }
     const w = this.pick(settlers, at[0], at[1], 3); return w.length > 0 && !!this.do({ c: 'build', ids: w, type: t, x: at[0], z: at[1] });
   }
   /** Steht die Burgmauer, kommt zwei Felder davor ein Wassergraben; über jedem Tor zuerst die Zugbrücke, damit niemand eingesperrt ist */

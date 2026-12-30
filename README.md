@@ -116,7 +116,7 @@ Leiste rechts: Gelände, Natur, Gebäude, Truppen, Auswahl bearbeiten, Völker (
 | [ und ] | Pinsel kleiner, größer |
 | R | Gebäude oder Formation drehen |
 | Entf | Auswahl löschen |
-| F6, F9 | Schnell speichern, schnell laden |
+| F6, Umschalt+F9 | Schnell speichern, schnell laden |
 | F10 | Oberfläche aus- und einblenden |
 | Esc | Werkzeug oder Kamera verlassen |
 

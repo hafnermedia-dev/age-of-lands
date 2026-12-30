@@ -1,4 +1,5 @@
 // Bevölkerungsschichten: jede Ausbaustufe der Wohnhäuser beherbergt eine Schicht mit eigenen Bedürfnissen und eigener Steuerkraft.
+import { gilt } from './schalter.js';
 import { WAREN } from './bau.js';
 import { ANBIETER, zaehltWeg, verteile } from './dienst.js';
 
@@ -30,8 +31,8 @@ export const liste = (t, art, age) => SCHICHTEN[t][art].filter((k) => will(t, k,
 export const kaeufer = (v, g) => v.leute.reduce((n, k, t) => n + (SCHICHTEN[t].grund.includes(g) || SCHICHTEN[t].luxus.includes(g) ? k : 0), 0) * MENGE;
 /** Erfüllung je Bedürfnis: der Anteil der Einwohner, den ein Dienst erreicht. Ohne Geld für den Unterhalt wirkt ein Gebäude nicht. Ist die Reichweite abgeschaltet, gilt jedes Gebäude für die ganze Stadt. */
 export function erfuellung(s, p, B) {
-  const o = { w: p.w, v: p.w.stadt }, E = {}, A = zaehltWeg(s) ? verteile(s, p, B) : null; for (const k in DINGE) { const D = DINGE[k]; E[k] = D.da ? Math.max(0, Math.min(1, D.da(o))) : A ? A[k] : B.some((b) => ANBIETER[k].includes(b.type) && (!b.def.unterhalt || p.coin > 0)) ? 1 : 0; }
-  p.w.stadt.nass = A ? A.wasser : 1; E.wasser *= p.w.stadt.nass;
+  const o = { w: p.w, v: p.w.stadt }, E = {}, A = zaehltWeg(s) ? verteile(s, p, B) : null; for (const k in DINGE) { const D = DINGE[k]; E[k] = D.da ? Math.max(0, Math.min(1, D.da(o))) : A ? A[k] : B.some((b) => ANBIETER[k].includes(b.type) && (!b.def.unterhalt || p.coin > 0 || !gilt(s, 'unterhalt'))) ? 1 : 0; }
+  const netz = gilt(s, 'wassernetz'); p.w.stadt.nass = A && netz ? A.wasser : 1; if (!netz) E.wasser = 1; E.wasser *= p.w.stadt.nass;
   for (const g in WAREN) if (WAREN[g].bedarf) E[g] = Math.min(1, p.w.deckung[g] || 0); return E;
 }
 export const mittel = (E, L) => (L.length ? L.reduce((n, k) => n + E[k], 0) / L.length : 1);

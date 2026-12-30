@@ -1,5 +1,6 @@
 // Gesellschaftliche Ereignisse: Brände, Dürre, Aufstände, Feste, Besuch. Alle Werte stehen in der Tabelle EREIGNIS.
 // Gewürfelt wird mit einer eigenen Rechenvorschrift aus Karte, Monat und Spieler, damit andere Abläufe der Partie unberührt bleiben. Der Stand liegt als JSON in p.w.er.
+import { gilt } from './schalter.js';
 import * as Mh from './mathe.js';
 import { N, NEUTRAL } from './data.js';
 import { WAREN, NEU } from './bau.js';
@@ -43,7 +44,7 @@ const AB_ZEIT = {}; for (const t in NEU) for (const g in NEU[t].aus) AB_ZEIT[g] 
 const STEUERZORN = 7, FRAGE = { blockade: 1, fluechtlinge: 1, haendler: 1 };
 
 /** Szenarien erzählen ihre eigene Geschichte, in Lobby und Sandbox ist das System abschaltbar */
-export const zaehltEreignis = (s) => !s.sc && (s.sb ? s.sb.ereignisse !== false && s.sb.buerger !== false : s.rules.ereignisse !== 'aus');
+export const zaehltEreignis = (s) => !s.sc && (s.sb ? gilt(s, 'ereignisse') : s.rules.ereignisse !== 'aus');
 export const faktor = (p, k) => p.w.er?.f?.[k] ?? 1;
 export const laeuft = (p, k) => p.w.er?.aktiv.find((e) => e.k === k);
 /** Knappe Waren kosten mehr und werden langsamer hergestellt */
@@ -83,7 +84,7 @@ export function zuende(s, p, b) { if (b.brand || b.cells || !b.done || b.type ==
 /** Nächste Feuerwache auf dem Weg und Brunnen in der Nähe */
 function hilfe(s, p, b) {
   const f = b.brand; f.q = Math.min(3, s.buildings.filter((o) => o.owner === p.id && o.done && o.def.gibt?.wasser && Mh.hypot(o.x - b.x, o.z - b.z) < 16).length); if (f.w) return; if (b.type === 'feuerwache') { f.w = s.tick; return; }
-  welle(s, b.x, b.z, b.size, FEUER.weite * FELD, (o, d) => { if (o.owner !== p.id || !o.done || o.type !== 'feuerwache' || o.brand || p.coin <= 0) return false; f.l = s.tick + 40; f.w = f.l + Math.round((d / FELD / FEUER.tempo) * 20); f.a = o.id; return true; });
+  welle(s, b.x, b.z, b.size, FEUER.weite * FELD, (o, d) => { if (o.owner !== p.id || !o.done || o.type !== 'feuerwache' || o.brand || (p.coin <= 0 && gilt(s, 'unterhalt'))) return false; f.l = s.tick + 40; f.w = f.l + Math.round((d / FELD / FEUER.tempo) * 20); f.a = o.id; return true; });
 }
 const nass = (s) => ['regen', 'gewitter', 'schnee'].includes((s.sb || s.natur)?.weather);
 function feuerTick(s, p, B) {

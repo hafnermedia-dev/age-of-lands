@@ -1,4 +1,5 @@
 // Anziehungskraft der Stadt: Schmuck, Grün und große Bauten machen Wohnhäuser schöner, Betriebe mit Rauch und Lärm machen sie hässlicher. Davon hängen Stimmung und Besucher ab.
+import { gilt } from './schalter.js';
 import * as Mh from './mathe.js';
 import { N } from './data.js';
 import { wohnraum } from './schichten.js';
@@ -20,7 +21,7 @@ const PFLASTER = 3, FELDWEG = 1;
 export const GAST = 3; // Münzen, die ein Besucher im Monat lässt
 
 export const schmutz = (d) => (d.jobs && SCHMUTZ[d.kat] ? [SCHMUTZ[d.kat] + (d.rauch || 0) * RAUCH, UMKREIS + (d.rauch || 0)] : null);
-export const zaehltReiz = (s) => !s.sc && s.sb?.reiz !== false;
+export const zaehltReiz = (s) => !s.sc && gilt(s, 'reiz');
 const nah = (w, k, d) => (d < k ? w * (1 - (d / k) * 0.6) : 0);
 
 /** [Schönheit, Belastung, Grün in der Nähe] eines Wohnhauses */

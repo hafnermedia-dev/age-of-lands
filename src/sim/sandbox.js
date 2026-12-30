@@ -1,5 +1,6 @@
 // Sandbox: offene Welt ohne Sieg und Niederlage. Alle Eingriffe laufen über sim.cmd(0, { c: 'sb', do: … }).
 // Der gesamte Zustand liegt als reines JSON in sim.sb und wird mit dem Spielstand gesichert.
+import { SYSTEME, AN } from './schalter.js';
 import { EREIGNIS, starte, zuende, zaehltEreignis } from './ereignis.js';
 import { ZIEHBAR } from './burg.js';
 import * as Mh from './mathe.js';
@@ -36,7 +37,7 @@ export const goalText = (s, g, who) => ({ zerstoeren: `Zerstört alle Gebäude: 
 
 /* 0 = aus, 1 = nur eigene Seite, 2 = alle Seiten */
 const BASIS = {
-  free: 0, build: 0, train: 0, tech: 0, unlock: 0, noPop: false, maxPop: 200, infinite: false, regen: false, income: 0, gather: 1, consume: false, buerger: true, ruestung: true, reichweite: true, reiz: true, ereignisse: true, seehandel: true, god: false, godOwn: false, reveal: false, loose: false,
+  free: 0, build: 0, train: 0, tech: 0, unlock: 0, noPop: false, maxPop: 200, infinite: false, regen: false, income: 0, gather: 1, consume: false, ...AN, god: false, godOwn: false, reveal: false, loose: false,
   regrow: false, wild: false, refound: false, revolt: false, clash: false,
   weather: 'klar', autoWeather: false, season: 1, yearMin: 0, hour: 11, dayMin: 0, wind: 0.6, windDir: 0.6, haze: 0,
 };
@@ -77,7 +78,7 @@ export function initSandbox(s, revive) {
 }
 /** Stellt nach dem Laden KI, Bodenarten und Brücken wieder her */
 export function reviveSandbox(s, d) {
-  s.sb = d.sb; s.undo = []; s.redo = []; s.rec = null; landZurueck(s, d.map);
+  s.sb = { ...AN, ...d.sb }; s.undo = []; s.redo = []; s.rec = null; landZurueck(s, d.map);
   s.players.forEach((p) => { p.name = cleanName(p.name); p.color = cleanColor(p.color) || COLORS[p.id]; });
   s.ais = s.players.map((p) => { const c = s.sb.ai[p.id]; return c?.on ? makeAI(s, p.id, c) : null; }); climate(s);
 }
@@ -158,13 +159,13 @@ function steer(s, i, v) {
 const strip = (e) => { const { def, rx, rz, rd, fxk, ...q } = e; if (q.inside) q.inside = q.inside.map(strip); return structuredClone(q); };
 const FULL = { unit: UNITS, building: BUILDINGS };
 const dressUp = (e) => { e.def = e.kind === 'unit' ? defOf(e) : FULL[e.kind]?.[e.type]; if (e.inside) e.inside.forEach(dressUp); return e; };
-export function begin(s) { s.rec = { map: null, ents: new Map() }; s.undo.push(s.rec); if (s.undo.length > 60) s.undo.shift(); s.redo = []; }
+export function begin(s) { s.rec = { map: null, ents: new Map(), weg: s.weg.slice() }; s.undo.push(s.rec); if (s.undo.length > 60) s.undo.shift(); s.redo = []; }
 const touch = (s, e) => { if (s.rec && !s.rec.ents.has(e.id)) s.rec.ents.set(e.id, strip(e)); };
 const made = (s, e) => { if (s.rec && e && !s.rec.ents.has(e.id)) s.rec.ents.set(e.id, null); return e; };
 const land0 = (s) => { if (s.rec && !s.rec.map) s.rec.map = { h: s.map.h.slice(), g: s.map.ground.slice(), d: s.map.deck.slice() }; };
 /** Nimmt ein Objekt spurlos aus der Welt */
 function detach(s, e) {
-  if (!s.ents.has(e.id)) return; s.ents.delete(e.id);
+  if (!s.ents.has(e.id)) return; s.ents.delete(e.id); s.rehe = null;
   const l = { unit: s.units, building: s.buildings, res: s.res, treasure: s.treasures }[e.kind], i = l.indexOf(e); if (i >= 0) l.splice(i, 1);
   if (e.kind === 'building') { if (e.cells) s.setCells(e, 0); else s.block(e.x, e.z, e.size, 0); if (e.feld) belege(s, e, 0); s.emit('swap', { id: e.id }); }
   if (e.kind === 'res') { if (e.type === 'mine') s.block(e.x, e.z, 2, 0); else if (s.occ[(e.z | 0) * N + (e.x | 0)] === e.id) s.occ[(e.z | 0) * N + (e.x | 0)] = 0; s.emit('resx', { id: e.id }); }
@@ -177,12 +178,13 @@ function attach(s, q) {
   else if (e.kind === 'treasure') s.treasures.push(e);
   else { if (e.type === 'mine') s.block(e.x, e.z, 2, e.id); else if (e.type !== 'deer' && e.type !== 'crate') { const i = (e.z | 0) * N + (e.x | 0); if (s.occ[i]) return; s.occ[i] = e.id; } s.res.push(e); }
   if (e.def?.feld) { if (e.feld) belege(s, e, e.id); else feldAnlegen(s, e); }
-  s.ents.set(e.id, e); if (e.kind === 'building') s.emit('building+', { id: e.id }); if (e.kind === 'res') s.emit('res+', { id: e.id }); if (e.kind === 'treasure') s.emit('chest+', { id: e.id });
+  s.ents.set(e.id, e); s.rehe = null; if (e.kind === 'building') s.emit('building+', { id: e.id }); if (e.kind === 'res') s.emit('res+', { id: e.id }); if (e.kind === 'treasure') s.emit('chest+', { id: e.id });
 }
 function turnBack(s, from, to) {
-  const r = from.pop(); if (!r) return false; const back = { map: null, ents: new Map() };
+  const r = from.pop(); if (!r) return false; const back = { map: null, ents: new Map(), weg: s.weg.slice() };
   if (r.map) { back.map = { h: s.map.h.slice(), g: s.map.ground.slice(), d: s.map.deck.slice() }; s.map.h.set(r.map.h); s.map.ground.set(r.map.g); s.map.deck.set(r.map.d); regrid(s); }
   for (const id of r.ents.keys()) { const e = s.ents.get(id); back.ents.set(id, e ? strip(e) : null); if (e) detach(s, e); } for (const q of r.ents.values()) if (q) attach(s, q);
+  if (r.weg && r.weg.some((k, i) => k !== s.weg[i])) { s.weg.set(r.weg); neuesNetz(s); s.emit('weg', {}); } // auch überbaute Straßen kommen zurück
   to.push(back); s.rec = null; after(s); return true;
 }
 function after(s) { sync(s); s.rebuildHash(); s.updateVision(); }
@@ -386,7 +388,7 @@ export function chronicle(s, e, d) {
 }
 
 // ---------- Befehle ----------
-const TOGGLES = ['noPop', 'infinite', 'regen', 'consume', 'buerger', 'ruestung', 'reichweite', 'reiz', 'ereignisse', 'seehandel', 'god', 'godOwn', 'reveal', 'loose', 'regrow', 'wild', 'refound', 'revolt', 'clash', 'autoWeather'], SCOPES = ['free', 'build', 'train', 'tech', 'unlock'];
+const TOGGLES = ['noPop', 'infinite', 'regen', 'consume', ...Object.keys(SYSTEME), 'god', 'godOwn', 'reveal', 'loose', 'regrow', 'wild', 'refound', 'revolt', 'clash', 'autoWeather'], SCOPES = ['free', 'build', 'train', 'tech', 'unlock'];
 const RANGE = { maxPop: [10, 1000], income: [0, 5000], gather: [0.1, 20], season: [0, 3.99], yearMin: [0, 120], hour: [0, 23.99], dayMin: [0, 60], wind: [0, 3], windDir: [-10, 10], haze: [0, 1] };
 export function sandboxCmd(s, c) {
   const sb = s.sb, es = (c.ids || []).map((i) => s.ents.get(i)).filter(Boolean), P = s.players[c.p]; let r = true;
