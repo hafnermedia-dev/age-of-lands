@@ -96,7 +96,7 @@ function waehle(s, u, t) {
 }
 
 // ---------- Weg zum Platz ----------
-const tempo = (s, u) => u.def.speed * DT * (u.krank ? 0.75 : 1);
+const tempo = (s, u) => u.def.speed * DT * (u.krank || u.wund ? 0.75 : 1);
 /** Geht geradeaus, auch über die gesperrten Zellen eines Betriebs; true am Ziel */
 function gerade(s, u, x, z, still) {
   const dx = x - u.x, dz = z - u.z, d = Mh.hypot(dx, dz), v = tempo(s, u); if (d <= v) { u.x = x; u.z = z; return true; }
@@ -105,7 +105,7 @@ function gerade(s, u, x, z, still) {
 /** Wer im Betrieb steht und etwas anderes vorhat, geht erst denselben Weg hinaus */
 export function hinaus(s, u) {
   const e = u.innen; if (!e) return false; const o = u.order;
-  if (o?.t === 'gather' && o.id === e.id && o.p === e.p && !u.eng && s.ents.has(e.id)) return false;
+  if (o?.t === 'gather' && o.id === e.id && o.p === e.p && !u.eng && !u.wund && s.ents.has(e.id)) return false;
   const w = e.weg[e.k]; if (!w || Mh.hypot(w[0] - u.x, w[1] - u.z) > 6) { u.innen = null; return false; } // versetzt worden
   if (gerade(s, u, w[0], w[1]) && --e.k < 0) { u.innen = null; u.path = null; u.key = ''; } return true;
 }

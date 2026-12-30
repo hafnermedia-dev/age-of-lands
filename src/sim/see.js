@@ -21,7 +21,7 @@ export const UEBERSEE = {
 /** tiefe: Boden so weit unter dem Wasserspiegel trägt ein Schiff · kai: so weit reicht ein Steg höchstens · laden: Zeit am Kai · rest: kleinste Ladung, für die ein Schiff ausläuft
  *  kasse: höchstens dieser Teil des Geldes geht als Einkaufskasse an Bord
  *  druck: Preisänderung je Stück · erholt: Rückkehr zum Grundpreis je Monat · beute: Anteil der Ladung für den Kaperer · werft: Reparatur je Sekunde · turm: Leuchtturm beschleunigt Fahrten */
-export const SEEWERT = { tiefe: 0.7, kai: 8, laden: 50, rest: 8, druck: 0.0035, erholt: 0.25, tief: 0.45, hoch: 1.6, beute: 0.6, werft: 9, turm: 0.18, routen: 8, eskorte: 2, kasse: 0.5 };
+export const SEEWERT = { tiefe: 0.7, kai: 8, laden: 130, rest: 8, druck: 0.0035, erholt: 0.25, tief: 0.45, hoch: 1.6, beute: 0.6, werft: 9, turm: 0.18, routen: 8, eskorte: 2, kasse: 0.5 };
 const GRUND = { food: 1, wood: 1.3 }; // Nahrung und Holz haben keinen Warenpreis
 export const ladung = (type) => UNITS[type].laden || 0;
 export const istSchiff = (u) => !!u.def.see;

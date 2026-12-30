@@ -2,12 +2,14 @@
 import * as THREE from 'three';
 import { N } from '../sim/data.js';
 import { route } from '../sim/strasse.js';
+import { rang } from '../sim/schichten.js';
 import { Geo, HOLZ, PLANK } from './geo.js';
 import { plast } from './stoff.js';
 import { form } from './asset.js';
 
-const FARBE = { grain: 0xd2ae5a, flour: 0xeee6d2, bread: 0xb97a3c, stone: 0xa9a294, planks: 0xc99f63, wood: 0x7d6248, furniture: 0x7a4d2a, wool: 0xebe5d6, yarn: 0xc77f5a, cloth: 0x44698a, clothes: 0x7b2f3a, beer: 0x8a6238, ore: 0x9a5a3c, coal: 0x1b1a1a, iron: 0x6b6e72, tools: 0x8d9094, steel: 0x9aa0a6, machines: 0x3f5a4c, oil: 0x15130f, fuel: 0x8a2a22, cars: 0x223c5a, clay: 0xa9683f, bricks: 0xa8513a, sand: 0xdcc48c, glass: 0x86b7c4, milk: 0xc9ccca, cheese: 0xe0ac45, grapes: 0x5a2a57, wine: 0x6d3a2c, jewelry: 0x6b4326, food: 0xc9a552, coin: 0xe0b548, bows: 0x8a6238, pikes: 0x8d7a5a, swords: 0xa3a9ae, armor: 0x8f969c, muskets: 0x6b4a30, ammo: 0x3a3a3c, uniforms: 0x2f4f86, horses: 0x7a4a2a, cannons: 0xa8823c, hops: 0x7f9a4a, cattle: 0x8a5a38, meat: 0xa8463c, smoked: 0x6e3328, hides: 0xb08a62, leather: 0x7a4726, hemp: 0x9aa060, ropes: 0xc0a472, barrels: 0x8a6238, paper: 0xeee8d6, books: 0x6a2a2a, saddles: 0x5d3418 };
-const M = new THREE.Matrix4(), C = new THREE.Color(), MAX = 160;
+const M = new THREE.Matrix4(), MAX = 160;
+/** Beladen und Abladen am Karren: höchstens so viele Sekunden, höchstens dieser Anteil der Fahrt */
+const LADEN = 1.5, LADETEIL = 0.22;
 /** Leerer Handkarren; die Ladung wird getrennt gezeichnet */
 function karren(g) {
   for (const k of [-1, 1]) {
@@ -18,8 +20,8 @@ function karren(g) {
 }
 export class Fuhren {
   constructor(view) {
-    this.v = view; const g = new Geo(); karren(g); const l = new Geo(); l.fels(0.24, 0, 0.47, -0.05, 0xffffff, 3, 1, 0.7, 0);
-    this.fest = new Map(); this.p = new THREE.InstancedMesh(form('landschaft/stadtteile', 'festplatz'), plast({ fuss: 0, side: THREE.DoubleSide }), 8); this.z = new THREE.InstancedMesh(form('landschaft/stadtteile', 'spritze'), plast({ fuss: 0, side: THREE.DoubleSide }), 12); this.k = new THREE.InstancedMesh(g.build(), plast({ fuss: 0, side: THREE.DoubleSide }), MAX); this.l = new THREE.InstancedMesh(l.build(), new THREE.MeshStandardMaterial({ roughness: 0.9 }), MAX); for (const m of [this.k, this.l, this.z, this.p]) { m.castShadow = true; m.frustumCulled = false; m.count = 0; view.scene.add(m); } this.wege = new Map(); this.rekruten = [];
+    this.v = view; const g = new Geo(); karren(g);
+    this.fest = new Map(); this.p = new THREE.InstancedMesh(form('landschaft/stadtteile', 'festplatz'), plast({ fuss: 0, side: THREE.DoubleSide }), 8); this.z = new THREE.InstancedMesh(form('landschaft/stadtteile', 'spritze'), plast({ fuss: 0, side: THREE.DoubleSide }), 12); this.k = new THREE.InstancedMesh(g.build(), plast({ fuss: 0, side: THREE.DoubleSide }), MAX); for (const m of [this.k, this.z, this.p]) { m.castShadow = true; m.frustumCulled = false; m.count = 0; view.scene.add(m); } this.wege = new Map(); this.rekruten = [];
   }
   /** Ein Einberufener geht vom nächsten Wohnhaus zur Kaserne, ein Entlassener zurück; mehrere verteilen sich auf die nächsten drei Häuser */
   rekrut(p, id, heim) {
@@ -51,13 +53,15 @@ export class Fuhren {
     for (let r = c.size / 2 + 3; r < c.size / 2 + 12; r++) for (let i = 0; i < 20; i++) { const w = i * 0.3142 + 0.8, x = Math.round(c.x + Math.sin(w) * r) + 0.5, z = Math.round(c.z + Math.cos(w) * r) + 0.5, h = s.h(x, z); let ok = h > 0.3; for (let a = -2; a <= 2 && ok; a++) for (let b = -2; b <= 2 && ok; b++) { const X = Math.floor(x) + a, Z = Math.floor(z) + b; ok = X > 1 && Z > 1 && X < N - 2 && Z < N - 2 && !s.occ[Z * N + X] && Math.abs(s.h(X + 0.5, Z + 0.5) - h) < 0.45; } if (ok) return [x, z]; }
     return null;
   }
+  /** Schicht des i-ten Festgasts, nach den Köpfen der Stadt */
+  schicht(p, i) { const L = p.w.stadt?.leute || [1]; let r = ((i * 0.37 + 0.1) % 1) * L.reduce((a, b) => a + b, 0); const t = L.findIndex((n) => (r -= n) <= 0); return Math.max(0, t); }
   /** Volksfest und Erntedank: Maibaum mit Wimpeln, ein Reigen und Zuschauer */
   feiern(alpha, R) {
     const s = this.v.sim, T = (s.tick + alpha) / 20; let n = 0;
     for (const p of s.players) {
       const e = !p.out && p.w?.er?.aktiv.find((q) => q.k === 'fest' || q.k === 'erntedank'); if (!e) { this.fest.delete(p.id); continue; } let f = this.fest.get(p.id); if (!f || f.von !== e.von) this.fest.set(p.id, (f = { von: e.von, o: this.platz(p.id) })); if (!f.o || n >= 8) continue; const [x, z] = f.o; if (!s.friend(s.me, p.id) && !s.visible(x, z)) continue;
       M.makeRotationY(0.4).setPosition(x, s.h(x, z) - 0.03, z); this.p.setMatrixAt(n++, M); this.v.sound?.every('fest', 11, () => this.v.sound.at('cheer', x, z, 0.5));
-      for (let i = 0; i < 12; i++) { const tanz = i < 7, w = tanz ? (i / 7) * 6.283 + T * 0.75 : i * 1.257 + 0.3, r = tanz ? 1.15 : 2.35, X = x + Math.sin(w) * r, Z = z + Math.cos(w) * r; M.makeRotationY(tanz ? w + 1.571 : w + 3.1416).setPosition(X, s.h(X, Z), Z); R.zeige(`t${p.id}_${i}`, 'settler', tanz ? 'walk' : 'jubel', 0, i * 1.7 + p.id, M, p.id); }
+      for (let i = 0; i < 12; i++) { const tanz = i < 7, w = tanz ? (i / 7) * 6.283 + T * 0.75 : i * 1.257 + 0.3, r = tanz ? 1.15 : 2.35, X = x + Math.sin(w) * r, Z = z + Math.cos(w) * r; M.makeRotationY(tanz ? w + 1.571 : w + 3.1416).setPosition(X, s.h(X, Z), Z); R.einwohner(`t${p.id}_${i}`, this.schicht(p, i), i * 1.7 + p.id, M, p.id, tanz ? 'walk' : 'jubel', false, 0); }
     }
     this.p.count = n; this.p.instanceMatrix.needsUpdate = true;
   }
@@ -65,17 +69,18 @@ export class Fuhren {
     const s = this.v.sim; this.zeit = 2; let n = 0;
     for (const f of s.fuhren) {
       if (n >= MAX) break; const b = s.ents.get(f.b), l = s.ents.get(f.l); if (!b || !l) continue; const w = f.hin ? this.weg(l, b) : this.weg(b, l); if (!w || w.P.length < 2) continue;
-      const L = w.P.length - 1, k = Math.min(1, Math.max(0, (s.tick - f.von + alpha) / (f.bis - f.von))), q = Math.min(L - 0.01, Math.max(0, w.u + (L - w.u - w.e) * k)), i = Math.floor(q), t = q - i, x = w.P[i][0] + (w.P[i + 1][0] - w.P[i][0]) * t, z = w.P[i][1] + (w.P[i + 1][1] - w.P[i][1]) * t; if (!s.friend(s.me, f.p) && !s.visible(x, z)) continue;
+      const L = w.P.length - 1, T = (f.bis - f.von) / 20, um = Math.min(LADEN, T * LADETEIL), jetzt = (s.tick - f.von + alpha) / 20, ein = Math.max(0, Math.min(1, jetzt / um)), aus = Math.max(0, Math.min(1, (T - jetzt) / um)), steht = ein < 1 || aus < 1, k = Math.min(1, Math.max(0, (jetzt - um) / (T - 2 * um))), q = Math.min(L - 0.01, Math.max(0, w.u + (L - w.u - w.e) * k)), i = Math.floor(q), t = q - i, x = w.P[i][0] + (w.P[i + 1][0] - w.P[i][0]) * t, z = w.P[i][1] + (w.P[i + 1][1] - w.P[i][1]) * t; if (!s.friend(s.me, f.p) && !s.visible(x, z)) continue;
       const j = Math.min(L, i + 2), d = Math.atan2(w.P[j][0] - w.P[i][0], w.P[j][1] - w.P[i][1]), dx = Math.sin(d), dz = Math.cos(d), y = s.h(x, z);
-      M.makeRotationY(d).setPosition(x - dx * 0.35, y, z - dz * 0.35); this.k.setMatrixAt(n, M); this.l.setMatrixAt(n, M); this.l.setColorAt(n++, C.set(FARBE[f.g] ?? 0xb09468));
-      M.makeRotationY(d).setPosition(x + dx * 0.62, y, z + dz * 0.62); R.zeige(`f${f.von}_${f.b}_${f.g}`, 'settler', 'zieh', 0, (f.b * 1.7) % 6.28, M, f.p);
+      M.makeRotationY(d).setPosition(x - dx * 0.35, y, z - dz * 0.35); this.k.setMatrixAt(n++, M); this.v.ladung.leg(f.g, M, 0, 0.355, -0.05, 0.42, 0.68, 0.5, Math.min(ein, aus) * (0.55 + 0.45 * Math.min(1, f.n / 20)));
+      M.makeRotationY(d).setPosition(x + dx * 0.62, y, z + dz * 0.62); R.zeige(`f${f.von}_${f.b}_${f.g}`, 'settler', steht ? 'idle' : 'zieh', 0, (f.b * 1.7) % 6.28, M, f.p);
+      if (steht && T > 3) { const laedt = ein < 1; M.makeRotationY(d).setPosition(x - dx * 1.2, s.h(x - dx * 1.2, z - dz * 1.2), z - dz * 1.2); R.zeige(`h${f.von}_${f.b}_${f.g}`, 'settler', laedt ? 'absetzenk' : 'hebenk', ((laedt ? ein : 1 - aus) * um * (laedt ? 1 : 1.3)) % (laedt ? 0.75 : 1), (f.b * 2.3 + 1) % 6.28, M, f.p); } // ein Knecht hilft am Lager und am Betrieb
     }
     this.loeschzug(alpha, R); this.feiern(alpha, R);
     for (let i = this.rekruten.length; i--;) {
       const q = this.rekruten[i], T = (s.tick - q.von + alpha) / 20; if (T < 0) continue; const w = this.weg(q.a, q.b), S = w && w.P.length - 1; if (T > 60 || !s.ents.get(q.b.id) || (w && w.u + T * 2.4 > S - w.e)) { this.rekruten.splice(i, 1); continue; } if (!w) continue;
       const k = Math.min(S - 0.01, w.u + T * 2.4), j = Math.floor(k), t = k - j, x = w.P[j][0] + (w.P[j + 1][0] - w.P[j][0]) * t, z = w.P[j][1] + (w.P[j + 1][1] - w.P[j][1]) * t; if (!s.friend(s.me, q.p) && !s.visible(x, z)) continue; const e = w.P[Math.min(S, j + 2)];
-      M.makeRotationY(Math.atan2(e[0] - w.P[j][0], e[1] - w.P[j][1])).setPosition(x, s.h(x, z), z); R.zeige(`r${q.id}`, 'settler', 'walk', 0, q.id * 1.3, M, q.p);
+      M.makeRotationY(Math.atan2(e[0] - w.P[j][0], e[1] - w.P[j][1])).setPosition(x, s.h(x, z), z); R.einwohner(`r${q.id}`, rang(q.a === q.k ? q.b : q.a), q.id * 1.3, M, q.p, 'walk');
     }
-    for (const m of [this.k, this.l]) { m.count = n; m.instanceMatrix.needsUpdate = true; } if (this.l.instanceColor) this.l.instanceColor.needsUpdate = true;
+    this.k.count = n; this.k.instanceMatrix.needsUpdate = true;
   }
 }

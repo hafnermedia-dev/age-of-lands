@@ -9,6 +9,7 @@ import { aktiv, stadtTick } from './buerger.js';
 import { gilt } from './schalter.js';
 import { kaeufer, DAUER, hausReif } from './schichten.js';
 import { netzTick } from './dienst.js';
+import { unfallTick } from './unfall.js';
 import { faktor, knapp, laeuft, unterWasser } from './ereignis.js';
 import { eigene, istLager, abgleich, nahe, umlagern, entnimm, lege, liegt, raum, passt, LAGERWERT } from './lager.js';
 
@@ -88,7 +89,7 @@ function sekunde(s, p) {
   netzTick(s, B); if (aktiv(s)) stadtTick(s, p, s.buildings.filter((b) => b.owner === p.id && b.done), { bank: (st * p.pop) / 60, handel, unterhalt: unter / 60 });
   else w.zuf = Math.min(1, zufr / 100 + (arten ? (satt / arten) * 0.55 : 0));
   schicht(s, p, B, aktiv(s) && w.stadt ? w.stadt.zuf : 50); if (w.regel && (s.tick / 20 + p.id) % 5 < 1) selbst(s, p, B);
-  if (B.length) fahrplan(s, p, B);
+  unfallTick(s, p, B); if (B.length) fahrplan(s, p, B);
 }
 
 /** Handel am Markt: teurer einkaufen als verkaufen, jeder Abschluss bewegt den Kurs */

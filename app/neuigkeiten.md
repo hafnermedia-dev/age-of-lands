@@ -1,3 +1,12 @@
+## Leben auf den Straßen
+- Eure Einwohner sind jetzt zu sehen: Bauern, Arbeiter, Handwerksmeister, Gelehrte und reiche Bürger gehen in eigener Kleidung von ihren Häusern zu Markt, Brunnen, Schenke und Kirche und mit vollem Korb wieder heim. In Sahran tragen sie ihre eigene Tracht.
+- Neue Bewohner kommen zu Fuß oder vom Hafen in die Stadt, Auswanderer verlassen sie sichtbar.
+- Nachts und bei Regen wird es ruhiger, vor Feinden laufen alle davon.
+- Karren zeigen, was sie geladen haben. Am Lager und am Betrieb hilft ein Knecht beim Auf- und Abladen.
+- Liegt ein Handelsschiff am Kai, tragen Eure Leute die Ware über den Steg, und die Ladung steht an Deck.
+- Arbeitsunfälle: Wer erschöpft ist oder Überstunden macht, verletzt sich leichter. Verletzte gehen zum Arzt oder nach Hause, genesen und kehren an ihren Platz zurück. Eine Apotheke in der Nähe verkürzt die Pause deutlich.
+- In den Grafikeinstellungen stellt Ihr ein, wie viele Einwohner zu sehen sind. Im Sandkasten lassen sich die Unfälle abschalten.
+
 ## Jedes Lager für sich, Schiffe zwischen eigenen Häfen
 - Jedes Lager hat jetzt seinen eigenen Bestand. Karren holen Rohstoffe dort, wo sie liegen, und bringen fertige Ware ins nächste Lager mit Platz.
 - Geht ein Lager verloren, ist genau das weg, was darin lag.

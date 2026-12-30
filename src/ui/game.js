@@ -300,6 +300,7 @@ export class Game {
     switch (e.e) {
       case 'stimmung': if (e.p === this.me) { if (!e.auf) this.sound.play('bell'); this.log(`Die Stimmung in der Stadt: ${e.name}`, !e.auf); } break;
       case 'hunger': if (e.p === this.me) { this.sound.play('alert'); this.log('Die Einwohner hungern! Beschafft Nahrung oder senkt die Ration.', 1); } break;
+      case 'unfall': if (e.p === this.me && !(this.sim.tick - (this.unfallT ?? -9999) < 1200)) { this.unfallT = this.sim.tick; const b = this.sim.get(e.b); this.sound.at?.('crack', e.x, e.z); this.log(`Arbeitsunfall: ${b ? nameVon(b) : 'Betrieb'}. ${e.arzt ? 'Der Verletzte geht zum Arzt.' : 'Eine Apotheke würde die Genesung beschleunigen.'}`, 1, { x: e.x, z: e.z }); } break;
       case 'streik': if (e.p === this.me) { this.sound.play('bell'); this.log('Streik! Betriebe stehen still, bis die Stimmung steigt.', 1); } break;
       case 'entlassen': if (e.p === this.me) this.sound.play('done'); break;
       case 'erstesschiff': if (e.p === this.me) { this.sound.play('ship'); this.log('Der Hafen ist fertig, das erste Handelsschiff liegt am Kai. Legt unter Wirtschaft eine Handelsroute an.', 0, this.sim.get(e.id)); } break;
@@ -403,7 +404,7 @@ export class Game {
       if (e.done && d.post) x += `<div class="stats"><span>Ertrag <b>${(POST_RATE[e.give || 'xp'] * 60).toLocaleString(sprache())} ${GAIN[e.give || 'xp']}</b> pro Minute</span></div>`;
       if (e.done && mine) x = (d.jobs || d.stapel || e.umbau ? x.replace(`<p>${d.desc}</p>`, '') : x) + this.stadt.feld(e);
       if (e.done && d.gather) x += `<p>Siedler: <b>${e.workers}/10</b></p>`; if (e.done && mine && e.feld) x += this.stadt.acker(e); }
-    this.set('sel', el, `<div class="port"><img src="${this.pics[e.type]}" alt=""></div><div class="info"><h2>${e.kind === 'unit' && this.sim.players[e.owner] && !d.tags.includes('civil') && e.type !== 'explorer' ? TIER[this.sim.players[e.owner].tier] : ''}${e.kind === 'building' ? nameVon(e) : d.name}</h2>${bar(e.hp, e.maxHp)}${e.kind === 'unit' ? schiffText(this, e) + bordText(this, e) : ''}${e.krank ? '<p><b>Krank.</b> Ein Feldscher in der Nähe heilt schneller.</p>' : ''}${x}</div>`);
+    this.set('sel', el, `<div class="port"><img src="${this.pics[e.type]}" alt=""></div><div class="info"><h2>${e.kind === 'unit' && this.sim.players[e.owner] && !d.tags.includes('civil') && e.type !== 'explorer' ? TIER[this.sim.players[e.owner].tier] : ''}${e.kind === 'building' ? nameVon(e) : d.name}</h2>${bar(e.hp, e.maxHp)}${e.kind === 'unit' ? schiffText(this, e) + bordText(this, e) : ''}${e.wund ? `<p><b>${!e.wund.bis ? (e.wund.arzt ? 'Verletzt, auf dem Weg zum Arzt.' : 'Verletzt, auf dem Weg nach Hause.') : `Genest noch ${Math.max(1, Math.ceil((e.wund.bis - this.sim.tick) / 20))} Sekunden.`}</b> Danach geht die Arbeit weiter.</p>` : ''}${e.krank ? '<p><b>Krank.</b> Ein Feldscher in der Nähe heilt schneller.</p>' : ''}${x}</div>`);
   }
   tipFor(e) {
     let t = e.target.closest?.('[data-tip]'); const c = e.target.closest?.('.c[data-i]'), el = this.el.tip; let h = '';

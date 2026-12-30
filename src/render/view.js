@@ -11,6 +11,8 @@ import { ladeStoffe } from './stoff.js';
 import { ladeBaeume } from './baum.js';
 import { ladeLandschaft } from './asset.js';
 import { Fuhren } from './fuhren.js';
+import { Passanten } from './passanten.js';
+import { Ladung } from './ladung.js';
 import { Schiffe, schiffBild } from './schiffe.js';
 import { blenderModell, ladeGrund } from './gebaeude.js';
 import { Post, Himmel } from './post.js';
@@ -224,7 +226,7 @@ export class View {
       if (u.def.see || !this.shown(u)) continue; // Schiffe zeichnet schiffe.js
       let x = u.px + (u.x - u.px) * alpha, z = u.pz + (u.z - u.pz) * alpha, b = u.innen && s.get(u.innen.id), hof = b && Math.max(Math.abs(x - b.x), Math.abs(z - b.z)) < b.size / 2 ? b.y + 0.06 : !u.o && s.path.gate[(z | 0) * N + (x | 0)] ? hoehe(s, u, x, z) : null, auf = u.o ? hoehe(s, u, x, z) : null, y = auf != null ? (u.oy = u.oy == null ? auf : u.oy + (auf - u.oy) * Math.min(1, dt * 14)) : (u.ry = hof == null && u.ry == null ? null : (u.ry ?? s.h(x, z)) + ((hof ?? s.h(x, z)) - (u.ry ?? s.h(x, z))) * Math.min(1, dt * 9)) ?? Math.max(-0.4, s.h(x, z)); if (hof == null && u.ry != null && Math.abs(u.ry - s.h(x, z)) < 0.02) u.ry = null; if (auf == null && u.oy != null) u.oy = null; { const a = this.schiffe.leute.versatz(u, x, y, z, time); if (a) [x, y, z] = a; } u.rx = x; u.rz = z; u.fuss = y; sph.center.set(x, y, z); if (!this.frustum.intersectsSphere(sph)) continue;
       u.rd ??= u.dir; let d = u.dir - u.rd; d = Math.atan2(Math.sin(d), Math.cos(d)); u.rd += d * Math.min(1, dt * 12);
-      M.makeRotationY(u.rd); if (u.mod?.scale) M.scale(V.setScalar(u.mod.scale)); M.setPosition(x, y, z); const t = (s.tick - u.at + alpha) / 20; { const a = s.over?.winners.includes(u.owner) && u.anim === 'idle' && R.hat(u.type, 'jubel') ? 'jubel' : u.anim, korb = this.korb(u), st = R.zeige(u.id, u.type, korb && a !== 'walk' && R.hat(u.type, a + 'k') ? a + 'k' : a, t, (u.id * 1.7) % 6.28, M, u.owner, 0, u.trag ? (korb ? 'tragk' : 'trag') : null); if (st) { u.ph = st.ph; u.gang = st.clip; } }
+      M.makeRotationY(u.rd); if (u.mod?.scale) M.scale(V.setScalar(u.mod.scale)); M.setPosition(x, y, z); const t = (s.tick - u.at + alpha) / 20; { const a = s.over?.winners.includes(u.owner) && u.anim === 'idle' && R.hat(u.type, 'jubel') ? 'jubel' : u.anim, korb = this.korb(u), st = R.zeige(u.id, u.type, korb && a !== 'walk' && R.hat(u.type, a + 'k') ? a + 'k' : a, t, (u.id * 1.7) % 6.28, M, u.owner, 0, u.wund ? 'humpel' : u.trag ? (korb ? 'tragk' : 'trag') : null); if (st) { u.ph = st.ph; u.gang = st.clip; } }
       this.workFx(u, t, dt, x, y, z);
       if (this.sel.has(u.id)) this.ring(x, z, u.r + 0.22, WHITE, y); else if (this.hover === u.id) this.ring(x, z, u.r + 0.22, s.hostile(s.me, u.owner) ? RED : WHITE, y); else if (u.owner !== s.me) this.ring(x, z, u.r + 0.1, TEAM[u.owner], y);
     }
@@ -234,7 +236,7 @@ export class View {
       const sink = Math.max(0, c.t - 11) * 0.2, n = ['tod', 'tod2', 'tod3'][c.seed % 3]; let up = 0; if (c.blast && c.t < 0.7) { c.x += c.vx * dt; c.z += c.vz * dt; up = Math.sin((c.t / 0.7) * Math.PI) * 1.1; }
       M.makeRotationY(c.rd ?? c.dir).setPosition(c.x, s.h(c.x, c.z) + up - sink, c.z); R.zeige(c.seed, c.type, R.hat(c.type, n) ? n : 'tod', c.t, (c.seed * 1.7) % 6.28, M, c.o);
     }
-    (this.fuhren ||= new Fuhren(this)).update(alpha, R); this.schiffe.update(alpha, dt, time); R.end(); this.felder.update(dt, time); this.reich.update(time);
+    this.ladung ||= new Ladung(this.scene); this.ladung.beginn(); (this.fuhren ||= new Fuhren(this)).update(alpha, R); (this.passanten ||= new Passanten(this)).update(alpha, R); this.schiffe.update(alpha, dt, time); this.ladung.ende(); R.end(); this.felder.update(dt, time); this.reich.update(time);
     for (const id of new Set([...this.sel, this.hover])) { const e = s.get(id); if (!e || e.kind === 'unit' || e.type === 'deer') continue; this.ring(e.x, e.z, e.kind === 'building' ? (e.type === 'gate' || e.type === 'burgtor' ? 1.9 : e.type === 'treppe' ? 1.3 : e.size * 0.68) : (e.r || 0.5) + 0.35, e.kind !== 'building' ? GOLD : s.friend(s.me, e.owner) ? WHITE : RED); if (e.rally && this.sel.has(id)) this.ring(e.rally.x, e.rally.z, 0.5 + Math.sin(time * 5) * 0.08, TEAM[0]); }
     if (hl) this.ring(hl.x, hl.z, hl.r, TEAM[hl.by ?? hl.p ?? NEUTRAL]); if (s.sc) for (const [x, z] of s.sc.marks) this.ring(x, z, 3 + Math.sin(time * 3) * 0.25, GOLD);
     for (let i = this.markers.length - 1; i >= 0; i--) { const m = this.markers[i]; m.t += dt; if (m.t > 0.55) { this.markers.splice(i, 1); continue; } this.ring(m.x, m.z, 0.9 * (1 - m.t / 0.6), m.atk ? RED : GREEN); this.ring(m.x, m.z, 0.5 * (1 - m.t / 0.6), m.atk ? RED : GREEN); }

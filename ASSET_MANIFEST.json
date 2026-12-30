@@ -4848,10 +4848,110 @@
     }
    ]
   },
+  "figur_buerger": {
+   "gruppe": "characters",
+   "skript": "tools/blender/generate_characters.py",
+   "marke": "7fd270b0ebd856d2",
+   "quelle": "blender/characters/buerger.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/figuren/buerger.glb",
+     "bytes": 4035136
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "figur",
+     "name": "buerger",
+     "bytes": 4035136,
+     "gestalten": 14,
+     "stufen": [
+      [
+       10983,
+       2780,
+       707
+      ],
+      [
+       10985,
+       2789,
+       680
+      ],
+      [
+       10985,
+       2783,
+       694
+      ],
+      [
+       10987,
+       2781,
+       671
+      ],
+      [
+       10979,
+       2779,
+       707
+      ],
+      [
+       10983,
+       2783,
+       680
+      ],
+      [
+       10982,
+       2776,
+       738
+      ],
+      [
+       10986,
+       2782,
+       665
+      ],
+      [
+       10975,
+       2776,
+       700
+      ],
+      [
+       10985,
+       2784,
+       675
+      ],
+      [
+       10982,
+       2788,
+       737
+      ],
+      [
+       10988,
+       2786,
+       666
+      ],
+      [
+       10980,
+       2773,
+       762
+      ],
+      [
+       10991,
+       2783,
+       666
+      ]
+     ],
+     "aktionen": [
+      "Idle_01",
+      "Idle_02",
+      "Idle_03",
+      "Walk",
+      "CarryBasket",
+      "Victory"
+     ]
+    }
+   ]
+  },
   "figur_settler": {
    "gruppe": "characters",
    "skript": "tools/blender/generate_characters.py",
-   "marke": "64ef837b53a5bb15",
+   "marke": "4c69adf556ef304d",
    "quelle": "blender/characters/settler.blend",
    "dateien": [
     {
@@ -4961,7 +5061,7 @@
   "figur_musketeer": {
    "gruppe": "characters",
    "skript": "tools/blender/generate_characters.py",
-   "marke": "2c88692bc54bd8ce",
+   "marke": "804e510e6fd16a80",
    "quelle": "blender/characters/musketeer.blend",
    "dateien": [
     {

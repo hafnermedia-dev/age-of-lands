@@ -12,6 +12,7 @@ import { regelBefehl, werkBefehl, zaehle } from './arbeit.js';
 import { ruestplan, sperre, einberufen, abbrechen, entlassen } from './ruestung.js';
 import { WAREN } from './bau.js';
 import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, ablegen, genug, fruechte } from './feld.js';
+import { wundSchritt } from './unfall.js';
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
 import { sorte, verlust, stadtBefehl } from './buerger.js';
 import { gilt } from './schalter.js';
@@ -528,7 +529,7 @@ export class Sim {
     const w = u.path && u.path[u.pi];
     if (!w) { u.path = null; return true; }
     let s = (speed || u.def.speed) * DT; if (u.o || w[2]) return this.steige(u, w, s);
-    if (u.snare > 0) s *= 0.6; if (this.natur) s *= (this.pace || 1) * (u.krank ? 0.75 : 1); if (this.sb) s *= this.pace || 1; s *= STRASSE[wegArt(this, (u.z | 0) * N + (u.x | 0))].tempo;
+    if (u.snare > 0) s *= 0.6; if (u.wund) s *= 0.6; if (this.natur) s *= (this.pace || 1) * (u.krank ? 0.75 : 1); if (this.sb) s *= this.pace || 1; s *= STRASSE[wegArt(this, (u.z | 0) * N + (u.x | 0))].tempo;
     if (this.h(u.x, u.z) < 0) s *= 0.7;
     const dx = w[0] - u.x, dz = w[1] - u.z, d = Mh.hypot(dx, dz);
     u.moving = true; u.deploy = 0;
@@ -541,7 +542,7 @@ export class Sim {
   steige(u, w, s) {
     const P = this.path, G = P.gang, i = (u.z | 0) * N + (u.x | 0), j = (w[1] | 0) * N + (w[0] | 0), dx = w[0] - u.x, dz = w[1] - u.z, d = Mh.hypot(dx, dz);
     if (w[2] ? !G[j] : !P.free(j)) { u.path = null; u.key = ''; u.stuck += 3; return false; }
-    if (u.snare > 0) s *= 0.6; if (G[i] === 2 || G[j] === 2) s *= 0.62; u.moving = true; u.deploy = 0; if (d > 0.01) this.turn(u, Mh.atan2(dx, dz), 0.35);
+    if (u.snare > 0) s *= 0.6; if (u.wund) s *= 0.6; if (G[i] === 2 || G[j] === 2) s *= 0.62; u.moving = true; u.deploy = 0; if (d > 0.01) this.turn(u, Mh.atan2(dx, dz), 0.35);
     const k = d <= s + 0.05 ? 1 : s / d; u.x += dx * k; u.z += dz * k; u.o = G[(u.z | 0) * N + (u.x | 0)] && (u.o || w[2]) ? 1 : 0;
     if (k === 1) { u.pi++; if (u.pi >= u.path.length) { u.path = null; return true; } } return false;
   }
@@ -742,7 +743,7 @@ export class Sim {
     u.px = u.x; u.pz = u.z; u.moving = false; this.path.who = u.owner;
     if (u.cd > 0) u.cd -= DT; if (u.snare > 0) u.snare -= DT; if (u.repath > 0) u.repath -= DT;
     if (u.o && !oben(this, u.x, u.z)) { u.o = 0; u.path = null; u.key = ''; } // Abriss unter den Füßen
-    if (u.innen && hinaus(this, u)) return;
+    if (u.wund && wundSchritt(this, u)) return; if (u.innen && hinaus(this, u)) return; if (u.wund) return;
     if (u.trag && (u.order?.t !== 'gather' || u.order.id !== u.trag.b)) ablegen(this, u); // was er trägt, geht beim Wechsel der Arbeit nicht verloren
     const o = u.order, slow = (this.tick + u.id) % 8 === 0;
     if (u.def.tags.includes('medic') && this.heal(u, slow)) return;
@@ -824,7 +825,7 @@ export class Sim {
   approach(u, t, reach) {
     if (!u.o && this.gap(u, t) <= reach) { u.path = null; u.stuck = 0; this.turn(u, Mh.atan2(t.x - u.x, t.z - u.z), 0.3); return true; }
     this.setAnim(u, 'walk');
-    const end = this.goto(u, t.x, t.z, t.id);
+    const end = this.goto(u, t.x, t.z, t.id); if (end && !u.o && this.gap(u, t) <= reach + 0.15) { u.path = null; u.stuck = 0; return true; } // näher führt kein Weg heran, etwa neben schon Arbeitenden
     if (Mh.hypot(u.x - u.px, u.z - u.pz) < 0.02) u.stuck++; else if (u.stuck > 0) u.stuck -= 0.5;
     if (u.stuck > 24 || (end && u.key)) { u.stuck = 0; u.key = ''; u.tries = (u.tries || 0) + 1; }
     return false;

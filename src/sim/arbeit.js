@@ -60,7 +60,7 @@ export function belastung(B, siedler) { let n = 0; for (const b of B) if (b.def.
 export function werkPlan(p, B, m, zuf) {
   for (const b of B) {
     if (!b.def.jobs) continue; const v = b.def.kat === 'essen' || b.type === 'farm' ? 2 : 1; if ((b.vorrang ?? 1) !== v) return { c: 'werk', k: 'vorrang', b: b.id, v };
-    const eng = Object.keys(b.def.aus || {}).some((g) => m[g] > 0.6), jetzt = b.last ?? 2, soll = zuf < 40 ? 1 : jetzt > 2 ? (zuf > 52 && eng && (b.muede || 0) < 0.7 ? 3 : 2) : zuf > 60 && eng && (b.muede || 0) < 0.2 ? 3 : jetzt < 2 && zuf < 50 ? 1 : 2; if (jetzt !== soll) return { c: 'werk', k: 'last', b: b.id, v: soll };
+    const eng = (p.w.wunde || 0) < 3 && Object.keys(b.def.aus || {}).some((g) => m[g] > 0.6), jetzt = b.last ?? 2, soll = zuf < 40 ? 1 : jetzt > 2 ? (zuf > 52 && eng && (b.muede || 0) < 0.7 ? 3 : 2) : zuf > 60 && eng && (b.muede || 0) < 0.2 ? 3 : jetzt < 2 && zuf < 50 ? 1 : 2; if (jetzt !== soll) return { c: 'werk', k: 'last', b: b.id, v: soll };
   }
   for (const g of WARE) { const r = regel(p, g), max = Math.round(p.w.kap * 0.7); if ((p.w.lager[g] || 0) > p.w.kap * 0.85 && (!r.verkauf || r.max > max + 60)) return r.verkauf ? { c: 'regel', g, k: 'max', v: max } : { c: 'regel', g, k: r.max === max ? 'verkauf' : 'max', v: r.max === max ? true : max }; }
   return null;

@@ -16,10 +16,10 @@ export function schiffBild(type, owner, fein = true, segel = true) {
   return { g, u, m, type, fein, rumpf: M(type), segel: segel && M(`${type}_segel`), gerefft: segel && M(`${type}_gerefft`) };
 }
 for (const t in LANG) for (const n of ['', '_segel', '_gerefft']) for (const a of ['', '_b']) form(DATEI, t + n + a); for (const n of ['steg', 'stegkopf', 'fischerboot']) form(DATEI, n); // gleich beim Laden, damit Bilder und erste Schiffe vollständig sind
-let brett = null; const holz = () => (brett ||= plast({ fuss: 0, side: THREE.DoubleSide }));
+const B = new THREE.Matrix4(); let brett = null; const holz = () => (brett ||= plast({ fuss: 0, side: THREE.DoubleSide }));
 
 export class Schiffe {
-  constructor(view) { this.v = view; this.da = new Map(); this.stege = new Map(); this.bau = new Map(); this.boote = new Map(); this.wracks = []; this.stapel = new Map(); this.leute = new Bootsleute(view, stoff); this.licht = new Map(); }
+  constructor(view) { this.v = view; this.da = new Map(); this.stege = new Map(); this.bau = new Map(); this.boote = new Map(); this.wracks = []; this.stapel = new Map(); this.leute = new Bootsleute(view, stoff); this.licht = new Map(); this.traeger = new Map(); this.raum = new Map(); }
   dreh(q, fein) { if (q.fein === fein) return; q.fein = fein; const a = fein ? '' : '_b'; q.rumpf.geometry = form(DATEI, q.type + a); if (q.segel) { q.segel.geometry = form(DATEI, `${q.type}_segel${a}`); q.gerefft.geometry = form(DATEI, `${q.type}_gerefft${a}`); } }
   weg(q) { this.v.scene.remove(q.g); q.m.dispose(); }
   /** Frisch vom Stapel: gleitet von der Helling ins Wasser */
@@ -41,7 +41,29 @@ export class Schiffe {
     }
     for (const [id, q] of this.da) if (!da.has(id)) { this.weg(q); this.da.delete(id); }
     for (let i = this.wracks.length; i--;) { const q = this.wracks[i]; q.t += dt; const k = q.t / 7; if (k > 1) { this.weg(q); this.wracks.splice(i, 1); continue; } q.g.rotation.z += dt * 0.09 * q.seite; q.g.rotation.x += dt * 0.05; q.g.position.y -= dt * (0.12 + k * 0.7); q.u.uSchad.value = 0.4 + k * 0.12; if (Math.random() < dt * 20) this.gischt(q.g.position.x + (Math.random() - 0.5) * 2, Y, q.g.position.z + (Math.random() - 0.5) * 2, 0.8); if (k < 0.5 && Math.random() < dt * 12) { fx.fire(q.g.position.x, Y + 0.6, q.g.position.z); fx.smoke(q.g.position.x, Y + 1, q.g.position.z, 0.7, 0.15, 0.6); } }
-    this.leute.update(alpha, dt, time, Y, (...a) => this.gischt(...a)); this.seewege(time, Y); this.kueste(alpha, dt, time, Y);
+    this.kailadung(alpha); this.leute.update(alpha, dt, time, Y, (...a) => this.gischt(...a)); this.seewege(time, Y); this.kueste(alpha, dt, time, Y);
+  }
+  /** Höhe des Decks eines Schiffstyps vor und hinter dem Großmast, einmal am Modell gemessen */
+  deck(type) {
+    let L = this.raum.get(type); if (L) return L; const m = new THREE.Mesh(form(DATEI, type), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), R = new THREE.Raycaster(); L = [];
+    for (const f of [0.16, -0.12]) { const z = LANG[type] * f, h = [-0.16, 0, 0.16].flatMap((x) => { R.set(V.set(x, 0.95, z), new THREE.Vector3(0, -1, 0)); return R.intersectObject(m).slice(0, 1).map((t) => t.point.y); }).sort((a, b) => a - b); if (h.length) L.push([h[h.length >> 1], z]); } if (L.length) this.raum.set(type, L); return L;
+  }
+  /** Ladung an Deck und Träger auf dem Steg, solange ein Handelsschiff am eigenen Kai liegt */
+  kailadung(alpha) {
+    const v = this.v, s = v.sim, T = (s.tick + alpha) / 20; let dt = T - (this.T ?? T); this.T = T; if (dt < 0 || dt > 2) dt = 0; const an = new Map();
+    for (const u of s.units) {
+      if (!u.def.see || !u.def.laden) continue; const q = this.da.get(u.id); if (!q || u.fern) continue; const voll = u.lad ? Math.min(1, u.lad.n / u.def.laden) : 0; if (u.lad) q.ware = u.lad.g; q.voll ??= voll; q.voll += Math.max(-dt * 0.22, Math.min(dt * 0.22, voll - q.voll)); if (q.ware && q.voll > 0.02) { q.g.updateMatrixWorld(true); this.deck(u.type).forEach(([y, z], i) => v.ladung.leg(q.ware, q.g.matrixWorld, 0, y, z, 0.34, 0.42, 0.34, Math.min(1, q.voll * 2 - i))); }
+      const o = u.order; if (o?.t !== 'route' || (o.st !== 'kai' && o.st !== 'dort') || u.warte === 'pause') continue; const r = s.players[u.owner].w.routen?.find((e) => e.id === u.rt), b = r && s.ents.get(o.st === 'dort' ? r.nach : r.hafen); if (b?.kai && (r.aus || r.ein)) an.set(b.id, o.st === 'dort' ? [r.ein?.g, r.aus?.g] : [r.aus?.g, r.ein?.g]);
+    }
+    for (const id of an.keys()) if (!this.traeger.has(id)) this.traeger.set(id, [0, 1, 2].map((i) => ({ x: -i * 1.5, hin: 1, i })));
+    for (const [id, L] of this.traeger) {
+      const b = s.ents.get(id), w = an.get(id); if (!b?.kai || !L.length) { this.traeger.delete(id); continue; } const r = ((b.rot || 0) * Math.PI) / 2, dx = Math.sin(r), dz = Math.cos(r), n = Math.max(1, b.kai.l - 1), e = b.size / 2, y0 = b.y + 0.06, zeigen = v.shown(b);
+      for (let i = L.length; i--;) {
+        const t = L[i]; if (!w && t.x <= 0) { L.splice(i, 1); continue; } if (!w && t.hin > 0 && !t.last) t.hin = -1; t.x += t.hin * dt * 1.45; if (t.x >= n) { t.x = n; t.hin = -1; t.last = w?.[1] || null; } else if (t.x <= 0 && t.hin < 0) { t.x = 0; t.hin = 1; t.last = w?.[0] || null; } else if (t.x > 0 && t.last === undefined) t.last = w?.[0] || null; if (t.x < 0 || !zeigen) continue;
+        const sp = (t.hin > 0 ? 0.2 : -0.2), X = b.x + dx * (e + t.x) + dz * sp, Z = b.z + dz * (e + t.x) - dx * sp, Y = Math.max(s.h(X, Z), y0 + (0.34 - y0) * Math.min(1, t.x / Math.min(3, n)) + 0.05); // wo Sand den Steg überdeckt, geht man auf dem Sand
+        t.d ??= r; const d = t.hin > 0 ? r : r + Math.PI; t.d += Math.atan2(Math.sin(d - t.d), Math.cos(d - t.d)) * Math.min(1, dt * 7); B.makeRotationY(t.d).setPosition(X, Y, Z); v.units.zeige(`k${id}_${t.i}`, 'settler', 'walk', 0, id * 1.3 + t.i * 2.1, B, b.owner, 0, t.last ? 'tragk' : null);
+      }
+    }
   }
   gischt(x, y, z, k = 1, vx = 0, vz = 0) { this.v.fx.add(x, y + 0.05, z, vx, 0.06, vz, 1.8 + Math.random() * 1.2, 0.1 * k, 1.15 * k, 0.8, 0.9, 0.93, 0.17, 0.05, 0.9); }
 

@@ -8,6 +8,7 @@ import { ICON } from './icons.js';
 import { SCHICHTEN, dingName, liste as bedarfe } from '../sim/schichten.js';
 import { aktiv, rang, wohnraum, RATIONEN, bedarf } from '../sim/buerger.js';
 import { LAST, VORRANG } from '../sim/arbeit.js';
+import { gefahr, zaehltUnfall } from '../sim/unfall.js';
 import { Statistik, NOT } from './statistik.js';
 import { GRUPPEN } from './zahlen.js';
 import { WEGE, bau } from './versorgung.js';
@@ -87,7 +88,7 @@ export class Stadt {
     const orte = eigene(this.g.sim) && istLager(b) && b.done; if (d.stapel || orte) { const p = this.g.p, v = p.w.stadt, da = Object.fromEntries((orte ? [...(d.stapel ? RES.filter((g) => d.stapel.was.includes(g)) : []), ...WARE.filter((g) => liegt(b, g) >= 1)] : d.stapel.was).map((g) => [g, Math.floor(RES.includes(g) ? p[g] : orte ? liegt(b, g) : p.w.lager[g] || 0)]).filter(([, n]) => n > 0)); x += `<div class="stats">${liste(da) || '<span>Das Lager ist leer.</span>'}</div>`; if (d.spart && v && aktiv(this.g.sim)) x += `<p><b>${RATIONEN[v.ration].name}</b> · <span>Nahrung je Monat</span> <b class="num">${Math.round(bedarf(v))}</b></p>`; }
     x += this.dienste(b); if (!d.jobs) return x + (wohnraum(b) && aktiv(this.g.sim) ? `<p><span>Wohnraum</span> <b class="num">${wohnraum(b)}</b> · <span>${SCHICHTEN[rang(b)].name}</span></p>` : '') + (d.gibt?.wasser && !b.umbau ? `<p>Wasser: <b>${Math.round(d.gibt.wasser * (stufe(b).wasser || 1))}</b></p>` : '');
     const teil = (o, l) => Object.keys(o || {}).map((g) => `<span class="wa" title="${wname(g)}">${RES.includes(g) ? ICON[g] : `<i class="w w-${g}"></i>`}<b class="num">${Math.floor(l?.[g] || 0)}</b></span>`).join('');
-    return `${x}<div class="bar num xp"><i style="transform:scaleX(${(b.takt || 0).toFixed(3)})"></i><span>${Math.round((b.eff || 0) * 100)} %</span></div><div class="stats"><span>Arbeiter <b>${b.workers}/${d.jobs}</b></span>${d.ein ? `<span class="wa">${teil(d.ein, b.ein)}</span><i class="pf">→</i>` : ''}<span class="wa">${teil(d.aus, b.aus)}</span></div>${b.not && b.not !== 'umbau' ? `<p><b>${NOT[b.not]}</b></p>` : ''}<p><span>${LAST[b.last ?? 2].name}</span>${(b.vorrang ?? 1) !== 1 ? ` · <span>${VORRANG[b.vorrang]}</span>` : ''}${b.muede > 0.01 ? ` · <span>Erschöpfung</span> <b class="num">${Math.round(b.muede * 100)} %</b>` : ''}</p>`;
+    return `${x}<div class="bar num xp"><i style="transform:scaleX(${(b.takt || 0).toFixed(3)})"></i><span>${Math.round((b.eff || 0) * 100)} %</span></div><div class="stats"><span>Arbeiter <b>${b.workers}/${d.jobs}</b></span>${d.ein ? `<span class="wa">${teil(d.ein, b.ein)}</span><i class="pf">→</i>` : ''}<span class="wa">${teil(d.aus, b.aus)}</span></div>${b.not && b.not !== 'umbau' ? `<p><b>${NOT[b.not]}</b></p>` : ''}<p><span>${LAST[b.last ?? 2].name}</span>${(b.vorrang ?? 1) !== 1 ? ` · <span>${VORRANG[b.vorrang]}</span>` : ''}${b.muede > 0.01 ? ` · <span>Erschöpfung</span> <b class="num">${Math.round(b.muede * 100)} %</b>` : ''}${zaehltUnfall(this.g.sim) ? ` · <span>Unfallgefahr</span> <b>${GEFAHR(gefahr(b))}</b>` : ''}</p>`;
   }
   /** Belegung eines öffentlichen Gebäudes; am Wohnhaus, welche Dienste es erreichen und wie schön es liegt */
   dienste(b) {
@@ -129,4 +130,5 @@ export class Stadt {
   }
   fehlt(c, w) { const g = this.g; if (g.sim.gratis(g.p)) return ''; w = g.sim.waren(w); const m = [...RES.filter((r) => g.p[r] < (c?.[r] || 0)).map((r) => `${Math.ceil(c[r] - g.p[r])} ${RES_NAME[r]}`), ...Object.keys(w || {}).filter((q) => !hatWaren(g.p, { [q]: w[q] })).map((q) => `${Math.ceil(w[q] - vorrat(g.p, q))} ${WAREN[q].name}`)]; return m.length ? `Es fehlt: ${m.join(', ')}` : ''; }
 }
+const GEFAHR = (n) => (n < 0.9 ? 'gering' : n < 2 ? 'mäßig' : n < 4 ? 'hoch' : 'sehr hoch');
 export { liste };

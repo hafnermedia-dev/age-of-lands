@@ -6,6 +6,7 @@ import { FRUCHT } from './feld.js';
 import { belastung, zaehle } from './arbeit.js';
 import { leer5, umziehen, bewege, pflege, wirkung, steuerkraft, wohnraum, rang } from './schichten.js';
 import { zaehltWeg } from './dienst.js';
+import { unfallLaune } from './unfall.js';
 import { EREIGNIS, launen, faktor, ereignisTick } from './ereignis.js';
 import { reizTick, zaehltReiz, stadtbild, besucher, GAST } from './reiz.js';
 
@@ -24,7 +25,7 @@ export const RATIONEN = [
 const VIELFALT = [0, 0, 2, 4, 6, 8, 12]; // Bonus nach Zahl der Sorten
 export const EINFLUSS = {
   steuern: 'Steuern', ration: 'Rationen', vielfalt: 'Lebensmittelvielfalt', vorrat: 'Volle Speicher', hunger: 'Hungersnot', wasser: 'Wasserversorgung', wohnen: 'Wohnraum', obdachlos: 'Obdachlosigkeit',
-  kirche: 'Kirche', taverne: 'Taverne', medizin: 'Medizin', hygiene: 'Badehaus', trocken: 'Häuser ohne Wasser', unsicher: 'Kriminalität', grund: 'Grundbedürfnisse', luxus: 'Annehmlichkeiten', stadtbild: 'Stadtbild', hof: 'Hofleben', arbeitslos: 'Untätige Siedler', arbeit: 'Arbeitsbedingungen', verluste: 'Kriegsverluste', frieden: 'Lange Friedenszeit', ...Object.fromEntries(Object.keys(EREIGNIS).map((k) => [`e_${k}`, EREIGNIS[k].name])),
+  kirche: 'Kirche', taverne: 'Taverne', medizin: 'Medizin', hygiene: 'Badehaus', trocken: 'Häuser ohne Wasser', unsicher: 'Kriminalität', grund: 'Grundbedürfnisse', luxus: 'Annehmlichkeiten', stadtbild: 'Stadtbild', hof: 'Hofleben', arbeitslos: 'Untätige Siedler', arbeit: 'Arbeitsbedingungen', unfall: 'Arbeitsunfälle', verluste: 'Kriegsverluste', frieden: 'Lange Friedenszeit', ...Object.fromEntries(Object.keys(EREIGNIS).map((k) => [`e_${k}`, EREIGNIS[k].name])),
 };
 /** Ab diesem Wert gilt die Stimmung. zug: Einwohner je Monat, arbeit: Wirkung auf Ernte und Abbau */
 export const STIMMUNG = [
@@ -65,7 +66,7 @@ export function einfluesse(s, p, B) {
   dazu('stadtbild', zaehltReiz(s) && v.reiz ? stadtbild(v.reiz) : Math.min(10, 3 * ['theatre', 'cathedral', 'aqueduct', 'parliament', 'arch', 'university', 'burggarten', 'thronsaal'].filter((t) => hat(t)).length));
   dazu('hof', w.burg?.hof || 0);
   let alle = 0, faul = 0; for (const u of s.units) if (u.owner === p.id && u.type === 'settler') { alle++; if (!u.order) faul++; } if (alle > 4 && faul / alle > 0.2) dazu('arbeitslos', -10 * Math.min(1, (faul / alle - 0.2) * 2));
-  dazu('arbeit', belastung(B, alle));
+  dazu('arbeit', belastung(B, alle)); dazu('unfall', unfallLaune(p, alle));
   const tot = v.verlust.filter((t) => s.tick - t < KRIEG).length; dazu('verluste', -Math.min(10, tot)); if (!tot && s.tick > RUHE && s.tick - (v.verlust[v.verlust.length - 1] ?? 0) > RUHE) dazu('frieden', 5);
   for (const [k, n] of launen(p)) dazu(k, n);
   return G;

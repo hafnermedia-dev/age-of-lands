@@ -29,7 +29,7 @@ function geometrie(m, l) {
   const g = new THREE.BufferGeometry(), a = (name, arr, no) => g.setAttribute(name, new THREE.BufferAttribute(arr, 4, no)); a('position', P, true); a('aN', N, true); g.setAttribute('normal', g.attributes.aN); /* ohne „normal“ schaltet three.js auf kantige Flächen um */ a('aC', C, true); a('aB', K, false); a('aW', W, true); const s = m.i0 + l.i * 2; g.setIndex(new THREE.BufferAttribute(new Uint16Array(m.buf.slice(s, s + l.ni * 2)), 1)); return g;
 }
 /** Diese Typen kommen aus Blender (tools/blender/generate_characters.py), die übrigen noch aus tools/backen.mjs */
-export const AUS_BLENDER = ['settler', 'musketeer'];
+export const AUS_BLENDER = ['settler', 'buerger', 'musketeer'];
 /** Lädt Modelle und berechnet die Bewegungen; nur einmal je Seite */
 export function ladeFiguren() {
   return (warten ||= (async () => { const T = Object.keys(CLIPS), M = await Promise.all(T.map(async (t) => AUS_BLENDER.includes(t) ? gestalten(await lade(`figuren/${t}`), index(skelett(t))) : lesen(await (await fetch(`${import.meta.env.BASE_URL}modelle/${t}.bin`)).arrayBuffer()))); D.typen = {}; T.forEach((t, i) => { D.typen[t] = Array.isArray(M[i]) ? { gross: MASS, varianten: M[i] } : { gross: M[i].k.gross * MASS, varianten: M[i].k.varianten.map((v) => ({ civ: v.civ, lods: v.lods.map((l) => ({ tri: l.ni / 3, geo: geometrie(M[i], l) })) })) }; });
@@ -103,6 +103,11 @@ export class Figuren {
       if (tot) a = ['tod', 'tod2', 'tod3'][i]; st.px ??= X; st.pz ??= Z; st.py ??= Y; const k = Math.min(1, this.dt * 5), dx = X - st.px, dz = Z - st.pz; st.px += dx * k; st.pz += dz * k; st.py += (Y - st.py) * k; N.makeRotationY(st.py).setPosition(st.px, 0, st.pz).premultiply(M); bewege(st, 'gunner', a, tot ? t : tt, sd, weg || (a === 'walk' ? this.dt * 1.2 : 0), this.dt, this.time); this.setze('gunner', N, st, sd, owner); });
   }
   kutscher(id, seed, M, owner) { const st = this.zustand(id + 0.5); st.clip = 'sitz'; const c = D.clips.settler.sitz; st.zeile = c.y + ((this.time / c.d + seed) % 1) * c.n; N.makeTranslation(0, 0.42, 0.06).premultiply(M); st.al = this.alter[owner] || 0; st.va = D.typen.settler.varianten.findIndex((v) => v.name === (this.civ[owner] === 'sahran' ? 'sahran_m' : 'mann2')); this.setze('settler', N, st, seed, owner); }
+  /** Einwohner: die Gestalt folgt der Schicht statt dem Zeitalter. Mit Korb geht er beladen. */
+  einwohner(id, rang, seed, M, owner, anim, korb = false, t = this.time) {
+    if (!D.typen) return null; const st = this.zustand(id); st.al = this.alter[owner] || 0; if (st.rg !== rang) { st.rg = rang; const V = D.typen.buerger.varianten, c = this.civ[owner], f = (z) => V.map((v, i) => ((v.civ || '') === z && rang >= v.ab && rang <= v.bis ? i : -1)).filter((i) => i >= 0), e = c ? f(c) : [], L = e.length ? e : f(''); st.va = L[Math.floor(hash(seed + 3) * L.length)]; }
+    return this.zeige(id, 'buerger', anim, t, seed, M, owner, 0, korb ? 'tragk' : null);
+  }
   /** Ruderer im Beiboot: ein Siedler des Volks, Schlagphase ph 0..1 */
   ruderer(id, seed, M, owner, ph, i, clip) { if (!D.typen) return; const st = this.zustand(id), c = D.clips.settler[clip]; st.clip = clip; st.zeile = c.y + ph * c.n; st.al = this.alter[owner] || 0; st.va = Math.max(0, D.typen.settler.varianten.findIndex((v) => v.name === (this.civ[owner] === 'sahran' ? 'sahran_m' : i % 2 ? 'mann1' : 'mann2'))); this.setze('settler', M, st, seed, owner); }
   end() { for (const g of this.gr.values()) { g.mesh.visible = g.n > 0; g.geo.instanceCount = g.n; if (g.n) { g.buf.clearUpdateRanges(); g.buf.addUpdateRange(0, g.n * STRIDE); g.buf.needsUpdate = true; } } }

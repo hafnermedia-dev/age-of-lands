@@ -2428,3 +2428,19 @@ Befördert|Carried|Transportado|Trasportato|Перевезено
 Das Schiff kommt leer zurück.|The ship returns empty.|El barco vuelve vacío.|La nave torna vuota.|Корабль возвращается пустым.
 In den Lagern ringsum liegt nichts.|The stores around it are empty.|Los almacenes cercanos están vacíos.|I magazzini vicini sono vuoti.|На складах поблизости пусто.
 Für eine Route braucht es einen zweiten Hafen am selben Meer.|A route needs a second harbour on the same sea.|Una ruta necesita un segundo puerto en el mismo mar.|Una rotta richiede un secondo porto sullo stesso mare.|Для маршрута нужен второй порт на том же море.
+Arbeitsunfälle|Accidents at work|Accidentes laborales|Infortuni sul lavoro|Несчастные случаи на работе
+Aus: Niemand verletzt sich bei der Arbeit.|Off: nobody gets hurt at work.|Desactivado: nadie se lesiona en el trabajo.|Disattivato: nessuno si ferisce al lavoro.|Выкл.: никто не получает травм на работе.
+Verletzt, auf dem Weg zum Arzt.|Injured, on the way to the doctor.|Herido, de camino al médico.|Ferito, in cammino verso il medico.|Ранен, идёт к врачу.
+Verletzt, auf dem Weg nach Hause.|Injured, on the way home.|Herido, de camino a casa.|Ferito, in cammino verso casa.|Ранен, идёт домой.
+Genest noch {#} Sekunden.|Recovering for another {} seconds.|Se recupera en {} segundos.|Guarisce tra {} secondi.|Поправится через {} с.
+Danach geht die Arbeit weiter.|Then work continues.|Después continúa el trabajo.|Poi il lavoro riprende.|Затем работа продолжится.
+Der Verletzte geht zum Arzt.|The injured worker is walking to the doctor.|El herido va al médico.|Il ferito va dal medico.|Раненый идёт к врачу.
+Eine Apotheke würde die Genesung beschleunigen.|An apothecary would speed up recovery.|Una botica aceleraría la recuperación.|Una farmacia accelererebbe la guarigione.|Аптека ускорила бы выздоровление.
+Unfallgefahr|Accident risk|Riesgo de accidente|Rischio di infortunio|Риск травмы
+gering|low|bajo|basso|низкий
+mäßig|moderate|moderado|moderato|умеренный
+hoch|high|alto|alto|высокий
+sehr hoch|very high|muy alto|molto alto|очень высокий
+Gönnt den Arbeitern Ruhe und baut eine Apotheke.|Give the workers some rest and build an apothecary.|Dad descanso a los trabajadores y construid una botica.|Concedete riposo ai lavoratori e costruite una farmacia.|Дайте рабочим отдых и постройте аптеку.
+Einwohner auf den Straßen|Citizens in the streets|Habitantes en las calles|Abitanti per le strade|Жители на улицах
+Arbeitsunfall: {}. {}|Accident at work: {}. {}|Accidente laboral: {}. {}|Infortunio sul lavoro: {}. {}|Несчастный случай: {}. {}

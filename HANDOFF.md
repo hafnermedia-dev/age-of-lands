@@ -51,6 +51,9 @@ Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 
 - **Bauwerkzeuge** (Phase 12, zweiter Teil): Regeln in `src/sim/planung.js` (Startwerte `VERSETZEN` und `PLAN`; Befehle `versetzen`, `plan`, `planweg`, `planbau`), Pläne liegen in `p.w.plan`, `planTick` baut sie bei Freigabe der Reihe nach. Leiste und Mausführung in `src/ui/werkzeug.js`, Pläne und Rahmen im Bild in `src/render/plaene.js`, bewegte 3D-Vorschau in `src/render/vorschau.js` (zeichnet vor dem Spielbild in eine Ecke derselben Leinwand).
 - **Stadtbild** (`src/sim/reiz.js`): Schönheit, Belastung und Grün je Haus, daraus Wohnwert, Besucher und Einnahmen. Alle Werte stehen oben in der Datei. Im Sandkasten abschaltbar mit `reichweite` und `reiz`.
 - **Schmuck** (`tools/blender/generate_zier.py`): 15 Modelle. Die Bäume von Park und Allee sind nicht im Modell, sie kommen aus `blender/vegetation`: im Spiel über `src/render/anlagen.js` in die Waldzeichnung, auf Menübild und Vorschau über `render_anlagen.py`. Standorte stehen nur in `anlagen.js`.
+- **Leben in der Stadt**: Einwohner gehen sichtbar durch die Straßen (`src/render/passanten.js`): vom Haus zu Markt, Brunnen, Schenke, Kirche und mit Korb heim, Zuzug vom Kartenrand oder Hafen, Auswanderer hinaus, Flucht vor Feinden. Reine Darstellung nach `w.stadt`, kein Einfluss auf den Spielverlauf. Figuren `buerger.glb` aus `tools/blender/einwohner.py` (14 Gestalten, fünf Schichten, eigene Tracht für Sahran). Anzahl: Grafikeinstellung `leute`.
+- **Sichtbare Ladung** (`src/render/ladung.js`): dieselben Stapel wie in den Lagern, verkleinert auf Karren und Schiffsdeck. Karren be- und entladen mit Knecht (`fuhren.js`), Träger auf dem Steg (`schiffe.js: kailadung`). Schiffe liegen dafür 130 Takte am Kai (`SEEWERT.laden`).
+- **Arbeitsunfälle** (`src/sim/unfall.js`, alle Werte in `UNFALL`, `GEFAHR`, `LASTEN`): Gefahr je Arbeitersekunde nach Art des Betriebs, Erschöpfung und Überstunden. Verletzte (`u.wund`) stürzen, humpeln zum Arzt (Spital, Apotheke) oder nach Hause, genesen und nehmen ihren Auftrag wieder auf. Im Sandkasten abschaltbar mit `unfaelle`. Der Gegner verzichtet nach drei Unfällen im Monat auf Überstunden und baut eher eine Apotheke.
 
 ## Befehle
 Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, sonst Umgebungsvariable `BLENDER`.
@@ -107,6 +110,9 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Hohe und niedrige Mauern: insgesamt 160 GLB, 1193 Netze, 3.726.674 Dreiecke, 0 Fehler. Im Spiel angesehen: Übergang hoch und gewöhnlich, beide Torhäuser, Eckturm und Rundturm, Treppen, Schräge, Knöpfe, Baumenü russisch. Kanonenturm in hoher Bauart nur als Modell geprüft. Gegner mit viel Stein erhöhte 24 Teile; in zwei gewöhnlichen Partien über 24 Minuten baute er nur die niedrigen. 303 Tests, Build, Startprobe
 - Eigene Lagerbestände und Heimatrouten: 310 Tests, Build, Startprobe. Im Spiel angesehen: Bestände je Lager mit Vorgabe, Stapel im richtigen Vorratsplatz, Schiff mit Ladung auf der Route, Blatt Handelsrouten russisch. Gegner auf Inselkarte 5 gründete Kohlemine und Hafen, das Schiff lief aus; der Feind zerstörte den Hafen, bevor es ankam. Wirtschaft der Gegner auf den Karten 3, 5, 7 und 12 gleich stark wie in 0.2.33
 
+
+- Leben in der Stadt: insgesamt 161 GLB, 1235 Netze, 3.929.136 Dreiecke, 0 Fehler. 316 Tests, Build, Startprobe. Im Spiel angesehen: Einwohner aller Schichten auf den Wegen, Karren mit Brettern, Ziegeln und Eisen, Träger mit Korb auf dem Steg, Ladung an Deck, Sturz, Humpeln und Statuszeile, Oberfläche russisch. 31 Einwohner im Bild: 7,1 und 6,4 ms Rechenzeit je Bild, ohne sie 6,8 ms. Gegnerpartien über 20 Minuten: 6 bis 8 Unfälle bei 12 bis 19 Arbeitern, Wirtschaft wie in 0.2.33
+
 ## Bekannte Mängel
 - Seefahrt: Fregatten baut der Gegner erst spät, oft nur eine oder zwei. Seine Kolonien liegen oft ungeschützt und werden überrannt, er baut sie dann neu.
 - Ereignisse: Untätige Siedler löschen erst auf Befehl.
@@ -134,6 +140,6 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Fernbilder wirken steil von oben und sehr flach falsch: dort bleibt das Netz länger (`wald.js`).
 
 ## Als Nächstes
-0. Auftrag Wirtschaft, Bevölkerung und Burg: alle 17 Phasen durchlaufen. Offen daraus: sichtbares Beladen und Münzstapel, Einwohner als Figuren mit Kleidung je Schicht, Arbeitsunfälle, feste Arbeitsplätze in den neuen Betrieben.
+0. Auftrag Wirtschaft, Bevölkerung und Burg: alle 17 Phasen durchlaufen. Offen daraus: Münzstapel und Schatztruhen für Gold, feste Arbeitsplätze in den neuen Betrieben.
 1. Übrige Truppen, Tiere und Fahrzeuge aus Blender (Baukasten `figur.py` ist dafür da)
 2. Aus der Bauliste fehlen: Straßen und Laternen, Eisenbahnnetz, Marine, weitere Militär- und Verwaltungsbauten, größere Grundflächen beim Ausbau, Umweltbelastung, Streiks, Brände, Zeitalter VI bis X

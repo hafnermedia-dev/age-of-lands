@@ -16,7 +16,7 @@ export const zeile = (a, b, k = '') => `<div class="${k}"><span>${a}</span><b cl
 /** Was gegen einen schlechten Einfluss hilft; ein Eintrag je Schlüssel aus EINFLUSS */
 const RAT = {
   steuern: 'Senkt die Steuern.', ration: 'Erhöht die Rationen.', hunger: 'Beschafft Nahrung: mehr Felder, Jagd oder Einkauf am Markt.', wasser: 'Baut einen Brunnen oder ein Wasserwerk.', obdachlos: 'Baut Wohnhäuser oder baut bestehende aus.', trocken: 'Baut einen Brunnen in die Nähe der trockenen Häuser.',
-  unsicher: 'Baut eine Stadtwache.', grund: 'Deckt die Grundbedürfnisse der Schichten.', stadtbild: 'Pflanzt Bäume und legt Parks an. Betriebe mit Rauch gehören an den Stadtrand.', arbeitslos: 'Gebt untätigen Siedlern Arbeit.', arbeit: 'Erleichtert die Arbeit in den Betrieben.', verluste: 'Vermeidet Verluste im Feld.', e_brand: 'Löscht die Brände.',
+  unsicher: 'Baut eine Stadtwache.', grund: 'Deckt die Grundbedürfnisse der Schichten.', stadtbild: 'Pflanzt Bäume und legt Parks an. Betriebe mit Rauch gehören an den Stadtrand.', arbeitslos: 'Gebt untätigen Siedlern Arbeit.', arbeit: 'Erleichtert die Arbeit in den Betrieben.', verluste: 'Vermeidet Verluste im Feld.', unfall: 'Gönnt den Arbeitern Ruhe und baut eine Apotheke.', e_brand: 'Löscht die Brände.',
 };
 /** Himmelsrichtung eines Hauses vom Stadtzentrum aus; Norden liegt oben auf der Übersichtskarte */
 const VIERTEL = ['Ostviertel', 'Südviertel', 'Westviertel', 'Nordviertel'];

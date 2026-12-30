@@ -383,11 +383,13 @@ TYPEN = {
 }
 SCHAU = {'settler': [('Idle_01', 0.1), ('Walk', 0.12), ('ChopWood', 0.35), ('LimbLog', 0.78), ('SawLog', 0.0), ('Mining', 0.3), ('MineWall', 0.77), ('Shovel', 0.35), ('Shovel', 0.7), ('Forge', 0.75), ('HeatIron', 0.2), ('QuenchIron', 0.5), ('Hammering', 0.4), ('Gather', 0.3), ('Digging', 0.3), ('Planting', 0.3), ('Harvest_Scythe', 0.28), ('Harvest_Scythe', 0.02), ('Watering', 0.5), ('LiftBasket', 0.55), ('CarrySheaf', 0.12), ('CarryBasket', 0.12), ('PullCart', 0.1), ('Victory', 0.3)], 'musketeer': [('Idle_01', 0.1), ('March', 0.12), ('Run', 0.1), ('Aim', 0.0), ('Reload', 0.4), ('BayonetAttack', 0.38), ('Death_02', 1.0), ('Victory', 0.3)]}
 
+if 'buerger' in sys.argv: exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'einwohner.py'), encoding='utf8').read(), 'einwohner.py', 'exec'), globals())
+
 
 def main():
     typ, posen, *wahl = lib.argumente(); alle_posen = '--posen' in wahl; wahl = [w for w in wahl if w != '--posen']; lib.leer(); P = json.load(open(posen, encoding='utf8'))[typ]; sk = P['skelett']; G = TYPEN[typ]; namen = wahl or list(G); arm = skelett(typ, sk); obs = {}
     for n in namen:
-        volk, ab_, bis, bau = G[n]; t = bau() + (werkzeug() if typ == 'settler' else []); obs[n] = figur(n, t, sk, arm, extra=dict(volk=volk, ab=ab_, bis=bis, nr=list(G).index(n)))
+        volk, ab_, bis, bau = G[n]; t = bau() + (werkzeug() if typ == 'settler' else einkaufskorb() if typ == 'buerger' else []); obs[n] = figur(n, t, sk, arm, extra=dict(volk=volk, ab=ab_, bis=bis, nr=list(G).index(n)))
     for n, c in P['clips'].items(): aktion(arm, n, sk, c['bilder'], c['bps'], c['schleife'])
     alle = [o for q in obs.values() for o in q]; arm.data.pose_position = 'REST'; bpy.context.view_layer.update(); lib.studio(0x6b6f52); s = bpy.context.scene; s.cycles.samples = 20; B = lib.BILDER + '/characters/'
     for o in alle: o.hide_render = True

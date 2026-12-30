@@ -69,7 +69,7 @@ export function dienstWunsch(s, p, B, zu = {}) {
   for (const k in ANBIETER) {
     if (k === 'wasser' && p.w.wasser[0] > p.w.wasser[1]) continue; let n = 0, alle = 0, x = 0, z = 0;
     for (const h of H) { const S = SCHICHTEN[schichtVon(h)], will = k === 'wasser' || (k === 'sicherheit' && v.krimi > 0.05) ? 1 : S.grund.includes(k) ? 1 : S.luxus.includes(k) ? 0.5 : 0, m = bewohner(v, h) + 0.1, f = m * will * (1 - (h.vers[k] || 0)); alle += m; n += f; x += h.x * f; z += h.z * f; }
-    const w = n / Math.max(1, alle); if (w <= bw) continue;
+    const w = n / Math.max(1, alle) + (k === 'medizin' && !B.some((b) => ANBIETER.medizin.includes(b.type)) ? Math.min(0.24, 0.06 * (p.w.wunde || 0)) : 0); if (w <= bw || !n) continue;
     const t = ANBIETER[k].filter((q) => NEU[q] && NEU[q].kat !== 'burg' && !zu[q] && s.aged(p, NEU[q].age) && baubar(s, p, q) && hatWaren(p, s.waren(NEU[q].waren)) && (NEU[q].unterhalt || 0) * 4 < p.coin && B.filter((b) => b.type === q).length < (NEU[q].limit || 9)).sort((a, c) => DIENST[c][k][0] - DIENST[a][k][0])[0];
     if (t && !B.some((b) => b.type === t && !b.done)) { bw = w; best = [t, x / n, z / n]; }
   }

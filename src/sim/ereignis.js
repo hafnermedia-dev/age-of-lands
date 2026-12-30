@@ -51,7 +51,7 @@ export const laeuft = (p, k) => p.w.er?.aktiv.find((e) => e.k === k);
 export const knapp = (p, g) => laeuft(p, 'knapp')?.g === g;
 const neu = () => ({ aktiv: [], ruhe: {}, f: {}, zorn: 0 });
 /** Zahl von 0 bis 1 aus Karte, Monat und zwei Kennzahlen */
-function wurf(s, a, b) { let h = ((s.opts.seed ?? 7) * 374761393 + Math.floor(s.tick / 20) * 668265263 + a * 2147483629 + b * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h = Math.imul(h ^ (h >>> 16), 2246822519); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
+export function wurf(s, a, b) { let h = ((s.opts.seed ?? 7) * 374761393 + Math.floor(s.tick / 20) * 668265263 + a * 2147483629 + b * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h = Math.imul(h ^ (h >>> 16), 2246822519); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
 const sag = (s, p, e, o = {}) => s.emit('ereignis', { p: p.id, k: e.k, ...o });
 
 /** Löst ein Ereignis aus. Rückgabe: der laufende Eintrag oder null */

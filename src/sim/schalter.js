@@ -10,6 +10,7 @@ export const SYSTEME = {
   ereignisse: ['Brände, Aufstände und Feste', '', 'buerger'],
   unterhalt: ['Unterhalt der Gebäude', 'Aus: Betrieb und Verwaltung kosten keine Münzen.'],
   belastung: ['Erschöpfung und Streiks', 'Aus: Überstunden ermüden niemanden, und kein Betrieb streikt.'],
+  unfaelle: ['Arbeitsunfälle', 'Aus: Niemand verletzt sich bei der Arbeit.'],
   wassernetz: ['Wasserbedarf', 'Aus: Betriebe und Häuser haben immer Wasser.'],
   stromnetz: ['Strombedarf', 'Aus: Betriebe laufen ohne Kraftwerk.'],
   karren: ['Karren bringen die Waren', 'Aus: Waren sind sofort im Lager und im Betrieb.'],

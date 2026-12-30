@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Sim } from '../src/sim/sim.js';
 import { RES, BUILDINGS } from '../src/sim/data.js';
-import { NEU, WAREN, WARE, STUFEN } from '../src/sim/bau.js';
+import { NEU, WAREN, WARE, STUFEN, STAPEL } from '../src/sim/bau.js';
 import { SCHICHTEN, liste } from '../src/sim/schichten.js';
 import { mangel, GEWERBE, gewerbe, gewerbeWunsch } from '../src/sim/planer.js';
 import { ruestplan } from '../src/sim/ruestung.js';
@@ -55,7 +55,7 @@ test('Der Gegner erkennt die Kette: Fehlt Käse, fehlt auch Milch', () => {
   const [s, p] = welt(1); lauf(s, 1); p.w.stadt.leute[1] = 40; const m = mangel(s, p, s.buildings.filter((b) => b.owner === 0)); assert.ok(m.cheese > 0 && m.milk > 0, JSON.stringify(m));
 });
 test('Jede Ware hat ein Bild in der Oberfläche und eine Ladung auf der Karre', () => {
-  const css = readFileSync(new URL('../src/ui/style.css', import.meta.url), 'utf8'), f = readFileSync(new URL('../src/render/fuhren.js', import.meta.url), 'utf8').match(/const FARBE = \{(.*)\}/)[1]; for (const g of WARE) { assert.ok(css.includes(`.w-${g}{`), g); assert.ok(new RegExp(`\\b${g}: 0x`).test(f), g); }
+  const css = readFileSync(new URL('../src/ui/style.css', import.meta.url), 'utf8'), d = readFileSync(new URL('../public/assets/models/landschaft/stapel.glb', import.meta.url)), da = new Set(JSON.parse(d.subarray(20, 20 + d.readUInt32LE(12)).toString()).nodes.map((n) => n.name)); for (const g of WARE) { assert.ok(css.includes(`.w-${g}{`), g); assert.ok(da.has(`${STAPEL[g]}0_b`), g); }
 });
 test('Kein Betrieb vernichtet Wert: Zum Grundpreis bringt jeder Arbeiter mindestens acht Münzen je Minute', () => {
   const w = (g) => WAREN[g]?.preis ?? (g === 'food' ? 0.8 : 1), sum = (o) => Object.entries(o || {}).reduce((n, [g, q]) => n + w(g) * q, 0);
