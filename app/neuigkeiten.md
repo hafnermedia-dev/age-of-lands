@@ -1,3 +1,8 @@
+## Flüssigeres Spiel
+- Auf Rechnern mit eingebauter Grafik braucht ein Bild deutlich weniger Zeit: im Dorf und in der Stadt etwa ein Drittel, im dichten Wald rund die Hälfte weniger.
+- Die automatische Grafikstufe hält die Bildrate, indem sie die Landschaft etwas gröber rechnet und nachschärft. Schrift und Bedienung bleiben dabei immer scharf.
+- Verdeckte Bäume, Häuser und Steine werden nicht mehr unnötig berechnet.
+
 ## Das Spiel lädt wieder
 - Im Windows-Programm fehlten die neuen Modelle, deshalb blieb das Spiel beim Laden stehen. Das ist behoben.
 - Jede neue Fassung muss jetzt vor der Veröffentlichung selbst starten und eine Partie beginnen.

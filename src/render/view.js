@@ -12,7 +12,7 @@ import { ausBlender } from './gebaeude.js';
 import { Post, Himmel } from './post.js';
 import { FX } from './fx.js';
 import { Walls } from './walls.js';
-import { U, SUN, TEAM, setTeams } from './shared.js';
+import { U, SUN, TEAM, setTeams, TEXTUR } from './shared.js';
 import { Sky } from './sky.js';
 import { Leben } from './leben.js';
 import { Kuppel } from './kuppel.js';
@@ -39,23 +39,23 @@ export class View {
     this.frustum = new THREE.Frustum(); this.r.shadowMap.autoUpdate = false; this.quality('auto');
   }
   /** Grafikstufe 0 (niedrig) bis 3 (ultra); 'auto' senkt erst die Auflösung, dann die Stufe, bis die Bildrate stimmt. */
-  quality(q) { this.auto = q === 'auto'; this.qSet = q; this.skala = 1; this.applyQ(this.auto ? startStufe(this.r) : +q); this.ft = this.fn = this.warm = 0; this.zuvor = null; }
+  quality(q) { this.auto = q === 'auto'; this.qSet = q; const s = this.auto ? startStufe(this.r) : +q; this.skala = this.auto && s < 2 ? 0.85 : 1; this.applyQ(s); /* eingebaute Grafik beginnt etwas gröber und steigt, wenn Luft ist */ this.ft = this.fn = this.warm = 0; this.zuvor = null; }
   applyQ(q) {
     const F = this.fein || {}, w = (v) => (v == null || v === 'auto' ? null : +v), kanten = { aus: { msaa: 0, fxaa: 0 }, fxaa: { msaa: 0, fxaa: 1 }, msaa: { msaa: 4, fxaa: 0 } }[F.kanten], ao = w(F.ao), bl = w(F.leuchten), sch = w(F.schatten);
-    this.q = q; this.post.stufe(q, { ...kanten, ...(ao != null && { ao: ao && [6, 6, 9, 16][q] }), ...(bl != null && { bloom: bl }) }); this.units.setStufe(q); this.world.stufe?.(q, w(F.pflanzen) ?? q);
+    this.q = q; if (TEXTUR.fein !== q > 1) { TEXTUR.fein = q > 1; this.scene.traverse((o) => { for (const m of [o.material].flat()) if (m) m.needsUpdate = true; }); } this.post.stufe(q, { ...kanten, ...(ao != null && { ao: ao && [6, 6, 9, 16][q] }), ...(bl != null && { bloom: bl }) }); this.units.setStufe(q); this.world.stufe?.(q, w(F.pflanzen) ?? q);
     this.sun.castShadow = sch !== 0; const s = this.sun.shadow, z = [1024, 1536, 2048, 3072][sch ? sch - 1 : q]; if (s.mapSize.x !== z) { s.mapSize.set(z, z); s.map?.dispose(); s.map = null; }
     this.pixel();
   }
   /** Feinere Wünsche aus den Einstellungen; fein.zeilen: Bildhöhe in Pixeln, mit der die Welt gerechnet wird */
   feiner(f) { this.fein = f; this.applyQ(this.q); }
-  pixel() { const z = this.fein?.zeilen, k = z ? Math.min(devicePixelRatio, Math.max(0.35, z / innerHeight)) : Math.min([0.9, 1, 1.25, 1.75][this.q], devicePixelRatio); this.r.setPixelRatio(k * this.skala); this.resize(); }
-  /** Dynamische Auflösung zwischen 75 und 100 Prozent; reicht das nicht, eine Stufe tiefer. Bringt ein Schritt nichts, begrenzt etwas anderes: dann zurück zum besseren Bild. */
+  pixel() { const z = this.fein?.zeilen, k = z ? Math.min(devicePixelRatio, Math.max(0.35, z / innerHeight)) : Math.min([0.9, 1, 1.25, 1.75][this.q], devicePixelRatio); this.post.skala = this.skala; this.r.setPixelRatio(k); this.resize(); }
+  /** Dynamische Auflösung zwischen 70 und 100 Prozent, Ziel sind 40 Bilder je Sekunde oder die eingestellte Obergrenze; bleibt es unter 27, eine Stufe tiefer. Bringt ein Schritt nichts, begrenzt etwas anderes: dann zurück zum besseren Bild und später noch einmal versuchen. */
   measure(dt) {
     if (!this.auto || document.hidden || dt > 0.6) { this.ft = this.fn = 0; return; } if ((this.warm = (this.warm || 0) + dt) < 5) return; this.ft += dt; if (++this.fn < 30 || this.ft < 2) return;
     const fps = this.fn / this.ft, z = this.zuvor; this.ft = this.fn = 0; this.zuvor = null;
-    if (z && fps < z.fps * 1.08) { this.skala = z.skala; this.applyQ(z.q); this.auto = false; return; }
-    if (fps < 27) { const v = { fps, q: this.q, skala: this.skala }; if (this.skala > 0.76 && fps > 15) { this.skala = Math.max(0.75, this.skala - 0.125); this.pixel(); } else if (this.q) { this.skala = 1; this.applyQ(this.q - 1); } else return; this.zuvor = v; }
-    else if (fps > 50 && this.skala < 1) { this.skala = Math.min(1, this.skala + 0.05); this.pixel(); }
+    if (z && fps < z.fps * 1.08) { this.skala = z.skala; this.applyQ(z.q); this.warm = -20; if ((this.fehl = (this.fehl || 0) + 1) > 2) this.auto = false; return; }
+    if (fps < Math.min(40, (this.fein?.grenze || 999) * 0.88)) { const v = { fps, q: this.q, skala: this.skala }; if (this.skala > 0.71) { this.skala = Math.max(0.7, this.skala - (fps < 27 ? 0.15 : 0.1)); this.pixel(); } else if (this.q && fps < 27) { this.skala = 1; this.applyQ(this.q - 1); } else return; this.zuvor = v; }
+    else if (fps > 56 && this.skala < 1) { this.skala = Math.min(1, this.skala + 0.05); this.pixel(); }
   }
   addB(b) { if (b.cells) { if (!this.b.has(b.id)) this.b.set(b.id, this.walls.add(b)); return; } if (!this.b.has(b.id)) { const v = new BuildingView(this, b); v.g.visible = this.sim.friend(this.sim.me, b.owner); this.b.set(b.id, v); } }
   makeRings() {
@@ -65,7 +65,7 @@ export class View {
     this.big = new THREE.InstancedMesh(new THREE.RingGeometry(0.965, 1, 64).rotateX(-Math.PI / 2), this.rings.material, 40); this.big.frustumCulled = false; this.big.renderOrder = 3; this.big.count = 0; this.big.setColorAt(0, new THREE.Color(1, 1, 1)); this.scene.add(this.big);
   }
   ring(x, z, r, c) { const m = r > 1.3 ? this.big : this.rings, n = m.count; if (n >= (r > 1.3 ? 40 : 260)) return; m.setMatrixAt(n, M.makeScale(r, 1, r).setPosition(x, this.sim.h(x, z) + 0.09, z)); m.setColorAt(n, c); m.count++; }
-  resize() { if (this.fixed) return; if (this.fein?.zeilen && this.hoehe !== innerHeight) { this.hoehe = innerHeight; return this.pixel(); } const w = innerWidth, h = innerHeight; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fx.uH.value = (h * this.r.getPixelRatio()) / (2 * Math.tan((this.cam.fov * Math.PI) / 360)); }
+  resize() { if (this.fixed) return; if (this.fein?.zeilen && this.hoehe !== innerHeight) { this.hoehe = innerHeight; return this.pixel(); } const w = innerWidth, h = innerHeight; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fx.uH.value = (h * this.r.getPixelRatio() * this.post.skala) / (2 * Math.tan((this.cam.fov * Math.PI) / 360)); }
 
   // ---------- Kamera ----------
   focus(x, z, hard) { this.k.focus(x, z, hard); }
@@ -87,8 +87,8 @@ export class View {
       this.st = 0.12; for (const l of L) l.an = 0; const gr = new Map(); if (!this.ride) for (const id of this.sel) { const u = this.sim.get(id); if (u?.kind !== 'unit' || u.rx == null) continue; const k = this.sel.size > 8 ? `${(u.rx / 5) | 0},${(u.rz / 5) | 0}` : id; let g = gr.get(k); if (!g) { if (gr.size > 7) continue; gr.set(k, (g = { k, u: [] })); } g.u.push(u); }
       for (const g of gr.values()) { const zu = g.u.some((u) => this.verdeckt(u.rx, this.sim.h(u.rx, u.rz) + 0.9, u.rz)); let l = L.find((q) => q.k === g.k); if (!l && zu) L.push((l = { k: g.k, r: 0 })); if (l) { l.u = g.u; l.an = zu ? 1 : 0; } }
     }
-    const S = U.uSicht.value, el = this.r.domElement, H = el.height, f = H / (2 * Math.tan((cam.fov * Math.PI) / 360)); let n = 0; for (let i = L.length - 1; i >= 0; i--) if ((L[i].r += ((L[i].an ? 1 : 0) - L[i].r) * (1 - Math.exp(-dt * (L[i].an ? 7 : 4)))) < 0.02 && !L[i].an) L.splice(i, 1);
-    for (const l of L) { if (n > 7) break; let x = 0, z = 0; for (const u of l.u) { x += u.rx; z += u.rz; } x /= l.u.length; z /= l.u.length; let w = 1.5; for (const u of l.u) w = Math.max(w, 1.5 + Math.hypot(u.rx - x, u.rz - z)); V.set(x, this.sim.h(x, z) + 0.8, z).applyMatrix4(cam.matrixWorldInverse); const t = -V.z; if (t < 0.5) continue; V.applyMatrix4(cam.projectionMatrix); S[n++].set((V.x * 0.5 + 0.5) * el.width, (V.y * 0.5 + 0.5) * H, t - 0.7, ((w * f) / t) * l.r); } U.uSichtN.value = n; U.uNahweg.value = this.ride ? 1.4 : Math.min(5, Math.max(1.2, this.look.dist * 0.24)); // Laub dicht vor der Linse verschwindet
+    const S = U.uSicht.value, el = this.r.domElement, H = el.height * this.post.skala, B = el.width * this.post.skala, f = H / (2 * Math.tan((cam.fov * Math.PI) / 360)); let n = 0; for (let i = L.length - 1; i >= 0; i--) if ((L[i].r += ((L[i].an ? 1 : 0) - L[i].r) * (1 - Math.exp(-dt * (L[i].an ? 7 : 4)))) < 0.02 && !L[i].an) L.splice(i, 1);
+    for (const l of L) { if (n > 7) break; let x = 0, z = 0; for (const u of l.u) { x += u.rx; z += u.rz; } x /= l.u.length; z /= l.u.length; let w = 1.5; for (const u of l.u) w = Math.max(w, 1.5 + Math.hypot(u.rx - x, u.rz - z)); V.set(x, this.sim.h(x, z) + 0.8, z).applyMatrix4(cam.matrixWorldInverse); const t = -V.z; if (t < 0.5) continue; V.applyMatrix4(cam.projectionMatrix); S[n++].set((V.x * 0.5 + 0.5) * B, (V.y * 0.5 + 0.5) * H, t - 0.7, ((w * f) / t) * l.r); } U.uSichtN.value = n; U.uNahweg.value = this.ride ? 1.4 : Math.min(5, Math.max(1.2, this.look.dist * 0.24)); // Laub dicht vor der Linse verschwindet
   }
   /** Steht ein Gebäude oder Baum zwischen Kamera und Punkt? */
   verdeckt(x, y, z) {
@@ -110,7 +110,7 @@ export class View {
     this.frustum.setFromProjectionMatrix(M.multiplyMatrices(this.cam.projectionMatrix, this.cam.matrixWorldInverse));
   }
   /** Brennweite und nahe Schnittebene */
-  linse(fov, nah) { const c = this.cam; if (Math.abs(c.fov - fov) < 0.01 && Math.abs(c.near - nah) < c.near * 0.04) return; c.fov = fov; c.near = nah; c.updateProjectionMatrix(); this.fx.uH.value = this.r.domElement.height / (2 * Math.tan((fov * Math.PI) / 360)); }
+  linse(fov, nah) { const c = this.cam; if (Math.abs(c.fov - fov) < 0.01 && Math.abs(c.near - nah) < c.near * 0.04) return; c.fov = fov; c.near = nah; c.updateProjectionMatrix(); this.fx.uH.value = (this.r.domElement.height * this.post.skala) / (2 * Math.tan((fov * Math.PI) / 360)); }
   project(x, y, z) { V.set(x, y, z).project(this.cam); return [(V.x * 0.5 + 0.5) * innerWidth, (-V.y * 0.5 + 0.5) * innerHeight, V.z]; }
   ray(mx, my) { const r = (this.rc ||= new THREE.Raycaster()); r.setFromCamera(new THREE.Vector2((mx / innerWidth) * 2 - 1, -(my / innerHeight) * 2 + 1), this.cam); return r; }
   ground(mx, my) {

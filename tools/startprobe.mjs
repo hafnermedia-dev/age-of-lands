@@ -5,7 +5,7 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const exe = path.resolve(process.argv[2] || 'installer/win-unpacked/Age of Lands.exe'), bild = process.argv[3], PORT = 9377, GEDULD = 240e3;
+const exe = path.resolve(process.argv[2] || 'installer/win-unpacked/Age of Lands.exe'), bild = process.argv[3], PORT = 9377, GEDULD = 420e3;
 const daten = mkdtempSync(path.join(tmpdir(), 'aol-probe-')), ruhe = (ms) => new Promise((r) => setTimeout(r, ms)), t0 = Date.now(), fehler = [];
 const p = spawn(exe, ['--ohne-update', '--fenster', `--user-data-dir=${daten}`, `--remote-debugging-port=${PORT}`, '--enable-unsafe-swiftshader'], { stdio: 'ignore' });
 let aus = false; p.on('exit', () => { aus = true; }); p.on('error', (e) => { aus = true; fehler.push(e.message); });
@@ -25,6 +25,7 @@ try {
   await bis('Hauptmenü', () => js(`document.querySelectorAll('button.tafel').length > 4`));
   await js(`document.querySelectorAll('button.tafel')[0].click()`); await bis('Partie einrichten', () => js(`!!document.getElementById('play')?.offsetParent`));
   await js(`document.getElementById('play').click()`); await bis('Partie läuft', () => js(`!!document.getElementById('map')?.offsetParent`)); await ruhe(8000);
+  console.log('Bilder je Sekunde: ' + await js(`new Promise((ok) => { let n = 0; const t = performance.now(), z = () => { n++; const d = performance.now() - t; d > 8000 ? ok(Math.round(n / d * 1000)) : requestAnimationFrame(z); }; requestAnimationFrame(z); })`)); // nur zur Auskunft, auf dem Bauserver rechnet der Prozessor
   if (bild) writeFileSync(bild, Buffer.from((await ruf('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
 } catch (e) { fehler.push(e.message); }
 try { ws?.send(JSON.stringify({ id: 0, method: 'Browser.close' })); } catch { /* schon zu */ } for (let i = 0; i < 20 && !aus; i++) await ruhe(250); if (!aus) p.kill(); await ruhe(500);

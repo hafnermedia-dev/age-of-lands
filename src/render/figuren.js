@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { CLIPS, pose, matrizen, bildzeit, cl } from './bewegung.js';
 import { skelett, MASS } from './skelett.js';
-import { U, TEAM } from './shared.js';
+import { U, TEAM, TEXTUR } from './shared.js';
 import { S, WOLKE, LICHT } from './stoff.js';
 import { shaderTeile, pbrTeile } from './figurshader.js';
-import { FOW } from './shared.js';
+import { FOW, licht } from './shared.js';
 
 const STRIDE = 20, D = { typen: null, anim: null, uAnimS: { value: new THREE.Vector2(1, 1) }, uAnim: { value: null }, clips: {} }; let warten = null;
 const KOPFGROSS = { kopf: 1.07, r_kopf: 1.07, handR: 1.1, handL: 1.1, fingerR: 1.1, fingerL: 1.1, r_handR: 1.1, r_handL: 1.1, r_fingerR: 1.1, r_fingerL: 1.1 };
@@ -46,8 +46,8 @@ function material(ein, relief) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRau + (.5 - gHoch)*.35 - uWet*.25, .12, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMet * smoothstep(.12, .4, gHoch);')
       .replace('#include <normal_fragment_maps>', 'normal = stoffNormale(normal, .75);')
       .replace('#include <aomap_fragment>', LICHT('clamp(vAO, 0., 1.) * mix(.75, 1.05, gHoch)'))
-      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + FOW);
-  }; m.customProgramCacheKey = () => `fig${ein}${relief}`; return m;
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + FOW); licht(s);
+  }; m.customProgramCacheKey = () => `fig${ein}${relief}${TEXTUR.fein}`; return m;
 }
 export const hash = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 

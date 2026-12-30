@@ -67,7 +67,7 @@ export class World {
   }
   /** Steine und Unterholz folgen dem Boden; auf Straßen und unter Wasser wächst nichts */
   plant(x0, z0, x1, z1) {
-    const g = this.sim.map.ground, ein = (x, z) => x >= x0 - 1 && x <= x1 + 1 && z >= z0 - 1 && z <= z1 + 1; for (const m of this.steine) { let any = false; m.at.forEach(([x, z, q], i) => { if (!ein(x, z)) return; const y = this.sim.map.heightAt(x, z), k = g ? g[(z | 0) * N + (x | 0)] : 0; M.copy(q); M.elements[13] += y; m.setMatrixAt(i, k === 3 ? ZERO : M); any = true; }); if (any) m.instanceMatrix.needsUpdate = true; }
+    const g = this.sim.map.ground, ein = (x, z) => x >= x0 - 1 && x <= x1 + 1 && z >= z0 - 1 && z <= z1 + 1; for (const m of this.steine) { let any = false; m.at.forEach(([x, z, q], i) => { if (!ein(x, z)) return; const y = this.sim.map.heightAt(x, z), k = g ? g[(z | 0) * N + (x | 0)] : 0; M.copy(q); M.elements[13] += y; (k === 3 ? ZERO : M).toArray(m.lage, i * 16); any = true; }); if (any) this.siebAlt = null; }
     for (const d of this.unterholz) if (ein(d.x, d.z)) { const y = this.sim.map.heightAt(d.x, d.z), k = g ? g[(d.z | 0) * N + (d.x | 0)] : 0; d.y = y < (d.klein === 'schilf' ? -0.5 : 0.3) || k ? -40 : y - 0.03; } this.wald.dirty = true;
   }
   /** Bohlen über alle Brückenfelder */
@@ -82,7 +82,7 @@ export class World {
     for (let i = 0; i < p.count; i++) p.setY(i, h[i]);
     g.computeVertexNormals(); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, bodenMat(2));
-    m.receiveShadow = true; this.group.add(m); this.terrain = m;
+    m.receiveShadow = true; m.renderOrder = 0.6; this.group.add(m); this.terrain = m; // nach allem, was ihn verdeckt
     const deep = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x04090b, fog: false }));
     deep.position.set(N / 2, -2.75, N / 2); this.group.add(deep);
   }
@@ -105,12 +105,17 @@ export class World {
     // Felsen in drei Formen, größere an Hängen, Kiesel am Ufer
     const mat = plast({ platz: true, fuss: 0.22 }), L = Array.from({ length: 10 }, () => []), K = [[], [], []];
     for (let i = 0; i < 15000; i++) { const x = 2 + R() * (N - 4), z = 2 + R() * (N - 4), h = s.h(x, z), sl = hang(x, z), ufer = h > -0.55 && h < 0.4; if (h < -0.7 || !frei(x, z)) continue; const w = sl > 0.7 ? 0.16 : ufer ? 0.2 : 0.012; if (R() > w) continue; const k = ufer && sl < 0.7 ? 0.14 + R() * R() * 0.6 : 0.3 + R() * R() * (sl > 0.7 ? 1.9 : 0.9); const q = (R() * 5) | 0; /* kleine Steine kommen mit der leichten Stufe aus */ L[k > 0.42 ? q : q + 5].push([x, z, comp(x, -0.03, z, (R() - 0.5) * 0.4, R() * 6.28, (R() - 0.5) * 0.4, k, k * (0.75 + R() * 0.5)).clone(), COL.setHSL(0.08 + R() * 0.05, 0.05 + R() * 0.09, 0.4 + R() * 0.2).clone()]); }
-    const streu = (g, l, schatten = true) => { const m = new THREE.InstancedMesh(g, mat, Math.max(1, l.length)); m.at = l; m.count = l.length; l.forEach(([x, z, q, c], i) => { M.copy(q); M.elements[13] += s.h(x, z); m.setMatrixAt(i, M); m.setColorAt(i, c); }); m.frustumCulled = false; m.castShadow = schatten; m.receiveShadow = true; this.group.add(m); return m; };
+    const streu = (g, l, schatten = true) => { const m = new THREE.InstancedMesh(g, mat, Math.max(1, l.length)); m.at = l; m.count = l.length; m.lage = new Float32Array(l.length * 16); l.forEach(([x, z, q, c], i) => { M.copy(q); M.elements[13] += s.h(x, z); M.toArray(m.lage, i * 16); m.setMatrixAt(i, M); m.setColorAt(i, c); }); m.frustumCulled = false; m.castShadow = schatten; m.receiveShadow = true; this.group.add(m); return m; };
     // Klippen an den steilsten Hängen, Vorderseite talwärts
     for (let i = 0; i < 9000 && K[0].length + K[1].length + K[2].length < 70; i++) { const x = 4 + R() * (N - 8), z = 4 + R() * (N - 8), dx = s.h(x + 0.8, z) - s.h(x - 0.8, z), dz = s.h(x, z + 0.8) - s.h(x, z - 0.8); if (Math.hypot(dx, dz) < 1.15 || s.h(x, z) < 0.3 || !frei(x, z) || K.some((l) => l.some((q) => Math.hypot(q[0] - x, q[1] - z) < 3))) continue; const g = 0.75 + R() * 0.55; K[(R() * 3) | 0].push([x, z, comp(x, -0.25, z, 0, Math.atan2(-dx, -dz), 0, g, g * (0.8 + R() * 0.45)).clone(), COL.setHSL(0.09, 0.06, 0.5 + R() * 0.12).clone()]); }
     this.steine = [...L.map((l, i) => streu(form('landschaft/felsen', `fels_${i % 5}_${i < 5 ? 'a' : 'b'}`), l, i < 5)), ...K.map((l, i) => streu(form('landschaft/felsen', `klippe_${i}_a`), l))];
     // Gefallene Stämme mit Moos und Pilzen, Astwerk im Wald
     const F = [[], [], []]; for (let i = 0; i < 4000 && F[0].length + F[1].length + F[2].length < 80; i++) { const t = bäume[(R() * bäume.length) | 0]; if (!t) break; const a = R() * 6.28, x = t.x + Math.cos(a) * 1.8, z = t.z + Math.sin(a) * 1.8; if (s.h(x, z) < 0.45 || !frei(x, z) || hang(x, z) > 0.4) continue; F[(R() * 3) | 0].push([x, z, comp(x, -0.02, z, 0, R() * 6.28, 0, 0.7 + R() * 0.5).clone(), COL.setHSL(0.09, 0.1, 0.8 + R() * 0.2).clone()]); } F.forEach((l, i) => this.steine.push(streu(form('landschaft/holz', `stamm_${i}_a`), l)));
+  }
+  /** Nur Steine im Bild (samt Schattenwurf ins Bild) an die Grafikkarte geben; neu, sobald sich Kamera oder Boden ändern */
+  siebe(cam, fr) {
+    const e = cam.matrixWorld.elements, key = e[12] + e[13] * 3 + e[14] * 7 + e[8] * 11 + e[9] * 13; if (key === this.siebAlt) return; this.siebAlt = key; const b = (this.kugel ||= new THREE.Sphere(new THREE.Vector3(), 4)), sx = (-SUN.x / SUN.y) * 0.7, sz = (-SUN.z / SUN.y) * 0.7;
+    for (const m of this.steine) { const L = m.lage, a = m.instanceMatrix.array, f = m.instanceColor?.array; let n = 0; for (let i = 0; i < m.at.length; i++) { const o = i * 16; if (!L[o + 5]) continue; /* verdeckt von einer Straße */ b.center.set(L[o + 12] + sx, L[o + 13] + 0.7, L[o + 14] + sz); if (!fr.intersectsSphere(b)) continue; for (let k = 0; k < 16; k++) a[n * 16 + k] = L[o + k]; if (f) { const c = m.at[i][3]; f[n * 3] = c.r; f[n * 3 + 1] = c.g; f[n * 3 + 2] = c.b; } n++; } m.count = n; m.visible = n > 0; if (n) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true; if (f) { m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, n * 3); m.instanceColor.needsUpdate = true; } } }
   }
   waldboden(t) { this.paint(t.x, t.z, 2.1, 2, 95); }
 
@@ -147,7 +152,7 @@ export class World {
   hieb(id) { const d = this.slot.get(id); if (d && !d.m) { d.stoss = 1; d.fa = Math.random() * 6.28; this.wank = 1; this.wald.dirty = true; } }
   update(dt, fx, view) {
     if (this.wank > 0) { this.wank -= dt; for (const d of this.slot.values()) if (d.stoss) d.stoss = Math.max(0, d.stoss - dt * 2.4); this.wald.dirty = true; }
-    if (view) { this.wiese.update(view.look); this.wald.update(view.cam, view.frustum, view.r.domElement.height, this.q, SUN); }
+    if (view) { this.siebe(view.cam, view.frustum); this.wiese.update(view.look); this.wald.update(view.cam, view.frustum, view.r.domElement.height, this.q, SUN); }
     // umstürzende Bäume
     for (let i = this.falling.length - 1; i >= 0; i--) {
       const f = this.falling[i], d = f.d; f.t += dt;

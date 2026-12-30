@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { OBJEKT, BODEN } from './materialien.js';
 import { bild } from './asset.js';
 import { shaderTeile, pbrTeile } from './figurshader.js';
-import { U, FOW, lochen } from './shared.js';
+import { U, FOW, lochen, TEXTUR } from './shared.js';
 
 const leer = () => { const t = new THREE.DataArrayTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, 1); t.needsUpdate = true; return t; };
 export const S = { tObjA: { value: leer() }, tObjN: { value: leer() }, tBodA: { value: leer() }, tBodN: { value: leer() }, uStoff: { value: OBJEKT.map((o) => new THREE.Vector4(o.rau, o.metall, o.mass, 1)) }, uStoffK: { value: 1 } };
@@ -53,5 +53,5 @@ export function plast({ build = false, team = false, platz = false, fuss = 0.35,
       .replace('#include <emissivemap_fragment>', 'if (glas) totalEmissiveRadiance += vec3(1.,.50,.17) * uNacht * step(.3, fract(sin(dot(floor(vW*1.7), vec3(12.9,78.2,37.7)))*4375.5)) * 1.6;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(mix(gRau + (.5 - gHoch)*.3, .7, gSn) - uWet*.35, .12, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMet * (1.-gSn);')
       .replace('#include <normal_fragment_maps>', 'normal = stoffNormale(normal, 1.*(1.-gSn*.7));').replace('#include <aomap_fragment>', LICHT('mix(.62, 1.08, gHoch) * vVs.a')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + FOW); lochen(s);
-  }; m.customProgramCacheKey = () => `plast${build}${team}${platz}${fuss}${relief}`; return m;
+  }; m.customProgramCacheKey = () => `plast${build}${team}${platz}${fuss}${relief}${TEXTUR.fein}`; return m;
 }

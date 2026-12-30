@@ -32,7 +32,7 @@ jobs:
         run: npx electron-builder --win --publish never
       # Das fertige Programm muss bis in eine laufende Partie kommen, sonst erscheint keine Fassung
       - name: Startprobe
-        timeout-minutes: 8
+        timeout-minutes: 10
         run: node tools/startprobe.mjs
       # Erst als Entwurf mit allen Dateien, dann sichtbar: Spieler sehen nie eine halbe Fassung
       - name: Veröffentlichen

@@ -29,7 +29,7 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 ## Geprüft
 - Alle 14 Blender-Aufträge neu gebaut: 12 GLB, 122 Netze, 175.065 Dreiecke, 0 Fehler
 - Alle 46 Gebäude und Bilder neu gebaut: insgesamt 58 GLB, 313 Netze, 982.680 Dreiecke, 0 Fehler
-- 121 Tests, Produktionsbuild
+- 125 Tests, Produktionsbuild
 - Im Spiel: Warenketten bis Brot, Möbelholz und Automobil, Karren, Arbeiter zuweisen, Ausbau des Dorfzentrums, Bauphasen, Schäden, Zeitaltertafel. Nur in der Sandbox und mit dem ersten Volk angesehen; eine ganze Partie über alle Zeitalter von Hand steht aus
 - Im laufenden Spiel: dieselbe Siedlung aus acht Richtungen, flach und senkrecht; Tasten, Zoom, Perspektiven, alle neun Kinomodi
 
@@ -42,7 +42,8 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Die älteren Gebäude (Stadtzentrum, Wohnhaus, Markt, Kaserne, Reiterhof, Gießerei, Wachturm, Mühle, Plantage, Handelsposten, Mauer), Figuren und Tiere stammen noch aus dem alten Baukasten, nicht aus Blender. Schiffe gibt es im Spiel nicht.
 - Neue Dateien unter `public` laden den Entwicklungsserver neu. Während Blender baut, im Spiel mit einem Server ohne Dateiüberwachung prüfen (`server.watch: null`).
 - Fabrikschornsteine: Eisenringe erscheinen im Bau vor dem Schaft, die Krone schwebt bei schwerem Schaden (`haus.py: schlot`, Phasen und Schwellen angleichen).
-- Leistung auf i5-10310U mit eingebauter Grafik, Stufe Mittel, 1024 x 768, kleine Siedlung, stehendes Heer: 100 Einheiten 40 ms je Bild, 500 44 ms, 1000 52 ms, 2000 62 ms; Simulation 1 bis 13 ms je Takt. Schon die leere Szene kostet rund 40 ms. Dichte Wälder, große Städte und Massenschlachten sind nicht gemessen.
+- Leistung auf i5-10310U mit eingebauter Grafik, Stufe Mittel, 1600 x 900, volle Auflösung, Zeit je Bild vorher und jetzt (je eine Messreihe direkt nacheinander, Schwankung bis 30 %): Dorf 67 und 40 ms, Stadt mit 76 Gebäuden 74 und 47 ms, dichter Wald 88 und 44 ms, stehendes Heer mit 100 / 500 / 1000 / 2000 Einheiten 65 / 72 / 81 / 97 und 38 / 42 / 48 / 53 ms. Mit 70 % Auflösung, die die Automatik wählen darf, Dorf und Stadt 31 ms, Wald 26 ms. Im gepackten Programm zu Beginn einer Partie (Automatik, je eine Messung über 8 s): vorher 31, jetzt 43 Bilder je Sekunde. Kämpfende Massenheere sind nicht gemessen.
+- Wie es schneller wurde: knappe Lichtformel auf Niedrig und Mittel (`shared.js: licht`), Tiefendurchgang vorab für Laub (`wald.js: vor`) und fertige Häuser (`buildings.js: vorMat`), nur sichtbare Steine (`world.js: siebe`), Szene kleiner rechnen und nachschärfen (`post.js: skala`, gesteuert von `view.js: measure`). Beim Messen immer beide Fassungen abwechselnd laufen lassen, der Takt der Grafik schwankt stark. Das eingebaute Browserfenster zeigt höchstens 30 Bilder je Sekunde, die echte Bildrate meldet `npm run startprobe`.
 
 ## Was nicht ging und warum
 - Felsen mit dem Stoff `bruchstein` sahen wie Mauerwerk aus: eigener Stoff `fels`.

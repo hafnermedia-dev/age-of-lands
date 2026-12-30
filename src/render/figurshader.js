@@ -1,20 +1,22 @@
 // Shaderbausteine für Figuren und alle Modelle mit Materialebene im Vertex.
 import { OBJEKT } from './materialien.js';
+import { HOLE } from './shared.js';
 /** Fragmentteil: Oberfläche aus der Bibliothek. Erwartet vP (Modellpunkt), vNo (Modellnormale), vMat (Ebene), vAO */
 export const pbrTeile = {
-  kopf: `
+  get kopf() { return `
 precision highp sampler2DArray;
+${HOLE()}
 uniform sampler2DArray tObjA, tObjN; uniform vec4 uStoff[${OBJEKT.length}]; uniform float uStoffK;
 vec3 gTex; vec3 gNh; vec2 gDx, gDy; float gRau, gMet, gHoch;
 void stoff(vec3 P, vec3 N, float mat) {
   int L = int(mat + .5); vec4 q = uStoff[L]; vec3 a = abs(N), dx = dFdx(P), dy = dFdy(P); vec2 uv;
   if (a.y > max(a.x, a.z)) { uv = P.xz; gDx = dx.xz; gDy = dy.xz; } else if (a.x > a.z) { uv = P.zy; gDx = dx.zy; gDy = dy.zy; } else { uv = P.xy; gDx = dx.xy; gDy = dy.xy; }
-  uv *= q.z; gDx *= q.z; gDy *= q.z; vec3 s = vec3(uv, float(L));
-  gTex = textureGrad(tObjA, s, gDx, gDy).rgb * q.w * 2.;
+  uv *= q.z; gDx *= q.z; gDy *= q.z; vec3 s = vec3(uv, float(L)); float l = STUFEVON(tObjA, gDx, gDy);
+  gTex = HOLE(tObjA, s, l, gDx, gDy).rgb * q.w * 2.;
   #ifdef OHNE_RELIEF
   gNh = vec3(.5, .5, .55); gHoch = .55;
   #else
-  gNh = textureGrad(tObjN, s, gDx, gDy).rgb; gHoch = gNh.z;
+  gNh = HOLE(tObjN, s, l, gDx, gDy).rgb; gHoch = gNh.z;
   #endif
   gRau = q.x; gMet = q.y;
 }
@@ -25,7 +27,7 @@ vec3 stoffNormale(vec3 n, float k) {
   vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition), a = cross(q1, n), b = cross(n, q0), T = a*gDx.x + b*gDy.x, B = a*gDx.y + b*gDy.y;
   float d = max(dot(T,T), dot(B,B)), s = d < 1e-16 ? 0. : inversesqrt(d); vec2 t = (gNh.xy - .5) * 2. * k; return normalize(n + (T*t.x + B*t.y)*s);
   #endif
-}`,
+}`; },
 };
 export const shaderTeile = {
   /** Vertexkopf: Knochentextur, Instanzdaten, Farbtöne je Person */

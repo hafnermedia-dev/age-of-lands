@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BUILDINGS, CIVS } from '../sim/data.js';
 import { Geo, TEAMC, PLAIN, PUTZ, BRICK, PLANK, HOLZ, ZIEGEL, QUADER, EISEN, STOFF, STROH, GLAS } from './geo.js';
 import { MAT } from './materialien.js';
-import { TEAM } from './shared.js';
+import { TEAM, U, lochen } from './shared.js';
 import { plast } from './stoff.js';
 import { fahnenTuch } from './tuch.js';
 import { WOOD, DARK, STONE, LIGHT, door, haus, koerper, win, stufen, schornstein, laterne, stand, rad, karren, brunnen, sack, holzstapel, heu, eimer, bank, leiter, barrel, crate, fence } from './parts.js';
@@ -92,6 +92,9 @@ export function buildingModel(type, civ, age, b, fein = true) {
   return cache.get(k);
 }
 export const buildingMat = (own) => plast({ build: true, own });
+let nurTiefe;
+/** Erst nur die Tiefe zeichnen: verdeckte Dächer und Wände werden danach nicht mehr beleuchtet. Gilt für fertige, unbeschädigte Häuser, bei denen kein Teil fehlt. */
+const vorMat = () => { if (!nurTiefe) { nurTiefe = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }); nurTiefe.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); lochen(s, false, true); }; nurTiefe.customProgramCacheKey = () => 'hausTiefe'; } return nurTiefe; };
 
 let fanGeo, scaffolds = {}, flagGeo, plain;
 const simple = () => (plain ||= plast({ fuss: 0, side: THREE.DoubleSide }));
@@ -126,8 +129,8 @@ export class BuildingView {
     for (const q of this.teile || []) this.g.remove(q.m); this.teile = []; if (m.warte) m.warte.then(() => { if (!this.weg) this.setModel(); }, () => setTimeout(() => { if (!this.weg) this.setModel(); }, 5000)); // Leitung weg: später noch einmal
     this.st = b.st;
     for (const q of m.teile || []) { const t = new THREE.Mesh(q.geo, this.mat); t.position.set(...q.ort); t.castShadow = true; this.g.add(t); this.teile.push({ m: t, q }); }
-    if (this.mesh) this.g.remove(this.mesh, this.fan || new THREE.Group(), this.pole || new THREE.Group(), this.flag || new THREE.Group());
-    this.nah = true; this.fernGeo = null; this.mesh = new THREE.Mesh(m.geo, this.mat); this.mesh.castShadow = this.mesh.receiveShadow = true; this.g.add(this.mesh); this.fan = this.flag = null;
+    if (this.mesh) this.g.remove(this.mesh, this.vor, this.fan || new THREE.Group(), this.pole || new THREE.Group(), this.flag || new THREE.Group());
+    this.nah = true; this.fernGeo = null; this.mesh = new THREE.Mesh(m.geo, this.mat); this.mesh.castShadow = this.mesh.receiveShadow = true; this.g.add(this.mesh); this.vor = new THREE.Mesh(m.geo, vorMat()); this.vor.renderOrder = -1; this.vor.visible = false; this.g.add(this.vor); this.fan = this.flag = null;
     if (m.fan) { this.fan = new THREE.Mesh(fan(), simple()); this.fan.position.set(...m.fan); this.fan.castShadow = true; this.g.add(this.fan); }
     const f = m.flag || [b.size / 2 - 0.15, 1.7, b.size / 2 - 0.15, 0.55], y0 = m.flag ? 0 : -1.7;
     const pg = new Geo(); pg.cyl(0.025, 0.03, 1.2 * f[3] - y0, 0, (1.2 * f[3] + y0) / 2, 0, 0x6a4f35, HOLZ, 8); pg.kugel(0.05, 0, 1.2 * f[3], 0, 0xd9b04c, EISEN);
@@ -139,7 +142,7 @@ export class BuildingView {
   /** Feldfrüchte stehen als Pflanzen im Wald-Zeichner und wachsen mit dem Bau */
   saat() { const w = this.view.world.wald, b = this.b; for (const k of this.pfl || []) w.del(k); this.pfl = []; const L = this.m.feld || [], c = Math.cos(this.g.rotation.y), s = Math.sin(this.g.rotation.y); L.forEach(([klein, x, z, k], i) => { const d = { klein, x: b.x + x * c + z * s, y: b.y + 0.05, z: b.z - x * s + z * c, ry: i * 2.4, s: k, sy: k, k0: k, c: [1, 1, 1], ph: (i * 0.37) % 1, haus: this.g }; this.pfl.push(`f${b.id}_${i}`); w.add(`f${b.id}_${i}`, d); }); this.reif = null; }
   /** Nah alle Einzelheiten, fern dieselben Umrisse mit einem Bruchteil der Dreiecke */
-  stufe() { const v = this.view, b = this.b, d = v.cam.position.distanceTo(this.g.position), nah = d < [17, 27, 44, 70][v.q] * (this.nah ? 1.08 : 1); if (nah === this.nah) return; if (!nah) this.fernGeo ||= buildingModel(b.type, (v.sim.players[b.owner] || v.sim.players[0]).civ, this.age, b, false); this.nah = nah; this.mesh.geometry = nah ? this.m.geo : this.fernGeo.geo; }
+  stufe() { const v = this.view, b = this.b, d = v.cam.position.distanceTo(this.g.position), nah = d < [17, 27, 44, 70][v.q] * (this.nah ? 1.08 : 1); if (nah === this.nah) return; if (!nah) this.fernGeo ||= buildingModel(b.type, (v.sim.players[b.owner] || v.sim.players[0]).civ, this.age, b, false); this.nah = nah; this.mesh.geometry = this.vor.geometry = nah ? this.m.geo : this.fernGeo.geo; }
   update(dt, fx, visible) {
     const b = this.b, age = b.id < 0 ? this.age : this.view.sim.players[b.owner].age; this.t += dt;
     if (visible && age !== this.age && (this.wait = (this.wait ?? 1.2 + Math.random() * 4.5) - dt) <= 0) { this.wait = undefined; this.age = age; this.setModel(); for (let i = 0; i < 14; i++) fx.dust(b.x + (Math.random() - 0.5) * b.size, b.y + Math.random() * 2, b.z + (Math.random() - 0.5) * b.size, 1); }
@@ -151,7 +154,7 @@ export class BuildingView {
     if (!this.g.visible) return; this.stufe(); const reif = b.done ? 1 : Math.max(0.02, b.prog * 0.5); if (this.pfl.length && this.reif !== reif) { this.reif = reif; for (const k of this.pfl) { const d = this.view.world.wald.d.get(k); if (d) d.s = d.sy = d.k0 * reif; } this.view.world.wald.dirty = true; }
     const p = this.flag.geometry.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(this.t * 6 - x * 7) * 0.13 * x); } p.needsUpdate = true;
-    const dmg = b.done ? 1 - b.hp / b.maxHp : 0; this.u.uBurn.value = Math.max(0, dmg - 0.2) * 0.9; this.u.uSchad.value = dmg > 0.2 ? dmg : 0;
+    const dmg = b.done ? 1 - b.hp / b.maxHp : 0; this.u.uBurn.value = Math.max(0, dmg - 0.2) * 0.9; this.u.uSchad.value = dmg > 0.2 ? dmg : 0; this.vor.visible = b.done && dmg <= 0.2 && !b.def.wall && this.u.uBuild.value === 99 && this.u.uPhase.value === 2;
     if (!visible) return;
     if ((this.s = (this.s || 0) - dt) <= 0) {
       this.s = 0.22; if (b.type === 'campfire' && b.done) fx.fire(b.x, b.y + 0.3, b.z, 0.7); const an = b.def.jobs ? b.eff || 0 : 1, fett = (b.def.rauch || 0) > 2 ? 1.7 : 1; const cr = Math.cos(this.g.rotation.y), sr = Math.sin(this.g.rotation.y); if (b.done && Math.random() < an) for (const p of this.m.smoke) { const q = [p[0] * cr + p[2] * sr, p[1], p[2] * cr - p[0] * sr]; if (fett > 1) fx.smoke(b.x + q[0], b.y + q[1], b.z + q[2], 0.5, 0.3, 0.45); else fx.smoke(b.x + q[0], b.y + q[1], b.z + q[2], 0.32, 0.55, 0.35); }

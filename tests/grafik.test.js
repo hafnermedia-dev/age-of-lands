@@ -52,3 +52,11 @@ test('Gebäude aus Blender: alle Arten mit Bauphasen, Schäden, Fernstufe und Bi
     }
   }
 });
+test('Die knappe Lichtformel findet alle Bausteine von three.js und gilt nur auf Niedrig und Mittel', async () => {
+  const { ShaderLib } = await import('three'), { licht, lochen, TEXTUR } = await import('../src/render/shared.js'), neu = () => ({ fragmentShader: ShaderLib.standard.fragmentShader }), alt = TEXTUR.fein;
+  try {
+    TEXTUR.fein = true; const a = neu(); licht(a); assert.equal(a.fragmentShader, ShaderLib.standard.fragmentShader);
+    TEXTUR.fein = false; const b = neu(); licht(b); assert.ok(!b.fragmentShader.includes('#include <lights_fragment_begin>')); assert.match(b.fragmentShader, /getShadow\(/);
+    const c = { fragmentShader: ShaderLib.depth.fragmentShader }; lochen(c, true, true); assert.match(c.fragmentShader, /loch\(\);/);
+  } finally { TEXTUR.fein = alt; }
+});
