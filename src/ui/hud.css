@@ -88,7 +88,7 @@ body.sandbox #links{top:106px;width:min(300px,36cqw)}body.sandbox #mono{top:106p
 @container ui (max-width:1560px){#time{display:none}#datum b{min-width:0}#top{gap:0 4px;padding:0 2px}#top button{padding:0 7px}#top .m .r{min-width:0}}
 @container ui (max-width:1220px) or (max-height:920px){#ui #sb nav{display:grid;grid-template-columns:44px 44px;width:102px;gap:2px}#ui #sb section{right:120px}}
 @container ui (max-width:1000px){#ui #sb section{width:262px}#ui #sb .in{padding:9px 9px 11px}}
-@container ui (max-width:1340px){#leiste button{width:43px;height:43px}}
+@container ui (max-width:1340px){#leiste{gap:1px}#leiste button{width:41px;height:43px;padding:5px 4px}}@container ui (max-width:1260px){#leiste button{width:36px;padding:5px 2px}}
 @container ui (max-width:1320px){#top button{padding:0 7px;font-size:16px}#datum{padding:0 8px;gap:6px}#age span{display:none}}
 @container ui (max-width:1100px){#top{padding:0 2px;gap:0 4px}#top .sy{width:24px;height:24px}#top .w{width:23px;height:23px}#top button{padding:0 5px;gap:4px;font-size:15px}#top .m .r{min-width:0}#top .m{gap:0;padding:0 2px}#top small,#buerger,#datum{display:none!important}#hud{grid-template-columns:200px minmax(0,1fr) 290px;gap:0 6px;padding-right:6px}#mapbox{width:192px;height:192px}#map{width:198px;height:198px}#ui #kam{bottom:204px}#leiste button{width:40px;height:40px}#cmd{grid-auto-rows:46px}#sel .port{width:56px;height:60px}#rechts{width:220px;right:6px}#links{left:6px}
   #bau{position:absolute;left:8px;right:8px;bottom:8px;width:auto;max-height:min(400px,calc(100cqh - 64px));z-index:6;grid-template-columns:minmax(0,1fr) 260px}#hint{bottom:110px}#ui #story{bottom:110px}#mono{max-width:calc(100cqw - 480px)}}

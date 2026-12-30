@@ -32,16 +32,20 @@ export function partie(plaetze, r, zufall = Math.random) {
   const orte = L.map((p) => p.ort ?? zieh(frei)), farben = L.map((p) => p.farbe ?? zieh(bunt)), k = Object.fromEntries(Object.keys(KARTE).map((n) => [n, r[n]])); // wer nichts gewählt hat, bekommt einen freien Startpunkt
   return { platz, opts: { mode: r.mode, civs: L.map((p) => p.civ), teams: L.map((p) => p.team), ai: L.map((p) => p.art === 'ki'), names: L.map((p) => (p.art === 'mensch' ? p.name : '')), level: r.level, start: r.start, seed: r.seed, farben, rules: { startAge: r.startAge, treaty: r.frieden, ...(r.buendnis && L.length > 2 && new Set(L.map((p) => p.team)).size === L.length && { diplo: true }), orte, ...k }, mapN: PLAETZE, mp: true } };
 }
-const ERLAUBT = new Set('smart move amove patrol stop stance gather post attack build wall gate lock garrison ungarrison alarm train cancel research age ship rally trade package ally break tribute resign delete'.split(' '));
+const ERLAUBT = new Set('smart move amove patrol stop stance gather post attack build wall gate lock garrison ungarrison alarm train cancel research age ship rally trade package ally break tribute resign delete ausbau stadt regel werk pause ware ruestung entlassen strasse plan planweg planbau versetzen route bord landen ereignis frucht treppe turm staerken'.split(' '));
+const WORT = /^\w{1,24}$/, wort = (v) => typeof v === 'string' && WORT.test(v) && !(v in Object.prototype);
 /** Lässt nur bekannte Befehle mit sinnvollen Werten durch; sonst null */
 export function befehl(c) {
   if (!c || typeof c !== 'object' || !ERLAUBT.has(c.c)) return null; const o = { c: c.c };
   for (const k of ['x', 'z', 'x1', 'z1']) if (c[k] != null) { if (typeof c[k] !== 'number' || !Number.isFinite(c[k])) return null; o[k] = Math.min(N - 1, Math.max(1, c[k])); }
-  for (const k of ['t', 'b', 'i', 'to', 'pol', 'n']) if (c[k] != null) { if (!Number.isInteger(c[k]) || c[k] < 0 || c[k] > 1e8) return null; o[k] = c[k]; }
-  for (const k of ['type', 'tech', 'card', 's', 'res']) if (c[k] != null) { if (typeof c[k] !== 'string' || !/^\w{1,24}$/.test(c[k]) || c[k] in Object.prototype) return null; o[k] = c[k]; }
-  for (const k of ['q', 'buy']) if (c[k]) o[k] = true;
-  if (c.ids != null) { if (!Array.isArray(c.ids) || c.ids.length > 200 || !c.ids.every((i) => Number.isInteger(i) && i > 0)) return null; o.ids = c.ids; }
-  const muss = { move: 'xz', amove: 'xz', patrol: 'xz', smart: 'xz', build: 'xz', rally: 'xz', wall: ['x', 'z', 'x1', 'z1'] }[c.c]; if (muss && [...muss].some((k) => o[k] == null)) return null;
-  if (['smart', 'move', 'amove', 'patrol', 'stop', 'stance', 'gather', 'attack', 'build', 'wall', 'garrison'].includes(c.c) && !o.ids) return null;
+  for (const k of ['t', 'b', 'i', 'to', 'pol', 'n', 'id', 'rot', 'min', 'max', 'hafen']) if (c[k] != null) { if (!Number.isInteger(c[k]) || c[k] < 0 || c[k] > 1e8) return null; o[k] = c[k]; }
+  for (const k of ['type', 'tech', 'card', 's', 'res', 'k', 'g', 'ziel', 'aus', 'ein']) if (c[k] != null && c[k] !== '') { if (!wort(c[k])) return null; o[k] = c[k]; }
+  if (c.art != null) { if (!wort(c.art) && !(Number.isInteger(c.art) && c.art >= 0 && c.art < 10)) return null; o.art = c.art; } // Straßenart als Zahl, Mauer, Turm und Frucht als Wort
+  if (c.v != null) { if (!wort(c.v) && typeof c.v !== 'boolean' && !(Number.isInteger(c.v) && c.v >= 0 && c.v <= 9999)) return null; o.v = c.v; }
+  if (c.d != null) { if (c.d !== 1 && c.d !== -1) return null; o.d = c.d; }
+  for (const k of ['q', 'buy', 'o', 'am', 'an', 'ja', 'alle']) if (c[k]) o[k] = true;
+  for (const k of ['ids', 'nur']) if (c[k] != null) { if (!Array.isArray(c[k]) || c[k].length > 200 || !c[k].every((i) => Number.isInteger(i) && i > 0)) return null; o[k] = c[k]; }
+  const muss = { move: 'xz', amove: 'xz', patrol: 'xz', smart: 'xz', build: 'xz', rally: 'xz', wall: ['x', 'z', 'x1', 'z1'], strasse: ['x', 'z', 'x1', 'z1'], plan: 'xz', versetzen: 'xzb' }[c.c]; if (muss && [...muss].some((k) => o[k] == null)) return null;
+  if (['smart', 'move', 'amove', 'patrol', 'stop', 'stance', 'gather', 'attack', 'build', 'wall', 'garrison', 'bord', 'landen', 'entlassen'].includes(c.c) && !o.ids) return null;
   if (c.c === 'stance' && !['aggressive', 'defensive', 'hold'].includes(o.s)) return null; if (c.c === 'train' && o.n > 5) o.n = 5; if (c.c === 'tribute' && !(o.n > 0 && o.n <= 1000)) return null; return o;
 }

@@ -30,7 +30,7 @@ test('Gebucht wird genau, was als Garbe eingesammelt und zum Haus getragen wurde
   const { s, b, f, leute } = hof('mill', 5, 'weizen'), p = s.players[0]; let vor = p.food, alt = [...f.s], getragen = 0, gebucht = 0, sprung = 0;
   lauf(s, 2400, () => {
     f.s.forEach((z, i) => { const a = alt[i]; if (a !== z) assert.ok((a === BRACHE && z === GEHACKT) || (a === GEHACKT && z === WAECHST) || (a === WAECHST && z === REIF) || (a === REIF && z === GARBE) || (a === GARBE && z === BRACHE), `Sprung ${a} → ${z}`); if (a === GARBE && z === BRACHE) getragen++; }); alt = [...f.s];
-    if (p.food > vor + 0.001) { sprung++; gebucht += p.food - vor; const an = leute().filter((u) => Math.hypot(u.x - b.x, u.z - b.z) < b.size / 2 + 1.6); assert.ok(an.length, 'gebucht wird am Haus'); } vor = p.food;
+    if (p.food > vor + 0.001) { sprung++; gebucht += p.food - vor; const nah = Math.min(...leute().map((u) => s.gap(u, b))); assert.ok(nah <= 0.85, `gebucht wird am Haus, nicht ${nah} Felder davor`); } vor = p.food;
   });
   const unterwegs = leute().reduce((n, u) => n + (u.trag?.g || 0), 0), je = gebucht / (getragen - unterwegs); assert.ok(sprung > 5); assert.ok(je > JE_ZELLE.food * 0.85 && je < JE_ZELLE.food * 1.4, `je Fläche ${je}`);
 });

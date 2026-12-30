@@ -140,7 +140,7 @@ export function feldArbeit(s, u, o, b) {
     if (!j) { o.wart = s.tick + 20; if (!nah(u, b)) { s.setAnim(u, 'walk'); s.goto(u, f.x + f.ux * ((u.id * 7) % f.w) - f.vx, f.z + f.uz * ((u.id * 7) % f.w) - f.vz, 0); } else { u.path = null; s.setAnim(u, 'idle'); } return; }
   }
   if (j.w === 'bringen') {
-    if (!j.da) { if (!s.approach(u, b, 0.55)) { if (u.tries > 5) { ablegen(s, u); o.f = null; } return; } j.da = s.tick; s.setAnim(u, 'absetzen', true); return; }
+    if (!j.da) { if (!s.approach(u, b, 0.8)) { if (u.tries > 2) { /* vor der Grenze in sim.js: gather, sonst gibt er den Hof auf */ u.tries = 0; ablegen(s, u); o.f = null; } return; } j.da = s.tick; s.setAnim(u, 'absetzen', true); return; }
     if (s.tick - j.da >= ARBEIT.bringen.t * 20) { ablegen(s, u); o.f = null; } return;
   }
   const A = ARBEIT[j.w], i = j.i;

@@ -1,3 +1,8 @@
+## Mehrspieler mit voller Wirtschaft
+- Behoben: Im Mehrspieler blieben viele neue Befehle ohne Wirkung, darunter Steuern und Rationen, Ausbau, Straßen, Baupläne, Versetzen, Handel mit Waren, Handelsrouten, Truppentransporte, Burgtürme und Treppen. Jetzt funktioniert dort alles wie allein. Alle Mitspieler brauchen dafür diese Fassung.
+- Behoben: Hofarbeiter kündigten für immer, wenn sie mit der Ernte nicht ganz bis ans Haus kamen. Höfe behalten jetzt ihre Leute und liefern mehr Korn.
+- Das Baumenü bleibt auch auf kleineren Bildschirmen einzeilig.
+
 ## Sandkasten nach Maß
 - Im Sandkasten schaltet Ihr unter „Regeln“ jetzt 17 Teile der Wirtschaft einzeln an und ab: Einwohner, Steuern, Rationen, Ansprüche der Schichten, Reichweite der Dienste, Schönheit, Ereignisse, Unterhalt, Erschöpfung, Wasser, Strom, Karren, Lagerplatz, Baustoffe, Kursschwankungen, Seehandel und Ausrüstung. Zwei Knöpfe schalten alles auf einmal.
 - Rückgängig holt im Sandkasten auch Straßen zurück, die ein Gebäude überbaut hatte. Schnell laden liegt dort jetzt auf Umschalt+F9, F9 öffnet überall die Statistik.
