@@ -2,6 +2,8 @@
 import * as Mh from './mathe.js';
 import { RES } from './data.js';
 import { NEU, WAREN, WARE, STUFEN } from './bau.js';
+import { aktiv } from './buerger.js';
+import { kaeufer } from './schichten.js';
 import { naechste, ausbauGrund, hatWaren, vorrat, baubar } from './wirtschaft.js';
 
 const ERZEUGER = {}; for (const k in NEU) for (const g in NEU[k].aus) (ERZEUGER[g] ||= []).push(k);
@@ -9,7 +11,9 @@ const ERZEUGER = {}; for (const k in NEU) for (const g in NEU[k].aus) (ERZEUGER[
 /** Wie dringend fehlt eine Ware? 0 = genug da, höher = dringender. */
 export function mangel(s, p, B) {
   const m = {}, soll = (g, n, k) => { if (RES.includes(g)) return; const q = Math.max(0, 1 - vorrat(p, g) / n) * k; if (q > (m[g] || 0)) m[g] = q; };
-  for (const g of WARE) if (WAREN[g].bedarf && p.age >= WAREN[g].ab) soll(g, 20 + p.pop * 0.3, 1);
+  // Waren des Alltags: erst was die eigenen Schichten kaufen, mit weniger Nachdruck auch das übrige für den nächsten Aufstieg
+  const stadt = aktiv(s) && p.w.stadt?.leute ? p.w.stadt : null;
+  for (const g of WARE) if (WAREN[g].bedarf && p.age >= WAREN[g].ab) { const k = stadt ? kaeufer(stadt, g) : p.pop; soll(g, 20 + k * 0.3, k > 0 ? 1 : 0.5); }
   for (const b of B) { for (const g in b.def.ein) soll(g, b.def.ein[g] * 6, b.not === 'rohstoff' && b.fehlt === g ? 1.6 : 0.9); const n = naechste(b); if (n && s.aged(p, b.st + 1)) for (const g in n.waren) soll(g, n.waren[g], 0.6); }
   for (const k in NEU) if (NEU[k].age <= p.age && NEU[k].ki && !B.some((b) => b.type === k)) for (const g in NEU[k].waren) soll(g, NEU[k].waren[g], 0.8);
   // Der Mangel wandert die Kette hinauf: fehlt Brot, fehlt auch Mehl und Getreide
@@ -50,6 +54,9 @@ export function planWirtschaft(ai, p, tc, settlers, B, frei) {
   }
   if (!frei || ai.n % 4) return;
   const m = mangel(s, p, B), t = wunsch(s, p, B, m, quote - stellen + 1); ai.mangel = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 3);
+  // Jedes zweite Wohnhaus steigt auf, sobald seine Bewohner reif sind: mehr Platz und höhere Steuern für wenig Holz
+  const haus = fertig.filter((b) => b.type === 'house'), auf = haus.filter((b) => b.st).length;
+  if (haus.length > 3 && auf * 2 < haus.length && p.wood > 150 && !B.some((b) => b.umbau)) { const h = haus.filter((b) => !ausbauGrund(s, p, b)).sort((a, c) => (a.st || 0) - (c.st || 0) || a.id - c.id)[0]; if (h && ai.do({ c: 'ausbau', b: h.id })) return; }
   if (t && p.wood > 150 && s.can(p, s.cost(p, t)) && hatWaren(p, NEU[t].waren)) { const at = ai.spot(t, tc); if (at) { const w = ai.pick(settlers, at[0], at[1], 2); if (w.length && ai.do({ c: 'build', ids: w, type: t, x: at[0], z: at[1] })) return; } }
   // Ausbau: Betriebe mit Engpass zuerst, dann Wohnraum und der Rest
   if (B.some((b) => b.umbau) || p.wood < 350) return;

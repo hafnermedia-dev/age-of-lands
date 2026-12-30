@@ -28,3 +28,7 @@ test('Gespiegelte Gebäude nehmen Rauch, Fahne und Garten mit', async () => {
   assert.equal(b.mass[0], -a.mass[0]); assert.ok(a.garten.length > 3); a.garten.forEach((f, i) => assert.equal(b.garten[i][1], -f[1])); const [c, d] = [2, 3].map((id) => blenderModell('post', 1, { id })); assert.equal(d.smoke[0][0], -c.smoke[0][0]); assert.equal(d.flag[0], -c.flag[0]);
   assert.equal(blenderModell('towncenter', 1, { id: 3 }).mass[0], 1); assert.ok(blenderModell('towncenter', 1, { id: 3 }).flag);
 });
+test('Der Aufstieg ändert das Haus in jedem Zeitalter, und jedes Zeitalter ändert den Grundriss', async () => {
+  await Promise.all([0, 1, 2, 3, 4].map((e) => holeBau(`house${e}`))); const h = (age, st) => blenderModell('house', age, { look: 5, id: 9, st });
+  for (let age = 0; age < 5; age++) { const L = [...Array(age + 1).keys()].map((st) => h(age, st).geo); assert.equal(new Set(L).size, age + 1); if (age) assert.notEqual(h(age, 0).stil, h(age - 1, 0).stil); }
+});

@@ -5,6 +5,7 @@ import { DT, RES, BUILDINGS } from './data.js';
 import { WAREN, WARE, STUFEN, grundStufe } from './bau.js';
 import { feldBetrieb } from './feld.js';
 import { aktiv, stadtTick } from './buerger.js';
+import { kaeufer, DAUER } from './schichten.js';
 
 const GRUNDLAGER = 150, GRUNDKARREN = 3, GRUNDWASSER = 4, LADUNG = 12, TEMPO = 3.2; // Felder je Sekunde
 const RESERVE = 60; // so viel Holz, Nahrung und Münzen bleiben für die Bauherren liegen
@@ -67,7 +68,7 @@ function sekunde(s, p) {
   for (const g of WARE) {
     const d = WAREN[g], da = w.lager[g] || 0, ziel = Math.max(0.5, Math.min(1.6, 1.6 - (da / kap) * 1.3)); w.kurs[g] = (w.kurs[g] ?? 1) + (ziel - (w.kurs[g] ?? 1)) * 0.02;
     if (!d.bedarf || p.age < d.ab) continue;
-    const will = (p.pop * d.bedarf) / 60, n = Math.min(da, will); arten++;
+    const mit = aktiv(s) && w.stadt?.leute, will = ((mit ? kaeufer(w.stadt, g) : p.pop) * d.bedarf) / 60, n = Math.min(da, will); if (mit && !will) continue; arten++;
     if (n > 0) { w.lager[g] = da - n; const c = n * preisVon(p, g) * (1 + pr); p.coin += c; handel += c; p.stats.gathered += c; w.umsatz = (w.umsatz || 0) + c; }
     w.deckung[g] = (w.deckung[g] || 0) * 0.95 + (will > 0 ? n / will : 0) * 0.05; satt += w.deckung[g];
   }
@@ -119,6 +120,7 @@ export function lagerVerlust(s, b) {
 export function ausbauGrund(s, p, b) {
   const n = naechste(b); if (!n) return 'Höchste Stufe erreicht';
   if (!b.done || b.umbau) return 'Umbau läuft'; if (!s.aged(p, b.st + 1)) return 'zeitalter';
+  if (b.type === 'house' && aktiv(s) && !s.gratis(p) && p.w.stadt?.reif && p.w.stadt.reif[b.st] < DAUER) return 'Die Grundbedürfnisse der Bewohner sind noch nicht lange genug erfüllt.';
   return s.can(p, n.cost) && (s.gratis(p) || hatWaren(p, n.waren)) ? '' : 'kosten';
 }
 export function ausbauStart(s, p, b, ids) {

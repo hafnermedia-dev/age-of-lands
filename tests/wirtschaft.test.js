@@ -20,8 +20,9 @@ test('Prüfung erkennt Kreise und fehlende Hersteller', () => {
   const h = structuredClone(NEU); delete h.coalmine; assert.ok(pruefe(BUILDINGS, h).some((f) => f.startsWith('coal: kein Hersteller')));
 });
 test('Brotkette: vom Feld bis zum Einwohner', () => {
-  const [s, p, tc] = welt(1); for (const t of ['farm', 'windmill', 'bakery', 'well']) { const b = setze(s, t, tc); if (b.def.jobs) leute(s, b); }
-  lauf(s, 150); assert.ok(p.w.gemacht.grain > 0 && p.w.gemacht.flour > 0 && p.w.gemacht.bread > 0, JSON.stringify(p.w.gemacht)); assert.ok(p.w.deckung.bread > 0); assert.ok(p.w.umsatz > 0); assert.ok(p.w.zuf > 0);
+  const [s, p, tc] = welt(1); setze(s, 'house', tc).st = 1; // Brot kaufen erst die Arbeiter
+  for (const t of ['farm', 'windmill', 'bakery', 'well']) { const b = setze(s, t, tc); if (b.def.jobs) leute(s, b); }
+  lauf(s, 150); assert.ok(p.w.gemacht.grain > 0 && p.w.gemacht.flour > 0 && p.w.gemacht.bread > 0, JSON.stringify(p.w.gemacht)); assert.ok(p.w.deckung.bread > 0); assert.ok(p.w.umsatz > 0); assert.ok(p.w.stadt.da.bread > 0, 'die Arbeiter spüren das Brot');
 });
 test('Ohne Arbeiter, Rohstoff oder Strom steht der Betrieb und nennt den Grund', () => {
   const [s, p, tc] = welt(), m = setze(s, 'machineworks', tc); lauf(s, 2); assert.equal(m.eff, 0); assert.equal(m.not, 'rohstoff');

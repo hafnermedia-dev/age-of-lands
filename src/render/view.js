@@ -141,7 +141,7 @@ export class View {
   brush(x, z, r, c = 0xffe7a0) { const b = this.bl; if (!b) return; b.visible = x != null; if (x == null) return; const p = b.geometry.attributes.position; for (let i = 0; i < 72; i++) { const a = (i / 72) * 6.2832, q = x + Math.cos(a) * r, w = z + Math.sin(a) * r; p.setXYZ(i, q, Math.max(0, this.sim.h(q, w)) + 0.12, w); } p.needsUpdate = true; b.material.color.set(c); }
   setGhost(type, owner = 0, rot = 0) {
     if (this.ghost) { this.scene.remove(this.ghost); this.ghost = null; this.ghostType = null; } this.felder.plan(null); if (!type) return;
-    const p = this.sim.players[owner], b = { look: 1 + this.sim.buildings.reduce((n, b) => (b.owner === owner && b.look > n ? b.look : n), 0), id: this.sim.nextId }, m = blenderModell(type, p.age, b), s = BUILDINGS[type].size, g = new THREE.Group();
+    const p = this.sim.players[owner], b = { look: 1 + this.sim.buildings.reduce((n, b) => (b.owner === owner && b.look > n ? b.look : n), 0), id: this.sim.nextId, ...(type === 'house' && { st: 0 }) }, m = blenderModell(type, p.age, b), s = BUILDINGS[type].size, g = new THREE.Group();
     g.mat = new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.42, depthWrite: false }); g.add(new THREE.Mesh(m.geo, g.mat)); g.children[0].scale.set(...m.mass);
     const f = new THREE.Mesh(new THREE.PlaneGeometry(s, s).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8cff9a, transparent: true, opacity: 0.35, depthTest: false })); f.position.y = 0.12; g.f = f; g.add(f);
     if (m.warte) m.warte.then(() => { if (this.ghost === g) { const c = g.children[0], n = blenderModell(type, p.age, b); c.geometry = n.geo; c.scale.set(...n.mass); } }, () => {});

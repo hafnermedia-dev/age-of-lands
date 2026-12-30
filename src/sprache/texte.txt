@@ -1702,3 +1702,17 @@ Zufriedenheit: {}|Contentment: {}|Satisfacción: {}|Soddisfazione: {}|Довол
 Einwohner ansehen|View inhabitants|Ver habitantes|Vedi abitanti|Показать жителей
 Öffnet Steuern, Rationen und Zufriedenheit.|Opens taxes, rations and contentment.|Abre impuestos, raciones y satisfacción.|Apre tasse, razioni e soddisfazione.|Открывает налоги, пайки и довольство.
 Mit dem Lager gingen Vorräte verloren: {}|Supplies were lost with the store: {}|Con el almacén se perdieron provisiones: {}|Con il magazzino sono andate perse scorte: {}|Вместе со складом потеряны припасы: {}
+Grundbedürfnisse|Basic needs|Necesidades básicas|Bisogni di base|Основные нужды
+Annehmlichkeiten|Comforts|Comodidades|Comodità|Удобства
+Bevölkerungsschichten|Social classes|Clases sociales|Ceti sociali|Сословия
+Schicht|Class|Clase|Ceto|Сословие
+Bewohner|Residents|Residentes|Residenti|Обитатели
+Aufstieg|Advancement|Ascenso|Ascesa|Возвышение
+Darf aufsteigen|May advance|Puede ascender|Può ascendere|Может возвыситься
+Noch nicht reif|Not ready yet|Aún no está listo|Non ancora pronto|Ещё не готово
+Bauern|Farmers|Campesinos|Contadini|Крестьяне
+Handwerker|Artisans|Artesanos|Artigiani|Ремесленники
+Gelehrte|Scholars|Eruditos|Studiosi|Учёные
+Wohlhabende Bürger|Wealthy citizens|Ciudadanos adinerados|Cittadini benestanti|Богатые горожане
+Marktplatz|Marketplace|Plaza del mercado|Piazza del mercato|Рыночная площадь
+Die Grundbedürfnisse der Bewohner sind noch nicht lange genug erfüllt.|The residents' basic needs have not been met for long enough.|Las necesidades básicas de los residentes no llevan cubiertas el tiempo suficiente.|I bisogni di base dei residenti non sono soddisfatti da abbastanza tempo.|Основные нужды обитателей удовлетворены ещё недостаточно долго.

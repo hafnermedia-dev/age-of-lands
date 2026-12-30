@@ -1,3 +1,9 @@
+## Bevölkerungsschichten
+- Fünf Schichten: Bauern, Arbeiter, Handwerker, Gelehrte und Wohlhabende Bürger. Jede hat eigene Grundbedürfnisse und Annehmlichkeiten, kauft andere Waren und zahlt mehr Steuern als die vorige.
+- Ein Wohnhaus steigt erst auf, wenn die Grundbedürfnisse seiner Bewohner 30 Sekunden lang erfüllt sind. Ihr entscheidet, welches Haus aufsteigt.
+- Man sieht den Häusern an, wer darin wohnt: Jede Schicht hat ihre eigene Bauart, von der Holzhütte bis zum Luxuswohnhaus.
+- Das Blatt „Einwohner“ zeigt für jede Schicht, was da ist und was fehlt. Die Computergegner bauen ihre Häuser jetzt ebenfalls aus.
+
 ## Lager, die man sieht
 - Vorratsplatz: Holz, Stein, Bretter, Eisen, Kohle, Stoffe und alles andere liegen offen auf neun Stellplätzen. Die Stapel wachsen und schrumpfen mit Eurem Bestand, ein leeres Lager ist leer.
 - Kornspeicher auf Steinpfeilern: Davor stehen Obstkisten, Korn- und Mehlsäcke, Brotkörbe und Bierfässer. Die Einwohner verbrauchen 10 % weniger Nahrung, und die Ration lässt sich direkt am Speicher ändern.

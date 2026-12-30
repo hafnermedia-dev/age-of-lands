@@ -4,7 +4,8 @@ import { NEU, WAREN, WARE, KATEGORIEN, STUFEN } from '../sim/bau.js';
 import { vorrat, preisVon, naechste, ausbauGrund, stufe, baubar, hatWaren } from '../sim/wirtschaft.js';
 import { sprache } from '../sprache/sprache.js';
 import { ICON } from './icons.js';
-import { aktiv, wohnraum, RATIONEN, bedarf } from '../sim/buerger.js';
+import { SCHICHTEN } from '../sim/schichten.js';
+import { aktiv, rang, wohnraum, RATIONEN, bedarf } from '../sim/buerger.js';
 import { Einwohner } from './einwohner.js';
 import { FRUCHT, fruechte, TOT, GEHACKT, WAECHST, REIF } from '../sim/feld.js';
 
@@ -85,7 +86,7 @@ export class Stadt {
   feld(b) {
     const d = b.def; let x = ''; if (b.umbau) x += `<div class="bar num go"><i style="transform:scaleX(${(b.umbau.t / b.umbau.total).toFixed(3)})"></i><span>${Math.round((b.umbau.t / b.umbau.total) * 100)} %</span></div>`;
     if (d.stapel) { const p = this.g.p, v = p.w.stadt, da = Object.fromEntries(d.stapel.was.map((g) => [g, Math.floor(RES.includes(g) ? p[g] : p.w.lager[g] || 0)]).filter(([, n]) => n > 0)); x += `<div class="stats">${liste(da) || '<span>Das Lager ist leer.</span>'}</div>`; if (d.spart && v && aktiv(this.g.sim)) x += `<p><b>${RATIONEN[v.ration].name}</b> · <span>Nahrung je Monat</span> <b class="num">${Math.round(bedarf(v))}</b></p>`; }
-    if (!d.jobs) return x + (wohnraum(b) && aktiv(this.g.sim) ? `<p><span>Wohnraum</span> <b class="num">${wohnraum(b)}</b></p>` : '') + (d.gibt?.wasser && !b.umbau ? `<p>Wasser: <b>${Math.round(d.gibt.wasser * (stufe(b).wasser || 1))}</b></p>` : '');
+    if (!d.jobs) return x + (wohnraum(b) && aktiv(this.g.sim) ? `<p><span>Wohnraum</span> <b class="num">${wohnraum(b)}</b> · <span>${SCHICHTEN[rang(b)].name}</span></p>` : '') + (d.gibt?.wasser && !b.umbau ? `<p>Wasser: <b>${Math.round(d.gibt.wasser * (stufe(b).wasser || 1))}</b></p>` : '');
     const teil = (o, l) => Object.keys(o || {}).map((g) => `<span class="wa" title="${wname(g)}">${RES.includes(g) ? ICON[g] : `<i class="w w-${g}"></i>`}<b class="num">${Math.floor(l?.[g] || 0)}</b></span>`).join('');
     return `${x}<div class="bar num xp"><i style="transform:scaleX(${(b.takt || 0).toFixed(3)})"></i><span>${Math.round((b.eff || 0) * 100)} %</span></div><div class="stats"><span>Arbeiter <b>${b.workers}/${d.jobs}</b></span>${d.ein ? `<span class="wa">${teil(d.ein, b.ein)}</span><i class="pf">→</i>` : ''}<span class="wa">${teil(d.aus, b.aus)}</span></div>${b.not && b.not !== 'umbau' ? `<p><b>${NOT[b.not]}</b></p>` : ''}`;
   }
@@ -105,7 +106,7 @@ export class Stadt {
     if (b.feld) out[10] = { pic: bildFrucht(b.feld.art), name: 'Feldfrucht wählen', desc: 'Bestimmt, was als Nächstes ausgesät wird.', fn: () => { g.page = 'frucht'; } }; if (b.def.jobs) out[12] = { icon: b.pause ? 'play' : 'stop', name: b.pause ? 'Betrieb fortsetzen' : 'Betrieb anhalten', desc: 'Angehaltene Betriebe verbrauchen nichts.', act: b.pause, fn: () => g.cmd({ c: 'pause', b: b.id }) };
     if (b.def.jobs) { const voll = b.workers >= b.def.jobs; out[11] = { icon: 'pop', badge: `${b.workers}/${b.def.jobs}`, name: 'Arbeiter zuweisen', desc: 'Schickt den nächsten freien Siedler hierher, sonst einen Sammler aus der Nähe.', more: 'Umschalt: alle Plätze besetzen', why: voll ? 'Alle Plätze sind besetzt' : '', fn: (alle) => { const n = this.rufe(b, alle ? b.def.jobs - b.workers : 1); if (n) g.sound.play('order'); else { g.sound.play('error'); g.log('Kein Siedler ist abkömmlich.', 1); } } }; }
     if (b.umbau) out[13] = { icon: 'delete', name: 'Umbau abbrechen', desc: 'Erstattet 75 % der Kosten.', fn: () => g.cmd({ c: 'ausbau', b: b.id }) };
-    else if (n) { const r = ausbauGrund(g.sim, g.p, b); out[13] = { pic: g.pics[b.type], badge: '↑', name: `Ausbau: ${n.name}`, desc: 'Das Gebäude behält Platz, Aufgaben und Besatzung. Siedler führen den Umbau aus.', cost: n.cost, waren: n.waren, why: r === 'zeitalter' ? `Benötigt: ${AGES[b.st + 1].name}` : r === 'kosten' ? this.fehlt(n.cost, n.waren) : r, fn: () => { if (g.cmd({ c: 'ausbau', b: b.id })) g.sound.play('build'); } }; }
+    else if (n) { const r = ausbauGrund(g.sim, g.p, b); out[13] = { pic: g.pics[b.type], badge: '↑', name: `Ausbau: ${n.name}`, desc: 'Das Gebäude behält Platz, Aufgaben und Besatzung. Siedler führen den Umbau aus.', more: b.type === 'house' && aktiv(g.sim) ? `Aufstieg: ${SCHICHTEN[rang(b) + 1].name}` : '', cost: n.cost, waren: n.waren, why: r === 'zeitalter' ? `Benötigt: ${AGES[b.st + 1].name}` : r === 'kosten' ? this.fehlt(n.cost, n.waren) : r, fn: () => { if (g.cmd({ c: 'ausbau', b: b.id })) g.sound.play('build'); } }; }
   }
   /** Freie Siedler zuerst, dann Sammler; wer schon in einem Betrieb arbeitet oder baut, bleibt dort */
   rufe(b, n) {
