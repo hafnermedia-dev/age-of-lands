@@ -1617,3 +1617,6 @@ Zuckerrohr|Sugar cane|Caña de azúcar|Canna da zucchero|Сахарный тро
 Tee|Tea|Té|Tè|Чай
 Kaffee|Coffee|Café|Caffè|Кофе
 Wein|Vines|Vid|Vite|Виноград
+Steht noch|Still standing|Aún en pie|Ancora in piedi|Ещё стоит
+Äste werden abgeschlagen|Branches being cut off|Se cortan las ramas|Si tagliano i rami|Обрубают ветви
+Stamm wird zersägt|Trunk being sawn|Se sierra el tronco|Si sega il tronco|Ствол распиливают

@@ -3,7 +3,7 @@
 Stand: 30.12.2026. Diese Datei beschreibt, was wirklich vorhanden und geprüft ist.
 
 ## Phase
-Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 (Bäume, Landschaft), 2 (Kamera), 3 (Wirtschaft, 46 Gebäude, Bauverzeichnis), 4 (die zwölf älteren Gebäudearten) 5 (Siedler und Musketiere) und 6 (begehbare Felder, Phasen 1 bis 3 des Auftrags Lebendige Welt).
+Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 (Bäume, Landschaft), 2 (Kamera), 3 (Wirtschaft, 46 Gebäude, Bauverzeichnis), 4 (die zwölf älteren Gebäudearten) 5 (Siedler und Musketiere), 6 (begehbare Felder, Phasen 1 bis 3 des Auftrags Lebendige Welt) und 7 (Holzfäller, Bergleute, Schmiede an festen Arbeitsplätzen).
 
 ## Fertig
 - **Bäume**: 8 Arten zu je 5 Gestalten in 2 Netzstufen, Fernbild nimmt das Spiel selbst auf. Sommer, Herbst, Winter mit kahlen Zweigen und Schnee.
@@ -20,6 +20,8 @@ Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 
 - **Bewegungen**: `src/render/bewegung.js` bleibt die einzige Quelle. `figur_posen.mjs` reicht sie an Blender weiter, dort liegen sie als benannte Aktionen (Siedler 21, Musketier 12, z. B. `Walk`, `ChopWood`, `Reload`) in `blender/characters/*.blend`. Die GLB-Dateien enthalten keine Bewegungen, wer sie in Blender ändert, ändert das Spiel nicht. Neu: Säen, Karren ziehen, Jubel, weitere Ruhehaltungen.
 - **Felder** (`src/sim/feld.js`): Mühle und Plantage 10 x 5, Bauernhof 6 x 5 Teilflächen, begehbar, aber nicht bebaubar (`sim.acker`). Jede Teilfläche läuft durch brach, gehackt, wächst, reif, Garbe und hat höchstens einen Bearbeiter; der Fortschritt bleibt bei Unterbrechung liegen. Gebucht wird beim Absetzen am Haus. Tee, Kaffee und Wein bleiben nach der Ernte stehen. Befehl `frucht {b, art}` legt die nächste Aussaat fest.
 - **Felddarstellung** (`src/render/felder.js`): eine Teilfläche besteht aus Streifen, je Hieb einer; `ARBEIT` in `feld.js` gibt den Takt vor, die Clips in `bewegung.js` müssen dieselbe Dauer haben (`tests/felder.test.js` prüft das). Modelle: `tools/blender/generate_felder.py`, Bilder der Früchte: `render_fruechte.py`.
+- **Berufe** (`src/sim/beruf.js`): Bäume, Silbermine, Kohle- und Eisenmine, Steinbruch und Werkzeugschmiede haben feste Plätze (`s.plaetze`, wird mitgespeichert), je Platz ein Siedler. Baum: 10 Hiebe bis zum Fall, 24 an den Ästen, dann sägen; Felder am Baum `k`, `w`, `lk`, `bis`. Gebucht wird nur im Treffer, die Zeitpunkte stehen in `GRIFF`. `path.js: umkreis/erreicht` prüft mit einer kurzen Umkreissuche, ob ein Platz zugänglich ist.
+- **Berufe im Bild**: `src/render/staemme.js` (liegende Stämme, Äste, Holzstapel aus `generate_arbeit.py`), `view.js: berufFx` (Späne, Funken, Dampf, Klang im Treffer), sieben neue Bewegungen in `bewegung.js`. Clips mit `fest` laufen ohne Versatz je Person; das Kennzeichen muss in `figuren.js: backeBewegungen` durchgereicht werden (Test in `beruf.test.js`). Ansehen: `ref.beruf()` in `/referenz.html`.
 - **Oberfläche** (`src/ui/stadt.js`): Bauverzeichnis, Wirtschaftsübersicht, Ausbau, Arbeiter zuweisen; Bilder aller Gebäude und Waren mit Blender gerendert.
 - **Zeitalterwechsel**: Tafel mit freigeschalteten Gebäuden und Einheiten, Kamerafahrt (abschaltbar), Gerüste und zeitversetzter Umbau.
 
@@ -41,7 +43,9 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Felder neu gebaut: insgesamt 77 GLB, 591 Netze, 2.187.698 Dreiecke, 0 Fehler. Im Spiel angesehen: alle 14 Früchte, Hacken, Säen, Mähen, Pflücken, Tragen, Absetzen, Bauphase, Bauvorschau, Fruchtwahl. Gießen nur in einer Aufnahme von hinten gesehen. Klänge nur eingebaut, nicht abgehört
 - Leistung mit Feldern gegen 0.2.11, abwechselnd gemessen, Stufe Mittel, 1280 x 800: drei Höfe mit 30 Siedlern von weitem 44 und vorher 40 ms, nah 38 und vorher 39 ms (je drei Messungen, Schwankung bis 25 %). Heere mit 100 bis 1600 Einheiten: kein Unterschied außerhalb der Schwankung
 - Ertrag je Siedler und Sekunde mit zehn Siedlern: Plantagenfrüchte 0,59 bis 0,71 Münzen; mit drei Siedlern bis etwa 1,0
-- 138 Tests, Produktionsbuild
+- Berufe: insgesamt 78 GLB, 651 Netze, 2.213.255 Dreiecke, 0 Fehler. Im Spiel angesehen: Fällen, Entasten, Sägen, Stapel, alle fünf Arbeitsorte, Löschen im Fass, Laden mitten im Sägen, Auswahltafel. Klänge nur eingebaut, nicht abgehört
+- Leistung der Berufe gegen 0.2.12, abwechselnd gemessen: 40 Holzfäller und 10 Bergleute im dichten Wald, Stufe Mittel, 1280 x 800, von weitem 66 und vorher 67 ms je Bild, nah 101 und vorher 102 ms (je drei Messungen, vor der Nachbesserung der Platzvergabe). Rechenschritt danach: im Mittel der ersten 10 s 1,8 und vorher 2,6 ms, im Dauerbetrieb 0,3 bis 0,6 und vorher 0,2 bis 0,3 ms
+- 149 Tests, Produktionsbuild
 - Im Spiel: Warenketten bis Brot, Möbelholz und Automobil, Karren, Arbeiter zuweisen, Ausbau des Dorfzentrums, Bauphasen, Schäden, Zeitaltertafel. Nur in der Sandbox und mit dem ersten Volk angesehen; eine ganze Partie über alle Zeitalter von Hand steht aus
 - Im laufenden Spiel: dieselbe Siedlung aus acht Richtungen, flach und senkrecht; Tasten, Zoom, Perspektiven, alle neun Kinomodi
 
@@ -53,7 +57,8 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Strg + W schließt in Browsern den Tab; dafür geht Alt als Langsam-Taste. Im Windows-Programm gibt es das Problem nicht.
 - Alle Truppen außer Musketieren sowie Geschütze, Bauwagen und Tiere stammen noch aus dem alten Baukasten, nicht aus Blender. Schiffe gibt es im Spiel nicht.
 - Der Handkorb beim Pflücken zeigt bei jeder Frucht rote Beeren, der abgestellte Korb auf dem Feld die richtige. Reis, Äpfel, Obst und Oliven fehlen, Unkrautjäten ebenso.
-- Auftrag Lebendige Welt, noch nicht begonnen: übrige Berufe mit festen Arbeitsplätzen, Schiffe und Häfen, Entdeckung, große Welten.
+- In engen Waldlücken warten einzelne Siedler neben einem vollen Baum, wenn sie keinen anderen erreichen.
+- Auftrag Lebendige Welt, noch nicht begonnen: übrige Berufe mit festen Arbeitsplätzen (Fischer, Müller, Bäcker, Weber und andere), Schiffe und Häfen, Entdeckung, große Welten.
 - Für die Figuren fehlen Treffer-, Block- und Angelanimation, die Simulation kennt diese Zustände nicht.
 - Das Bild einer Einheit in der Befehlsleiste entsteht beim Start der Partie und zeigt danach weiter die Kleidung des Startzeitalters.
 - Neue Dateien unter `public` laden den Entwicklungsserver neu. Während Blender baut, im Spiel mit einem Server ohne Dateiüberwachung prüfen (`server.watch: null`).
@@ -68,5 +73,6 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Fernbilder wirken steil von oben und sehr flach falsch: dort bleibt das Netz länger (`wald.js`).
 
 ## Als Nächstes
+0. Auftrag Wirtschaft, Bevölkerung und Burg in 17 Phasen; zuerst Lager, Steuern, Rationen
 1. Übrige Truppen, Tiere und Fahrzeuge aus Blender (Baukasten `figur.py` ist dafür da); Schiffe samt Häfen
 2. Aus der Bauliste fehlen: Straßen und Laternen, Eisenbahnnetz, Marine, weitere Militär- und Verwaltungsbauten, größere Grundflächen beim Ausbau, Umweltbelastung, Streiks, Brände, Zeitalter VI bis X

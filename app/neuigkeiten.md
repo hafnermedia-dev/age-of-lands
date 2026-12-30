@@ -1,3 +1,11 @@
+## Holzfäller, Bergleute und Schmiede bei der Arbeit
+- Holzfäller fällen den Baum, schlagen die Äste ab und zersägen den Stamm. Der Baum fällt dorthin, wo Platz ist, und wird mit jedem Schnitt kürzer. Holz gibt es erst vom liegenden Stamm.
+- Bergleute stehen rund um den Fels der Silbermine, in Kohle- und Eisenmine und im Steinbruch. Sie schlagen, schaufeln und behauen.
+- In der Werkzeugschmiede hält einer das Eisen ins Feuer, der andere schmiedet es auf dem Amboss und löscht es im Fass.
+- Jeder Arbeitsplatz gehört genau einem Siedler: 3 je stehendem Baum, 4 je Stamm, 11 je Silbermine. Wer keinen Platz findet, geht zum nächsten Baum oder zur nächsten Mine.
+- Funken, Späne, Dampf und Klang kommen genau dann, wenn das Werkzeug trifft. Unterbrochene Arbeit geht dort weiter, wo sie aufgehört hat.
+- Auch auf den Feldern passen Sense, Säen und Gießen jetzt genau zu Halmen und Klang. Bisher liefen sie versetzt.
+
 ## Felder, auf denen wirklich gearbeitet wird
 - Mühle, Plantage und Bauernhof haben jetzt ein großes, begehbares Feld. Siedler hacken, säen, gießen, ernten und tragen die Ernte zum Haus. Erst dort zählt sie.
 - Getreide wird mit der Sense geschnitten: Jeder Hieb legt genau einen Streifen um, zurück bleiben Stoppeln und Garben. Jeder Siedler hat seinen eigenen Platz.

@@ -35,7 +35,8 @@ export class BuildingView {
     const b = this.b, m = (this.m = blenderModell(b.type, this.age, b)); this.u.uGr.value = volksfarben((this.view.sim.players[b.owner] || this.view.sim.players[0]).civ, m.farbe); if (this.k) this.g.remove(this.k); this.k = new THREE.Group(); this.k.scale.set(...m.mass); this.g.add(this.k); // eine Achse mit Minus: gespiegelt
     this.teile = []; if (m.warte) m.warte.then(() => { if (!this.weg) this.setModel(); }, () => setTimeout(() => { if (!this.weg) this.setModel(); }, 5000)); // Leitung weg: später noch einmal
     this.st = b.st;
-    for (const q of m.teile) { const t = new THREE.Mesh(q.geo, this.mat); t.position.set(...q.ort); t.castShadow = true; this.k.add(t); this.teile.push({ m: t, q, gross: q.weise === 'dreh' || q.geo.boundingSphere.radius > 0.4 }); }
+    for (const q of m.teile) { if (b.type === 'toolsmith') continue; // den Hammer schwingt jetzt der Schmied
+      const t = new THREE.Mesh(q.geo, this.mat); t.position.set(...q.ort); t.castShadow = true; this.k.add(t); this.teile.push({ m: t, q, gross: q.weise === 'dreh' || q.geo.boundingSphere.radius > 0.4 }); }
     if (this.mesh) this.g.remove(this.pole, this.flag);
     this.nah = true; this.fernGeo = null; this.mesh = new THREE.Mesh(m.geo, this.mat); this.mesh.castShadow = this.mesh.receiveShadow = true; this.k.add(this.mesh); this.vor = new THREE.Mesh(m.geo, vorMat()); this.vor.renderOrder = -1; this.vor.visible = false; this.k.add(this.vor);
     const f = m.flag || [b.size / 2 - 0.15, 1.7, b.size / 2 - 0.15, 0.55], y0 = m.flag ? 0 : -1.7;

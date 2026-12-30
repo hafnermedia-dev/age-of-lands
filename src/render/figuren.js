@@ -15,7 +15,7 @@ const KOPFGROSS = { kopf: 1.07, r_kopf: 1.07, handR: 1.1, handL: 1.1, fingerR: 1
 
 /** Alle Bewegungen vorausberechnen. Gleiche Clips verschiedener Typen teilen sich die Zeilen. */
 export function backeBewegungen() {
-  const teile = [], da = new Map(), clips = {}; let H = 0, B = 0; for (const t in CLIPS) { const sk = skelett(t); B = Math.max(B, sk.length); clips[t] = {}; for (const n in CLIPS[t]) { const c = CLIPS[t][n], key = c; let e = da.get(key); if (!e || e.sk !== sk) { e = { sk, t, n, c, y: H, n: c.n, rows: c.offen ? c.n : c.n + 1, name: n }; da.set(key, e); teile.push(e); H += e.rows; } clips[t][n] = { y: e.y, n: c.offen ? c.n - 1 : c.n, d: c.d, offen: !!c.offen, weg: c.weg ? c.f.schritt : 0, hieb: c.hieb || 0 }; } }
+  const teile = [], da = new Map(), clips = {}; let H = 0, B = 0; for (const t in CLIPS) { const sk = skelett(t); B = Math.max(B, sk.length); clips[t] = {}; for (const n in CLIPS[t]) { const c = CLIPS[t][n], key = c; let e = da.get(key); if (!e || e.sk !== sk) { e = { sk, t, n, c, y: H, n: c.n, rows: c.offen ? c.n : c.n + 1, name: n }; da.set(key, e); teile.push(e); H += e.rows; } clips[t][n] = { y: e.y, n: c.offen ? c.n - 1 : c.n, d: c.d, offen: !!c.offen, weg: c.weg ? c.f.schritt : 0, hieb: c.hieb || 0, fest: c.fest || 0 }; } }
   const W = B * 3, d = new Uint16Array(W * H * 4), h = THREE.DataUtils.toHalfFloat, mensch = (t) => !['deer', 'wolf', 'falconet', 'mortar'].includes(t);
   for (const e of teile) for (let i = 0; i < e.rows; i++) { const M = matrizen(e.sk, pose(e.t, e.name, bildzeit(e.c, i % e.n)), mensch(e.t) ? (e.t === 'hussar' || e.t === 'dragoon' || e.t === 'wagon' ? REITERGROSS : KOPFGROSS) : undefined); M.forEach((m, b) => { const o = ((e.y + i) * W + b * 3) * 4; for (let k = 0; k < 12; k++) d[o + k] = h(m[k]); }); }
   return { d, W, H, clips };
@@ -50,6 +50,7 @@ function material(ein, relief) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRau + (.5 - gHoch)*.35 - uWet*.25, .12, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMet * smoothstep(.12, .4, gHoch);')
       .replace('#include <normal_fragment_maps>', 'normal = stoffNormale(normal, .75);')
       .replace('#include <aomap_fragment>', LICHT('clamp(vAO, 0., 1.) * mix(.75, 1.05, gHoch)'))
+      .replace('#include <emissivemap_fragment>', 'if (vC.r > .97 && vC.b < .12 && vC.g < .55) totalEmissiveRadiance += vec3(2.6, .62, .07);') // glühendes Eisen in der Zange
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + FOW); licht(s);
   }; m.customProgramCacheKey = () => `fig${ein}${relief}${TEXTUR.fein}`; return m;
 }

@@ -22,5 +22,5 @@ export const index = (sk) => Object.fromEntries(sk.map((b, i) => [b[0], i]));
 /** Meter in Spieleinheiten */
 export const MASS = 0.7;
 /** Siedler tragen ihr Werkzeug an eigenen Knochen; unbenutztes wird auf Größe 0 gesetzt */
-export const SIEDLER = [...MENSCH, ...['axt', 'hacke', 'hammer', 'korb', 'gewehr', 'sense', 'beutel', 'kanne', 'garbe'].map((n) => [n, 'wurzel', 0, 0, 0])];
+export const SIEDLER = [...MENSCH, ...['axt', 'hacke', 'hammer', 'korb', 'gewehr', 'sense', 'beutel', 'kanne', 'garbe', 'saege', 'schaufel', 'zange'].map((n) => [n, 'wurzel', 0, 0, 0])];
 export const SK = { settler: SIEDLER, hussar: REITER, dragoon: REITER, deer: HIRSCH, wolf: WOLF, falconet: GESCHUETZ, mortar: GESCHUETZ, wagon: WAGEN }, skelett = (typ) => SK[typ] || MENSCH;

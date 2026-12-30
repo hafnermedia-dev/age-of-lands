@@ -10,6 +10,8 @@ import { plast } from './stoff.js';
 import { Wald } from './wald.js';
 import { GESTALTEN } from './baum.js';
 import { form } from './asset.js';
+import { Staemme, winkel } from './staemme.js';
+import { versatz, mineDreh, liegt, FAELLEN, ENTASTEN } from '../sim/beruf.js';
 import { bodenMat, wasserMat, Wiese } from './boden.js';
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), COL = new THREE.Color();
@@ -127,13 +129,13 @@ export class World {
     this.slot = new Map();
     // Waldarten bilden große Bestände mit gemischten Rändern; Ziffern wie ARTEN in baum.js, selten ein toter Baum
     this.kindAt = (x, z) => { const f = fbm(x * 0.05, z * 0.05, 321) + (R() - 0.5) * 0.09, g = fbm(x * 0.08, z * 0.08, 99) + (R() - 0.5) * 0.1; if (R() < 0.012) return 7; return f < 0.47 ? (g < 0.42 ? 0 : g < 0.52 ? 2 : 1) : g < 0.44 ? 4 : g < 0.5 ? 5 : g < 0.555 ? 6 : 3; }; this.R = R;
-    this.addTree = (t, k) => { const d = { k, v: (R() * GESTALTEN) | 0, x: t.x + (R() - 0.5) * 0.45, z: t.z + (R() - 0.5) * 0.45, ry: R() * 6.28, s: 0.78 + R() * 0.34, sy: 0.8 + R() * 0.38, c: [0.84 + R() * 0.32, 0.88 + R() * 0.22, 0.8 + R() * 0.3], ph: R() }; d.y = s.h(d.x, d.z) - 0.05; this.slot.set(t.id, d); this.wald.add(t.id, d); return d; };
-    trees.forEach((t) => this.addTree(t, this.kindAt(t.x, t.z)));
+    this.addTree = (t, k) => { const [vx, vz] = versatz(t), d = { k, v: (R() * GESTALTEN) | 0, x: t.x + vx, z: t.z + vz, ry: R() * 6.28, s: 0.78 + R() * 0.34, sy: 0.8 + R() * 0.38, c: [0.84 + R() * 0.32, 0.88 + R() * 0.22, 0.8 + R() * 0.3], ph: R() }; d.y = s.h(d.x, d.z) - 0.05; this.slot.set(t.id, d); if (liegt(t)) this.liegend(t, d); if (!liegt(t) || t.k < FAELLEN + ENTASTEN) this.wald.add(t.id, d); return d; };
+    this.staemme = new Staemme(this.group); this.stumpf = []; trees.forEach((t) => this.addTree(t, this.kindAt(t.x, t.z)));
     const mk = (g, n) => { const m = new THREE.InstancedMesh(g, plast({ platz: true, fuss: 0 }), n); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); return m; }, pool = (d, name, n) => new Pool(this.group, form(`landschaft/${d}`, name), plast({ fuss: 0.15 }), n), pools = { mine: [0, 1, 2].map((i) => pool('mine', `mine_${i}_a`, 24)), crate: [pool('dinge', 'kiste_0_a', 200)] };
-    this.stumps = [0, 1, 2].map((i) => mk(form('landschaft/holz', `stumpf_${i}_b`), 600)); // Hunderte zugleich: leichte Stufe
+    this.stumps = [0, 1, 2].map((i) => mk(form('landschaft/holz', `stumpf_${i}_b`), 600)); this.stumpf.forEach((d) => this.stumpfen(d)); this.stumpf = null; // Hunderte zugleich: leichte Stufe
     this.addSmall = (r) => {
       if (r.type === 'berry') { const d = { klein: 'beere', x: r.x, z: r.z, y: s.h(r.x, r.z) - 0.04, ry: R() * 6.28, s: 0.95 + R() * 0.25, sy: 0.95 + R() * 0.25, c: [1, 1, 1], ph: R() }; this.slot.set(r.id, d); this.wald.add(r.id, d); return d; }
-      const p = pools[r.type][r.id % pools[r.type].length], { m, id } = p.take(), d = { p, m, id, x: r.x, z: r.z, y: s.h(r.x, r.z) - 0.04, ry: r.type === 'mine' ? (R() - 0.5) * 1.1 : R() * 6, s: 0.95 + R() * 0.12, sy: 1 }; d.sy = d.s; m.setMatrixAt(id, comp(d.x, d.y, d.z, 0, d.ry, 0, d.s)); this.slot.set(r.id, d); return d;
+      const p = pools[r.type][r.id % pools[r.type].length], { m, id } = p.take(), d = { p, m, id, x: r.x, z: r.z, y: s.h(r.x, r.z) - 0.04, ry: r.type === 'mine' ? mineDreh(r) : R() * 6, s: r.type === 'mine' ? 1 : 0.95 + R() * 0.12, sy: 1 }; d.sy = d.s; m.setMatrixAt(id, comp(d.x, d.y, d.z, 0, d.ry, 0, d.s)); this.slot.set(r.id, d); return d;
     };
     for (const r of s.res) if (pools[r.type] || r.type === 'berry') this.addSmall(r);
     // Schatztruhen
@@ -148,9 +150,15 @@ export class World {
   drop(d) { d.m.setMatrixAt(d.id, ZERO); d.m.instanceMatrix.needsUpdate = true; d.p.free.push({ m: d.m, id: d.id }); }
   removeRes(e, still) {
     const d = this.slot.get(e.id); if (!d) return; this.slot.delete(e.id);
+    if (this.staemme.weg(e.id, still)) { const i = this.falling.findIndex((f) => f.id === e.id); if (i >= 0) this.falling.splice(i, 1); this.wald.del(e.id); return; }
     if (e.type === 'tree' && !still) this.falling.push({ d, id: e.id, t: 0, a: Math.random() * 6.28 });
     else if (d.m) this.drop(d); else this.wald.del(e.id);
   }
+  stumpfen(d) { if (this.stumpf) return void this.stumpf.push(d); const m = this.stumps[(d.v ?? 0) % 3]; if (m.count < 600) { m.setMatrixAt(m.count++, comp(d.x, d.y + 0.04, d.z, 0, d.ry, 0, d.s * 1.1)); m.instanceMatrix.needsUpdate = true; } }
+  /** Baum, der beim Aufbau der Welt schon liegt */
+  liegend(t, d) { this.staemme.dazu(t, d, this.sim); d.fa = winkel(t.w); d.a = 1.5 + Staemme.lage(this.sim, d, t.w); this.stumpfen(d); }
+  /** Gefällt: der Baum stürzt in seine Richtung und bleibt liegen, bis die Äste ab sind */
+  faellt(t) { const d = this.slot.get(t.id); if (!d) return; this.staemme.dazu(t, d, this.sim); this.falling.push({ d, id: t.id, t: 0, a: winkel(t.w), bleibt: 1.5 + Staemme.lage(this.sim, d, t.w) }); }
   /** Axthieb: der Baum zittert kurz */
   hieb(id) { const d = this.slot.get(id); if (d && !d.m) { d.stoss = 1; d.fa = Math.random() * 6.28; this.wank = 1; this.wald.dirty = true; } }
   update(dt, fx, view) {
@@ -159,11 +167,12 @@ export class World {
     // umstürzende Bäume
     for (let i = this.falling.length - 1; i >= 0; i--) {
       const f = this.falling[i], d = f.d; f.t += dt;
-      const k = Math.min(1, f.t / 1.1), a = k * k * 1.5, sink = Math.max(0, f.t - 3.5) * 0.25;
+      const k = Math.min(1, f.t / 1.1), a = k * k * (f.bleibt || 1.5), sink = f.bleibt ? 0 : Math.max(0, f.t - 3.5) * 0.25;
       if (!f.hit && k >= 1) { f.hit = true; for (let j = 0; j < 8; j++) fx.dust(d.x + Math.sin(f.a) * j * 0.35, d.y + 0.1, d.z + Math.cos(f.a) * j * 0.35, 0.5); }
-      d.a = a + (k >= 1 ? Math.max(0, 1.65 - f.t) * 0.06 * Math.sin(f.t * 22) : 0); d.fa = f.a; d.sink = sink; this.wald.dirty = true; if (f.t > 6.5) { this.wald.del(f.id); this.falling.splice(i, 1); }
-      if (!f.st) { f.st = true; const m = this.stumps[(d.v ?? 0) % 3]; if (m.count < 600) { m.setMatrixAt(m.count++, comp(d.x, d.y + 0.04, d.z, 0, d.ry, 0, d.s * 1.1)); m.instanceMatrix.needsUpdate = true; } }
+      d.a = a + (k >= 1 ? Math.max(0, 1.65 - f.t) * 0.06 * Math.sin(f.t * 22) : 0); d.fa = f.a; d.sink = sink; this.wald.dirty = true; if (f.bleibt && f.t > 1.7) { d.a = f.bleibt; this.falling.splice(i, 1); } else if (f.t > 6.5) { this.wald.del(f.id); this.falling.splice(i, 1); }
+      if (!f.st) { f.st = true; this.stumpfen(d); }
     }
+    if (view) { for (const e of this.staemme.L.values()) if (!e.kahl && e.t.k >= FAELLEN + ENTASTEN) { e.kahl = true; this.wald.del(e.t.id); if (e.d.a) for (let j = 0; j < 14; j++) fx.add(e.d.x + Math.sin(e.a) * j * 0.24, e.y + 0.3, e.d.z + Math.cos(e.a) * j * 0.24, Math.random() - 0.5, 0.7, Math.random() - 0.5, 1.1, 0.12, 0.09, 0.24, 0.34, 0.12, 0.9, 2.2); } this.staemme.update(dt, view.cam, this.sim); }
     if (this.rect) { const r = this.rect; this.rect = null; this.reshape(r); }
     // Sichtweite weich nachführen
     const { vis, explored } = this.sim, k = Math.min(1, dt * 5), c = this.fogCur, o = this.fogData;

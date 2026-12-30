@@ -18,6 +18,7 @@ const AUFTRAEGE = [
   { id: 'fels', gruppe: 'materials', skript: 'fels_textur.py', args: [], ergibt: ['public/assets/textures/fels_a.webp', 'public/assets/textures/fels_n.webp'] },
   ...veg.map((n) => ({ id: n, gruppe: 'vegetation', skript: 'generate_vegetation.py', args: [n], quelle: `blender/vegetation/${n}.blend`, ergibt: [`public/assets/models/vegetation/${n}.glb`] })),
   { id: 'felder', gruppe: 'fields', skript: 'generate_felder.py', args: [], quelle: 'blender/vegetation/felder.blend', ergibt: ['public/assets/models/felder/pflanzen.glb'] },
+  { id: 'arbeit', gruppe: 'landscape', skript: 'generate_arbeit.py', args: [], dazu: ['generate_landscape.py'], quelle: 'blender/props/arbeit.blend', ergibt: ['public/assets/models/landschaft/arbeit.glb'] },
   ...land.map((n) => ({ id: n, gruppe: 'landscape', skript: 'generate_landscape.py', args: [n], quelle: `blender/props/${n}.blend`, ergibt: [`public/assets/models/landschaft/${n}.glb`] })),
   ...haus.map((n) => ({ id: `haus_${n}`, gruppe: 'buildings', skript: 'generate_buildings.py', args: [n], dazu: ['haus.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),
   ...grund.map((n) => ({ id: `grund_${n}`, gruppe: 'buildings', skript: 'generate_grund.py', args: [n], dazu: ['haus.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),

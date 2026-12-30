@@ -438,6 +438,90 @@
     }
    ]
   },
+  "arbeit": {
+   "gruppe": "landscape",
+   "skript": "tools/blender/generate_arbeit.py",
+   "marke": "b86f98b7167b2346",
+   "quelle": "blender/props/arbeit.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/landschaft/arbeit.glb",
+     "bytes": 593192
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "landschaft",
+     "name": "arbeit",
+     "datei": "public/assets/models/landschaft/arbeit.glb",
+     "bytes": 593192,
+     "dreiecke": {
+      "stamm0_0_a": 420,
+      "stamm0_0_b": 90,
+      "stamm0_1_a": 420,
+      "stamm0_1_b": 90,
+      "stamm0_2_a": 420,
+      "stamm0_2_b": 90,
+      "stamm0_3_a": 420,
+      "stamm0_3_b": 90,
+      "stamm0_4_a": 420,
+      "stamm0_4_b": 90,
+      "stamm0_5_a": 420,
+      "stamm0_5_b": 89,
+      "aeste0_a": 1300,
+      "aeste0_b": 526,
+      "stapel0_0_a": 616,
+      "stapel0_0_b": 240,
+      "stapel0_1_a": 1100,
+      "stapel0_1_b": 240,
+      "stapel0_2_a": 1100,
+      "stapel0_2_b": 240,
+      "stamm1_0_a": 420,
+      "stamm1_0_b": 90,
+      "stamm1_1_a": 420,
+      "stamm1_1_b": 89,
+      "stamm1_2_a": 420,
+      "stamm1_2_b": 89,
+      "stamm1_3_a": 420,
+      "stamm1_3_b": 89,
+      "stamm1_4_a": 420,
+      "stamm1_4_b": 90,
+      "stamm1_5_a": 420,
+      "stamm1_5_b": 89,
+      "aeste1_a": 1300,
+      "aeste1_b": 518,
+      "stapel1_0_a": 616,
+      "stapel1_0_b": 240,
+      "stapel1_1_a": 1100,
+      "stapel1_1_b": 240,
+      "stapel1_2_a": 1100,
+      "stapel1_2_b": 240,
+      "stamm2_0_a": 420,
+      "stamm2_0_b": 90,
+      "stamm2_1_a": 420,
+      "stamm2_1_b": 89,
+      "stamm2_2_a": 420,
+      "stamm2_2_b": 89,
+      "stamm2_3_a": 420,
+      "stamm2_3_b": 89,
+      "stamm2_4_a": 420,
+      "stamm2_4_b": 90,
+      "stamm2_5_a": 420,
+      "stamm2_5_b": 90,
+      "aeste2_a": 1300,
+      "aeste2_b": 528,
+      "stapel2_0_a": 616,
+      "stapel2_0_b": 240,
+      "stapel2_1_a": 1100,
+      "stapel2_1_b": 240,
+      "stapel2_2_a": 1100,
+      "stapel2_2_b": 240
+     },
+     "stufen": 2,
+     "varianten": 3
+    }
+   ]
+  },
   "felsen": {
    "gruppe": "landscape",
    "skript": "tools/blender/generate_landscape.py",
@@ -2338,70 +2422,70 @@
   "figur_settler": {
    "gruppe": "characters",
    "skript": "tools/blender/generate_characters.py",
-   "marke": "f42b9c5f57d90ac4",
+   "marke": "64ef837b53a5bb15",
    "quelle": "blender/characters/settler.blend",
    "dateien": [
     {
      "pfad": "public/assets/models/figuren/settler.glb",
-     "bytes": 3484180
+     "bytes": 3700360
     }
    ],
    "eintraege": [
     {
      "typ": "figur",
      "name": "settler",
-     "bytes": 3484180,
+     "bytes": 3700360,
      "gestalten": 10,
      "stufen": [
       [
        10974,
-       2745,
-       730
-      ],
-      [
-       10974,
-       2752,
-       691
-      ],
-      [
-       10979,
-       2741,
-       725
-      ],
-      [
-       10977,
-       2749,
-       817
+       2738,
+       783
       ],
       [
        10976,
-       2748,
-       778
+       2741,
+       729
       ],
       [
-       10979,
-       2745,
-       737
+       10972,
+       2732,
+       767
       ],
       [
-       10984,
-       2751,
-       678
+       10973,
+       2741,
+       859
       ],
       [
        10975,
-       2752,
-       725
+       2737,
+       828
       ],
       [
-       10979,
-       2748,
-       766
+       10980,
+       2737,
+       788
       ],
       [
-       10984,
-       2752,
-       702
+       10975,
+       2739,
+       720
+      ],
+      [
+       10978,
+       2735,
+       763
+      ],
+      [
+       10974,
+       2740,
+       807
+      ],
+      [
+       10976,
+       2740,
+       741
       ]
      ],
      "aktionen": [
@@ -2413,7 +2497,14 @@
       "PullCart",
       "SitDrive",
       "ChopWood",
+      "LimbLog",
+      "SawLog",
       "Mining",
+      "MineWall",
+      "Shovel",
+      "Forge",
+      "HeatIron",
+      "QuenchIron",
       "Hammering",
       "Gather",
       "Digging",
@@ -2441,7 +2532,7 @@
   "figur_musketeer": {
    "gruppe": "characters",
    "skript": "tools/blender/generate_characters.py",
-   "marke": "94ae4a39852064d7",
+   "marke": "2c88692bc54bd8ce",
    "quelle": "blender/characters/musketeer.blend",
    "dateien": [
     {

@@ -43,6 +43,15 @@ export class PathFinder {
     while (st.length) { const i = st.pop(); for (const o of [1, -1, N, -N]) if (!seen[i + o] && this.free(i + o)) { seen[i + o] = 1; st.push(i + o); } }
     return seen;
   }
+  /** Merkt sich die Felder rund um einen Standort; danach beantwortet erreicht(), ob ein Punkt von dort zugänglich ist */
+  umkreis(x, z) { const p = this.nearestFree(x, z); this.ma ||= new Uint32Array(N * N); this.mb ||= new Uint32Array(N * N); this.da = p ? this.insel((p[1] | 0) * N + (p[0] | 0), this.ma, null) : 1; }
+  erreicht(x, z) { const i = (z | 0) * N + (x | 0); if (!this.freeAt(x, z)) return false; if (this.ma[i] === this.la) return true; return this.da !== 1 && this.insel(i, this.mb, this.ma) !== 1; }
+  /** Breitensuche bis 400 Felder: 1 = abgeschlossene Insel, 2 = offenes Land, 3 = trifft auf die Marken in ziel */
+  insel(i, mark, ziel) {
+    const run = (this.lauf = (this.lauf || 0) + 1), q = [i]; if (!ziel) this.la = run; mark[i] = run;
+    for (let k = 0; k < q.length; k++) { if (q.length > 400) return 2; for (const o of [1, -1, N, -N]) { const j = q[k] + o; if (mark[j] === run || !this.free(j)) continue; if (ziel && ziel[j] === this.la) return 3; mark[j] = run; q.push(j); } }
+    return 1;
+  }
   nearestFree(x, z, max = 12) {
     if (this.freeAt(x, z)) return [x, z];
     const cx = x | 0, cz = z | 0;

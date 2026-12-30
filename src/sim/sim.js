@@ -9,6 +9,7 @@ import { BASE, MODES, STARTS, PACKS, MILESTONES, TRUCE, packCost } from './modes
 import { neuesKonto, wirtTick, betrieb, stufe, zug, hatWaren, zahlWaren, preisVon, baubar, mitStufe, ausbauStart, ausbauSchritt } from './wirtschaft.js';
 import { WAREN } from './bau.js';
 import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, ablegen, genug, fruechte } from './feld.js';
+import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
 import { SCENARIOS } from './scenarios.js';
 import { initNatur, naturTick } from './natur.js';
 import { initSandbox, sandboxTick, sandboxCmd, chronicle, modHp, isOn } from './sandbox.js';
@@ -26,7 +27,7 @@ export class Sim {
     this.occ = new Int32Array(N * N); this.acker = new Int32Array(N * N); // Felder: begehbar, aber nicht bebaubar
     this.path = new PathFinder(this.map.terrain, this.occ);
     this.tick = 0; this.nextId = 1; this.over = null;
-    this.ents = new Map(); this.units = []; this.buildings = []; this.res = []; this.treasures = []; this.projectiles = [];
+    this.ents = new Map(); this.plaetze = new Map(); this.units = []; this.buildings = []; this.res = []; this.treasures = []; this.projectiles = [];
     this.hash = Array.from({ length: HN * HN }, () => []);
     this.events = []; this.shipments = []; this.respawn = [];
     this.vis = new Uint8Array(F * F); this.explored = new Uint8Array(F * F);
@@ -511,7 +512,7 @@ export class Sim {
     const busy = (u) => !u.moving && (u.order?.t === 'gather' || u.order?.t === 'build');
     for (const u of this.units) {
       const work = busy(u);
-      if ((work && u.order.t === 'gather' && (!u.order.on || u.order.f)) || (!u.moving && u.def.tags.includes('artillery'))) continue;
+      if ((work && u.order.t === 'gather' && (!u.order.on || u.order.f || u.order.p != null)) || (!u.moving && u.def.tags.includes('artillery'))) continue;
       let ax = 0, az = 0;
       this.near(u.x, u.z, 1.4, (o) => {
         if (o === u) return;
@@ -686,6 +687,7 @@ export class Sim {
   updateUnit(u) {
     u.px = u.x; u.pz = u.z; u.moving = false; this.path.who = u.owner;
     if (u.cd > 0) u.cd -= DT; if (u.snare > 0) u.snare -= DT; if (u.repath > 0) u.repath -= DT;
+    if (u.innen && hinaus(this, u)) return;
     if (u.trag && (u.order?.t !== 'gather' || u.order.id !== u.trag.b)) ablegen(this, u); // was er trägt, geht beim Wechsel der Arbeit nicht verloren
     const o = u.order, slow = (this.tick + u.id) % 8 === 0;
     if (u.def.tags.includes('medic') && this.heal(u, slow)) return;
@@ -781,7 +783,7 @@ export class Sim {
       if (!n) return this.next(u);
       this.setOrder(u, { t: 'gather', id: n.id, skip: o.skip }); return;
     }
-    u.last = o.res ? { res: o.res } : null; if (t.feld) return feldArbeit(this, u, o, t);
+    u.last = o.res ? { res: o.res } : null; if (t.feld) return feldArbeit(this, u, o, t); if (hatPlaetze(t)) return berufsArbeit(this, u, o, t);
     if (t.type === 'deer' && !t.dead && this.gap(u, t) < 8) { // Jagd: aus der Entfernung erlegen
       u.path = null; this.turn(u, Mh.atan2(t.x - u.x, t.z - u.z), 0.4); this.setAnim(u, 'fire');
       if (this.tick - u.at === 12) { t.dead = true; this.emit('shot', { x: u.x, z: u.z, dir: u.dir, id: u.id, tx: t.x, tz: t.z }); }
@@ -800,14 +802,16 @@ export class Sim {
     if (t.kind === 'res') { const k = Math.min(rate * DT, t.amount); if (!this.sb?.infinite || t.type === 'crate') t.amount -= k; if (t.type === 'crate') g = k; if (t.amount <= 0.001) this.removeRes(t); }
     p[o.res] += g; p.stats.gathered += g;
   }
-  nearestRes(x, z, res, max, prefer, skip, owner) {
+  /** Nächstes Vorkommen mit freiem, zugänglichem Platz; von = Standort des Siedlers, wenn um einen anderen Punkt gesucht wird */
+  nearestRes(x, z, res, max, prefer, skip, owner, von = null) {
     if (!res) return null; // Ziel verschwand vor dem ersten Schritt
-    let best = null, bd = max;
+    let best = null, bd = max, um = false; const P = this.path, who = P.who; P.who = owner;
     for (const r of this.res) {
-      if (r.res !== res || r.id === skip) continue;
+      if (r.res !== res || r.id === skip || (this.plaetze.has(r.id) && istVoll(this, r))) continue;
       const d = Mh.hypot(r.x - x, r.z - z) + (prefer && r.type !== prefer ? 6 : 0);
-      if (d < bd) { bd = d; best = r; }
+      if (d >= bd) continue; if (hatPlaetze(r)) { if (!um) { um = true; P.umkreis(von ? von.x : x, von ? von.z : z); } if (!zugang(this, r)) continue; } bd = d; best = r;
     }
+    P.who = who;
     for (const b of this.buildings) if (b.owner === owner && b.done && b.def.gather === res && b.workers < 10) { const d = Mh.hypot(b.x - x, b.z - z) + 4; if (d < bd) { bd = d; best = b; } }
     return best;
   }

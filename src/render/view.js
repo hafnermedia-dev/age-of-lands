@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Felder } from './felder.js';
 import { FRUCHT } from '../sim/feld.js';
+import { GRIFF } from '../sim/beruf.js';
 import { N, NEUTRAL, UNITS, BUILDINGS } from '../sim/data.js';
 import { World } from './world.js';
 import { BuildingView } from './buildings.js';
@@ -174,7 +175,8 @@ export class View {
       case 'quake': this.kick(ev, ev.k); snd('quake', 0.6 + ev.k); break;
       case 'meteor': this.sky?.meteor(ev); snd('meteor'); break;
       case 'flames': for (let i = 0; i < 60; i++) { const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * ev.r, x = ev.x + Math.cos(a) * d, z = ev.z + Math.sin(a) * d; fx.fire(x, s.h(x, z) + 0.2, z, 1.4); } this.world.paint(ev.x, ev.z, ev.r, 1, 120); snd('ignite', 1.3); break;
-      case 'res-': this.world.removeRes(ev); if (ev.type === 'tree') snd('tree'); break;
+      case 'faellt': { const t = s.get(ev.id); if (t) { this.world.faellt(t); snd('tree'); } break; }
+      case 'res-': { const lag = this.world.staemme.L.has(ev.id); this.world.removeRes(ev); if (ev.type === 'tree') snd(lag ? 'logs' : 'tree'); break; }
       case 'treasure': { const c = this.world.chests.get(ev.id); if (c) { this.scene.remove(c); c.removeFromParent(); this.world.chests.delete(ev.id); } for (let i = 0; i < 16; i++) fx.add(ev.x, s.h(ev.x, ev.z) + 0.5, ev.z, (Math.random() - 0.5) * 2, 2 + Math.random() * 2, (Math.random() - 0.5) * 2, 1, 0.12, 0.04, 3, 2.1, 0.5, 1, 4); break; }
     }
   }
@@ -207,7 +209,7 @@ export class View {
     const R = this.units, sph = new THREE.Sphere(new THREE.Vector3(), 3.5); s.players.forEach((p, i) => { R.alter[i] = p.age; }); R.begin(this.cam, this.r.domElement.height, dt, time); this.rings.count = this.big.count = 0;
     for (const u of s.units) {
       if (!this.shown(u)) continue;
-      const x = u.px + (u.x - u.px) * alpha, z = u.pz + (u.z - u.pz) * alpha, y = Math.max(-0.4, s.h(x, z)); u.rx = x; u.rz = z; sph.center.set(x, y, z); if (!this.frustum.intersectsSphere(sph)) continue;
+      const x = u.px + (u.x - u.px) * alpha, z = u.pz + (u.z - u.pz) * alpha, b = u.innen && s.get(u.innen.id), hof = b && Math.max(Math.abs(x - b.x), Math.abs(z - b.z)) < b.size / 2 ? b.y + 0.06 : null, y = (u.ry = hof == null && u.ry == null ? null : (u.ry ?? s.h(x, z)) + ((hof ?? s.h(x, z)) - (u.ry ?? s.h(x, z))) * Math.min(1, dt * 9)) ?? Math.max(-0.4, s.h(x, z)); if (hof == null && u.ry != null && Math.abs(u.ry - s.h(x, z)) < 0.02) u.ry = null; u.rx = x; u.rz = z; sph.center.set(x, y, z); if (!this.frustum.intersectsSphere(sph)) continue;
       u.rd ??= u.dir; let d = u.dir - u.rd; d = Math.atan2(Math.sin(d), Math.cos(d)); u.rd += d * Math.min(1, dt * 12);
       M.makeRotationY(u.rd); if (u.mod?.scale) M.scale(V.setScalar(u.mod.scale)); M.setPosition(x, y, z); const t = (s.tick - u.at + alpha) / 20; { const a = s.over?.winners.includes(u.owner) && u.anim === 'idle' && R.hat(u.type, 'jubel') ? 'jubel' : u.anim, korb = this.korb(u), st = R.zeige(u.id, u.type, korb && a !== 'walk' && R.hat(u.type, a + 'k') ? a + 'k' : a, t, (u.id * 1.7) % 6.28, M, u.owner, 0, u.trag ? (korb ? 'tragk' : 'trag') : null); if (st) { u.ph = st.ph; u.gang = st.clip; } }
       this.workFx(u, t, dt, x, y, z);
@@ -240,13 +242,31 @@ export class View {
     else if (u.anim === 'saeen') { if (auf(0.5)) { this.sound?.at('rustle', x, z, 0.6); for (let i = 0; i < 9; i++) { const w = u.dir + 0.5 - i * 0.16; fx.add(x + f * 0.32, y + 0.76, z + g * 0.32, Math.sin(w) * (0.8 + Math.random()), 0.3, Math.cos(w) * (0.8 + Math.random()), 0.5, 0.032, 0.028, 0.62, 0.48, 0.22, 1, 5); } } }
     else if (ph > 0.24 && ph < 0.84) { if (auf(0.24)) this.sound?.at('pour_can', x, z); if (Math.random() < dt * 40) { const s = Math.sin(ph * 12.566) * 0.2; fx.add(x + f * 0.5 + g * (s - 0.12), y + 0.42, z + g * 0.5 - f * (s - 0.12), f * 0.55 + (Math.random() - 0.5) * 0.25, 0.05, g * 0.55 + (Math.random() - 0.5) * 0.25, 0.36, 0.035, 0.03, 0.62, 0.74, 0.85, 0.75, 7); } }
   }
+  /** Berufe: Späne, Splitter, Funken und Klang genau im Treffer. Zeitpunkte aus GRIFF in sim/beruf.js */
+  berufFx(u, t, dt, x, y, z, f, g) {
+    const fx = this.fx, a = u.anim, G = GRIFF[a], tt = t * 20; let k = 0; for (const h of G.treffer) k += Math.max(0, Math.floor((tt - h) / G.t) + 1); const r = () => Math.random() - 0.5;
+    if (a === 'loeschen' && t < 1.6 && t > 0.4 && Math.random() < dt * 22) fx.smoke(x + f * 0.5, y + 0.36, z + g * 0.5, 0.12, 0.92, 0.5);
+    if (a === 'gluehen' && Math.random() < dt * 5) fx.add(x + f * 0.62, y + 0.7, z + g * 0.62, r() * 0.3, 0.6 + Math.random() * 0.5, r() * 0.3, 0.8, 0.02, 0.008, 1, 0.55, 0.14, 1, -0.3);
+    const key = u.at * 512 + k; if (!k || u.fxk === key) return; u.fxk = key; const ziel = this.sim.ents.get(u.order?.id), typ = ziel?.type, farbe = typ === 'coalmine' ? KOHLE : typ === 'ironmine' ? ERZ : ORE_CHIP, klang = (n, v = 1) => this.sound?.at(n, x, z, v);
+    const splitter = (w, h, n, c) => { for (let i = 0; i < n; i++) fx.chips(x + f * w, y + h, z + g * w, ...c); }, funken = (w, h, n) => { for (let i = 0; i < n; i++) fx.add(x + f * w, y + h, z + g * w, r() * 2.6 - f * 0.4, 0.5 + Math.random() * 1.7, r() * 2.6 - g * 0.4, 0.28 + Math.random() * 0.3, 0.028, 0.008, 1, 0.72, 0.28, 1, 6); };
+    if (a === 'chop') { splitter(0.6, 0.63, 2, TREE_CHIP); klang('chop'); this.world.hieb(ziel?.id); if (k % 5 === 4) klang('creak'); }
+    else if (a === 'asten') { splitter(0.5, 0.22, 1, TREE_CHIP); for (let i = 0; i < 3; i++) fx.add(x + f * 0.5, y + 0.3, z + g * 0.5, r() * 1.4, 1 + Math.random(), r() * 1.4, 0.8, 0.07, 0.05, 0.22, 0.32, 0.11, 0.95, 4); klang('chop', 0.8); }
+    else if (a === 'saegen') { for (let i = 0; i < 6; i++) fx.add(x + f * 0.42 + r() * 0.06, y + 0.16, z + g * 0.42 + r() * 0.06, r() * 0.35 - f * 0.25, 0.25 + Math.random() * 0.3, r() * 0.35 - g * 0.25, 0.5, 0.03, 0.022, 0.84, 0.68, 0.42, 0.95, 4); if (k & 1) klang('saw'); }
+    else if (a === 'brechen') { splitter(0.56, 0.66, 2, farbe); fx.dust(x + f * 0.55, y + 0.55, z + g * 0.55, 0.3); if (typ !== 'coalmine') funken(0.56, 0.66, 4); klang('pick'); if (k % 6 === 3) klang('debris', 0.35); }
+    else if (a === 'mine') { splitter(0.55, 0.12, 1, farbe); fx.dust(x + f * 0.5, y + 0.1, z + g * 0.5, 0.3); klang('pick', 0.8); }
+    else if (a === 'schaufeln') { const lx = g, lz = -f; for (let i = 0; i < 9; i++) fx.add(x + f * 0.42 + lx * 0.38, y + 0.68, z + g * 0.42 + lz * 0.38, f * 0.25 + lx * 0.55 + r() * 0.35, 0.35 + Math.random() * 0.3, g * 0.25 + lz * 0.55 + r() * 0.35, 0.55, 0.055, 0.05, ...farbe, 1, 5); klang('hoe'); }
+    else if (a === 'schmieden') { funken(0.6, 0.56, 9); klang('anvil', 0.75); }
+    else if (a === 'loeschen') { for (let i = 0; i < 6; i++) fx.smoke(x + f * 0.5, y + 0.36, z + g * 0.5, 0.16, 0.95, 0.6); klang('zisch'); }
+  }
   workFx(u, t, dt, x, y, z) {
     this.scape?.unit(u, t, x, z); const fx = this.fx; if (u.krank && Math.random() < dt * 2.2) fx.add(x + (Math.random() - 0.5) * 0.4, y + 1.1, z + (Math.random() - 0.5) * 0.4, 0, 0.45, 0, 1.1, 0.07, 0.16, 0.5, 0.68, 0.16, 0.55, 0); const f = Math.sin(u.dir), g = Math.cos(u.dir);
     if (u.anim === 'walk') { if (Math.random() < dt * (u.def.mounted ? 5 : u.def.pop > 2 ? 3 : 0.8)) y < -0.02 ? fx.add(x, 0.05, z, (Math.random() - 0.5) * 0.8, 1.1, (Math.random() - 0.5) * 0.8, 0.5, 0.12, 0.3, 0.7, 0.78, 0.78, 0.6, 5) : fx.dust(x, y + 0.08, z, 0.45); if (Math.random() < dt * 0.5) this.world.paint(x, z, 0.8, 0, 9); }
     else if (u.order?.f && FELDARBEIT.has(u.anim)) this.feldFx(u, t, dt, x, y, z, f, g);
-    else if (u.anim === 'chop' || u.anim === 'mine' || u.anim === 'build') { const sp = u.anim === 'build' ? 1.7 : 0.95, k = Math.floor(t * sp + ((u.id * 1.7) % 6.28) + 0.22); if (u.fxk !== k) { u.fxk = k; const c = u.anim === 'mine' ? ORE_CHIP : TREE_CHIP; fx.chips(x + f * 0.65, y + 0.75, z + g * 0.65, ...c); if (u.anim === 'build') fx.dust(x + f * 0.6, y + 0.3, z + g * 0.6, 0.5); this.sound?.at(u.anim === 'chop' ? 'chop' : u.anim === 'mine' ? 'pick' : k % 9 === 4 ? 'saw' : 'hammer', x, z); if (u.anim === 'chop') this.world.hieb(u.order?.id); if (u.anim === 'chop' && k % 14 === 9) this.sound?.at('creak', x, z); } }
+    else if (TREFFER.has(u.anim)) this.berufFx(u, t, dt, x, y, z, f, g);
+    else if (u.anim === 'build') { const sp = 1.7, k = Math.floor(t * sp + ((u.id * 1.7) % 6.28) + 0.22); if (u.fxk !== k) { u.fxk = k; const stein = this.sim.ents.get(u.order?.id)?.type === 'quarry'; fx.chips(x + f * 0.65, y + 0.75, z + g * 0.65, ...(stein ? ORE_CHIP : TREE_CHIP)); fx.dust(x + f * 0.6, y + 0.3, z + g * 0.6, 0.5); this.sound?.at(stein ? 'pick' : k % 9 === 4 ? 'saw' : 'hammer', x, z, stein ? 0.6 : 1); } }
   }
 }
+const TREFFER = new Set(Object.keys(GRIFF).filter((k) => k !== 'build')), KOHLE = [0.07, 0.07, 0.08], ERZ = [0.42, 0.24, 0.15];
 const FELDARBEIT = new Set(['sense', 'farm', 'pflueck', 'saeen', 'giessen']);
 const WHITE = new THREE.Color(0xf6efd8), RED = new THREE.Color(0xff4a35), GREEN = new THREE.Color(0x9dff8a), GOLD = new THREE.Color(0xffcf5a);
 

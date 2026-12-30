@@ -56,6 +56,16 @@ export function messen(n, stufe, { dist = 30, bilder = 12, kampf = true } = {}) 
 }
 let last = 0, acc = 0; const loop = (t) => { requestAnimationFrame(loop); const dt = Math.min(0.1, (t - last) / 1000); last = t; if (!live) return; time += dt; acc += dt; while (acc >= DT) { acc -= DT; sim.step1(); for (const e of sim.events) view.handle(e); sim.events.length = 0; } view.frame(dt, acc / DT, time); }; requestAnimationFrame(loop);
 addEventListener('resize', () => live && view.resize());
+/** Berufe: drei Bäume, Silbermine, Kohlemine, Steinbruch und Schmiede mit voller Belegschaft, tick Schritte später */
+export function beruf(tick = 300) {
+  let q = beruf.q; if (!q) { let bs = 1e9; for (let z = 25; z < N - 25; z += 2) for (let x = 25; x < N - 25; x += 2) { if (Math.hypot(x - O.x, z - O.z) < 30) continue; let v = 0; for (let a = -12; a <= 12; a += 2) for (let b = -9; b <= 9; b += 2) { const h = sim.h(x + a, z + b); if (h < 0.5) v += 5; v += Math.abs(h - sim.h(x, z)); } if (v < bs) { bs = v; q = beruf.q = { x, z }; } }
+    sb({ do: 'erase', what: 'alles', x: q.x, z: q.z, r: 17 }); for (const r of [...sim.res]) if (Math.hypot(r.x - q.x, r.z - q.z) < 16) sb({ do: 'del', ids: [r.id] }); sim.sb.infinite = false; const T = {};
+    const an = (id, n, x, z) => { const L = sb({ do: 'spawn', type: 'settler', n, owner: 0, x: q.x + x, z: q.z + z, form: 'linie', dir: 0 }); sim.cmd(0, { c: 'gather', ids: L, t: id }); return id; }, haus = (type, x, z) => { sb({ do: 'place', type, owner: 0, x: q.x + x, z: q.z + z, rot: 0, done: true }); const b = sim.buildings.at(-1); b.ein = { iron: 400, planks: 400 }; return b.id; };
+    T.baum = [[-9.5, -5.5], [-9.5, 0.5], [-9.5, 6.5]].map(([x, z], i) => { const r = sim.addRes('tree', q.x + x, q.z + z); if (i) r.k = i === 1 ? 6 : 34; if (i === 2) { r.w = 2; r.lk = r.max; r.amount = 120; } return an(r.id, i === 2 ? 4 : 3, x + 3, z + 2); });
+    T.mine = an(sim.addRes('mine', q.x - 1, q.z - 5).id, 11, -1, -1); T.kohle = an(haus('coalmine', 7, -5), 4, 7, -1); T.bruch = an(haus('quarry', 7, 4), 4, 7, 8); T.schmiede = an(haus('toolsmith', -0.5, 4.5), 2, 0, 8); beruf.T = T; }
+  step(tick); window.ref.drain(); const c = (x, z, d, w, p, h) => [q.x - O.x + x, q.z - O.z + z, d, w, p, h]; Object.assign(CAMS, { berufe: c(-1, 0, 30, 0), baum1: c(-9, -5.5, 8, 0.5), baum2: c(-9, 0.5, 8, 0.5), baum3: c(-8, 6.5, 8, 0.4), silber: c(-1, -5, 9, 0.6), silber2: c(-1, -5, 9, 3.4), kohle: c(7, -4.6, 8.5, 0.5), kohle2: c(7, -5, 8.5, 2.4), bruch: c(7, 4.4, 8.5, 0.5), bruch2: c(6.4, 4, 7, -0.9), schmiede: c(0.1, 4.7, 5.5, 0.9), schmiede2: c(0.1, 4.7, 5.5, 2.2) });
+  return beruf.T;
+}
 for (const k in CAMS) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => cam(k); document.getElementById('nav').append(b); }
-window.ref = { get bild() { return (window.ref.maler ||= maler({ sim, view, sb, cv })); }, hof, acker, messen, sim, view, sb, id, O, cam, shot, step, play, spawn, at, CAMS, stop: () => { live = false; }, drain: () => { for (const e of sim.events) view.handle(e); sim.events.length = 0; }, get time() { return time; } };
+window.ref = { get bild() { return (window.ref.maler ||= maler({ sim, view, sb, cv })); }, hof, acker, beruf, messen, sim, view, sb, id, O, cam, shot, step, play, spawn, at, CAMS, stop: () => { live = false; }, drain: () => { for (const e of sim.events) view.handle(e); sim.events.length = 0; }, get time() { return time; } };
 cam('uebersicht');

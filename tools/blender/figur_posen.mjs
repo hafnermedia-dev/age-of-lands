@@ -6,7 +6,7 @@ import { skelett } from '../../src/render/skelett.js';
 /** Name in Blender: [Clip im Spiel, von Sekunde, bis Sekunde] */
 const TOD = { Death_01: ['tod'], Death_02: ['tod2'], Death_03: ['tod3'] }, SCHUSS = { Aim: ['aim'], Shoot: ['fire', 0, 0.62], Reload: ['fire', 0.62, 2.95] };
 export const NAMEN = {
-  settler: { Idle_01: ['idle'], Idle_02: ['idle2'], Idle_03: ['idle3'], Walk: ['geh'], Run: ['lauf'], PullCart: ['zieh'], SitDrive: ['sitz'], ChopWood: ['chop'], Mining: ['mine'], Hammering: ['build'], Gather: ['gather'], Digging: ['farm'], Planting: ['saeen'], Harvest_Scythe: ['sense'], Harvest_Pick: ['pflueck'], Watering: ['giessen'], Lift: ['heben'], LiftBasket: ['hebenk'], PutDown: ['absetzen'], CarrySheaf: ['trag'], CarryBasket: ['tragk'], ...SCHUSS, AxeAttack: ['melee'], Victory: ['jubel'], ...TOD },
+  settler: { Idle_01: ['idle'], Idle_02: ['idle2'], Idle_03: ['idle3'], Walk: ['geh'], Run: ['lauf'], PullCart: ['zieh'], SitDrive: ['sitz'], ChopWood: ['chop'], LimbLog: ['asten'], SawLog: ['saegen'], Mining: ['mine'], MineWall: ['brechen'], Shovel: ['schaufeln'], Forge: ['schmieden'], HeatIron: ['gluehen'], QuenchIron: ['loeschen'], Hammering: ['build'], Gather: ['gather'], Digging: ['farm'], Planting: ['saeen'], Harvest_Scythe: ['sense'], Harvest_Pick: ['pflueck'], Watering: ['giessen'], Lift: ['heben'], LiftBasket: ['hebenk'], PutDown: ['absetzen'], CarrySheaf: ['trag'], CarryBasket: ['tragk'], ...SCHUSS, AxeAttack: ['melee'], Victory: ['jubel'], ...TOD },
   musketeer: { Idle_01: ['idle'], Idle_02: ['idle2'], March: ['geh'], Run: ['lauf'], ...SCHUSS, BayonetAttack: ['melee'], Victory: ['jubel'], ...TOD },
 };
 const r = (v) => Math.round(v * 1e5) / 1e5;
