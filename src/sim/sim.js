@@ -837,7 +837,7 @@ export class Sim {
       if (this.tick - u.at === 12) { t.dead = true; this.emit('shot', { x: u.x, z: u.z, dir: u.dir, id: u.id, tx: t.x, tz: t.z }); }
       return;
     }
-    const reach = (t.kind === 'building' ? 0.6 : 0.55) + (o.on ? 0.7 : 0); // wer schon arbeitet, darf etwas ausweichen
+    const reach = (t.kind === 'building' ? 0.6 : 0.75) /* auch schräg neben dem Strauch, sonst stehen Siedler dort fest */ + (o.on ? 0.7 : 0); // wer schon arbeitet, darf etwas ausweichen
     o.on = false;
     if (!this.approach(u, t, reach)) return;
     if (u.queue.length) return this.next(u);

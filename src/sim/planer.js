@@ -34,6 +34,8 @@ export function mangel(s, p, B) {
 /** Nächstes Gebäude für die Stadt oder null. jobs: Arbeitsplätze, die die Bevölkerung noch hergibt */
 export function wunsch(s, p, B, m, jobs, zu = {}, heer = 0) {
   const n = (t) => B.filter((b) => b.type === t).length; let best = null, bw = 0.25;
+  // Fehlt für einen dringenden Betrieb die Vorstufe (Weberei vor der Uniformschneiderei), zählt sein Bedarf für die Vorstufe mit
+  const vor = {}; for (const k in NEU) { let d = NEU[k]; if (!d.ki || !d.aus || !d.braucht || !s.aged(p, d.age) || n(k)) continue; let w = 0; for (const g in d.aus) w = Math.max(w, m[g] || 0); for (let i = 0; i < 4 && d?.braucht && !n(d.braucht); i++) { w *= 0.9; vor[d.braucht] = Math.max(vor[d.braucht] || 0, w); d = NEU[d.braucht]; } }
   for (const k in NEU) {
     const d = NEU[k]; if (!d.ki || !s.aged(p, d.age) || !baubar(s, p, k) || (d.jobs || 0) > jobs + (d.kat === 'militaer' ? heer : 0) || zu[k]) continue;
     if (d.kueste) continue; /* plant seeplan.js */ const da = n(k); if (d.limit && da >= d.limit) continue; let w = 0;
@@ -44,7 +46,7 @@ export function wunsch(s, p, B, m, jobs, zu = {}, heer = 0) {
     else if (d.stapel) w = da ? 0 : 0.7;
     else if (d.karren) w = s.fuhren.reduce((q, f) => q + (f.p === p.id ? 1 : 0), 0) >= p.w.karren ? 1.2 : da ? 0 : 0.3;
     else w = da ? 0 : 0.35;
-    w *= 0.6 + d.ki * 0.05; if (w > bw) { bw = w; best = k; }
+    if (!da && vor[k]) w = Math.max(w, vor[k]); w *= 0.6 + d.ki * 0.05; if (w > bw) { bw = w; best = k; }
   }
   return best;
 }
@@ -99,7 +101,9 @@ export function planWirtschaft(ai, p, tc, settlers, B, frei) {
   const haus = fertig.filter((b) => b.type === 'house'), auf = haus.filter((b) => b.st).length;
   if (haus.length > 3 && auf * 2 < haus.length && p.wood > 150 && !B.some((b) => b.umbau)) { const h = haus.filter((b) => !ausbauGrund(s, p, b)).sort((a, c) => (a.st || 0) - (c.st || 0) || a.id - c.id)[0]; if (h && ai.do({ c: 'ausbau', b: h.id })) return; }
   const dt = !t || ai.n % 8 === 0 ? dienstWunsch(s, p, B, ai.zu) : null; if (dt && !s.can(p, s.cost(p, dt[0]))) ai.holz = true; else if (dt) { const at = ai.nahe(...dt); if (at) { const w = ai.pick(settlers, at[0], at[1], 2); if (w.length && ai.do({ c: 'build', ids: w, type: dt[0], x: at[0], z: at[1] })) return; } else ai.zu[dt[0]] = 8; }
-  if (ai.n % (t ? 16 : 8) === 0 && schmuck(ai, p, B, settlers)) return;
+  if (ai.n % (t ? 16 : 8) === 0 && (!t || p.wood > 420) && schmuck(ai, p, B, settlers)) return;
+  // Fehlen nur Steine oder Bretter für den Bau, kauft er sie zu; ist auch das zu teuer, kommt erst einmal etwas anderes an die Reihe
+  if (t && !hatWaren(p, NEU[t].waren)) { const f = Object.keys(NEU[t].waren).find((g) => (p.w.lager[g] || 0) < NEU[t].waren[g]); if (!ai.do({ c: 'ware', g: f, n: Math.ceil(NEU[t].waren[f] - (p.w.lager[f] || 0)), buy: true })) ai.zu[t] = 6; }
   if (t && p.wood > 150 && s.can(p, s.cost(p, t)) && hatWaren(p, NEU[t].waren)) { const at = ai.spot(t, tc); if (at) { const w = ai.pick(settlers, at[0], at[1], 2); if (w.length && ai.do({ c: 'build', ids: w, type: t, x: at[0], z: at[1] })) return; } else ai.zu[t] = 8; } // kein Bauplatz: erst einmal etwas anderes versuchen
   // Ausbau: Betriebe mit Engpass zuerst, dann Wohnraum und der Rest
   if (B.some((b) => b.umbau) || p.wood < 350) return;

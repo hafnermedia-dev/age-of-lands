@@ -1,3 +1,10 @@
+## Klügere Gegner
+- Computergegner wirtschaften besser: Sie ziehen mehr Siedler heran, kaufen bei Hunger Nahrung, tauschen vor dem Aufstieg das Fehlende ein und verkaufen volle Lager.
+- Sie bauen Feuerwachen, bessern beschädigte Gebäude aus und errichten fehlende Vorstufen für ihre Waffenwerkstätten.
+- Vor einem Angriff vergleichen sie die Kräfte, bei mehreren Feinden zählt auch, wer der Schwächere ist. Zwischen den Angriffen überfallen ihre Reiter abgelegene Siedler. Auf der Stufe Leicht gibt es keine solchen Überfälle.
+- Auf Inselkarten geben Fregatten den Truppentransporten Geleit, und kein Heer sitzt mehr auf der eigenen Insel fest.
+- Behoben: Siedler blieben auf manchen Karten schräg neben einem Beerenstrauch stehen und ernteten nicht.
+
 ## Bauwerkzeuge und Baupläne
 - Neue Werkzeugleiste (F7): Abreißen, Versetzen, Ausbauen, Kopieren und Planen.
 - Abreißen: Ein Klick genügt. Mit einem Rahmen markiert Ihr mehrere Gebäude und bestätigt mit der Eingabetaste.

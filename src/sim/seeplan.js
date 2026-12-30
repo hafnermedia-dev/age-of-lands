@@ -6,7 +6,8 @@ import { UEBERSEE, SEEWERT, seePreis, haefen, flotte, ausfahrt, fahrwasser, kaiF
 import { vorrat, baubar } from './wirtschaft.js';
 import { mangel } from './planer.js';
 import { laeuft } from './ereignis.js';
-import { land, frei, gewicht } from './landung.js';
+import { soldat, abgabe } from './ruestung.js';
+import { land, frei, gewicht, getrennt } from './landung.js';
 
 /** Handelsschiffe je Zeitalter, Vorrat für die eigene Stadt, Bestand, bis zu dem eingekauft wird */
 const SCHIFFE = [0, 1, 2, 3, 4], EIGEN = { food: 700, wood: 700 }, EIGENE_WARE = 25, EINKAUF = 60;
@@ -34,6 +35,8 @@ export function seePlan(ai, p, tc, settlers, B, darf) {
   if (ai.n % 8 !== 2) return; const n = (t) => B.filter((b) => b.type === t).length, H = haefen(s, p.id);
   if (handel && H.length && ai.n % 40 === 2) routen(s, ai, p, B, U);
   const W = B.find((b) => b.done && b.def.werft && b.kai && !b.queue.length), hd = U.filter((u) => u.def.laden).length, tr = U.filter((u) => u.def.traegt).length, fehlt = insel && tr < (p.age > 1 ? 2 : 1) + (p.wood > 900 && p.age > 1 ? 1 : 0) && !U.some((u) => u.def.traegt && !u.order && !u.inside?.length), fr = U.length - hd - tr, foe = s.units.some((u) => u.type === 'fregatte' && s.foe(p.id, u.owner));
+  // Kein Platz mehr für ein Schiff: Schützen im Lager werden wieder Bürger, sonst säße das Heer auf der Insel fest
+  const V = B.find((b) => b.done && b.def.werft && b.kai); if (V && insel && !tr && !ai.threat && p.pop + UNITS.transporter.pop > Math.min(p.popCap, 200) && (!V.queue.length || V.queue[0].t >= V.queue[0].total - 0.1)) { const L = s.units.filter((u) => u.owner === p.id && !u.eng && !u.def.see && soldat(u.type) && !getrennt(s, u.x, u.z, tc.x, tc.z)).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.id - b.id); let zuviel = p.pop - Math.min(p.popCap, 200) + UNITS.transporter.pop; const G = L.filter((u) => zuviel > 0 && (zuviel -= UNITS[u.type].pop, true)), da = G.filter((u) => abgabe(s, u)), weit = G.filter((u) => !da.includes(u)), k = B.find((b) => b.done && b.type === 'barracks'); if (da.length) ai.do({ c: 'entlassen', ids: da.map((u) => u.id) }); if (weit.length && k) ai.do({ c: 'move', ids: weit.map((u) => u.id), x: k.x, z: k.z }); }
   if (W && !ai.threat && !laeuft(p, 'blockade')) {
     if (fehlt && s.can(p, UNITS.transporter.cost)) { ai.do({ c: 'train', b: W.id, type: 'transporter' }); return; }
     if (handel && hd < SCHIFFE[p.age] && (p.w.routen || []).length && s.can(p, UNITS.handelsschiff.cost) && p.wood > 260) { ai.do({ c: 'train', b: W.id, type: 'handelsschiff' }); return; }
@@ -59,7 +62,10 @@ function flottePlan(ai, p, U) {
   const s = ai.s, F = U.filter((u) => u.type === 'fregatte'); if (!F.length) return; const H = haefen(s, p.id)[0], W = s.buildings.find((b) => b.owner === p.id && b.done && b.def.werft && b.kai);
   const wund = F.filter((u) => u.hp < u.maxHp * 0.35), fit = F.filter((u) => u.hp >= u.maxHp * 0.35 && (u.hp > u.maxHp * 0.9 || !W || Mh.hypot(u.x - W.kai.x, u.z - W.kai.z) > 7));
   if (W) for (const u of wund) if (Mh.hypot(u.x - W.kai.x, u.z - W.kai.z) > 5) ai.do({ c: 'move', ids: [u.id], x: W.kai.x, z: W.kai.z });
-  if (!fit.length) return; const Z = s.units.filter((u) => u.def.see && !u.fern && s.foe(p.id, u.owner) && !s.closed?.(p.id, u.x, u.z)).map((u) => [u, Mh.hypot(u.x - fit[0].x, u.z - fit[0].z) - (u.type === 'fregatte' && H && Mh.hypot(u.x - H.x, u.z - H.z) < 40 ? 40 : 0)]).sort((a, b) => a[1] - b[1] || a[0].id - b[0].id)[0];
+  if (!fit.length) return;
+  // Geleit: Truppentransporte mit Soldaten an Bord haben Vorrang vor der Jagd
+  const T = U.find((u) => u.def.traegt && u.order?.t === 'landen' && u.inside?.some((q) => q.type !== 'settler')); if (T) { const r = fit.filter((u) => u.order?.t !== 'attack' && Mh.hypot((u.order?.x ?? u.x) - T.order.x, (u.order?.z ?? u.z) - T.order.z) > 6).map((u) => u.id); if (r.length) ai.do({ c: 'amove', ids: r, x: T.order.x, z: T.order.z }); return; }
+  const Z = s.units.filter((u) => u.def.see && !u.fern && s.foe(p.id, u.owner) && !s.closed?.(p.id, u.x, u.z)).map((u) => [u, Mh.hypot(u.x - fit[0].x, u.z - fit[0].z) - (u.type === 'fregatte' && H && Mh.hypot(u.x - H.x, u.z - H.z) < 40 ? 40 : 0)]).sort((a, b) => a[1] - b[1] || a[0].id - b[0].id)[0];
   if (Z && (Z[0].def.laden || fit.length > 1 || Z[1] < 25)) { const ids = fit.filter((u) => u.order?.t !== 'attack').map((u) => u.id); if (ids.length && s.tick >= (s.rules.treaty || 0) * 1200) ai.do({ c: 'smart', ids, t: Z[0].id, x: Z[0].x, z: Z[0].z }); return; }
   const a = H && ausfahrt(s, H); const ruht = fit.filter((u) => !u.order).map((u) => u.id); if (a && ruht.length && H.kai) ai.do({ c: 'patrol', ids: ruht, x: (a[0] + H.kai.x) / 2, z: (a[1] + H.kai.z) / 2 });
 }

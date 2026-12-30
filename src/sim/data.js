@@ -246,7 +246,7 @@ export const TRAITS = {
 };
 
 export const LEVELS = {
-  easy: { name: 'Leicht', gather: 0.7, first: 600, wave: 8, cap: 0.65 },
+  easy: { name: 'Leicht', gather: 0.7, first: 600, wave: 8, cap: 0.65, streif: false },
   normal: { name: 'Mittel', gather: 0.95, first: 420, wave: 10, cap: 0.85, walls: true },
   hard: { name: 'Schwer', gather: 1.2, first: 300, wave: 13, cap: 1, walls: true },
 };
