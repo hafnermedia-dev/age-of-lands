@@ -1689,3 +1689,16 @@ Die Stimmung in der Stadt: {}|The mood in the city: {}|El ánimo en la ciudad: {
 Die Einwohner hungern! Beschafft Nahrung oder senkt die Ration.|The inhabitants are starving! Get food or lower the ration.|¡Los habitantes pasan hambre! Conseguid comida o bajad la ración.|Gli abitanti hanno fame! Procurate cibo o riducete la razione.|Жители голодают! Добудьте еду или уменьшите паёк.
 Aufruhr! Plünderer rauben {} Münzen.|Riot! Looters steal {} coins.|¡Disturbios! Los saqueadores roban {} monedas.|Tumulto! I saccheggiatori rubano {} monete.|Бунт! Грабители похищают монеты: {}.
 Steuern, Rationen und Zufriedenheit|Taxes, rations and contentment|Impuestos, raciones y satisfacción|Tasse, razioni e soddisfazione|Налоги, пайки и довольство
+Vorratsplatz|Stockpile yard|Patio de acopio|Piazzale delle scorte|Складской двор
+Holz, Stein und Waren liegen hier sichtbar gestapelt. Vergrößert das Lager und stellt einen Karren.|Wood, stone and goods are stacked here in plain view. Enlarges storage and provides one cart.|Madera, piedra y bienes se apilan aquí a la vista. Amplía el almacén y aporta un carro.|Legno, pietra e merci sono accatastati qui in vista. Amplia il magazzino e fornisce un carro.|Дерево, камень и товары сложены здесь на виду. Увеличивает склад и даёт одну повозку.
+Kornspeicher|Granary|Granero|Granaio|Зернохранилище
+Trockene Lagerung: Einwohner verbrauchen 10 % weniger Nahrung. Hier bestimmt Ihr auch die Ration.|Dry storage: inhabitants use 10% less food. You also set the ration here.|Almacenaje seco: los habitantes consumen un 10 % menos de comida. Aquí también fijáis la ración.|Deposito asciutto: gli abitanti consumano il 10% di cibo in meno. Qui stabilite anche la razione.|Сухое хранение: жители расходуют на 10 % меньше еды. Здесь же вы задаёте паёк.
+Das Lager ist leer.|The store is empty.|El almacén está vacío.|Il magazzino è vuoto.|Склад пуст.
+Ration senken|Lower ration|Bajar la ración|Riduci la razione|Уменьшить паёк
+Ration erhöhen|Raise ration|Subir la ración|Aumenta la razione|Увеличить паёк
+Mehr geht nicht.|That is the limit.|No se puede más.|Oltre non si può.|Больше нельзя.
+Grenze erreicht|Limit reached|Límite alcanzado|Limite raggiunto|Предел достигнут
+Zufriedenheit: {}|Contentment: {}|Satisfacción: {}|Soddisfazione: {}|Довольство: {}
+Einwohner ansehen|View inhabitants|Ver habitantes|Vedi abitanti|Показать жителей
+Öffnet Steuern, Rationen und Zufriedenheit.|Opens taxes, rations and contentment.|Abre impuestos, raciones y satisfacción.|Apre tasse, razioni e soddisfazione.|Открывает налоги, пайки и довольство.
+Mit dem Lager gingen Vorräte verloren: {}|Supplies were lost with the store: {}|Con el almacén se perdieron provisiones: {}|Con il magazzino sono andate perse scorte: {}|Вместе со складом потеряны припасы: {}

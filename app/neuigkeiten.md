@@ -1,3 +1,8 @@
+## Lager, die man sieht
+- Vorratsplatz: Holz, Stein, Bretter, Eisen, Kohle, Stoffe und alles andere liegen offen auf neun Stellplätzen. Die Stapel wachsen und schrumpfen mit Eurem Bestand, ein leeres Lager ist leer.
+- Kornspeicher auf Steinpfeilern: Davor stehen Obstkisten, Korn- und Mehlsäcke, Brotkörbe und Bierfässer. Die Einwohner verbrauchen 10 % weniger Nahrung, und die Ration lässt sich direkt am Speicher ändern.
+- Zerstört der Feind ein Lager, geht ein Teil Eurer Vorräte mit verloren.
+
 ## Einwohner, Steuern und Rationen
 - In Euren Häusern leben jetzt Einwohner. Jedes Haus und das Stadtzentrum bietet Wohnraum, mit jeder Ausbaustufe mehr.
 - Elf Steuerstufen, von großzügiger Unterstützung bis Ausbeutung. Einmal im Monat, also jede Minute, fließt das Geld in die Kasse oder hinaus.

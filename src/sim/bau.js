@@ -25,6 +25,9 @@ export const WAREN = {
   cars: { name: 'Automobile', preis: 190, bedarf: 0.006, ab: 4 },
 };
 export const WARE = Object.keys(WAREN);
+/** Aussehen des Stapels je Ware (tools/blender/generate_lager.py) */
+export const STAPEL = { food: 'nahrung', wood: 'holz', grain: 'korn', flour: 'mehl', bread: 'brot', stone: 'stein', planks: 'bretter', furniture: 'kiste', wool: 'wolle', yarn: 'stoff', cloth: 'stoff', clothes: 'stoff', beer: 'fass', ore: 'erz', coal: 'kohle', iron: 'barren', tools: 'kiste', steel: 'stahl', machines: 'kiste', oil: 'oel', fuel: 'oel', cars: 'kiste' };
+const ESSBAR = ['food', 'grain', 'flour', 'bread', 'beer'];
 
 export const KATEGORIEN = {
   wohnen: 'Wohngebäude', land: 'Landwirtschaft', rohstoff: 'Rohstoffgewinnung', essen: 'Lebensmittel', handwerk: 'Handwerk',
@@ -51,6 +54,8 @@ export const NEU = {
   well: Z('Brunnen', 'Versorgt Betriebe mit Wasser.', 'infra', 0, 2, 1.8, { wood: 40 }, 8, 500, { gibt: { wasser: 6 }, ki: 5 }),
   campfire: Z('Lagerfeuer', 'Verwundete erholen sich im Umkreis.', 'infra', 0, 2, 1, { wood: 30 }, 6, 300, { kreis: 7, gibt: { heil: 1.5 } }),
   depot: Z('Sammellager', 'Vergrößert das Lager und stellt zwei Karren.', 'logistik', 0, 3, 2.6, { wood: 100 }, 14, 900, { lager: 100, karren: 2, ki: 6 }),
+  stapelplatz: Z('Vorratsplatz', 'Holz, Stein und Waren liegen hier sichtbar gestapelt. Vergrößert das Lager und stellt einen Karren.', 'logistik', 0, 4, 1.2, { wood: 80 }, 12, 700, { lager: 120, karren: 1, stapel: { platz: [-1, 0, 1].flatMap((z) => [-1, 0, 1].map((x) => [x * 1.14 - 0.1, z * 1.14 + 0.12])), was: Object.keys(STAPEL).filter((g) => !ESSBAR.includes(g)) }, ki: 5 }),
+  granary: Z('Kornspeicher', 'Trockene Lagerung: Einwohner verbrauchen 10 % weniger Nahrung. Hier bestimmt Ihr auch die Ration.', 'logistik', 0, 4, 3.6, { wood: 140 }, 18, 1100, { lager: 60, spart: 0.9, stapel: { platz: [-1.35, -0.45, 0.45, 1.35].map((x) => [x, 1.12]), was: ESSBAR }, ki: 6 }),
   farm: Z('Bauernhof', 'Baut Getreide für Mühle und Brauerei an.', 'land', 0, 4, 2.8, { wood: 120 }, 18, 900, { jobs: 4, aus: { grain: 5 }, t: 16, anim: 'gather', feld: [6, 5], ki: 8 }),
   quarry: Z('Steinbruch', 'Bricht Stein für große Bauten.', 'rohstoff', 0, 4, 2.2, { wood: 140 }, 18, 1000, { jobs: 4, aus: { stone: 4 }, t: 16, anim: 'mine', ki: 6 }),
   // ---------- II Kolonial- und Handelszeit ----------

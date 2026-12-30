@@ -26,6 +26,7 @@ export function wunsch(s, p, B, m, jobs) {
     if (d.aus) { for (const g in d.aus) w = Math.max(w, (m[g] || 0) / (1 + da * 1.5)); if (da && B.some((b) => b.type === k && b.not !== '' && b.not !== 'umbau')) w = 0; } // erst den vorhandenen Betrieb zum Laufen bringen
     else if (d.gibt?.strom) w = p.w.strom[0] > p.w.strom[1] || (!da && B.some((b) => b.def.strom)) || (!da && B.some((b) => b.type === 'steelworks')) ? 1.4 : 0;
     else if (d.gibt?.wasser) w = p.w.wasser[0] > p.w.wasser[1] ? 1.3 : 0;
+    else if (d.stapel) w = da ? 0 : 0.7;
     else if (d.karren) w = s.fuhren.reduce((q, f) => q + (f.p === p.id ? 1 : 0), 0) >= p.w.karren ? 1.2 : da ? 0 : 0.3;
     else w = da ? 0 : 0.35;
     w *= 0.6 + d.ki * 0.05; if (w > bw) { bw = w; best = k; }

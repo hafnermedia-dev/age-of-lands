@@ -11,7 +11,7 @@ import { NAMEN, posen } from './figur_posen.mjs';
 
 const WURZEL = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), T = 'tools/blender/', MANIFEST = join(WURZEL, 'ASSET_MANIFEST.json'), voll = (p) => join(WURZEL, p);
 const veg = ['fichte', 'kiefer', 'tanne', 'eiche', 'birke', 'buche', 'ahorn', 'tot'], land = ['felsen', 'holz', 'mine', 'dinge'];
-const { FRUCHT } = await import('../../src/sim/feld.js'), { NEU, WAREN, ALTE } = await import('../../src/sim/bau.js'), haus = Object.keys(NEU), alt = Object.keys(ALTE), grund = alt.flatMap((n) => (n === 'house' ? [0, 1, 2, 3, 4].map((e) => n + e) : n)), icon = (o, L) => L.map((n) => `public/assets/icons/${o}/${n}.webp`); // Gebäude stehen im Register des Spiels
+const { FRUCHT } = await import('../../src/sim/feld.js'), { NEU, WAREN, ALTE } = await import('../../src/sim/bau.js'), lager = ['stapelplatz', 'granary'], haus = Object.keys(NEU).filter((n) => !lager.includes(n)), alt = Object.keys(ALTE), grund = alt.flatMap((n) => (n === 'house' ? [0, 1, 2, 3, 4].map((e) => n + e) : n)), icon = (o, L) => L.map((n) => `public/assets/icons/${o}/${n}.webp`); // Gebäude stehen im Register des Spiels
 /** gruppe, skript, argumente, braucht (Dateien, die das Ergebnis beeinflussen), ergibt */
 const AUFTRAEGE = [
   { id: 'laub', gruppe: 'materials', skript: 'bake_textures.py', args: [], ergibt: ['public/assets/textures/laub.webp'] },
@@ -21,11 +21,14 @@ const AUFTRAEGE = [
   { id: 'arbeit', gruppe: 'landscape', skript: 'generate_arbeit.py', args: [], dazu: ['generate_landscape.py'], quelle: 'blender/props/arbeit.blend', ergibt: ['public/assets/models/landschaft/arbeit.glb'] },
   ...land.map((n) => ({ id: n, gruppe: 'landscape', skript: 'generate_landscape.py', args: [n], quelle: `blender/props/${n}.blend`, ergibt: [`public/assets/models/landschaft/${n}.glb`] })),
   ...haus.map((n) => ({ id: `haus_${n}`, gruppe: 'buildings', skript: 'generate_buildings.py', args: [n], dazu: ['haus.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),
+  { id: 'stapel', gruppe: 'lager', skript: 'generate_lager.py', args: ['stapel'], dazu: ['haus.py'], quelle: 'blender/props/stapel.blend', ergibt: ['public/assets/models/landschaft/stapel.glb'] },
+  ...lager.map((n) => ({ id: `lager_${n}`, gruppe: 'lager', skript: 'generate_lager.py', args: [n], dazu: ['haus.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),
   ...grund.map((n) => ({ id: `grund_${n}`, gruppe: 'buildings', skript: 'generate_grund.py', args: [n], dazu: ['haus.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),
   ...Object.keys(NAMEN).map((n) => ({ id: `figur_${n}`, gruppe: 'characters', skript: 'generate_characters.py', args: [n], dazu: ['figur.py'], posen: n, quelle: `blender/characters/${n}.blend`, ergibt: [`public/assets/models/figuren/${n}.glb`] })),
   { id: 'bild_fruechte', gruppe: 'icons', skript: 'render_fruechte.py', args: [], dazu: ['generate_felder.py'], ergibt: icon('fruechte', Object.keys(FRUCHT)) },
   { id: 'bild_waren', gruppe: 'icons', skript: 'render_icons.py', args: ['waren'], dazu: ['haus.py'], ergibt: icon('waren', Object.keys(WAREN)) },
   ...[0, 1, 2, 3].map((i) => haus.filter((_, k) => k % 4 === i)).map((L, i) => ({ id: `bild_haus${i + 1}`, gruppe: 'icons', skript: 'render_icons.py', args: ['gebaeude', ...L], dazu: ['haus.py', 'generate_buildings.py'], ergibt: icon('gebaeude', L) })),
+  { id: 'bild_lager', gruppe: 'icons', skript: 'render_icons.py', args: ['gebaeude', ...lager.map((n) => `${n}=${n}:1`)], dazu: ['haus.py', 'generate_lager.py'], ergibt: icon('gebaeude', lager) },
   { id: 'bild_grund', gruppe: 'icons', skript: 'render_icons.py', args: ['gebaeude', ...alt.map((n) => (n === 'house' ? 'house=house1:1v0' : n === 'towncenter' || n === 'market' ? `${n}=${n}:1` : n))], dazu: ['haus.py', 'generate_grund.py'], ergibt: icon('gebaeude', alt) },
 ];
 const blender = () => { const ordner = 'C:/Program Files/Blender Foundation', L = [process.env.BLENDER, ...(existsSync(ordner) ? readdirSync(ordner).sort().reverse().map((d) => `${ordner}/${d}/blender.exe`) : []), '/usr/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].filter(Boolean), f = L.find((p) => existsSync(p)); if (!f) throw new Error('Blender nicht gefunden. Pfad in der Umgebungsvariable BLENDER angeben.'); return f; };

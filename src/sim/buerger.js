@@ -34,7 +34,7 @@ export const wohnraum = (b) => (PLAETZE[b.type] ? PLAETZE[b.type] + JE_STUFE[b.t
 export const stimmung = (z) => STIMMUNG.find((q) => z >= q.ab) || STIMMUNG[STIMMUNG.length - 1];
 /** Szenarien behalten ihre eigene Wirtschaft, in der Sandbox ist das System abschaltbar */
 export const aktiv = (s) => !s.sc && s.sb?.buerger !== false;
-export const neueStadt = () => ({ n: -1, raum: 0, steuer: 4, ration: 4, zuf: 50, ziel: 50, gruende: [], sorten: {}, hunger: 0, verlust: [], monat: leer(), berichte: [], alarm: -1 });
+export const neueStadt = () => ({ n: -1, raum: 0, steuer: 4, ration: 4, spar: 1, zuf: 50, ziel: 50, gruende: [], sorten: {}, hunger: 0, verlust: [], monat: leer(), berichte: [], alarm: -1 });
 const leer = () => ({ steuer: 0, bank: 0, handel: 0, unterhalt: 0, essen: 0, zu: 0, ab: 0 });
 
 /** Eine geerntete oder erlegte Sorte Nahrung merken */
@@ -42,7 +42,7 @@ export function sorte(p, s, k) { const v = p.w.stadt; if (v) v.sorten[k] = s.tic
 export const sortenName = (k) => (k === 'bread' ? WAREN.bread.name : FRUCHT[k]?.name || RESOURCES[k]?.name || k);
 export function sortenDa(p, s) { const v = p.w.stadt, L = Object.keys(v.sorten).filter((k) => s.tick - v.sorten[k] < SORTE).sort(); if ((p.w.deckung.bread || 0) > 0.25) L.push('bread'); return L; }
 /** Nahrung, die die Stadt bei dieser Ration im Monat braucht */
-export const bedarf = (v, r = v.ration) => Math.max(0, v.n) * ESSEN * RATIONEN[r].teil;
+export const bedarf = (v, r = v.ration) => Math.max(0, v.n) * ESSEN * RATIONEN[r].teil * (v.spar || 1);
 export function verlust(s, p) { const v = p.w.stadt; if (v) { v.verlust.push(s.tick); if (v.verlust.length > 40) v.verlust.shift(); } }
 
 /** Alle Einflüsse der jetzigen Lage; die Summe mit 50 ist der Zielwert. Nichts wird über die Zeit aufaddiert. */
@@ -64,6 +64,7 @@ export function einfluesse(s, p, B) {
 export function stadtTick(s, p, B, geld) {
   const v = (p.w.stadt ||= neueStadt()), alt = stimmung(v.zuf); v.raum = B.reduce((n, b) => n + wohnraum(b), 0); if (v.n < 0) v.n = Math.floor(v.raum * 0.6);
   if (!v.raum && v.n < 1) { v.n = 0; p.w.zuf = 0; return; } // Heerlager ohne Häuser
+  v.spar = B.reduce((n, b) => Math.min(n, b.def.spart || 1), 1);
   // Essen: was fehlt, spürt die Stadt nach und nach
   const will = bedarf(v) / 60, isst = Math.min(p.food, will), M = v.monat; p.food -= isst; M.essen += isst; v.hunger = Math.min(1, Math.max(0, v.hunger + (will > 0 && isst < will * 0.99 ? 0.05 : -0.05)));
   M.bank += geld.bank; M.handel += geld.handel; M.unterhalt += geld.unterhalt;

@@ -107,6 +107,13 @@ export function wirtTick(s) {
   for (const p of s.players) if (!p.out && (s.tick + p.id * 5) % 20 === 0) sekunde(s, p);
 }
 
+/** Wird ein Lager zerstört, geht sein Anteil am Bestand mit verloren */
+export function lagerVerlust(s, b) {
+  const p = s.players[b.owner], d = b.def; if (!p || !b.done || !d.lager) return; const k = Math.min(0.5, d.lager / Math.max(1, p.w.kap)); let n = 0;
+  for (const g in p.w.lager) { const q = Math.floor(p.w.lager[g] * k); p.w.lager[g] -= q; n += q; } if (d.stapel) for (const g of ['food', 'wood']) if (d.stapel.was.includes(g)) { const q = Math.floor(p[g] * 0.15); p[g] -= q; n += q; }
+  if (n) s.emit('lagerweg', { p: p.id, n, x: b.x, z: b.z });
+}
+
 // ---------- Ausbau ----------
 /** Warum geht der Ausbau nicht? Leer = er geht. */
 export function ausbauGrund(s, p, b) {

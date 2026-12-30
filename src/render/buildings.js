@@ -6,6 +6,7 @@ import { TEAM, U, lochen } from './shared.js';
 import { plast } from './stoff.js';
 import { fahnenTuch } from './tuch.js';
 import { blenderModell, volksfarben, bewege } from './gebaeude.js';
+import { Lagerbild } from './lagerbild.js';
 
 export const buildingMat = (own) => plast({ build: true, own });
 let nurTiefe;
@@ -27,7 +28,7 @@ export class BuildingView {
     this.b = b; this.view = view; this.age = (view.sim.players[b.owner] || view.sim.players[0]).age; this.g = new THREE.Group();
     this.g.position.set(b.x, b.y, b.z); this.g.rotation.y = ((b.rot || 0) * Math.PI) / 2;
     this.u = { uBuild: { value: b.done ? 99 : 0 }, uBurn: { value: 0 }, uTeam: { value: TEAM[b.owner] || TEAM[8] }, uPhase: { value: 2 }, uSchad: { value: 0 }, uGr: { value: volksfarben((view.sim.players[b.owner] || view.sim.players[0]).civ) } }; this.mat = buildingMat(this.u);
-    this.setModel(); this.t = Math.random() * 9;
+    this.setModel(); this.t = Math.random() * 9; if (b.def.stapel) this.lager = new Lagerbild(this.g, b);
     if (!b.done) { this.sc = new THREE.Mesh(scaffold(b.size, b.def.h * 0.75), simple()); this.sc.castShadow = true; this.g.add(this.sc); }
     view.scene.add(this.g); view.world.paint(b.x, b.z, b.size * 0.95, 0, 210);
   }
@@ -56,7 +57,7 @@ export class BuildingView {
     const ger = !b.done || !!b.umbau || this.wait != null; if (visible && this.sc && !ger) { this.g.remove(this.sc); this.sc = null; } else if (visible && !this.sc && ger && !b.def.wall) { this.sc = new THREE.Mesh(scaffold(b.size, b.def.h * 0.75), simple()); this.sc.castShadow = true; this.g.add(this.sc); }
     if (this.teile.length) { this.lauf = (this.lauf ?? 0) + ((b.done ? (b.def.jobs || b.def.strom || b.def.wasser ? b.eff || 0 : 1) : 0) - (this.lauf ?? 0)) * Math.min(1, dt * 1.5); this.lt = (this.lt || 0) + dt * this.lauf; for (const { m, q, gross } of this.teile) { m.visible = this.nah || gross; if (m.visible) bewege(m, q, this.lt); } }
     this.flag.visible = this.pole.visible = b.done;
-    if (!this.g.visible) return; this.stufe();
+    if (this.lager && visible) this.lager.zeige(this.view.sim, this.nah); if (!this.g.visible) return; this.stufe();
     const p = this.flag.geometry.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(this.t * 6 - x * 7) * 0.13 * x); } p.needsUpdate = true;
     const dmg = b.done ? 1 - b.hp / b.maxHp : 0; this.u.uBurn.value = Math.max(0, dmg - 0.2) * 0.9; this.u.uSchad.value = dmg > 0.2 ? dmg : 0; this.vor.visible = b.done && dmg <= 0.2 && !b.def.wall && this.u.uBuild.value === 99 && this.u.uPhase.value === 2;

@@ -1909,6 +1909,184 @@
     }
    ]
   },
+  "stapel": {
+   "gruppe": "lager",
+   "skript": "tools/blender/generate_lager.py",
+   "marke": "b31284af8f3e4d50",
+   "quelle": "blender/props/stapel.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/landschaft/stapel.glb",
+     "bytes": 1622652
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "landschaft",
+     "name": "stapel",
+     "datei": "public/assets/models/landschaft/stapel.glb",
+     "bytes": 1622652,
+     "dreiecke": {
+      "holz0_a": 300,
+      "holz0_b": 180,
+      "holz1_a": 540,
+      "holz1_b": 324,
+      "holz2_a": 840,
+      "holz2_b": 504,
+      "bretter0_a": 616,
+      "bretter0_b": 60,
+      "bretter1_a": 1144,
+      "bretter1_b": 96,
+      "bretter2_a": 1672,
+      "bretter2_b": 132,
+      "stein0_a": 264,
+      "stein0_b": 72,
+      "stein1_a": 440,
+      "stein1_b": 120,
+      "stein2_a": 704,
+      "stein2_b": 192,
+      "barren0_a": 352,
+      "barren0_b": 96,
+      "barren1_a": 1056,
+      "barren1_b": 288,
+      "barren2_a": 1760,
+      "barren2_b": 480,
+      "stahl0_a": 924,
+      "stahl0_b": 252,
+      "stahl1_a": 1424,
+      "stahl1_b": 430,
+      "stahl2_a": 1800,
+      "stahl2_b": 600,
+      "erz0_a": 402,
+      "erz0_b": 100,
+      "erz1_a": 402,
+      "erz1_b": 100,
+      "erz2_a": 402,
+      "erz2_b": 100,
+      "kohle0_a": 402,
+      "kohle0_b": 100,
+      "kohle1_a": 402,
+      "kohle1_b": 100,
+      "kohle2_a": 402,
+      "kohle2_b": 100,
+      "korn0_a": 1035,
+      "korn0_b": 259,
+      "korn1_a": 1424,
+      "korn1_b": 430,
+      "korn2_a": 1800,
+      "korn2_b": 599,
+      "mehl0_a": 1035,
+      "mehl0_b": 259,
+      "mehl1_a": 1424,
+      "mehl1_b": 430,
+      "mehl2_a": 1799,
+      "mehl2_b": 599,
+      "brot0_a": 644,
+      "brot0_b": 130,
+      "brot1_a": 1288,
+      "brot1_b": 260,
+      "brot2_a": 1800,
+      "brot2_b": 520,
+      "fass0_a": 872,
+      "fass0_b": 256,
+      "fass1_a": 1424,
+      "fass1_b": 430,
+      "fass2_a": 1800,
+      "fass2_b": 600,
+      "oel0_a": 904,
+      "oel0_b": 259,
+      "oel1_a": 1424,
+      "oel1_b": 429,
+      "oel2_a": 1800,
+      "oel2_b": 599,
+      "wolle0_a": 136,
+      "wolle0_b": 72,
+      "wolle1_a": 340,
+      "wolle1_b": 180,
+      "wolle2_a": 544,
+      "wolle2_b": 288,
+      "stoff0_a": 580,
+      "stoff0_b": 260,
+      "stoff1_a": 1044,
+      "stoff1_b": 430,
+      "stoff2_a": 1392,
+      "stoff2_b": 600,
+      "kiste0_a": 440,
+      "kiste0_b": 24,
+      "kiste1_a": 1100,
+      "kiste1_b": 60,
+      "kiste2_a": 1540,
+      "kiste2_b": 84,
+      "nahrung0_a": 1050,
+      "nahrung0_b": 48,
+      "nahrung1_a": 1424,
+      "nahrung1_b": 96,
+      "nahrung2_a": 1800,
+      "nahrung2_b": 192
+     },
+     "stufen": 2,
+     "varianten": 3
+    }
+   ]
+  },
+  "lager_stapelplatz": {
+   "gruppe": "lager",
+   "skript": "tools/blender/generate_lager.py",
+   "marke": "d3765ed308bb3ee2",
+   "quelle": "blender/buildings/stapelplatz.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/stapelplatz.glb",
+     "bytes": 458700
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "stapelplatz",
+     "netze": 6,
+     "dreiecke": {
+      "0_a": 5210,
+      "0_b": 1128,
+      "1_a": 5210,
+      "1_b": 1128,
+      "3_a": 5122,
+      "3_b": 1104
+     },
+     "bytes": 458700,
+     "bewegt": 0
+    }
+   ]
+  },
+  "lager_granary": {
+   "gruppe": "lager",
+   "skript": "tools/blender/generate_lager.py",
+   "marke": "90ca1f2502e78e3a",
+   "quelle": "blender/buildings/granary.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/granary.glb",
+     "bytes": 912668
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "granary",
+     "netze": 6,
+     "dreiecke": {
+      "0_a": 9258,
+      "0_b": 2466,
+      "1_a": 11734,
+      "1_b": 2670,
+      "3_a": 9950,
+      "3_b": 2326
+     },
+     "bytes": 912668,
+     "bewegt": 0
+    }
+   ]
+  },
   "grund_towncenter": {
    "gruppe": "buildings",
    "skript": "tools/blender/generate_grund.py",
@@ -3376,6 +3554,33 @@
      "typ": "bild",
      "name": "gebaeude/tradecentre",
      "bytes": 7636
+    }
+   ]
+  },
+  "bild_lager": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_icons.py",
+   "marke": "6019994561f4c5fe",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/stapelplatz.webp",
+     "bytes": 7106
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/granary.webp",
+     "bytes": 8414
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/stapelplatz",
+     "bytes": 7106
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/granary",
+     "bytes": 8414
     }
    ]
   },
