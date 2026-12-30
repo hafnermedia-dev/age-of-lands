@@ -6,8 +6,8 @@ import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np, lib
 from mathutils import Vector
-from haus import Haus, HOLZ, BRETT, METALL, SACK, QUADER, EISEN, KOHLE
-import waffen as W
+from haus import Haus, HOLZ, BRETT, METALL, SACK, QUADER, EISEN, KOHLE, BALKEN
+import waffen as W, vorrat as V
 
 PI = math.pi
 
@@ -112,8 +112,26 @@ def uniforms(b): _an(b, 0, 0, 0, 0, lambda q: W.uniform(q), 0.3)
 def horses(b): _an(b, -0.05, 0, -0.05, 0, lambda q: W.pferd(q, sattel=True), 1.15)
 def cannons(b): _an(b, -0.4, 0.05, -0.2, -0.12, lambda q: W.kanonenrohr(q, 1.0, 0.17), 1.05)
 
+def saddles(b): _an(b, 0, 0.42, 0, 0, lambda q: W.sattelzeug(q), 0.9); b.kasten(0.09, 0.08, 0.5, 0, 0.36, 0, BALKEN, HOLZ, 0.012, 0, 0.9); [_an(b, 0, 0, 0, 0, lambda q: q.stange(t * 0.17, 0, u * 0.2, 0, 0.36, u * 0.16, 0.024), 0.9) for t in (-1, 1) for u in (-1, 1)]
+def hops(b):
+    b.rohr([[-0.06, 0.9, 0, 0.016], [0.0, 0.6, 0.02, 0.016], [0.05, 0.3, 0, 0.012]], 0x6b7a35, 0, 6)
+    for x, y, z, r in ((-0.17, 0.5, 0.05, 0.12), (0.17, 0.42, 0.04, 0.13), (0.0, 0.2, 0.08, 0.13)):
+        for j in range(5):
+            for i in range(6): a = i / 6 * 2 * PI + j * 0.52; q = (0.5, 0.95, 1.0, 0.8, 0.4)[j] * r; _an(b, x + math.cos(a) * q * 0.72, y - 0.13 + j * 0.065, z + math.sin(a) * q * 0.72, 0, lambda w: w.dreh([[0.002, -0.06], [0.042, -0.02], [0.03, 0.03], [0.002, 0.05]], 0, 0, 0, w.ton(0xa3bb58, 0.13), 0, 6), 0)
+    for t in (-1, 1): b.netz([(0, 0.78, 0), (t * 0.16, 0.92, 0.08), (t * 0.4, 0.86, 0.02), (t * 0.18, 0.7, 0.08)], [(0, 1, 2, 3), (3, 2, 1, 0)], 0x55782c, 0)
+def cattle(b): _an(b, 0, 0, 0, 0, lambda q: V.rind(q), 1.0)
+def meat(b): b.kasten(0.85, 0.05, 0.6, 0, 0.025, 0, 0x9a7044, HOLZ, 0.02); b.dreh([[0.002, -0.32], [0.16, -0.27], [0.21, -0.06], [0.15, 0.13], [0.06, 0.22], [0.002, 0.23]], -0.05, 0.2, 0, V.FLEISCH, SACK, 18, rz=PI / 2 + 0.12); b.dreh([[0.002, 0], [0.12, 0.0], [0.17, 0.02], [0.002, 0.03]], 0.25, 0.23, 0, V.FETT, SACK, 16, rz=-PI / 2 + 0.12); b.rohr([[-0.26, 0.17, 0, 0.032], [-0.44, 0.15, 0, 0.03], [-0.48, 0.17, 0.025, 0.036]], 0xf0e6d0, 0, 8)
+def smoked(b): _an(b, -0.1, 0.95, 0, 0, lambda q: V.schinken(q, 0.72, 0x7d3a28)); _an(b, 0.25, 0.92, 0.1, 0, lambda q: V.wuerste(q, 2, 0x7a2c20), 0, 0) ; b.stange(-0.4, 0.96, 0, 0.45, 0.96, 0, 0.025)
+def hides(b): _an(b, 0, 0.86, 0, 0, lambda q: V.haut(q, V.HAUT, 1.1), 0.45); b.stange(-0.3, 0.86, 0.14, 0.3, 0.86, -0.14, 0.02)
+def leather(b): [_an(b, x, y, 0, 0, lambda q: V.rolle(q, 0.75, 0.13, c), 0.35) for x, y, c in ((-0.15, 0, V.LEDER), (0.15, 0, 0x9a6238), (0.0, 0.225, 0x8a4a28))]
+def hemp(b): _an(b, 0, 0, 0, 0, lambda q: V.garbe(q, 0.95, 0.13))
+def ropes(b): _an(b, 0, 0, 0, 0, lambda q: V.seilrolle(q, 0.34, 4, d=0.05))
+def barrels(b): b.fass(-0.17, -0.08, 0.56, 0.21, 0); b.fass(0.24, 0.12, 0.46, 0.18, 0)
+def paper(b): V.papier(b, 0.6, 0.24, 0.46); _an(b, 0.02, 0.25, 0, 0, lambda q: q.kasten(0.5, 0.012, 0.38, 0, 0.006, 0, 0xfaf6ea, 0, 0), 0.25); b.rohr([[0.12, 0.28, 0.1, 0.012], [0.3, 0.6, -0.1, 0.03], [0.36, 0.72, -0.16, 0.004]], 0xe6e0d0, SACK, 5)
+def books(b): [_an(b, 0, y, 0, 0, lambda q: V.buch(q, 0.42, 0.12, 0.56, c), a) for y, c, a in ((0, 0x2f4a6a, 0.15), (0.122, 0x6a2a2a, -0.12), (0.244, 0x3d5c42, 0.3))]
 
-KOHLE_M = 19; WAREN = [grain, flour, bread, stone, planks, furniture, wool, yarn, cloth, clothes, beer, ore, coal, iron, tools, steel, machines, oil, fuel, cars, clay, bricks, sand, glass, milk, cheese, grapes, wine, jewelry, bows, pikes, swords, armor, muskets, ammo, uniforms, horses, cannons]
+
+KOHLE_M = 19; WAREN = [grain, flour, bread, stone, planks, furniture, wool, yarn, cloth, clothes, beer, ore, coal, iron, tools, steel, machines, oil, fuel, cars, clay, bricks, sand, glass, milk, cheese, grapes, wine, jewelry, bows, pikes, swords, armor, muskets, ammo, uniforms, horses, cannons, saddles, hops, cattle, meat, smoked, hides, leather, hemp, ropes, barrels, paper, books]
 A = lib.argumente()
 if A[0] == 'gebaeude':
     for n in A[1:]: gebaeude(n)

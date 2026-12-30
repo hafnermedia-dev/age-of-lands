@@ -171,3 +171,5 @@ export const baubar = (s, p, type) => { const d = BUILDINGS[type]; return !d.bra
 export const mitStufe = (type) => (STUFEN[type] ? grundStufe(type) : undefined);
 /** Ältere Spielstände kennen weder Lager noch Stufen */
 export function nachruesten(d) { d.players.forEach((p) => { p.w ||= neuesKonto(); }); d.buildings.forEach((b) => { if (STUFEN[b.type] && b.st == null) b.st = grundStufe(b.type); }); d.fuhren ||= []; return d; }
+/** Brauerei und Kelterei brauchen seit den neuen Handwerken auch Hopfen und Fässer. Ältere Stände bekommen einen Vorrat, bis die Zulieferer stehen. */
+export function nachschub(d) { const voll = (p, type, g, n) => { if (p.w?.kurs && !(g in p.w.kurs) && d.buildings.some((b) => b.owner === p.id && b.type === type)) p.w.lager[g] = Math.max(n, p.w.lager[g] || 0); }; for (const p of d.players) { voll(p, 'brewery', 'hops', 60); voll(p, 'winery', 'barrels', 30); } }

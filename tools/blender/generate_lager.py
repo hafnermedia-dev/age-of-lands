@@ -9,7 +9,7 @@ import bpy, numpy as np, lib
 from lib import M
 import haus
 from haus import *
-import waffen as W
+import waffen as W, vorrat as V
 
 PI = math.pi
 PLATZ = {'stapelplatz': [(x * 1.14 - 0.1, z * 1.14 + 0.12) for z in (-1, 0, 1) for x in (-1, 0, 1)], 'granary': [(x, 1.12) for x in (-1.35, -0.45, 0.45, 1.35)]}
@@ -154,8 +154,31 @@ def sattel(b, n):
 def rohr(b, n):
     for z in (-0.28, 0.28): b.kasten(0.88, 0.08, 0.09, 0, 0.04, z, BALKEN, HOLZ, 0.01)
     for i in range((1, 3, 5)[n]): x, y = ((i - ((1, 3, 3)[n] - 1) / 2) * 0.29, 0.08) if i < 3 else ((i - 3.5) * 0.29, 0.32); _an(b, x, y, -0.36, 0, lambda q: W.kanonenrohr(q, 0.82, 0.12))
+def hopfen(b, n):
+    for i in range((2, 5, 9)[n]): x, z = ((i % 3 - 1) * 0.29, (i // 3 - 1) * 0.29) if n == 2 else ((i % 2 - 0.5) * 0.42, (i // 2 - (0 if n == 0 else 1)) * 0.3); _an(b, x, 0, z, 0, lambda q: V.hopfensack(q, 0.4 + 0.08 * n, 0.135))
+def vieh(b, n):
+    for i in range(n + 1): b.stapel.append(b.stapel[-1] @ lib.lage((i - n / 2) * 0.35, 0, -0.06 + 0.05 * (i % 2), 0, 0.06 * (i - n / 2), 0, 0.84)); V.rind(b, (0x8a4a2c, 0x3a2a22, 0x9a5a34)[i], (0x6d3820, 0x2a1e18, 0x7a4024)[i]); b.stapel.pop()
+def fleisch(b, n):
+    B = (0.5, 0.74, 0.86)[n]; R = (1, 2, 3)[n]
+    for t in (-1, 1): b.kasten(0.06, 0.98, 0.06, t * B / 2, 0.49, 0, BALKEN, HOLZ, 0.008); b.kasten(0.06, 0.05, 0.8, t * B / 2, 0.03, 0, BALKEN, HOLZ, 0.008); b.kasten(0.05, 0.05, 0.7, t * B / 2, 0.93, 0, BALKEN, HOLZ, 0.008)
+    for r in range(R):
+        z = (r - (R - 1) / 2) * 0.3; b.stange(-B / 2, 0.95, z, B / 2, 0.95, z, 0.018)
+        for i in range(2 + n): x = (i + 0.5 - (2 + n) / 2) * (B - 0.1) / (2 + n); _an(b, x, 0.94, z, 0, (lambda q: V.haelfte(q, 0.74)) if (i + r) % 3 == 0 else (lambda q: V.schinken(q, 0.36)) if (i + r) % 3 == 1 else (lambda q: V.wuerste(q, 2)), b.r(-0.2, 0.2))
+def haut(b, n):
+    for j in range(n + 1):
+        for i in range(4 - j): _an(b, (i - (3 - j) / 2) * 0.21, j * 0.165, 0, 0, lambda q: V.rolle(q, 0.84, 0.098, (V.LEDER, V.HAUT, 0x9a6238)[(i + j) % 3]))
+def seil(b, n):
+    for i in range((2, 4, 8)[n]): _an(b, (i % 2 - 0.5) * 0.47, (i // 4) * 0.24, (i // 2 % 2 - 0.5) * 0.47 if n else 0.0, 0, lambda q: V.seilrolle(q, 0.185, 4), i * 1.3)
+def hanf(b, n):
+    for i in range((3, 6, 9)[n]): _an(b, (i % 3 - 1) * 0.29, 0, (i // 3 - n / 2) * 0.28, 0, lambda q: V.garbe(q, 0.66 + 0.08 * n, 0.075), i)
+def papier(b, n):
+    for i in range((2, 4, 12)[n]): _an(b, (i % 2 - 0.5) * 0.45, (i // 4) * 0.19, (i // 2 % 2 - 0.5) * 0.42 if n else 0.0, 0, lambda q: V.papier(q, 0.4, 0.185, 0.34), b.r(-0.04, 0.04))
+def buch(b, n):
+    F = (0x6a2a2a, 0x2f4a6a, 0x3d5c42, 0x7a5a2a, 0x4a2f52)
+    for k in range((2, 4, 6)[n]):
+        for j in range(3 + 2 * n): _an(b, (k % 3 - 1) * 0.28 if n == 2 else (k % 2 - 0.5) * 0.34, j * 0.075, (k // (3 if n == 2 else 2) - 0.5) * 0.42 if n else 0.0, 0, lambda q: V.buch(q, 0.23, 0.07, 0.34, F[(j * 2 + k) % 5]), b.r(-0.1, 0.1))
 # Neue Stapel hinten anfügen: die Stelle bestimmt den Zufall der übrigen
-STAPEL = {f.__name__: f for f in (holz, bretter, stein, barren, stahl, erz, kohle, korn, mehl, brot, fass, oel, wolle, stoff, kiste, nahrung, lehm, sand, ziegel, glas, kanne, kaese, trauben, truhe, waffen, harnisch, kugeln, sattel, rohr)}
+STAPEL = {f.__name__: f for f in (holz, bretter, stein, barren, stahl, erz, kohle, korn, mehl, brot, fass, oel, wolle, stoff, kiste, nahrung, lehm, sand, ziegel, glas, kanne, kaese, trauben, truhe, waffen, harnisch, kugeln, sattel, rohr, hopfen, vieh, fleisch, haut, seil, hanf, papier, buch)}
 ZIEL = 1500
 
 def stapel():
@@ -171,7 +194,7 @@ def stapel():
         k = list(STAPEL).index(o.name[:-3]); lib.bekleide(o); o.location = ((k % 8 - 3.5) * 1.25, 5.0 - (k // 8) * 3.9 - int(o.name[-3]) * 1.25, 0)
         if o.name.endswith('_b'): o.location.x += 40
     lib.studio(); bpy.context.scene.cycles.samples = 12
-    lib.tafel([lib.schau((dx, 0.2, 2.4), 25, 0.0, 0.8, V + f'/_stapel{q}.png', 1300, 1000, 50) for q, dx in enumerate((0, 40))], V + '/stapel.jpg', 1); haus.sichern(os.path.join(lib.QUELLEN, 'props', 'stapel.blend')); lib.melden('landschaft', 'stapel', datei=os.path.relpath(pfad, lib.WURZEL).replace('\\', '/'), bytes=gr, dreiecke=tri, stufen=2, varianten=3)
+    lib.tafel([lib.schau((dx, 0.2, 4.2), 30, 0.0, 0.8, V + f'/_stapel{q}.png', 1300, 1000, 50) for q, dx in enumerate((0, 40))], V + '/stapel.jpg', 1); haus.sichern(os.path.join(lib.QUELLEN, 'props', 'stapel.blend')); lib.melden('landschaft', 'stapel', datei=os.path.relpath(pfad, lib.WURZEL).replace('\\', '/'), bytes=gr, dreiecke=tri, stufen=2, varianten=3)
 
 def gebaeude(name):
     s, stile, fn = BAU[name]; lib.leer(); O = []; zahl = {}

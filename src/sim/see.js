@@ -12,10 +12,10 @@ import { landNeu } from './landung.js';
 
 /** Überseehäfen: Fahrzeit je Richtung in Sekunden, Aufschlag für gesuchte und Preis für angebotene Waren im Verhältnis zum Grundpreis */
 export const UEBERSEE = {
-  nordhaven: { name: 'Nordhaven', text: 'Fischer und Bergleute im kalten Norden.', fahrt: 20, will: { food: 1.5, grain: 1.5, bread: 1.4, wine: 1.6, cloth: 1.4, cheese: 1.4 }, hat: { wood: 1, ore: 0.8, coal: 0.8, iron: 0.85, wool: 0.8 } },
-  sanktalda: { name: 'Sankt Alda', text: 'Reiche Handelsstadt mit Werkstätten und Märkten.', fahrt: 28, will: { wood: 1.4, furniture: 1.5, jewelry: 1.4, planks: 1.6, wool: 1.4, beer: 1.4, cheese: 1.5 }, hat: { clothes: 0.85, tools: 0.85, glass: 0.85, muskets: 0.9, uniforms: 0.9, ammo: 0.9 } },
-  merinbucht: { name: 'Merinbucht', text: 'Junge Kolonie, die alles zum Bauen verkauft und Verpflegung sucht.', fahrt: 34, will: { bread: 1.7, flour: 1.6, tools: 1.6, clothes: 1.5, horses: 1.4, machines: 1.4, pikes: 1.5 }, hat: { stone: 0.75, clay: 0.75, bricks: 0.8, sand: 0.75, planks: 0.8 } },
-  zimtinseln: { name: 'Zimtinseln', text: 'Ferne Inseln im warmen Süden. Lange Fahrt, beste Preise.', fahrt: 46, will: { tools: 1.6, iron: 1.6, clothes: 1.6, beer: 1.8, glass: 1.7, furniture: 1.6, bricks: 1.8, wood: 1.7 }, hat: { food: 0.7, grapes: 0.7, wine: 0.75, cloth: 0.8, jewelry: 0.8 } },
+  nordhaven: { name: 'Nordhaven', text: 'Fischer und Bergleute im kalten Norden.', fahrt: 20, will: { food: 1.5, grain: 1.5, bread: 1.4, wine: 1.6, cloth: 1.4, cheese: 1.4, ropes: 1.5, barrels: 1.4 }, hat: { wood: 1, ore: 0.8, coal: 0.8, iron: 0.85, wool: 0.8, hides: 0.8 } },
+  sanktalda: { name: 'Sankt Alda', text: 'Reiche Handelsstadt mit Werkstätten und Märkten.', fahrt: 28, will: { wood: 1.4, furniture: 1.5, jewelry: 1.4, planks: 1.6, wool: 1.4, beer: 1.4, cheese: 1.5, leather: 1.4, smoked: 1.4 }, hat: { clothes: 0.85, tools: 0.85, glass: 0.85, muskets: 0.9, uniforms: 0.9, ammo: 0.9, paper: 0.85 } },
+  merinbucht: { name: 'Merinbucht', text: 'Junge Kolonie, die alles zum Bauen verkauft und Verpflegung sucht.', fahrt: 34, will: { bread: 1.7, flour: 1.6, tools: 1.6, clothes: 1.5, horses: 1.4, machines: 1.4, pikes: 1.5, saddles: 1.4 }, hat: { stone: 0.75, clay: 0.75, bricks: 0.8, sand: 0.75, planks: 0.8, hemp: 0.8 } },
+  zimtinseln: { name: 'Zimtinseln', text: 'Ferne Inseln im warmen Süden. Lange Fahrt, beste Preise.', fahrt: 46, will: { tools: 1.6, iron: 1.6, clothes: 1.6, beer: 1.8, glass: 1.7, furniture: 1.6, bricks: 1.8, wood: 1.7, books: 1.6 }, hat: { food: 0.7, grapes: 0.7, wine: 0.75, cloth: 0.8, jewelry: 0.8 } },
 };
 /** tiefe: Boden so weit unter dem Wasserspiegel trägt ein Schiff · kai: so weit reicht ein Steg höchstens · laden: Zeit am Kai · rest: kleinste Ladung, für die ein Schiff ausläuft
  *  kasse: höchstens dieser Teil des Geldes geht als Einkaufskasse an Bord

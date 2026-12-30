@@ -16,6 +16,16 @@ const ERZEUGER = {}; for (const k in NEU) for (const g in NEU[k].aus) (ERZEUGER[
 /** Stellen in Waffenwerkstätten, die der Gegner je Zeitalter über die Alltagsbetriebe hinaus besetzt */
 const HEER = [0, 4, 8, 11, 11];
 
+/** Jeder Gegner pflegt ein Gewerbe, das er aufbaut, sobald seine Grundversorgung läuft. So nutzen verschiedene Gegner verschiedene Warenketten. */
+export const GEWERBE = [['cattle', 'butcher', 'tannery', 'saddler'], ['hopfarm', 'brewery'], ['sawmill', 'cooper', 'vineyard', 'winery'], ['hempfarm', 'ropery'], ['cattle', 'butcher', 'smokehouse'], ['papermill', 'cattle', 'butcher', 'tannery', 'printer']];
+export const gewerbe = (s, p) => GEWERBE[((s.opts?.seed || 0) + p.id * 2) % GEWERBE.length];
+/** Nächster fehlender Betrieb des eigenen Gewerbes oder null; erst wenn drei andere Betriebe laufen */
+export function gewerbeWunsch(s, p, B, jobs) {
+  const G = gewerbe(s, p), L = B.filter((b) => b.done && b.def.aus && !G.includes(b.type) && b.not === '').length; if (L < 3 || B.some((b) => b.def.aus && !b.done)) return null;
+  for (const k of G) { if (B.some((b) => b.type === k)) continue; const d = NEU[k]; return s.aged(p, d.age) && baubar(s, p, k) && d.jobs <= jobs ? k : null; }
+  return null;
+}
+
 /** Wie dringend fehlt eine Ware? 0 = genug da, höher = dringender. */
 export function mangel(s, p, B) {
   const m = {}, soll = (g, n, k) => { if (RES.includes(g)) return; const q = Math.max(0, 1 - vorrat(p, g) / n) * k; if (q > (m[g] || 0)) m[g] = q; };
@@ -98,7 +108,7 @@ export function planWirtschaft(ai, p, tc, settlers, B, frei) {
   if (ai.n % 3 === 1) { const c = werkPlan(p, fertig, m, aktiv(s) && p.w.stadt ? p.w.stadt.zuf : 50); if (c) ai.do(c); }
   if (ai.n % 20 === 6) strassen(ai, p, tc, B); if (ai.n % 600 === 599) ai.wege = []; // überbaute Stücke wieder schließen
   if (ai.n % 4) return; if (!frei) { ai.holz = false; return; }
-  const t = wunsch(s, p, B, m, quote - stellen + 1, ai.zu, heer - Math.min(heer, werk)); for (const k in ai.zu) if (--ai.zu[k] <= 0) delete ai.zu[k]; ai.holz = !!t && p.wood < Math.max(150, NEU[t].cost.wood || 0); ai.mangel = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 3);
+  const ge = gewerbeWunsch(s, p, B, quote - stellen + 2), t = ge && !ai.zu[ge] ? ge : wunsch(s, p, B, m, quote - stellen + 1, ai.zu, heer - Math.min(heer, werk)); for (const k in ai.zu) if (--ai.zu[k] <= 0) delete ai.zu[k]; ai.holz = !!t && p.wood < Math.max(150, NEU[t].cost.wood || 0); ai.mangel = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 3);
   // Jedes zweite Wohnhaus steigt auf, sobald seine Bewohner reif sind: mehr Platz und höhere Steuern für wenig Holz
   const haus = fertig.filter((b) => b.type === 'house'), auf = haus.filter((b) => b.st).length;
   if (haus.length > 3 && auf * 2 < haus.length && p.wood > 150 && !B.some((b) => b.umbau)) { const h = haus.filter((b) => !ausbauGrund(s, p, b)).sort((a, c) => (a.st || 0) - (c.st || 0) || a.id - c.id)[0]; if (h && ai.do({ c: 'ausbau', b: h.id })) return; }

@@ -3,7 +3,7 @@ import { N, NEUTRAL, BUILDINGS, RESOURCES } from './data.js';
 import { Sim } from './sim.js';
 import { defOf, mapData, reviveSandbox, landZurueck, rle, unrle } from './sandbox.js';
 
-import { nachruesten } from './wirtschaft.js';
+import { nachruesten, nachschub } from './wirtschaft.js';
 import { belege, feldAnlegen } from './feld.js';
 import { plaetzeLaden } from './beruf.js';
 export const VERSION = 3; // 3: Waren, Fuhren und Ausbaustufen
@@ -34,7 +34,7 @@ export function restore(d) {
   if (d?.v === 1) d = upgrade(structuredClone(d));
   if (d?.v === 2) { d = nachruesten(structuredClone(d)); d.v = VERSION; }
   if (d?.v !== VERSION) throw new Error('Dieser Spielstand stammt aus einer anderen Fassung des Spiels.');
-  d = structuredClone(d);
+  d = structuredClone(d); nachschub(d);
   const s = new Sim(d.opts, true);
   Object.assign(s, { tick: d.tick, nextId: d.nextId, over: d.over, mono: d.mono, shipments: d.shipments, respawn: d.respawn, fuhren: d.fuhren, ...(d.rel && { rel: d.rel, truce: d.truce, offers: d.offers, hill: d.hill, sc: d.sc }), projectiles: d.projectiles, treasures: d.treasures });
   s.rand.set(d.rand);

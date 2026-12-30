@@ -1912,12 +1912,12 @@
   "stapel": {
    "gruppe": "lager",
    "skript": "tools/blender/generate_lager.py",
-   "marke": "f8caa0c69ba60a01",
+   "marke": "e376d91edf386aa9",
    "quelle": "blender/props/stapel.blend",
    "dateien": [
     {
      "pfad": "public/assets/models/landschaft/stapel.glb",
-     "bytes": 2996320
+     "bytes": 4139092
     }
    ],
    "eintraege": [
@@ -1925,7 +1925,7 @@
      "typ": "landschaft",
      "name": "stapel",
      "datei": "public/assets/models/landschaft/stapel.glb",
-     "bytes": 2996320,
+     "bytes": 4139092,
      "dreiecke": {
       "holz0_a": 300,
       "holz0_b": 180,
@@ -2100,7 +2100,55 @@
       "rohr1_a": 1424,
       "rohr1_b": 430,
       "rohr2_a": 1799,
-      "rohr2_b": 600
+      "rohr2_b": 600,
+      "hopfen0_a": 1050,
+      "hopfen0_b": 260,
+      "hopfen1_a": 1424,
+      "hopfen1_b": 430,
+      "hopfen2_a": 1800,
+      "hopfen2_b": 600,
+      "vieh0_a": 598,
+      "vieh0_b": 252,
+      "vieh1_a": 1196,
+      "vieh1_b": 430,
+      "vieh2_a": 1794,
+      "vieh2_b": 600,
+      "fleisch0_a": 614,
+      "fleisch0_b": 260,
+      "fleisch1_a": 1188,
+      "fleisch1_b": 430,
+      "fleisch2_a": 1800,
+      "fleisch2_b": 600,
+      "haut0_a": 1050,
+      "haut0_b": 64,
+      "haut1_a": 1424,
+      "haut1_b": 112,
+      "haut2_a": 1800,
+      "haut2_b": 144,
+      "seil0_a": 1050,
+      "seil0_b": 260,
+      "seil1_a": 1424,
+      "seil1_b": 430,
+      "seil2_a": 1800,
+      "seil2_b": 600,
+      "hanf0_a": 930,
+      "hanf0_b": 242,
+      "hanf1_a": 1332,
+      "hanf1_b": 400,
+      "hanf2_a": 1682,
+      "hanf2_b": 560,
+      "papier0_a": 184,
+      "papier0_b": 72,
+      "papier1_a": 368,
+      "papier1_b": 144,
+      "papier2_a": 1104,
+      "papier2_b": 432,
+      "buch0_a": 624,
+      "buch0_b": 260,
+      "buch1_a": 1424,
+      "buch1_b": 430,
+      "buch2_a": 1800,
+      "buch2_b": 600
      },
      "stufen": 2,
      "varianten": 3
@@ -2110,7 +2158,7 @@
   "lager_stapelplatz": {
    "gruppe": "lager",
    "skript": "tools/blender/generate_lager.py",
-   "marke": "517abdb20e6f16fc",
+   "marke": "a6ea61ce72e4a6c7",
    "quelle": "blender/buildings/stapelplatz.blend",
    "dateien": [
     {
@@ -2139,7 +2187,7 @@
   "lager_granary": {
    "gruppe": "lager",
    "skript": "tools/blender/generate_lager.py",
-   "marke": "799075ccb6673558",
+   "marke": "5ec4fa5118e99aa0",
    "quelle": "blender/buildings/granary.blend",
    "dateien": [
     {
@@ -3299,6 +3347,309 @@
      },
      "bytes": 527600,
      "bewegt": 0
+    }
+   ]
+  },
+  "handwerk_hopfarm": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "1c45b61739bc3cfe",
+   "quelle": "blender/buildings/hopfarm.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/hopfarm.glb",
+     "bytes": 1769084
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "hopfarm",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 22860,
+      "1_b": 5259,
+      "3_a": 22608,
+      "3_b": 5375
+     },
+     "bytes": 1769084,
+     "bewegt": 0
+    }
+   ]
+  },
+  "handwerk_cattle": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "277b1b445b9155cc",
+   "quelle": "blender/buildings/cattle.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/cattle.glb",
+     "bytes": 691748
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "cattle",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 11222,
+      "1_b": 3205,
+      "3_a": 10158,
+      "3_b": 3217
+     },
+     "bytes": 691748,
+     "bewegt": 0
+    }
+   ]
+  },
+  "handwerk_butcher": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "ef055bc5bf4da514",
+   "quelle": "blender/buildings/butcher.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/butcher.glb",
+     "bytes": 601868
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "butcher",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 8914,
+      "1_b": 3140,
+      "3_a": 8542,
+      "3_b": 3264
+     },
+     "bytes": 601868,
+     "bewegt": 0
+    }
+   ]
+  },
+  "handwerk_smokehouse": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "175a5c4889e94364",
+   "quelle": "blender/buildings/smokehouse.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/smokehouse.glb",
+     "bytes": 532192
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "smokehouse",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 7200,
+      "1_b": 2538,
+      "3_a": 9084,
+      "3_b": 3114
+     },
+     "bytes": 532192,
+     "bewegt": 0
+    }
+   ]
+  },
+  "handwerk_tannery": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "5933271cdf5c689e",
+   "quelle": "blender/buildings/tannery.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/tannery.glb",
+     "bytes": 686456
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "tannery",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 9924,
+      "1_b": 3103,
+      "3_a": 9192,
+      "3_b": 3299
+     },
+     "bytes": 686456,
+     "bewegt": 0
+    }
+   ]
+  },
+  "handwerk_saddler": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "5e0252e1776eec71",
+   "quelle": "blender/buildings/saddler.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/saddler.glb",
+     "bytes": 603864
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "saddler",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 9236,
+      "1_b": 2790,
+      "3_a": 8816,
+      "3_b": 2914
+     },
+     "bytes": 603864,
+     "bewegt": 0
+    }
+   ]
+  },
+  "handwerk_hempfarm": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "028d9816ed12bb26",
+   "quelle": "blender/buildings/hempfarm.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/hempfarm.glb",
+     "bytes": 1262140
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "hempfarm",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 17764,
+      "1_b": 6395,
+      "3_a": 16936,
+      "3_b": 6223
+     },
+     "bytes": 1262140,
+     "bewegt": 0
+    }
+   ]
+  },
+  "handwerk_ropery": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "9d8b49f7a5d0edf5",
+   "quelle": "blender/buildings/ropery.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/ropery.glb",
+     "bytes": 846460
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "ropery",
+     "netze": 6,
+     "dreiecke": {
+      "1_a": 13876,
+      "1_t0": 640,
+      "1_b": 3422,
+      "3_a": 12688,
+      "3_t0": 640,
+      "3_b": 3546
+     },
+     "bytes": 846460,
+     "bewegt": 2
+    }
+   ]
+  },
+  "handwerk_cooper": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "c422967976a0f25e",
+   "quelle": "blender/buildings/cooper.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/cooper.glb",
+     "bytes": 659392
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "cooper",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 11146,
+      "1_b": 3180,
+      "3_a": 10894,
+      "3_b": 3328
+     },
+     "bytes": 659392,
+     "bewegt": 0
+    }
+   ]
+  },
+  "handwerk_papermill": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "3628cf2cb144b538",
+   "quelle": "blender/buildings/papermill.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/papermill.glb",
+     "bytes": 585548
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "papermill",
+     "netze": 6,
+     "dreiecke": {
+      "1_a": 8130,
+      "1_t0": 1896,
+      "1_b": 2098,
+      "3_a": 7318,
+      "3_t0": 1896,
+      "3_b": 2294
+     },
+     "bytes": 585548,
+     "bewegt": 2
+    }
+   ]
+  },
+  "handwerk_printer": {
+   "gruppe": "handwerk",
+   "skript": "tools/blender/generate_handwerk.py",
+   "marke": "e05d01f0fbbb0127",
+   "quelle": "blender/buildings/printer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/printer.glb",
+     "bytes": 631136
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "printer",
+     "netze": 6,
+     "dreiecke": {
+      "1_a": 9266,
+      "1_t0": 72,
+      "1_b": 2514,
+      "3_a": 9270,
+      "3_t0": 72,
+      "3_b": 2614
+     },
+     "bytes": 631136,
+     "bewegt": 2
     }
    ]
   },
@@ -4722,7 +5073,7 @@
   "bild_waren": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "3ebf808543d5fd90",
+   "marke": "639531fc31fc0741",
    "dateien": [
     {
      "pfad": "public/assets/icons/waren/grain.webp",
@@ -4841,6 +5192,50 @@
      "bytes": 2484
     },
     {
+     "pfad": "public/assets/icons/waren/hops.webp",
+     "bytes": 2702
+    },
+    {
+     "pfad": "public/assets/icons/waren/cattle.webp",
+     "bytes": 2230
+    },
+    {
+     "pfad": "public/assets/icons/waren/meat.webp",
+     "bytes": 1862
+    },
+    {
+     "pfad": "public/assets/icons/waren/smoked.webp",
+     "bytes": 2202
+    },
+    {
+     "pfad": "public/assets/icons/waren/hides.webp",
+     "bytes": 2500
+    },
+    {
+     "pfad": "public/assets/icons/waren/leather.webp",
+     "bytes": 2380
+    },
+    {
+     "pfad": "public/assets/icons/waren/hemp.webp",
+     "bytes": 2648
+    },
+    {
+     "pfad": "public/assets/icons/waren/ropes.webp",
+     "bytes": 2396
+    },
+    {
+     "pfad": "public/assets/icons/waren/barrels.webp",
+     "bytes": 2182
+    },
+    {
+     "pfad": "public/assets/icons/waren/paper.webp",
+     "bytes": 1852
+    },
+    {
+     "pfad": "public/assets/icons/waren/books.webp",
+     "bytes": 2614
+    },
+    {
      "pfad": "public/assets/icons/waren/bows.webp",
      "bytes": 2306
     },
@@ -4871,6 +5266,10 @@
     {
      "pfad": "public/assets/icons/waren/horses.webp",
      "bytes": 2510
+    },
+    {
+     "pfad": "public/assets/icons/waren/saddles.webp",
+     "bytes": 2216
     },
     {
      "pfad": "public/assets/icons/waren/cannons.webp",
@@ -5067,13 +5466,73 @@
      "typ": "bild",
      "name": "waren/cannons",
      "bytes": 2138
+    },
+    {
+     "typ": "bild",
+     "name": "waren/saddles",
+     "bytes": 2216
+    },
+    {
+     "typ": "bild",
+     "name": "waren/hops",
+     "bytes": 2702
+    },
+    {
+     "typ": "bild",
+     "name": "waren/cattle",
+     "bytes": 2230
+    },
+    {
+     "typ": "bild",
+     "name": "waren/meat",
+     "bytes": 1862
+    },
+    {
+     "typ": "bild",
+     "name": "waren/smoked",
+     "bytes": 2202
+    },
+    {
+     "typ": "bild",
+     "name": "waren/hides",
+     "bytes": 2500
+    },
+    {
+     "typ": "bild",
+     "name": "waren/leather",
+     "bytes": 2380
+    },
+    {
+     "typ": "bild",
+     "name": "waren/hemp",
+     "bytes": 2648
+    },
+    {
+     "typ": "bild",
+     "name": "waren/ropes",
+     "bytes": 2396
+    },
+    {
+     "typ": "bild",
+     "name": "waren/barrels",
+     "bytes": 2182
+    },
+    {
+     "typ": "bild",
+     "name": "waren/paper",
+     "bytes": 1852
+    },
+    {
+     "typ": "bild",
+     "name": "waren/books",
+     "bytes": 2614
     }
    ]
   },
   "bild_haus1": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "6d84ef757224b27c",
+   "marke": "66a2ff56c5fe1e3d",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/lumber.webp",
@@ -5190,7 +5649,7 @@
   "bild_haus2": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "9bd8d22ebf1976b1",
+   "marke": "79ee03baf01d1d1f",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/hunter.webp",
@@ -5307,7 +5766,7 @@
   "bild_haus3": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "adacfee1bf6912da",
+   "marke": "bd82e91566046f9c",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/prospect.webp",
@@ -5415,7 +5874,7 @@
   "bild_haus4": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "a9c24e70175c8a54",
+   "marke": "fc6fbff6661902c8",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/well.webp",
@@ -5523,7 +5982,7 @@
   "bild_lager": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "c125e9ebf3f6efb8",
+   "marke": "0abe4d378ac135e5",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/stapelplatz.webp",
@@ -5550,7 +6009,7 @@
   "bild_betriebe": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "b3ebd0245e5d2933",
+   "marke": "734df0d4aa32022f",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/claypit.webp",
@@ -5649,7 +6108,7 @@
   "bild_waffen": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "c06f99f7ff324c57",
+   "marke": "c9a191165544bbe8",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/stud.webp",
@@ -5727,10 +6186,118 @@
     }
    ]
   },
+  "bild_handwerk": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_icons.py",
+   "marke": "09ac7b241ee1dcb8",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/hopfarm.webp",
+     "bytes": 7998
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/cattle.webp",
+     "bytes": 6972
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/butcher.webp",
+     "bytes": 7972
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/smokehouse.webp",
+     "bytes": 7086
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/tannery.webp",
+     "bytes": 8224
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/saddler.webp",
+     "bytes": 7822
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/hempfarm.webp",
+     "bytes": 7104
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/ropery.webp",
+     "bytes": 6700
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/cooper.webp",
+     "bytes": 7382
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/papermill.webp",
+     "bytes": 8286
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/printer.webp",
+     "bytes": 7996
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/hopfarm",
+     "bytes": 7998
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/cattle",
+     "bytes": 6972
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/butcher",
+     "bytes": 7972
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/smokehouse",
+     "bytes": 7086
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/tannery",
+     "bytes": 8224
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/saddler",
+     "bytes": 7822
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/hempfarm",
+     "bytes": 7104
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/ropery",
+     "bytes": 6700
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/cooper",
+     "bytes": 7382
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/papermill",
+     "bytes": 8286
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/printer",
+     "bytes": 7996
+    }
+   ]
+  },
   "bild_burg": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "36f3d07e3e7bcfe7",
+   "marke": "4fe83dce9265035d",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/burgmauer.webp",
@@ -5793,7 +6360,7 @@
   "bild_burghaus": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "3edc74d630f63e7a",
+   "marke": "31beaa46f8b17424",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/aussichtsturm.webp",
@@ -5991,7 +6558,7 @@
   "bild_anlagen": {
    "gruppe": "icons",
    "skript": "tools/blender/render_anlagen.py",
-   "marke": "b5b3fd21128ed60f",
+   "marke": "d034553f4a9705fa",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/alleebaum.webp",
@@ -6018,7 +6585,7 @@
   "bild_schiffe": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "f53fc901514aa46a",
+   "marke": "6128980c5a7b0c80",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/hafen.webp",
@@ -6063,7 +6630,7 @@
   "bild_amt": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "8f2e3a015e9ef386",
+   "marke": "f3697a0d60526dd2",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/feuerwache.webp",
@@ -6081,7 +6648,7 @@
   "bild_zier": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "9234b7b81e26afdc",
+   "marke": "ca12a4850c77bde4",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/beet.webp",
@@ -6207,7 +6774,7 @@
   "bild_wege": {
    "gruppe": "icons",
    "skript": "tools/blender/render_wege.py",
-   "marke": "5e7c90d2325f5e43",
+   "marke": "54de8048f8a31dce",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/weg0.webp",
@@ -6243,7 +6810,7 @@
   "bild_grund": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "e1174c6f0446b8b5",
+   "marke": "9d25e37ac3a8590d",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/towncenter.webp",

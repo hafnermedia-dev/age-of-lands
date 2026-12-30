@@ -1405,7 +1405,6 @@ Webt Garn zu Stoff.|Weaves yarn into cloth.|Teje el hilo en tela.|Tesse il filat
 Schneiderei|Tailor|Sastrería|Sartoria|Портняжная мастерская
 Näht Kleidung aus Stoff.|Sews clothing from cloth.|Cose ropa con la tela.|Cuce abiti dalla stoffa.|Шьёт одежду из ткани.
 Brauerei|Brewery|Cervecería|Birreria|Пивоварня
-Braut Bier aus Getreide und Wasser.|Brews beer from grain and water.|Elabora cerveza con cereal y agua.|Produce birra con grano e acqua.|Варит пиво из зерна и воды.
 Kapelle|Chapel|Capilla|Cappella|Часовня
 Hebt die Zufriedenheit der Einwohner.|Raises the contentment of your people.|Aumenta la satisfacción de los habitantes.|Aumenta la soddisfazione degli abitanti.|Повышает довольство жителей.
 Schule|School|Escuela|Scuola|Школа
@@ -1772,7 +1771,6 @@ Macht aus Milch Käse, den Arbeiter und Handwerker gern kaufen.|Turns milk into 
 Weingut|Vineyard|Viñedo|Vigneto|Виноградник
 Zieht Trauben für die Kelterei.|Grows grapes for the winery.|Cultiva uvas para la bodega.|Coltiva uva per la cantina.|Выращивает виноград для винодельни.
 Kelterei|Winery|Bodega|Cantina|Винодельня
-Presst Trauben und lässt sie zu Wein reifen.|Presses grapes and lets them mature into wine.|Prensa las uvas y las deja madurar hasta que son vino.|Pigia l’uva e la lascia maturare in vino.|Давит виноград и выдерживает из него вино.
 Glashütte|Glassworks|Vidriería|Vetreria|Стекольный завод
 Schmilzt Sand mit Kohle zu Glas.|Melts sand with coal into glass.|Funde arena con carbón para hacer vidrio.|Fonde la sabbia con il carbone in vetro.|Плавит песок на угле в стекло.
 Goldschmiede|Goldsmith|Orfebrería|Oreficeria|Ювелирная мастерская
@@ -2362,3 +2360,39 @@ Bauen braucht Steine, Bretter und Ziegel|Building needs stone, planks and bricks
 Aus: Gebäude und Ausbau kosten nur Holz, Münzen und Nahrung.|Off: buildings and upgrades cost only wood, coins and food.|Desactivado: los edificios y mejoras solo cuestan madera, monedas y comida.|Disattivato: edifici e migliorie costano solo legno, monete e cibo.|Выкл.: здания и улучшения стоят только дерево, монеты и пищу.
 Schwankende Preise|Fluctuating prices|Precios variables|Prezzi variabili|Колебания цен
 Aus: Am Markt gilt immer der Grundpreis.|Off: the market always uses the base price.|Desactivado: en el mercado siempre rige el precio base.|Disattivato: al mercato vale sempre il prezzo base.|Выкл.: на рынке всегда действует базовая цена.
+Hopfen|Hops|Lúpulo|Luppolo|Хмель
+Vieh|Cattle|Ganado|Bestiame|Скот
+Fleisch|Meat|Carne|Carne|Мясо
+Räucherfleisch|Smoked meat|Carne ahumada|Carne affumicata|Копчёное мясо
+Tierhäute|Hides|Pieles|Pelli|Шкуры
+Leder|Leather|Cuero|Cuoio|Кожа
+Hanf|Hemp|Cáñamo|Canapa|Конопля
+Seile|Ropes|Cuerdas|Corde|Канаты
+Fässer|Barrels|Barriles|Botti|Бочки
+Papier|Paper|Papel|Carta|Бумага
+Bücher|Books|Libros|Libri|Книги
+Sättel|Saddles|Sillas de montar|Selle|Сёдла
+Hopfenfarm|Hop farm|Plantación de lúpulo|Fattoria di luppolo|Хмельник
+Zieht Hopfen an hohen Stangen für die Brauerei.|Grows hops on tall poles for the brewery.|Cultiva lúpulo en altos postes para la cervecería.|Coltiva luppolo su alti pali per il birrificio.|Выращивает хмель на высоких шестах для пивоварни.
+Viehhof|Cattle farm|Granja de ganado|Allevamento di bovini|Скотный двор
+Mästet Rinder mit Getreide für die Metzgerei.|Fattens cattle on grain for the butcher.|Engorda reses con grano para la carnicería.|Ingrassa bovini con il grano per la macelleria.|Откармливает коров зерном для мясной лавки.
+Metzgerei|Butcher|Carnicería|Macelleria|Мясная лавка
+Zerlegt Vieh: Das Fleisch kauft die Stadt, die Häute gehen an die Gerberei.|Butchers cattle: the town buys the meat, the hides go to the tannery.|Despieza el ganado: la ciudad compra la carne y las pieles van a la curtiduría.|Macella il bestiame: la città compra la carne, le pelli vanno alla conceria.|Разделывает скот: мясо покупает город, шкуры идут в кожевню.
+Räucherei|Smokehouse|Ahumadero|Affumicatoio|Коптильня
+Räuchert Fleisch über Buchenholz. Handwerker und Wohlhabende Bürger zahlen gut dafür.|Smokes meat over beech wood. Artisans and wealthy citizens pay well for it.|Ahúma carne con leña de haya. Artesanos y ciudadanos adinerados la pagan bien.|Affumica la carne con legno di faggio. Artigiani e cittadini benestanti la pagano bene.|Коптит мясо на буковых дровах. Ремесленники и богатые горожане хорошо за него платят.
+Gerberei|Tannery|Curtiduría|Conceria|Кожевня
+Gerbt Häute mit Lohe und viel Wasser zu Leder.|Tans hides into leather with bark and plenty of water.|Curte pieles con corteza y mucha agua para hacer cuero.|Concia le pelli in cuoio con corteccia e molta acqua.|Дубит шкуры корой и большим количеством воды, получая кожу.
+Sattlerei|Saddlery|Guarnicionería|Selleria|Шорная мастерская
+Fertigt Sättel aus Leder und Brettern für die Reiterei.|Makes saddles from leather and planks for the cavalry.|Fabrica sillas de montar de cuero y tablones para la caballería.|Fabbrica selle di cuoio e assi per la cavalleria.|Делает сёдла из кожи и досок для конницы.
+Hanffeld|Hemp field|Campo de cáñamo|Campo di canapa|Конопляное поле
+Baut Hanf an, dessen Fasern zu Seilen werden.|Grows hemp, whose fibres become ropes.|Cultiva cáñamo, cuyas fibras se convierten en cuerdas.|Coltiva canapa, le cui fibre diventano corde.|Выращивает коноплю, из волокон которой вьют канаты.
+Seilerei|Ropewalk|Cordelería|Corderia|Канатная мастерская
+Dreht Hanf auf der Seilerbahn zu Seilen für Schiffe, Bühnen und schwere Waffen.|Twists hemp on the ropewalk into ropes for ships, stages and heavy weapons.|Trenza cáñamo en cuerdas para barcos, escenarios y armas pesadas.|Intreccia la canapa in corde per navi, palcoscenici e armi pesanti.|Вьёт из конопли канаты для кораблей, сцен и тяжёлого оружия.
+Fassbinderei|Cooperage|Tonelería|Bottaio|Бондарня
+Biegt Dauben über dem Feuer zu Fässern. In ihnen reift der Wein.|Bends staves over the fire into barrels. Wine matures in them.|Curva duelas al fuego para hacer barriles. En ellos madura el vino.|Curva le doghe sul fuoco per farne botti. Dentro vi matura il vino.|Гнёт клёпки над огнём и собирает бочки. В них зреет вино.
+Papiermühle|Paper mill|Molino de papel|Cartiera|Бумажная мельница
+Stampft Holz und Lumpen mit Wasserkraft zu Papier.|Pounds wood and rags into paper with water power.|Machaca madera y trapos con fuerza hidráulica para hacer papel.|Pesta legno e stracci con la forza dell’acqua per farne carta.|Силой воды перетирает древесину и тряпьё в бумагу.
+Druckerei|Printing house|Imprenta|Tipografia|Типография
+Druckt mit Rußfarbe aus Kohle und bindet Bücher in Leder. Gelehrte und Bürger lesen sie gern.|Prints with ink made from coal soot and binds books in leather. Scholars and citizens enjoy reading them.|Imprime con tinta de hollín de carbón y encuaderna libros en cuero. Eruditos y ciudadanos los leen con gusto.|Stampa con inchiostro di fuliggine di carbone e rilega libri in cuoio. Studiosi e cittadini li leggono volentieri.|Печатает краской из угольной сажи и переплетает книги в кожу. Их охотно читают учёные и горожане.
+Braut Bier aus Getreide, Hopfen und Wasser.|Brews beer from grain, hops and water.|Elabora cerveza con grano, lúpulo y agua.|Produce birra con grano, luppolo e acqua.|Варит пиво из зерна, хмеля и воды.
+Presst Trauben und lässt sie in Fässern zu Wein reifen.|Presses grapes and lets them mature into wine in barrels.|Prensa uvas y las deja madurar en barriles hasta que son vino.|Pressa l’uva e la lascia maturare in botti fino a diventare vino.|Давит виноград и выдерживает его в бочках до вина.

@@ -12,10 +12,10 @@ export const DINGE = {
 /** zahlt: Vielfaches der Steuer. Der Rang entspricht der Ausbaustufe des Hauses. */
 export const SCHICHTEN = [
   { name: 'Bauern', zahlt: 1, grund: ['nahrung', 'wasser', 'markt'], luxus: ['beer', 'taverne', 'kirche'] },
-  { name: 'Arbeiter', zahlt: 1.3, grund: ['nahrung', 'wasser', 'bread', 'clothes'], luxus: ['beer', 'cheese', 'kirche', 'furniture', 'taverne', 'hygiene'] },
-  { name: 'Handwerker', zahlt: 1.7, grund: ['bread', 'clothes', 'furniture', 'schule', 'medizin'], luxus: ['tools', 'beer', 'cheese', 'wine', 'theater', 'hygiene'] },
-  { name: 'Gelehrte', zahlt: 2.2, grund: ['bread', 'clothes', 'medizin', 'universitaet', 'strom'], luxus: ['furniture', 'theater', 'wine', 'jewelry', 'hygiene'] },
-  { name: 'Wohlhabende Bürger', zahlt: 3, grund: ['clothes', 'furniture', 'medizin', 'universitaet', 'sicherheit', 'strom'], luxus: ['cars', 'theater', 'wine', 'jewelry', 'kirche', 'hygiene'] },
+  { name: 'Arbeiter', zahlt: 1.3, grund: ['nahrung', 'wasser', 'bread', 'clothes'], luxus: ['beer', 'cheese', 'meat', 'kirche', 'furniture', 'taverne', 'hygiene'] },
+  { name: 'Handwerker', zahlt: 1.7, grund: ['bread', 'clothes', 'furniture', 'schule', 'medizin'], luxus: ['tools', 'beer', 'cheese', 'meat', 'smoked', 'wine', 'books', 'theater', 'hygiene'] },
+  { name: 'Gelehrte', zahlt: 2.2, grund: ['bread', 'clothes', 'medizin', 'universitaet', 'strom'], luxus: ['furniture', 'theater', 'wine', 'books', 'jewelry', 'hygiene'] },
+  { name: 'Wohlhabende Bürger', zahlt: 3, grund: ['clothes', 'furniture', 'medizin', 'universitaet', 'sicherheit', 'strom'], luxus: ['cars', 'theater', 'wine', 'smoked', 'books', 'jewelry', 'kirche', 'hygiene'] },
 ];
 const PLAETZE = { towncenter: 12, house: 8, herrenhaus: 14, gesindehaus: 16 }, JE_STUFE = { towncenter: 6, house: 4 };
 export const wohnraum = (b) => (PLAETZE[b.type] ? PLAETZE[b.type] + (JE_STUFE[b.type] || 0) * (b.st || 0) : 0);

@@ -1,3 +1,11 @@
+## Handwerk vom Hopfen bis zum Buch
+- Elf neue Betriebe mit eigenen Modellen: Hopfengarten, Viehstall, Metzgerei, Räucherei, Gerberei, Sattlerei, Hanffeld, Seilerei, Fassbinderei, Papiermühle und Druckerei. An der Papiermühle und der Seilerei drehen sich die Räder, in der Druckerei arbeitet die Presse.
+- Zwölf neue Waren: Hopfen, Vieh, Fleisch, Räucherfleisch, Tierhäute, Leder, Hanf, Seile, Fässer, Papier, Bücher und Sättel. Sie liegen sichtbar auf Euren Lagerplätzen.
+- Bier braucht jetzt Hopfen und Wein braucht Fässer. Wer in einem alten Spielstand schon braut oder keltert, bekommt einmalig einen Vorrat dazu.
+- Husaren und Dragoner reiten auf Sätteln, Armbrustschützen tragen Leder, Fregatten brauchen Seile. Was fehlt, wird wie bisher teurer zugekauft.
+- Jeder Computergegner pflegt ein eigenes Gewerbe, etwa Viehwirtschaft, Brauwesen, Seilerei, Weinbau oder Buchdruck.
+- Eure Bürger freuen sich über Fleisch, Räucherfleisch und Bücher, und auch die Städte in Übersee handeln mit den neuen Waren.
+
 ## Mehrspieler mit voller Wirtschaft
 - Behoben: Im Mehrspieler blieben viele neue Befehle ohne Wirkung, darunter Steuern und Rationen, Ausbau, Straßen, Baupläne, Versetzen, Handel mit Waren, Handelsrouten, Truppentransporte, Burgtürme und Treppen. Jetzt funktioniert dort alles wie allein. Alle Mitspieler brauchen dafür diese Fassung.
 - Behoben: Hofarbeiter kündigten für immer, wenn sie mit der Ernte nicht ganz bis ans Haus kamen. Höfe behalten jetzt ihre Leute und liefern mehr Korn.
