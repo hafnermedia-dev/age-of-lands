@@ -15,6 +15,7 @@ import { versatz, mineDreh, liegt, FAELLEN, ENTASTEN } from '../sim/beruf.js';
 import { bodenMat, wasserMat, Wiese } from './boden.js';
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), COL = new THREE.Color();
+const FLUT = 0.96; // so hoch steigt das Wasser bei einer Überschwemmung
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 const comp = (x, y, z, rx, ry, rz, s, sy = s) => M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S.set(s, sy, s));
 
@@ -104,7 +105,11 @@ export class World {
     const W = N + 1, d = new Float32Array(this.sim.map.h);
     const t = this.waterTex = new THREE.DataTexture(d, W, W, THREE.RedFormat, THREE.FloatType); t.needsUpdate = true; t.magFilter = t.minFilter = THREE.NearestFilter;
     this.uH = { value: t }; const mat = wasserMat(this.uH);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), mat); m.position.set(N / 2, 0, N / 2); m.renderOrder = 1; this.group.add(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), mat); m.position.set(N / 2, 0, N / 2); m.renderOrder = 1; this.group.add(m); this.wasser = m;
+  }
+  /** Hochwasser: der Spiegel steigt und fällt langsam mit dem Ereignis */
+  flut(dt) {
+    const e = this.sim.players.map((p) => p.w?.er?.aktiv.find((q) => q.k === 'flut')).find(Boolean), T = this.sim.tick, z = e ? FLUT * Math.min(1, (T - e.von) / 200, Math.max(0, (e.bis - T) / 200)) : 0, m = this.wasser, y = m.position.y + (z - m.position.y) * Math.min(1, dt * 2); if (Math.abs(y - m.position.y) < 1e-5 && y < 1e-3) return; m.position.y = m.material.uniforms.uFlut.value = y;
   }
 
   /** Unterholz, Schilf, Felsen, Findlinge und gefallene Stämme; alles aus der Kennzahl der Karte gestreut */
@@ -171,6 +176,7 @@ export class World {
   /** Axthieb: der Baum zittert kurz */
   hieb(id) { const d = this.slot.get(id); if (d && !d.m) { d.stoss = 1; d.fa = Math.random() * 6.28; this.wank = 1; this.wald.dirty = true; } }
   update(dt, fx, view) {
+    this.flut(dt);
     if (this.wank > 0) { this.wank -= dt; for (const d of this.slot.values()) if (d.stoss) d.stoss = Math.max(0, d.stoss - dt * 2.4); this.wald.dirty = true; }
     if (view) { this.siebe(view.cam, view.frustum); this.wiese.update(view.look); this.wald.update(view.cam, view.frustum, view.r.domElement.height, this.q, SUN); }
     // umstürzende Bäume

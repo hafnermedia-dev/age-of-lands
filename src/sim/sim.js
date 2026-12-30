@@ -13,6 +13,7 @@ import { WAREN } from './bau.js';
 import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, ablegen, genug, fruechte } from './feld.js';
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
 import { sorte, verlust, stadtBefehl } from './buerger.js';
+import { ereignisBefehl, laeuft } from './ereignis.js';
 import { STRASSE, wegArt, strasseBauen, strassenPlan, unterbau, neuesNetz } from './strasse.js';
 import { SCENARIOS } from './scenarios.js';
 import { istTor, ZIEHBAR, gangFelder, stuerze, hoehe, reichweite, deckung, oben, aufMauer, burgBefehl } from './burg.js';
@@ -285,7 +286,7 @@ export class Sim {
         else if (t.owner !== pid && this.friend(pid, t.owner)) { if (t.done && t.def.gang === 1) this.cmd(pid, { c: 'move', ids: c.ids, x: t.x, z: t.z, o: 1, q: c.q }); else mv(us); }
         else if (t.owner === pid) {
           if (t.kind === 'building') {
-            const o = !t.done || t.hp < t.maxHp || t.umbau ? { t: 'build', id: t.id } : t.def.gather || t.def.jobs ? { t: 'gather', id: t.id } : null;
+            const o = !t.done || t.hp < t.maxHp || t.umbau || t.brand ? { t: 'build', id: t.id } : t.def.gather || t.def.jobs ? { t: 'gather', id: t.id } : null;
             if (!o && t.def.hold && t.done) { this.cmd(pid, { c: 'garrison', ids: us.map((u) => u.id), t: t.id, q: c.q }); mv(us.filter((u) => !canHide(u.def))); return true; }
             const hoch = (l) => (t.done && t.def.gang === 1 ? l.length && this.cmd(pid, { c: 'move', ids: l.map((u) => u.id), x: t.x, z: t.z, o: 1, q: c.q }) : mv(l));
             if (o) settlers.forEach((u) => this.give(u, o, c.q)); else hoch(settlers); hoch(rest); return true;
@@ -387,6 +388,7 @@ export class Sim {
       }
       case 'ausbau': return !!b && b.owner === pid && ausbauStart(this, p, b, c.ids);
       case 'stadt': return stadtBefehl(this, p, c);
+      case 'ereignis': return ereignisBefehl(this, p, c);
       case 'pause': if (!b || b.owner !== pid || !b.def.jobs) return false; b.pause = !b.pause; return true;
       case 'ware': return handle(this, p, c.g, Math.min(100, Math.floor(c.n)), !!c.buy);
       case 'regel': return regelBefehl(p, c);
@@ -841,10 +843,10 @@ export class Sim {
   }
   build(u, o) {
     const b = this.ents.get(o.id), p = this.players[u.owner];
-    if (!b || (b.done && b.hp >= b.maxHp && !b.umbau) || u.tries > 5) return this.next(u);
-    if (!this.approach(u, b, u.anim === 'build' ? 1.2 : 0.6)) return;
+    if (!b || (b.done && b.hp >= b.maxHp && !b.umbau && !b.brand) || u.tries > 5) return this.next(u);
+    if (!this.approach(u, b, u.anim === 'build' || u.anim === 'giessen' ? 1.2 : 0.6)) return;
     if (u.type === 'wagon') { if (!b.done) { b.auto = true; this.removeEnt(u, this.units); } else this.next(u); return; } // der Wagen geht im Bau auf
-    this.setAnim(u, 'build');
+    this.setAnim(u, b.brand ? 'giessen' : 'build'); if (b.brand) return; // löschen, siehe ereignis.js
     if (b.umbau) { b.builders++; ausbauSchritt(this, b, DT * (b.builders === 1 ? 1 : 0.6) * this.rules.build); return; }
     if (b.done) { // Reparatur
       if (p.wood < 0.05) return this.next(u);
@@ -979,7 +981,7 @@ export class Sim {
       if (d.go && d.go.t-- > 0) { const x = d.x + Mh.sin(d.go.a) * 0.045, z = d.z + Mh.cos(d.go.a) * 0.045; d.dir = d.go.a; if (this.path.freeAt(x, z)) { d.x = x; d.z = z; } else d.go = null; }
     }
     for (let i = this.shipments.length - 1; i >= 0; i--) {
-      const s = this.shipments[i]; s.t -= DT;
+      const s = this.shipments[i]; if (laeuft(this.players[s.p], 'blockade')) continue; s.t -= DT;
       if (s.t <= 0) { this.shipments.splice(i, 1); this.grant(this.players[s.p], CARDS[s.card]); this.emit('ship', { p: s.p, card: s.card }); }
     }
     for (let i = this.respawn.length - 1; i >= 0; i--) {

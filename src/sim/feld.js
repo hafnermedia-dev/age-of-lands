@@ -1,6 +1,7 @@
 // Felder: begehbare Äcker neben Mühle, Plantage und Bauernhof. Jede Teilfläche hat ihren eigenen Zustand und gehört
 // während der Arbeit genau einem Siedler. Gebucht wird, was wirklich geschnitten, gesammelt und zum Haus getragen wurde.
 // Läuft im festen Schritt der Simulation und benutzt nur mathe.js, damit alle Mitspieler dasselbe rechnen.
+import { faktor } from './ereignis.js';
 import { kraft, ruht, zaehle } from './arbeit.js';
 import * as Mh from './mathe.js';
 import { N, DT, BUILDINGS } from './data.js';
@@ -93,7 +94,7 @@ export function feldTick(s, b) {
 
 /** Bucht eine Last: Nahrung und Münzen sofort, Getreide in das Lager des Hofs */
 export function ablegen(s, u) {
-  const t = u.trag; u.trag = null; if (!t || !(t.n > 0)) return; const p = s.players[u.owner]; if (!p) return; if (t.res === 'food') sorte(p, s, t.c);
+  const t = u.trag; u.trag = null; if (!t || !(t.n > 0)) return; const p = s.players[u.owner]; if (!p) return; t.n *= faktor(p, 'ernte'); if (t.res === 'food') sorte(p, s, t.c);
   if (t.res === 'grain') { const b = s.ents.get(t.b); zaehle(s, p, 'e', 'grain', t.n); p.w.gemacht.grain = (p.w.gemacht.grain || 0) + t.n; if (b) { b.aus ||= {}; b.aus.grain = (b.aus.grain || 0) + t.n; } else p.w.lager.grain = Math.min(Math.max(p.w.kap, p.w.lager.grain || 0), (p.w.lager.grain || 0) + t.n); return; }
   p[t.res] += t.n; p.stats.gathered += t.n; s.emit('ernte', { p: u.owner, b: t.b, res: t.res, n: t.n });
 }

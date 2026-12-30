@@ -1,5 +1,6 @@
 // Sandbox: offene Welt ohne Sieg und Niederlage. Alle Eingriffe laufen über sim.cmd(0, { c: 'sb', do: … }).
 // Der gesamte Zustand liegt als reines JSON in sim.sb und wird mit dem Spielstand gesichert.
+import { EREIGNIS, starte, zuende, zaehltEreignis } from './ereignis.js';
 import { ZIEHBAR } from './burg.js';
 import * as Mh from './mathe.js';
 import { neuesNetz } from './strasse.js';
@@ -35,7 +36,7 @@ export const goalText = (s, g, who) => ({ zerstoeren: `Zerstört alle Gebäude: 
 
 /* 0 = aus, 1 = nur eigene Seite, 2 = alle Seiten */
 const BASIS = {
-  free: 0, build: 0, train: 0, tech: 0, unlock: 0, noPop: false, maxPop: 200, infinite: false, regen: false, income: 0, gather: 1, consume: false, buerger: true, ruestung: true, reichweite: true, reiz: true, god: false, godOwn: false, reveal: false, loose: false,
+  free: 0, build: 0, train: 0, tech: 0, unlock: 0, noPop: false, maxPop: 200, infinite: false, regen: false, income: 0, gather: 1, consume: false, buerger: true, ruestung: true, reichweite: true, reiz: true, ereignisse: true, god: false, godOwn: false, reveal: false, loose: false,
   regrow: false, wild: false, refound: false, revolt: false, clash: false,
   weather: 'klar', autoWeather: false, season: 1, yearMin: 0, hour: 11, dayMin: 0, wind: 0.6, windDir: 0.6, haze: 0,
 };
@@ -283,12 +284,14 @@ function blast(s, x, z, r, dmg, fire) {
   for (const e of [...s.res]) { const d = Mh.hypot(e.x - x, e.z - z); if (d < r * 0.5 && e.type !== 'mine') s.removeRes(e); else if (d < r && fire && s.rand() < 0.55) ignite(s, e); }
 }
 function crater(s, x, z, r) { const rec = s.rec; s.rec = null; sculpt(s, { tool: 'tief', x, z, r, k: 2.4 }); s.rec = rec; }
+/** Setzt ein Gebäude in Brand, wenn die Stadt Brände kennt */
+const entflamme = (s, b) => { const p = s.players[b.owner]; if (p?.w.er && zaehltEreignis(s) && b.hp > 0) zuende(s, p, b); };
 export function disaster(s, k, x, z, r = 6) {
   if (!DISASTERS[k] || !inside(x, z, 1)) return false; const J = na(s).jobs; r = clamp(num(r, 6), 2, 30);
   switch (k) {
-    case 'blitz': s.emit('lightning', { x, z }); blast(s, x, z, 1.8, 130, true); break;
+    case 'blitz': s.emit('lightning', { x, z }); blast(s, x, z, 1.8, 130, true); for (const b of s.buildings) if (Mh.hypot(b.x - x, b.z - z) < b.size / 2 + 0.5) entflamme(s, b); break;
     case 'explosion': s.emit('boom', { x, z, y: s.h(x, z) + 0.3, big: true }); s.emit('quake', { x, z, k: 0.35 }); blast(s, x, z, r, 170, true); break;
-    case 'feuer': { for (const e of s.res) if (Mh.hypot(e.x - x, e.z - z) < r) ignite(s, e); for (const b of [...s.buildings]) if (Mh.hypot(b.x - x, b.z - z) < r + b.size / 2) strike(s, b, b.maxHp * 0.3); for (const u of [...s.units]) if (Mh.hypot(u.x - x, u.z - z) < r) strike(s, u, 45); s.emit('flames', { x, z, r }); break; }
+    case 'feuer': { for (const e of s.res) if (Mh.hypot(e.x - x, e.z - z) < r) ignite(s, e); for (const b of [...s.buildings]) if (Mh.hypot(b.x - x, b.z - z) < r + b.size / 2) { strike(s, b, b.maxHp * 0.3); entflamme(s, b); } for (const u of [...s.units]) if (Mh.hypot(u.x - x, u.z - z) < r) strike(s, u, 45); s.emit('flames', { x, z, r }); break; }
     case 'meteor': J.push({ at: s.tick + 36, k: 'einschlag', x, z, r }); s.emit('meteor', { x, z, r, t: 1.8 }); break;
     case 'meteorschauer': for (let i = 0; i < 14; i++) { const a = s.rand() * 6.283, d = Math.sqrt(s.rand()) * r * 2.4; J.push({ at: s.tick + 10 + i * 14, k: 'meteor', x: clamp(x + Mh.cos(a) * d, 4, N - 4), z: clamp(z + Mh.sin(a) * d, 4, N - 4), r: 3 + s.rand() * 2 }); } break;
     case 'erdbeben': for (let i = 0; i < 12; i++) J.push({ at: s.tick + 1 + i * 10, k: 'stoss', x, z, r: r * 2.5 }); break;
@@ -383,7 +386,7 @@ export function chronicle(s, e, d) {
 }
 
 // ---------- Befehle ----------
-const TOGGLES = ['noPop', 'infinite', 'regen', 'consume', 'buerger', 'ruestung', 'reichweite', 'reiz', 'god', 'godOwn', 'reveal', 'loose', 'regrow', 'wild', 'refound', 'revolt', 'clash', 'autoWeather'], SCOPES = ['free', 'build', 'train', 'tech', 'unlock'];
+const TOGGLES = ['noPop', 'infinite', 'regen', 'consume', 'buerger', 'ruestung', 'reichweite', 'reiz', 'ereignisse', 'god', 'godOwn', 'reveal', 'loose', 'regrow', 'wild', 'refound', 'revolt', 'clash', 'autoWeather'], SCOPES = ['free', 'build', 'train', 'tech', 'unlock'];
 const RANGE = { maxPop: [10, 1000], income: [0, 5000], gather: [0.1, 20], season: [0, 3.99], yearMin: [0, 120], hour: [0, 23.99], dayMin: [0, 60], wind: [0, 3], windDir: [-10, 10], haze: [0, 1] };
 export function sandboxCmd(s, c) {
   const sb = s.sb, es = (c.ids || []).map((i) => s.ents.get(i)).filter(Boolean), P = s.players[c.p]; let r = true;
@@ -424,7 +427,8 @@ export function sandboxCmd(s, c) {
     case 'trade': { if (c.a === c.b || !s.players[c.a] || !s.players[c.b]) return false; const i = sb.trade.findIndex(([x, y]) => (x === c.a && y === c.b) || (x === c.b && y === c.a)); if (i >= 0) sb.trade.splice(i, 1); else { sb.trade.push([c.a, c.b]); if (relation(s, c.a, c.b) === 'krieg') relate(s, c.a, c.b, 'frieden'); } break; }
     case 'vassal': if (c.a === c.b || !s.players[c.a] || (c.b != null && !s.players[c.b])) return false; if (c.b == null) delete sb.vassal[c.a]; else { sb.vassal[c.a] = c.b; relate(s, c.a, c.b, 'bund'); } break;
     // Macht und Schlacht
-    case 'disaster': r = disaster(s, c.k, num(c.x, M), num(c.z, M), c.r); break; case 'stopfire': sb.fires = []; break;
+    case 'disaster': r = disaster(s, c.k, num(c.x, M), num(c.z, M), c.r); break; case 'stopfire': sb.fires = []; for (const b of s.buildings) delete b.brand; break;
+    case 'ereignis': { const E = Object.hasOwn(EREIGNIS, c.k) && EREIGNIS[c.k]; if (!E || !zaehltEreignis(s)) return false; r = false; for (const p of E.wer === 'land' ? s.players : [P]) if (p && !p.out && starte(s, p, c.k)) r = true; break; }
     case 'charge': sb.clash = true; for (const u of s.units) if (!u.def.tags.includes('civil') && u.owner !== NEUTRAL && u.type !== 'explorer') rush(s, u); break; case 'halt': sb.clash = false; for (const u of s.units) { u.eng = 0; u.post = null; if (u.order?.t === 'amove') s.setOrder(u, null); } break;
     case 'spawner': if (!s.players[c.owner]) return false; if (sb.spawners.length >= 24) return false; sb.spawners.push({ id: Math.max(0, ...sb.spawners.map((q) => q.id)) + 1, owner: c.owner, x: clamp(num(c.x), 4, N - 4), z: clamp(num(c.z), 4, N - 4), mix: Object.fromEntries(Object.entries(c.mix || {}).filter(([t]) => UNITS[t])), n: clamp(c.n | 0, 1, 80), every: clamp(c.every | 0, 5, 1200), t: 3 }); break; case 'unspawner': sb.spawners = c.id == null ? [] : sb.spawners.filter((q) => q.id !== c.id); break;
     // Szenario

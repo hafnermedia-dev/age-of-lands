@@ -3302,6 +3302,58 @@
     }
    ]
   },
+  "stadtteile": {
+   "gruppe": "amt",
+   "skript": "tools/blender/generate_amt.py",
+   "marke": "21e47c70512da747",
+   "quelle": "blender/props/stadtteile.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/landschaft/stadtteile.glb",
+     "bytes": 172568
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "stadtteile",
+     "netze": 2,
+     "dreiecke": {
+      "spritze": 3176,
+      "festplatz": 3046
+     },
+     "bytes": 172568,
+     "bewegt": 0
+    }
+   ]
+  },
+  "amt_feuerwache": {
+   "gruppe": "amt",
+   "skript": "tools/blender/generate_amt.py",
+   "marke": "1a0eac52fa3496bf",
+   "quelle": "blender/buildings/feuerwache.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/feuerwache.glb",
+     "bytes": 841356
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "feuerwache",
+     "netze": 4,
+     "dreiecke": {
+      "1_a": 12683,
+      "1_b": 3990,
+      "3_a": 12923,
+      "3_b": 3734
+     },
+     "bytes": 841356,
+     "bewegt": 0
+    }
+   ]
+  },
   "zier_beet": {
    "gruppe": "zier",
    "skript": "tools/blender/generate_zier.py",
@@ -5805,6 +5857,24 @@
      "typ": "bild",
      "name": "gebaeude/park",
      "bytes": 10250
+    }
+   ]
+  },
+  "bild_amt": {
+   "gruppe": "icons",
+   "skript": "tools/blender/render_icons.py",
+   "marke": "d642795ce0174d5a",
+   "dateien": [
+    {
+     "pfad": "public/assets/icons/gebaeude/feuerwache.webp",
+     "bytes": 7226
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "bild",
+     "name": "gebaeude/feuerwache",
+     "bytes": 7226
     }
    ]
   },

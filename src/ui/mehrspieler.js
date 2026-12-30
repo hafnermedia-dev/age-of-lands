@@ -3,7 +3,7 @@ import { CIVS, LEVELS, AGES } from '../sim/data.js';
 import { MODES, STARTS } from '../sim/modes.js';
 import { FARBEN, FARBNAMEN } from '../render/shared.js';
 import { TEMPO, PLAETZE, CODE, code, sauber } from '../net/regeln.js';
-import { LANDE, GROESSEN, HIRSCHE, WOELFE, KATASTROPHEN, HAEUFIG, SIEDLER, TRUPPEN, FRIEDEN } from '../sim/karten.js';
+import { LANDE, GROESSEN, HIRSCHE, WOELFE, KATASTROPHEN, HAEUFIG, HAEUFIGKEIT, SIEDLER, TRUPPEN, FRIEDEN } from '../sim/karten.js';
 import { server, Netz, app } from '../net/netz.js';
 import { kartenfeld, male } from './kartenbild.js';
 import { ICON, UI, BILD, bild } from './icons.js';
@@ -45,7 +45,7 @@ export function binde(el, umwelt) {
       <section class="paper blatt regelblatt"><h3>Karte</h3>${kartenfeld(r, punkte)}<p>Klickt auf einen freien Startpunkt. Wer keinen wählt, startet an einem zufälligen freien Punkt.</p>${feld('land', 'Landschaft', namen(LANDE))}<p>${LANDE[r.land].text}</p>${feld('groesse', 'Größe', namen(GROESSEN))}<label class="feld"><span>Kartennummer</span><span class="zahl"><input type="number" min="1" max="99999" data-regel="seed" value="${r.seed}" ${frei ? '' : 'disabled'}>${frei ? '<button type="button" class="mini" id="mwurf">Würfeln</button>' : ''}</span></label></section>
       <section class="paper blatt regelblatt"><h3>Regeln</h3>${wirt ? '' : '<p>Die Regeln bestimmt der Gastgeber.</p>'}${feld('mode', 'Spielmodus', Object.entries(MODES).filter(([, c]) => !c.hide).map(([k, c]) => [k, c.name]))}<p>${m.text}</p>${feld('level', 'Stärke der KI', namen(LEVELS))}${feld('tempo', 'Spieltempo', TEMPO.map((t) => [t, `${t.toLocaleString('de')}fach`]))}
       <h3>Tiere</h3>${feld('hirsche', 'Hirsche', namen(HIRSCHE))}${feld('woelfe', 'Wölfe', namen(WOELFE))}
-      <h3>Katastrophen</h3><div class="haken">${Object.entries(KATASTROPHEN).map(([k, c]) => `<label><input type="checkbox" data-regel="${k}" ${r[k] ? 'checked' : ''} ${frei ? '' : 'disabled'}><span>${c.name}</span></label>`).join('')}</div>${Object.keys(KATASTROPHEN).some((k) => r[k]) ? feld('haeufig', 'Häufigkeit', namen(HAEUFIG)) : ''}
+      <h3>Katastrophen</h3><div class="haken">${Object.entries(KATASTROPHEN).map(([k, c]) => `<label><input type="checkbox" data-regel="${k}" ${r[k] ? 'checked' : ''} ${frei ? '' : 'disabled'}><span>${c.name}</span></label>`).join('')}</div>${Object.keys(KATASTROPHEN).some((k) => r[k]) ? feld('haeufig', 'Häufigkeit', namen(HAEUFIG)) : ''}${feld('ereignisse', 'Ereignisse in der Stadt', namen(HAEUFIGKEIT))}
       <h3>Start</h3>${feld('start', 'Vorräte', namen(STARTS))}${feld('startAge', 'Beginn', AGES.map((a, i) => [i, a.name]))}${feld('siedler', 'Siedler', SIEDLER.map((v) => [v, v]))}${feld('truppen', 'Truppen', zahl(TRUPPEN, 'Keine'))}${feld('frieden', 'Waffenstillstand', FRIEDEN.filter((v) => v || r.mode !== 'treaty').map((v) => [v, v ? `${v} Minuten` : 'Keiner']))}${R.plaetze.filter((p) => p.art === 'mensch' || p.art === 'ki').length > 2 && r.mode !== 'diplomacy' ? feld('buendnis', 'Bündnisse im Spiel', [['true', 'Erlaubt'], ['false', 'Aus']]) + (r.buendnis ? '<p>Gilt, wenn jeder in einem eigenen Team beginnt.</p>' : '') : ''}</section></div>`;
   };
   function gespraech(n) { const c = $('#mchat'); if (!c) return; c.replaceChildren(...(n.verlauf || []).filter((m) => !m.bund).map((m) => { const p = document.createElement('p'); p.translate = false; const b = document.createElement('b'); b.textContent = m.von + ': '; p.append(b, m.text); return p; })); c.scrollTop = 1e6; }

@@ -9,7 +9,7 @@ import { STEUERN, RATIONEN, STIMMUNG, EINFLUSS, MONAT, bedarf, saldo, einfluesse
 const lauf = (s, n) => { for (let i = 0; i < n; i++) { s.step1(); s.events.length = 0; } };
 /** Stadt mit k Häusern, ohne Gegner */
 function stadt(k = 6) {
-  const s = new Sim({ ai: [false, false], civs: ['albion', 'albion'], level: 'normal', seed: 7 }), p = s.players[0], tc = s.buildings.find((b) => b.owner === 0);
+  const s = new Sim({ ai: [false, false], civs: ['albion', 'albion'], level: 'normal', seed: 7, rules: { ereignisse: 'aus' } }), p = s.players[0], tc = s.buildings.find((b) => b.owner === 0);
   let n = 0; for (let r = 6; r < 22 && n < k; r += 2) for (let a = 0; a < 12 && n < k; a++) { const [x, z] = s.snap('house', tc.x + Math.round(Math.cos(a / 1.91) * r), tc.z + Math.round(Math.sin(a / 1.91) * r)); if (s.canPlace('house', x, z)) { s.addBuilding('house', 0, x, z, true); n++; } }
   p.food = p.coin = 5000; lauf(s, 40); return { s, p, v: p.w.stadt, tc };
 }

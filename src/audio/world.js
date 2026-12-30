@@ -13,7 +13,7 @@ export const footfall = (ph, gang) => { let n = 0; for (const o of HUF[gang] || 
 export function census(sim, look, shown) {
   const R = 10 + look.dist * 0.8, c = { civ: 0, army: 0, march: 0, ride: 0, city: 0, burn: 0, by: {}, deer: [], horses: [], folk: [], R }, near = (e) => clamp(1.15 - Math.hypot(e.x - look.x, e.z - look.z) / R);
   for (const u of sim.units) { const w = near(u); if (!w || !shown(u)) continue; const t = u.def.tags, civ = t.includes('civil'); if (civ) { c.civ += w; if (c.folk.length < 40) c.folk.push(u); } else c.army += w; if (u.def.mounted && c.horses.length < 30) c.horses.push(u); if (u.anim === 'walk') { if (u.def.mounted) c.ride += w; else if (!civ && !t.includes('guardian')) c.march += w; } if (u.type === 'wolf') (c.by.wolf ||= []).push(u); }
-  for (const b of sim.buildings) { const w = near(b); if (!w || !shown(b) || b.def.wall) continue; if (b.done) { c.city += w; (c.by[b.type] ||= []).push(b); } if (b.hp < b.maxHp * 0.65 && b.done) c.burn += w * (1 - b.hp / b.maxHp); }
+  for (const b of sim.buildings) { const w = near(b); if (!w || !shown(b) || b.def.wall) continue; if (b.done) { c.city += w; (c.by[b.type] ||= []).push(b); } if (b.brand) c.burn += w * (0.35 + b.brand.k); else if (b.hp < b.maxHp * 0.65 && b.done) c.burn += w * (1 - b.hp / b.maxHp); }
   for (const [id] of (sim.sb || sim.natur)?.fires || []) { const e = sim.ents.get(id); if (e) c.burn += near(e) * 0.4; } return c;
 }
 

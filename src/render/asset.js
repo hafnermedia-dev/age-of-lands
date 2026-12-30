@@ -49,5 +49,5 @@ export function form(datei, name) {
   const s = `${datei}|${name}`; if (formen.has(s)) return formen.get(s); const g = new THREE.BufferGeometry(); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); formen.set(s, g);
   offen.push(lade(datei).then((o) => { if (!o[name]) throw new Error(`Netz fehlt: ${s}`); bauGeo(o[name], g); })); return g;
 }
-export const LANDSCHAFT = ['felsen', 'holz', 'mine', 'dinge', 'arbeit', 'stapel'];
+export const LANDSCHAFT = ['felsen', 'holz', 'mine', 'dinge', 'arbeit', 'stapel', 'stadtteile'];
 export const ladeLandschaft = async () => { await Promise.all(LANDSCHAFT.map((n) => lade(`landschaft/${n}`))); await Promise.all(offen); };

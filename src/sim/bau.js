@@ -112,6 +112,7 @@ export const NEU = {
   tavern: Z('Taverne', 'Hebt die Zufriedenheit der Einwohner.', 'spass', 1, 3, 3.2, { wood: 200 }, 24, 1000, { gibt: { zufrieden: 5 }, unterhalt: 3, limit: 4, ki: 2 }),
   badehaus: Z('Badehaus', 'Warmes Wasser und Seife: hebt die Zufriedenheit der Häuser, die es erreicht.', 'heil', 1, 3, 3, { wood: 180, coin: 40 }, 24, 1000, { gibt: { zufrieden: 3 }, unterhalt: 3, limit: 4, ki: 2 }),
   wache: Z('Stadtwache', 'Wächter gehen Streife und halten Diebe von den Häusern der Umgebung fern.', 'amt', 1, 3, 3.2, { wood: 200, coin: 40 }, 24, 1300, { gibt: { zufrieden: 2 }, unterhalt: 4, limit: 4, ki: 2 }),
+  feuerwache: Z('Feuerwache', 'Löschwagen und Eimerkette rücken über Wege zu brennenden Gebäuden aus.', 'amt', 1, 3, 3.4, { wood: 180, coin: 60 }, 24, 1300, { unterhalt: 4, limit: 3, ki: 6 }),
   warehouse: Z('Handelslager', 'Vergrößert das Lager deutlich und stellt vier Karren.', 'logistik', 1, 4, 3.4, { wood: 260 }, 28, 1500, { lager: 250, karren: 4, ki: 4 }),
   stud: Z('Gestüt', 'Zieht Kriegspferde für die Reiterei.', 'militaer', 1, 4, 3, { wood: 180, food: 100 }, 24, 1000, { jobs: 2, ein: { grain: 6 }, aus: { horses: 1 }, t: 20, wasser: 1, anim: 'gather', braucht: 'farm', ki: 5 }),
   bowyer: Z('Bognerei', 'Baut Armbrüste samt Bolzen aus Brettern.', 'militaer', 1, 3, 3, { wood: 150 }, 20, 900, { jobs: 2, ein: { planks: 3 }, aus: { bows: 2 }, t: 18, anim: 'build', braucht: 'sawmill', ki: 5 }),

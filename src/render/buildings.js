@@ -65,7 +65,8 @@ export class BuildingView {
     if (!visible) return;
     if ((this.s = (this.s || 0) - dt) <= 0) {
       this.s = 0.22; if (b.type === 'campfire' && b.done) fx.fire(b.x, b.y + 0.3, b.z, 0.7); const an = b.def.jobs ? b.eff || 0 : 1, fett = (b.def.rauch || 0) > 2 ? 1.7 : 1; const cr = Math.cos(this.g.rotation.y), sr = Math.sin(this.g.rotation.y); if (b.done && Math.random() < an) for (const p of this.m.smoke) { const q = [p[0] * cr + p[2] * sr, p[1], p[2] * cr - p[0] * sr]; if (fett > 1) fx.smoke(b.x + q[0], b.y + q[1], b.z + q[2], 0.5, 0.3, 0.45); else fx.smoke(b.x + q[0], b.y + q[1], b.z + q[2], 0.32, 0.55, 0.35); }
-      if (dmg > 0.35) for (let i = 0; i < dmg * 7; i++) { const x = b.x + (Math.sin(i * 4 + b.id) * b.size) / 3, z = b.z + (Math.cos(i * 7 + b.id) * b.size) / 3; fx.fire(x, b.y + b.def.h * (0.3 + 0.35 * ((i * 0.37) % 1)), z); if (i % 2) fx.smoke(x, b.y + b.def.h * 0.75, z, 0.7, 0.12, 0.6); }
+      if (b.brand) { const k = b.brand.k, h = b.def.h, da = b.brand.w && this.view.sim.tick >= b.brand.w; for (let i = 0; i < 2 + k * 9; i++) { const a = (i * 2.4 + b.id) % 6.283, r = b.size * 0.36 * ((i * 0.618) % 1), x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r, y = b.y + h * (0.35 + 0.45 * ((i * 0.37 + b.id * 0.13) % 1)); fx.fire(x, y, z); if (i % 3 === 0) fx.smoke(x, y + 0.5, z, 0.5 + k * 0.4, 0.1, 0.35 + k * 0.3); } if (da) fx.smoke(b.x, b.y + h * 0.6, b.z, 0.7, 0.92, 0.45); }
+      else if (dmg > 0.35) for (let i = 0; i < dmg * 7; i++) { const x = b.x + (Math.sin(i * 4 + b.id) * b.size) / 3, z = b.z + (Math.cos(i * 7 + b.id) * b.size) / 3; fx.fire(x, b.y + b.def.h * (0.3 + 0.35 * ((i * 0.37) % 1)), z); if (i % 2) fx.smoke(x, b.y + b.def.h * 0.75, z, 0.7, 0.12, 0.6); }
     }
   }
   dispose() { for (const id of this.gruen || []) this.view.world.wald.del(id); this.weg = true; this.view.scene.remove(this.g); this.mat.dispose(); }

@@ -1,3 +1,12 @@
+## Brände, Hochwasser und Feste
+- In Euren Städten geschieht jetzt etwas: 19 Ereignisse, von Dürre, Überschwemmung und Krankheit über Steueraufstand und Bürgerkrieg bis zu Goldfund, Erntedank und Aufschwung.
+- Neu: die Feuerwache. Bei einem Brand rückt die Handspritze mit drei Leuten über Eure Wege aus und löscht. Auch Brunnen, Bürger mit Eimern und Siedler helfen: einfach mit Rechtsklick auf das brennende Haus schicken.
+- Fahrende Händler, Flüchtlinge und Freibeuter stellen Euch vor eine Entscheidung.
+- Volksfest: im Blatt Einwohner ausrichten. Rund um den Maibaum wird getanzt, die Stimmung steigt einen Monat lang.
+- Laufende Ereignisse stehen mit ihrer Restzeit unter der Kopfleiste.
+- Vor der Partie stellt Ihr unter Karte, Tiere, Katastrophen ein, wie oft etwas geschieht. Im Sandkasten löst Ihr jedes Ereignis selbst aus.
+- Die Computergegner löschen ihre Brände, bauen Feuerwachen und feiern Feste.
+
 ## Straßen, Versorgung und schöne Städte
 - Feldwege und Pflasterstraßen: im Bauverzeichnis wählen und mit gedrückter Maustaste ziehen. Auf Straßen kommen Siedler, Karren und Truppen schneller voran.
 - Brunnen, Markt, Taverne, Kirche, Schule und andere öffentliche Gebäude versorgen nur noch Häuser, die sie über Wege erreichen. Gute Straßen vergrößern die Reichweite.

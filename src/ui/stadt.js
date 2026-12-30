@@ -20,7 +20,7 @@ const WEG = Object.fromEntries(WARE.map((g) => [g, Object.keys(NEU).filter((k) =
 export const wname = (g) => WAREN[g]?.name || RES_NAME[g];
 const liste = (o, n = 1) => Object.entries(o || {}).map(([g, k]) => `<span class="wa">${RES.includes(g) ? ICON[g] : `<i class="w w-${g}"></i>`}<b class="num">${(Math.round(k * n * 10) / 10).toLocaleString(sprache())}</b> <span>${wname(g)}</span></span>`).join('');
 /** Warum ein Betrieb steht oder langsam läuft */
-export const NOT = { arbeiter: 'Es fehlen Arbeiter.', rohstoff: 'Rohstoffe fehlen.', strom: 'Zu wenig Strom.', wasser: 'Zu wenig Wasser.', voll: 'Das Lager ist voll.', pause: 'Angehalten.', umbau: 'Wird umgebaut.', streik: 'Die Belegschaft streikt.' };
+export const NOT = { brand: 'Es brennt! Siedler können beim Löschen helfen.', flut: 'Das Hochwasser hält den Betrieb an.', arbeiter: 'Es fehlen Arbeiter.', rohstoff: 'Rohstoffe fehlen.', strom: 'Zu wenig Strom.', wasser: 'Zu wenig Wasser.', voll: 'Das Lager ist voll.', pause: 'Angehalten.', umbau: 'Wird umgebaut.', streik: 'Die Belegschaft streikt.' };
 
 /** Kette vom ersten Rohstoff bis zum Abnehmer, immer über den einfachsten Betrieb */
 export function kette(type) {

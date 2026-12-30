@@ -66,16 +66,16 @@ export function bodenMat(stufe = 2) {
 
 U.uHell ||= { value: 1 }; U.uDunst ||= { value: new THREE.Vector4(0, 0, 0, 0) };
 export const wasserMat = (uH) => new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, toneMapped: false, uniforms: { ...U, uH, uSun: { value: SUN }, uHell: U.uHell },
+  transparent: true, depthWrite: false, toneMapped: false, uniforms: { ...U, uH, uSun: { value: SUN }, uHell: U.uHell, uFlut: { value: 0 } },
   vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
-  fragmentShader: `varying vec3 vW; uniform sampler2D uH, uNoise, uFog; uniform float uTime, uN, uFow, uWolke, uHell, uWind; uniform vec3 uSun; uniform vec4 uDunst; ${HOEHE}\n${WOLKE}
-  float tief(vec2 p){ if (p.x<0.||p.y<0.||p.x>=uN||p.y>=uN) return 2.6; return max(0., -ht(p)); }
+  fragmentShader: `varying vec3 vW; uniform sampler2D uH, uNoise, uFog; uniform float uTime, uN, uFow, uWolke, uHell, uWind, uFlut; uniform vec3 uSun; uniform vec4 uDunst; ${HOEHE}\n${WOLKE}
+  float tief(vec2 p){ if (p.x<0.||p.y<0.||p.x>=uN||p.y>=uN) return 2.6; return max(0., uFlut - ht(p)); }
   void main(){ vec2 p = vW.xz; float t = uTime, fern = length(cameraPosition - vW);
     vec4 a = texture2D(uNoise, p*.035 + t*vec2(.007,.010)), b = texture2D(uNoise, p*.093 - t*vec2(.015,.006)), c = texture2D(uNoise, p*.29 + t*vec2(-.021,.027)), d = texture2D(uNoise, p*.83 + t*vec2(.05,.035)); float ruhe = 1./(1. + fern*.012);
     vec2 n2 = (a.rg-.5)*.9 + (b.gb-.5)*.9 + ((c.rg-.5)*.7 + (d.ab-.5)*.45)*ruhe; vec3 n = normalize(vec3(n2.x*.30*uWind, 1., n2.y*.30*uWind)), v = normalize(cameraPosition - vW);
     float dep = tief(p + n2*.28), fr = .02 + .98*pow(1. - max(0., dot(n, v)), 5.), w = wolke(p);
     // Licht wird mit der Tiefe verschluckt: Rot zuerst, dann Grün
-    vec3 durch = exp(-dep*vec3(2.1,.85,.70)*1.15), tint = mix(vec3(.012,.055,.060), vec3(.030,.105,.085), exp(-dep*.8)) * uHell; vec3 body = tint*(1. - durch.g*.8) + vec3(.004,.012,.010)*(a.r-.5);
+    vec3 durch = exp(-dep*vec3(2.1,.85,.70)*1.15), tint = mix(vec3(.012,.055,.060), vec3(.030,.105,.085), exp(-dep*.8)) * uHell; /* Hochwasser führt Schlamm mit */ float sl = min(1., uFlut*1.4)*smoothstep(3.2,.6,dep); durch *= mix(vec3(1.), exp(-dep*vec3(2.2,2.6,3.4)), sl); tint = mix(tint, vec3(.135,.092,.050)*(.8 + .5*b.r)*uHell, sl*.85); vec3 body = tint*(1. - durch.g*.8) + vec3(.004,.012,.010)*(a.r-.5);
     vec3 r = reflect(-v, n); r.y = abs(r.y); vec3 sky = mix(vec3(.70,.74,.76), vec3(.17,.31,.60), pow(r.y,.45)); sky = mix(sky, vec3(.82,.82,.80), smoothstep(.55,.8, texture2D(uNoise, r.xz/(r.y+.35)*.12 + t*.002).r)*.45)*uHell*.9;
     vec3 hv = normalize(uSun + v); float sp = pow(max(0., dot(n, hv)), 420.)*9. + pow(max(0., dot(n, hv)), 60.)*.16; vec3 col = mix(body, sky, fr) + vec3(1.,.86,.62)*sp*w*uHell;
     // Brandung läuft in Bändern auf das Ufer zu

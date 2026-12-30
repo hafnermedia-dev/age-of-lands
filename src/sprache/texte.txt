@@ -1967,3 +1967,72 @@ Höchste Stufe erreicht|Highest level reached|Nivel máximo alcanzado|Livello ma
 Umbau läuft|Upgrade in progress|Mejora en curso|Miglioria in corso|Идёт перестройка
 Öffentliche Gebäude haben eine Reichweite|Public buildings have a limited reach|Los edificios públicos tienen un alcance|Gli edifici pubblici hanno un raggio|У общественных зданий есть радиус действия
 Schönheit, Belastung und Besucher|Beauty, nuisance and visitors|Belleza, molestias y visitantes|Bellezza, disturbo e visitatori|Красота, вред и гости
+Die Brunnen geben weniger Wasser, die Ernte fällt schmaler aus.|Wells yield less water and harvests are thinner.|Los pozos dan menos agua y la cosecha es más escasa.|I pozzi danno meno acqua e il raccolto è più scarso.|Колодцы дают меньше воды, урожай скуднее.
+Überschwemmung|Flood|Inundación|Inondazione|Наводнение
+Das Wasser steigt. Gebäude am Ufer nehmen Schaden, Betriebe dort stehen still.|The water is rising. Buildings on the shore take damage and workshops there stand still.|El agua sube. Los edificios de la orilla sufren daños y sus talleres se detienen.|L'acqua sale. Gli edifici sulla riva subiscono danni e le officine si fermano.|Вода поднимается. Здания у берега повреждаются, мастерские там стоят.
+Wirtschaftskrise|Economic crisis|Crisis económica|Crisi economica|Экономический кризис
+Käufer fehlen, Steuern gehen zurück.|Buyers are scarce and taxes fall.|Faltan compradores y bajan los impuestos.|Mancano compratori e le tasse calano.|Покупателей мало, налоги падают.
+Rohstoffknappheit|Raw material shortage|Escasez de materias primas|Scarsità di materie prime|Нехватка сырья
+Eine Ware wird im ganzen Land knapp und teuer.|One good becomes scarce and expensive across the land.|Una mercancía escasea y se encarece en todo el país.|Una merce diventa scarsa e costosa in tutto il paese.|Один товар становится редким и дорогим по всей стране.
+Stadtbrand|City fire|Incendio en la ciudad|Incendio in città|Пожар в городе
+Ein Gebäude steht in Flammen! Feuerwache, Brunnen und Siedler helfen beim Löschen.|A building is on fire! A fire station, wells and settlers help put it out.|¡Un edificio está en llamas! El parque de bomberos, los pozos y los colonos ayudan a apagarlo.|Un edificio è in fiamme! Caserma dei pompieri, pozzi e coloni aiutano a spegnerlo.|Здание горит! Пожарная часть, колодцы и поселенцы помогут потушить.
+Ernteausfall|Crop failure|Mala cosecha|Raccolto perduto|Неурожай
+Mehltau befällt die Felder, die Ernte halbiert sich.|Mildew strikes the fields and halves the harvest.|El mildiu ataca los campos y la cosecha se reduce a la mitad.|La muffa colpisce i campi e il raccolto si dimezza.|Мучнистая роса поразила поля, урожай вдвое меньше.
+Ein Fieber geht um. Medizin, Badehaus und sauberes Wasser helfen.|A fever is spreading. Medicine, a bathhouse and clean water help.|Se extiende una fiebre. Ayudan la medicina, los baños y el agua limpia.|Si diffonde una febbre. Medicina, bagni e acqua pulita aiutano.|Распространяется лихорадка. Помогут медицина, баня и чистая вода.
+Handelsblockade|Trade blockade|Bloqueo comercial|Blocco commerciale|Торговая блокада
+Freibeuter sperren die Seewege: kein Handel am Markt, Lieferungen aus der Heimat warten.|Privateers block the sea lanes: no market trade, and shipments from home must wait.|Los corsarios cierran las rutas: no hay comercio y los envíos de la patria esperan.|I corsari bloccano le rotte: niente commercio al mercato e le spedizioni attendono.|Каперы перекрыли морские пути: рынок не торгует, поставки с родины ждут.
+Lösegeld zahlen|Pay ransom|Pagar rescate|Paga il riscatto|Заплатить выкуп
+Lösegeld|Ransom|Rescate|Riscatto|Выкуп
+Aussitzen|Sit it out|Esperar|Attendi|Переждать
+Flüchtlinge|Refugees|Refugiados|Profughi|Беженцы
+Familien bitten um Aufnahme. Sie brauchen Wohnraum und Nahrung.|Families ask for shelter. They need housing and food.|Unas familias piden asilo. Necesitan vivienda y comida.|Alcune famiglie chiedono asilo. Servono case e cibo.|Семьи просят приюта. Им нужны жильё и еда.
+Abweisen|Turn away|Rechazar|Respingi|Отказать
+Neue Einwohner|New citizens|Nuevos habitantes|Nuovi abitanti|Новые жители
+Händlerbesuch|Visiting merchant|Visita de un mercader|Visita di un mercante|Приезд торговца
+Ein fahrender Händler bietet Waren unter dem Marktpreis an.|A travelling merchant offers goods below the market price.|Un mercader ambulante ofrece mercancías por debajo del precio de mercado.|Un mercante ambulante offre merci sotto il prezzo di mercato.|Странствующий торговец предлагает товары дешевле рынка.
+Weiterschicken|Send away|Despedir|Manda via|Отослать
+Goldfund|Gold strike|Hallazgo de oro|Scoperta d'oro|Золотая жила
+Bergleute stoßen auf eine reiche Ader.|Miners strike a rich vein.|Los mineros encuentran una veta rica.|I minatori trovano una ricca vena.|Рудокопы нашли богатую жилу.
+Erntedankfest|Harvest festival|Fiesta de la cosecha|Festa del raccolto|Праздник урожая
+Die Speicher sind voll, die Stadt feiert.|The stores are full and the city celebrates.|Los graneros están llenos y la ciudad lo celebra.|I granai sono pieni e la città festeggia.|Закрома полны, город празднует.
+Wirtschaftlicher Aufschwung|Economic boom|Auge económico|Ripresa economica|Экономический подъём
+Zufriedene Bürger kaufen mehr und zahlen mehr Steuern.|Happy citizens buy more and pay more taxes.|Los ciudadanos contentos compran más y pagan más impuestos.|I cittadini felici comprano di più e pagano più tasse.|Довольные горожане больше покупают и платят больше налогов.
+Wissenschaftlicher Durchbruch|Scientific breakthrough|Avance científico|Svolta scientifica|Научный прорыв
+Gelehrte verbessern Werkzeuge und Verfahren.|Scholars improve tools and methods.|Los sabios mejoran herramientas y métodos.|Gli studiosi migliorano attrezzi e metodi.|Учёные улучшают инструменты и методы.
+Lebensmittelknappheit|Food shortage|Escasez de alimentos|Scarsità di cibo|Нехватка еды
+Der Vorrat reicht keinen Monat mehr.|Stocks will not last another month.|Las reservas no llegan a un mes.|Le scorte non bastano per un mese.|Запасов не хватит и на месяц.
+Steueraufstand|Tax revolt|Revuelta fiscal|Rivolta fiscale|Налоговый бунт
+Die Bürger zahlen nicht mehr. Senkt die Steuern, dann beruhigt sich die Lage.|Citizens refuse to pay. Lower taxes to calm them.|Los ciudadanos ya no pagan. Bajad los impuestos para calmarlos.|I cittadini non pagano più. Abbassate le tasse per calmarli.|Горожане не платят. Снизьте налоги, и всё успокоится.
+Arbeiteraufstand|Workers' uprising|Revuelta obrera|Rivolta operaia|Восстание рабочих
+Arbeiter zerschlagen Maschinen und legen Feuer. Bessere Stimmung beendet den Aufstand.|Workers smash machines and set fires. Better morale ends the uprising.|Los obreros rompen máquinas y provocan incendios. Un mejor ánimo pone fin a la revuelta.|Gli operai rompono le macchine e appiccano incendi. Un umore migliore ferma la rivolta.|Рабочие ломают машины и поджигают. Бунт утихнет, когда настроение улучшится.
+Aufständische greifen zu den Waffen und ziehen gegen das Stadtzentrum.|Rebels take up arms and march on the town centre.|Los rebeldes toman las armas y marchan contra el centro urbano.|I ribelli prendono le armi e marciano sul centro cittadino.|Мятежники берутся за оружие и идут на центр города.
+Volksfest|Town festival|Fiesta popular|Festa popolare|Народный праздник
+Musik, Bier und Tanz heben die Stimmung. In dieser Zeit wird weniger gearbeitet.|Music, beer and dancing lift the mood. Less work gets done meanwhile.|Música, cerveza y baile animan a la gente. Mientras tanto se trabaja menos.|Musica, birra e balli sollevano l'umore. Intanto si lavora meno.|Музыка, пиво и танцы поднимают настроение. Работают в это время меньше.
+Volksfest veranstalten|Hold a festival|Celebrar una fiesta|Organizza una festa|Устроить праздник
+Hebt die Zufriedenheit einen Monat lang um 15.|Raises happiness by 15 for one month.|Sube la satisfacción en 15 durante un mes.|Aumenta la felicità di 15 per un mese.|Повышает довольство на 15 на один месяц.
+Das Fest ist in vollem Gang.|The festival is in full swing.|La fiesta está en pleno apogeo.|La festa è in pieno svolgimento.|Праздник в разгаре.
+Die Stadt hat erst vor Kurzem gefeiert.|The city celebrated only recently.|La ciudad ha celebrado hace poco.|La città ha festeggiato da poco.|Город праздновал совсем недавно.
+Dafür fehlen Nahrung oder Münzen.|Not enough food or coin.|Falta comida o dinero.|Mancano cibo o monete.|Не хватает еды или монет.
+Zurzeit ist alles ruhig.|All is quiet for now.|Por ahora todo está tranquilo.|Per ora è tutto tranquillo.|Сейчас всё спокойно.
+Ereignisse in der Stadt|City events|Sucesos en la ciudad|Eventi in città|События в городе
+Brände, Aufstände und Feste|Fires, revolts and festivals|Incendios, revueltas y fiestas|Incendi, rivolte e feste|Пожары, бунты и праздники
+Das Ereignis passt gerade nicht zu diesem Volk.|This event does not fit that people right now.|Este suceso no encaja ahora con ese pueblo.|Questo evento ora non è adatto a quel popolo.|Это событие сейчас не подходит этому народу.
+Die Einwohner hungern und werden unzufrieden. Beschafft Nahrung oder senkt die Ration.|Citizens are starving and growing unhappy. Get food or cut rations.|Los habitantes pasan hambre y están descontentos. Conseguid comida o reducid la ración.|Gli abitanti hanno fame e sono scontenti. Procurate cibo o riducete le razioni.|Жители голодают и недовольны. Добудьте еду или урежьте пайки.
+Betriebe stehen still, bis die Stimmung steigt.|Workshops stand still until morale improves.|Los talleres paran hasta que mejore el ánimo.|Le officine restano ferme finché l'umore non migliora.|Мастерские стоят, пока настроение не улучшится.
+Später entscheiden|Decide later|Decidir más tarde|Decidi più tardi|Решить позже
+Das Feuer ist gelöscht.|The fire is out.|El fuego está apagado.|L'incendio è spento.|Огонь потушен.
+Ein Gebäude ist niedergebrannt.|A building has burned down.|Un edificio ha ardido por completo.|Un edificio è bruciato del tutto.|Здание сгорело дотла.
+Das Feuer greift über!|The fire is spreading!|¡El fuego se propaga!|Il fuoco si propaga!|Огонь перекинулся дальше!
+Die Seewege sind wieder frei.|The sea lanes are open again.|Las rutas marítimas vuelven a estar libres.|Le rotte sono di nuovo libere.|Морские пути снова свободны.
+{} Gebäude brennen|{} buildings on fire|{} edificios en llamas|{} edifici in fiamme|Горит зданий: {}
+Goldfund: {} Münzen|Gold strike: {} coin|Hallazgo de oro: {} monedas|Scoperta d'oro: {} monete|Золотая жила: {} монет
+Neue Einwohner: {}|New citizens: {}|Nuevos habitantes: {}|Nuovi abitanti: {}|Новые жители: {}
+Vorüber: {}|Over: {}|Terminado: {}|Finito: {}|Закончилось: {}
+Gekauft: {} × {}|Bought: {} × {}|Comprado: {} × {}|Acquistato: {} × {}|Куплено: {} × {}
+Es brennt! Siedler können beim Löschen helfen.|Fire! Settlers can help put it out.|¡Fuego! Los colonos pueden ayudar a apagarlo.|Al fuoco! I coloni possono aiutare a spegnerlo.|Пожар! Поселенцы могут помочь тушить.
+Das Hochwasser hält den Betrieb an.|The flood has halted work.|La inundación detiene el trabajo.|L'inondazione ferma il lavoro.|Наводнение остановило работу.
+Feuerwache|Fire station|Parque de bomberos|Caserma dei pompieri|Пожарная часть
+Löschwagen und Eimerkette rücken über Wege zu brennenden Gebäuden aus.|Pump wagon and bucket crew drive along paths to burning buildings.|El carro bomba y los cubos acuden por los caminos a los edificios en llamas.|Carro pompa e secchi raggiungono gli edifici in fiamme lungo le strade.|Насос и вёдра спешат по дорогам к горящим зданиям.
+{} Münzen|{} coin|{} monedas|{} monete|{} монет
+Kosten:|Cost:|Coste:|Costo:|Цена:
+1 Monat|1 month|1 mes|1 mese|1 мес.

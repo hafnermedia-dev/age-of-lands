@@ -8,6 +8,7 @@ import { kraft, zaehle, frei, grenze, regel, schicht } from './arbeit.js';
 import { aktiv, stadtTick } from './buerger.js';
 import { kaeufer, DAUER, hausReif } from './schichten.js';
 import { netzTick } from './dienst.js';
+import { faktor, knapp, laeuft, unterWasser } from './ereignis.js';
 
 const GRUNDLAGER = 150, GRUNDKARREN = 3, GRUNDWASSER = 4, LADUNG = 12, TEMPO = 3.2; // Felder je Sekunde
 const KASSE = 200; // darunter kauft der Markt nicht von selbst ein
@@ -21,7 +22,7 @@ export const nameVon = (b) => stufe(b).name || b.def.name;
 export const vorrat = (p, g) => (RES.includes(g) ? p[g] : p.w.lager[g] || 0);
 export const hatWaren = (p, w) => !w || Object.keys(w).every((g) => vorrat(p, g) >= w[g]);
 export const zahlWaren = (p, w, k = 1) => { for (const g in w) if (RES.includes(g)) p[g] -= w[g] * k; else p.w.lager[g] = Math.max(0, (p.w.lager[g] || 0) - w[g] * k); };
-export const preisVon = (p, g) => WAREN[g].preis * (p.w.kurs[g] ?? 1);
+export const preisVon = (p, g) => WAREN[g].preis * (p.w.kurs[g] ?? 1) * (knapp(p, g) ? 1.7 : 1);
 /** Beschleunigt ein Betrieb der Umgebung das Sammeln? Der beste zählt, nicht die Summe. */
 export function zug(p, res, x, z) { let k = 1; for (const q of p.w.zieh) if (q[3] === res && q[4] > k && Mh.hypot(q[0] - x, q[1] - z) < q[2]) k = q[4]; return k; }
 
@@ -34,7 +35,7 @@ export function betrieb(s, b) {
   const d = b.def, p = s.players[b.owner]; b.eff = 0;
   if (b.umbau) { b.not = 'umbau'; return; }
   if (b.pause) { b.not = 'pause'; return; }
-  if (b.streik) { b.not = 'streik'; return; }
+  if (b.streik) { b.not = 'streik'; return; } if (b.brand) { b.not = 'brand'; return; } if (unterWasser(p, b)) { b.not = 'flut'; return; }
   const netz = versorgt(p, d);
   if (d.feld) return feldBetrieb(b);
   if (!d.jobs) { b.not = d.wasser && netz < 1 ? 'wasser' : netz < 1 ? 'strom' : ''; b.eff = netz; return; }
@@ -46,7 +47,7 @@ export function betrieb(s, b) {
   if (!(b.takt > 0)) { for (const g in d.ein) { b.ein[g] -= d.ein[g]; zaehle(s, p, 'v', g, d.ein[g]); } b.takt = 1e-9; } // ab jetzt ist der Rohstoff im Werk
   if (netz <= 0) { b.not = d.strom ? 'strom' : 'wasser'; return; }
   b.eff = leute * netz * (stufe(b).tempo || 1); b.not = netz < 1 ? (d.strom && p.w.strom[1] < p.w.strom[0] ? 'strom' : 'wasser') : leute < 1 ? 'arbeiter' : '';
-  b.eff *= kraft(b); b.takt += (b.eff * DT) / d.t;
+  b.eff *= kraft(b) * faktor(p, 'betrieb'); for (const g in d.aus) if (knapp(p, g)) b.eff *= 0.5; b.takt += (b.eff * DT) / d.t;
   if (b.takt >= 1) { b.takt = 0; b.aus ||= {}; for (const g in d.aus) { b.aus[g] = (b.aus[g] || 0) + d.aus[g]; p.w.gemacht[g] = (p.w.gemacht[g] || 0) + d.aus[g]; zaehle(s, p, 'e', g, d.aus[g]); } }
 }
 
@@ -68,15 +69,15 @@ function sekunde(s, p) {
     if (g.ruhm) s.xp(p, g.ruhm);
     if (g.heil) s.near(b.x, b.z, d.kreis, (u) => { if (s.friend(p.id, u.owner) && u.hp > 0 && u.hp < u.maxHp && Mh.hypot(u.x - b.x, u.z - b.z) <= d.kreis) u.hp = Math.min(u.maxHp, u.hp + g.heil); });
   }
-  unter *= 1 - w.burg.sparsam;
-  Object.assign(w, { kap, karren, wasser: [wV, wH], strom: [sV, sH], forschung: Math.min(0.5, fo), tempo: Math.min(1.2, te), preis: pr, steuer: st, unterhalt: unter });
+  unter *= 1 - w.burg.sparsam; wH *= faktor(p, 'wasser');
+  Object.assign(w, { kap, karren, wasser: [wV, wH], strom: [sV, sH], forschung: Math.min(0.5, fo + (p.w.er?.f.forschung || 0)), tempo: Math.min(1.2, te), preis: pr, steuer: st, unterhalt: unter });
   // Bürger kaufen, was da ist: das bringt Münzen und Zufriedenheit
   let arten = 0, satt = 0, handel = 0;
   for (const g of WARE) {
     const d = WAREN[g], da = w.lager[g] || 0, ziel = Math.max(0.5, Math.min(1.6, 1.6 - (da / kap) * 1.3)); w.kurs[g] = (w.kurs[g] ?? 1) + (ziel - (w.kurs[g] ?? 1)) * 0.02;
     if (!d.bedarf || p.age < d.ab) continue;
     const mit = aktiv(s) && w.stadt?.leute, will = ((mit ? kaeufer(w.stadt, g) : p.pop) * d.bedarf) / 60, n = Math.min(frei(p, g), will); if (mit && !will) continue; arten++;
-    if (n > 0) { w.lager[g] = da - n; zaehle(s, p, 'v', g, n); const c = n * preisVon(p, g) * (1 + pr); p.coin += c; handel += c; p.stats.gathered += c; w.umsatz = (w.umsatz || 0) + c; }
+    if (n > 0) { w.lager[g] = da - n; zaehle(s, p, 'v', g, n); const c = n * preisVon(p, g) * (1 + pr) * faktor(p, 'handel'); p.coin += c; handel += c; p.stats.gathered += c; w.umsatz = (w.umsatz || 0) + c; }
     w.deckung[g] = (w.deckung[g] || 0) * 0.95 + (will > 0 ? n / will : 0) * 0.05; satt += w.deckung[g];
   }
   p.coin = Math.max(0, p.coin + (st * p.pop - unter) / 60);
@@ -88,9 +89,9 @@ function sekunde(s, p) {
 
 /** Handel am Markt: teurer einkaufen als verkaufen, jeder Abschluss bewegt den Kurs */
 export function handle(s, p, g, n, buy) {
-  if (!Object.hasOwn(WAREN, g) || !(n > 0) || !s.buildings.some((o) => o.owner === p.id && o.done && o.def.trade)) return false;
+  if (!Object.hasOwn(WAREN, g) || !(n > 0) || laeuft(p, 'blockade') || !s.buildings.some((o) => o.owner === p.id && o.done && o.def.trade)) return false;
   const L = p.w.lager, k = p.w.kurs; if (buy) { const pr = Math.ceil(preisVon(p, g) * 1.6 * n); if (p.coin < pr || (L[g] || 0) + n > p.w.kap) return false; p.coin -= pr; L[g] = (L[g] || 0) + n; k[g] = Math.min(2.5, (k[g] ?? 1) * (1 + n * 0.004)); }
-  else { if ((L[g] || 0) < n) return false; L[g] -= n; p.coin += Math.floor(preisVon(p, g) * 0.8 * (1 + p.w.preis) * n); k[g] = Math.max(0.3, (k[g] ?? 1) * (1 - n * 0.004)); }
+  else { if ((L[g] || 0) < n) return false; L[g] -= n; p.coin += Math.floor(preisVon(p, g) * 0.8 * (1 + p.w.preis) * faktor(p, 'handel') * n); k[g] = Math.max(0.3, (k[g] ?? 1) * (1 - n * 0.004)); }
   return true;
 }
 /** Selbsttätiger Handel alle fünf Sekunden: bis zum Mindestbestand einkaufen, über dem Höchstbestand verkaufen */

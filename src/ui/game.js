@@ -4,6 +4,7 @@ import * as ein from './einstellungen.js';
 import { RES, RES_NAME, AGES, UNITS, BUILDINGS, BUILD_ORDER, TECHS, CARDS, POLITICIANS, CIVS, RESOURCES, POST_RATE, MONO, GATE_COST, canHide, costText } from '../sim/data.js';
 import { ICON, UI, BILD, bild, ZEIGER } from './icons.js';
 import { Versorgung, WEGE } from './versorgung.js';
+import { Lage } from './lage.js';
 import { Minimap } from './minimap.js';
 import { TEAM_CSS, TEAM_NAME } from '../render/shared.js';
 import { MODES, PACKS, packCost } from '../sim/modes.js';
@@ -37,13 +38,13 @@ const TIER = ['', 'Veteran: ', 'Garde: ', 'Kaiserlich: '];
 export class Game {
   constructor(root, sim, view, sound, pics, onExit, onLoad, extra, netz) {
     Object.assign(this, { root, sim, view, sound, pics, onExit, onLoad, netz }); this.p = sim.players[sim.me]; this.sel = []; this.groups = {}; this.mode = null; this.page = null; this.paused = false; this.speed = 1; this.sig = {}; this.keys = new Set(); this.mouse = { x: innerWidth / 2, y: innerHeight / 2, in: false }; this.ac = new AbortController();
-    root.innerHTML = `<div id="log" aria-live="polite"></div>
+    root.innerHTML = `<div id="log" aria-live="polite"></div><div id="lage" hidden></div>
     <div id="top" class="wood on"><div class="sc" id="age"></div><div class="num" id="time"></div><div><div class="bar xp xpb num"><i></i><span></span></div></div><button id="shipb" data-tip="ship" aria-label="Lieferungen">${ICON.ship}<span>Lieferungen</span><b class="num"></b></button><button id="dipb" data-tip="dip" aria-label="Mitspieler">${ICON.pact}<span>Mitspieler</span></button><button id="wirtb" aria-label="Wirtschaft">${ICON.market || ICON.coin}<span>Wirtschaft</span><b class="num" title="Zufriedenheit"></b></button><button id="menub" aria-label="Menü">${ICON.menu}</button></div>
     <button id="idle" class="wood on" data-tip="idle">${ICON.idle}<span class="num"></span></button><div id="hint" hidden></div><div id="mono"></div><div id="side" class="on" hidden></div><div id="story" class="paper on" hidden></div>
     <div id="hud"><div id="mapbox"><div id="map"><canvas aria-label="Übersichtskarte"></canvas></div><button id="kompass" data-tip="kompass" aria-label="Kamera zurücksetzen"><svg viewBox="0 0 40 40"><path d="M20 4l6 16H14z" fill="#d6452c"/><path d="M20 36l6-16H14z" fill="#f1e3c0"/><circle cx="20" cy="20" r="2.6" fill="#3a200f"/></svg></button><button id="kamb" data-tip="kamera" aria-label="Kamera"><svg viewBox="0 0 40 40"><path d="M5 13h7l3-5h10l3 5h7v20H5z" fill="none" stroke="#f1e3c0" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="22" r="6.4" fill="none" stroke="#f1e3c0" stroke-width="2.6"/></svg></button><div id="kam" class="paper on" hidden></div></div><div id="res" class="wood">${[...RES, 'pop'].map((r) => `<div class="r" data-r="${r}" data-tip="${r}">${ICON[r]}<b class="num"></b><small class="num"></small></div>`).join('')}</div><div id="sel"></div><div id="cmd"></div></div>
     <div id="tip" class="paper" hidden></div><div id="dlg"></div>`;
     this.el = {}; for (const k of ['log', 'age', 'time', 'shipb', 'idle', 'hint', 'hud', 'res', 'sel', 'cmd', 'tip', 'dlg', 'menub', 'mono', 'side', 'story', 'dipb', 'kompass', 'kamb', 'kam']) this.el[k] = $('#' + k, root);
-    this.map = new Minimap($('#map canvas', root), sim, view); this.kino = new Kino(this); this.stadt = new Stadt(this); this.versorgung = new Versorgung(this); this.orte = []; this.marken = extra?.marken || {}; this.ov = $('#overlay').getContext('2d'); this.bind(); this.resize();
+    this.map = new Minimap($('#map canvas', root), sim, view); this.kino = new Kino(this); this.stadt = new Stadt(this); this.versorgung = new Versorgung(this); this.lage = new Lage(this, $('#lage', root)); this.orte = []; this.marken = extra?.marken || {}; this.ov = $('#overlay').getContext('2d'); this.bind(); this.resize();
     if (sim.sb) this.sb = new SandboxUI(this, extra?.keep); const R = sim.rules; if (!R.ships) { this.el.shipb.style.display = 'none'; $('.xpb', root).parentElement.style.display = 'none'; } if (sim.players.length < 3 || sim.sc || sim.sb) this.el.dipb.style.display = 'none';
     $('#wirtb', root).onclick = () => this.stadt.wirtschaft();
     this.el.dipb.onclick = () => this.diplomacy(); this.el.story.onclick = () => this.nextStory(); this.stories = [];
@@ -274,6 +275,7 @@ export class Game {
     if (this.netz && e.e === 'out' && e.p === this.me && !this.sim.over) { setTimeout(() => this.dead || this.sim.over || this.end(false, e.how), 1500); return; }
     if (e.e === 'over') return setTimeout(() => this.dead || this.end(e.winners.includes(this.me), e.how, e), 2500); if (e.e === 'say') { if (e.p) this.log(`${this.sim.players[e.p].name || CIVS[this.sim.players[e.p].civ].leader}: „${e.text}“`); return; }
     if (this.sb?.event(e) || this.modeEvent(e)) return;
+    if (e.e === 'ereignis') return void this.lage.event(e);
     if (e.e === 'natur') { if (e.p != null && e.p !== this.me) return; if (e.x != null) this.map.ping(e.x, e.z, '#ffb347'); this.sound.play(e.bad ? 'alert' : 'bell'); return this.log(e.text, e.bad, e.x != null ? e : null); }
     if (e.e === 'mono') { this.sound.play(e.on ? 'bell' : 'done'); return this.log(e.on ? (!this.sim.friend(this.me, e.p) ? `${this.who(e.p)} errichtet ein Handelsmonopol! Zerstört einen der Handelsposten.` : `Euer Handelsmonopol beginnt. Haltet ${MONO.need} Posten ${MONO.time / 60} Minuten lang.`) : !this.sim.friend(this.me, e.p) ? 'Das gegnerische Monopol ist gebrochen.' : 'Euer Handelsmonopol ist gebrochen.', e.on === !this.sim.friend(this.me, e.p)); } if (e.e === 'age' && e.p !== this.me) return this.log(`${this.who(e.p)}: ${AGES[e.age].name} erreicht.`, !this.sim.friend(this.me, e.p)); if (e.p !== this.me) return;
     switch (e.e) {
@@ -362,7 +364,7 @@ export class Game {
     const w = { food: 0, wood: 0, coin: 0 }; let idle = 0; for (const u of s.units) if (u.owner === this.me && u.type === 'settler') { if (!u.order) idle++; else if (u.order.t === 'gather' && u.order.res) w[u.order.res]++; }
     for (const r of [...RES, 'pop']) { const n = (this.rn ||= {})[r] ||= $(`[data-r=${r}]`, this.el.res); this.set('r' + r, n.children[1], r === 'pop' ? p.popCap && p.popCap < 9999 ? `${p.pop}/${p.popCap}` : p.pop : Math.floor(p[r]).toLocaleString(sprache())); if (r !== 'pop') this.set('w' + r, n.children[2], w[r] ? String(w[r]) : ''); else n.classList.toggle('full', p.popCap > 0 && p.pop >= p.popCap); }
     this.set('age', this.el.age, `${ICON['zeit' + p.age]}${AGES[p.age].name}`); this.set('time', this.el.time, `${(t / 60) | 0}:${String(t % 60).padStart(2, '0')}`); const nx = s.xpNeed(p), xb = $('.xpb', this.root); xb.firstChild.style.transform = `scaleX(${p.xp / nx})`; this.set('xp', xb.lastChild, `${p.xp | 0} / ${nx}`); this.set('ship', $('b', this.el.shipb), String(p.ships)); { const v = aktiv(s) && p.w.stadt, b = $('#wirtb b', this.root); b.hidden = !v || v.n < 0; if (v) { this.set('laune', b, String(Math.round(v.zuf))); b.className = `num ${v.zuf >= 60 ? 'gut' : v.zuf < 40 ? 'rot' : ''}`; } } this.el.shipb.classList.toggle('go', p.ships > 0);
-    this.el.idle.hidden = !idle; this.el.idle.style.display = idle && !this.sb?.tool ? '' : 'none'; this.set('idle', $('span', this.el.idle), `${idle} untätig`); this.drawSel(); this.versorgung.takt(); this.drawMode();
+    this.el.idle.hidden = !idle; this.el.idle.style.display = idle && !this.sb?.tool ? '' : 'none'; this.set('idle', $('span', this.el.idle), `${idle} untätig`); this.drawSel(); this.versorgung.takt(); this.lage.takt(); this.drawMode();
     const c = this.commands(); this.cc = c; this.set('cmd', this.el.cmd, c.map((x, i) => (x ? `<button class="c ${x.why ? 'no' : ''} ${x.act ? 'act' : ''}" data-i="${i}" aria-label="${x.name}">${x.pic ? `<img src="${x.pic}" alt="">` : ICON[x.icon] || ICON.tech}<kbd>${LABEL[i]}${x.badge ? ` ${x.badge}` : ''}</kbd></button>` : '<div class="c e"></div>')).join('')); this.map.draw();
   }
   drawSel() {

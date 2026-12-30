@@ -7,6 +7,7 @@ import { istTor, istTurm, treppenSeite, steigt, gangPlaetze } from './burg.js';
 import { planWirtschaft } from './planer.js';
 import { feldPlan } from './feld.js';
 import { verwalte } from './buerger.js';
+import { ereignisPlan } from './ereignis.js';
 import { baubar, hatWaren } from './wirtschaft.js';
 const CAP = [17, 28, 38, 46, 52];
 const SPLIT = [{ food: 0.65, wood: 0.35, coin: 0 }, { food: 0.4, wood: 0.35, coin: 0.25 }, { food: 0.38, wood: 0.3, coin: 0.32 }, { food: 0.38, wood: 0.27, coin: 0.35 }, { food: 0.38, wood: 0.27, coin: 0.35 }];
@@ -71,6 +72,7 @@ export class AI {
     for (const w of mine) if (w.type === 'wagon' && !w.order) for (const t of ['barracks', 'market', 'stable', 'house']) { if (p.age < BUILDINGS[t].age || (t !== 'house' && has(t))) continue; const at = this.spot(t, tc); if (at && this.do({ c: 'build', ids: [w.id], type: t, x: at[0], z: at[1] })) return; }
     if (s.rules.packages && this.n % 10 === 0 && !saving) for (const i of [0, 2, 1]) if (this.do({ c: 'package', i })) break;
 
+    if (this.n % 5 === 2) { const c = ereignisPlan(s, p); if (c) this.do(c); const b = s.buildings.find((q) => q.owner === p.id && q.brand && q.brand.k > 0.15); if (b) { const da = s.units.filter((u) => u.owner === p.id && u.order?.t === 'build' && u.order.id === b.id).length, L = da < 4 ? this.pick(s.units.filter((u) => u.owner === p.id && u.type === 'settler'), b.x, b.z, 4 - da) : []; if (L.length) this.do({ c: 'smart', ids: L, t: b.id, x: b.x, z: b.z }); } }
     if (this.n % 10 === 5) { const v = p.w.stadt, k = verwalte(s, p); if (k) for (const q of ['steuer', 'ration']) if (v[q] !== k[q]) this.do({ c: 'stadt', k: q, v: k[q] }); }
     // Bauen
     const unfinished = blds.filter((b) => !b.done && !b.cells);
