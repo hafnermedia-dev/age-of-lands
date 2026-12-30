@@ -3,7 +3,7 @@
 Stand: 30.12.2026. Diese Datei beschreibt, was wirklich vorhanden und geprüft ist.
 
 ## Phase
-Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 (Bäume, Landschaft), 2 (Kamera), 3 (Wirtschaft, 46 Gebäude, Bauverzeichnis) und 4 (die zwölf älteren Gebäudearten). Damit stammt jedes Gebäude aus Blender.
+Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 (Bäume, Landschaft), 2 (Kamera), 3 (Wirtschaft, 46 Gebäude, Bauverzeichnis), 4 (die zwölf älteren Gebäudearten) und 5 (Siedler und Musketiere).
 
 ## Fertig
 - **Bäume**: 8 Arten zu je 5 Gestalten in 2 Netzstufen, Fernbild nimmt das Spiel selbst auf. Sommer, Herbst, Winter mit kahlen Zweigen und Schnee.
@@ -16,13 +16,15 @@ Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 
 - **Gebäudemodelle**: Baukasten `tools/blender/haus.py`, Rezepte in `generate_buildings.py`, 1 bis 3 Baustile je Art, zwei Netzstufen, Bauphase und Schadensschwelle je Teil, bewegliche Teile mit Drehpunkt. `src/render/gebaeude.js` lädt sie erst bei Bedarf.
 - **Ältere Gebäude** (`tools/blender/generate_grund.py`): Stadtzentrum, Markt, Kaserne, Reiterhof, Gießerei, Wachturm, Mühle, Plantage, Handelsposten mit 3 bis 5 Baustilen, Mauern und Tore als Einzelteile (`wall.glb`, `gate.glb`). Eigenes Skript, damit Änderungen daran die 46 anderen nicht neu bauen. Feldfrüchte setzt weiterhin das Spiel.
 - **Wohnhäuser**: fünf Dateien `house0` bis `house4`, je sechs Grundrisse `<stil>v<form>`. `gebaeude.js: hausArt` leitet aus der Hausnummer Grundriss, Spiegelung, Maße und Farben ab, unverändert über Zeitalter und Spielstände. Stadtzentrum, Mauern und die ersten beiden Häuserdateien lädt `ladeGrund` vor der Partie, den Rest im Hintergrund; fehlt eine Datei noch, steht solange die nächstliegende Bauart da.
+- **Siedler und Musketiere** (`tools/blender/figur.py`, `generate_characters.py`): 10 und 8 Gestalten, je drei Netzstufen (etwa 11.000, 2.800, 700 Dreiecke), Skelett, Hautgewichte, gebackene Verschattung. Jede Gestalt trägt Volk und Zeitalter als Eigenschaft, das Spiel wechselt die Kleidung mit dem Zeitalter (`figuren.js: variante`). Einzelne Gestalt schnell ansehen: `generate_characters.py -- settler <posen.json> mann1` schreibt nur Probebilder.
+- **Bewegungen**: `src/render/bewegung.js` bleibt die einzige Quelle. `figur_posen.mjs` reicht sie an Blender weiter, dort liegen sie als benannte Aktionen (Siedler 21, Musketier 12, z. B. `Walk`, `ChopWood`, `Reload`) in `blender/characters/*.blend`. Die GLB-Dateien enthalten keine Bewegungen, wer sie in Blender ändert, ändert das Spiel nicht. Neu: Säen, Karren ziehen, Jubel, weitere Ruhehaltungen.
 - **Oberfläche** (`src/ui/stadt.js`): Bauverzeichnis, Wirtschaftsübersicht, Ausbau, Arbeiter zuweisen; Bilder aller Gebäude und Waren mit Blender gerendert.
 - **Zeitalterwechsel**: Tafel mit freigeschalteten Gebäuden und Einheiten, Kamerafahrt (abschaltbar), Gerüste und zeitversetzter Umbau.
 
 ## Befehle
 Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, sonst Umgebungsvariable `BLENDER`.
 - `npm run assets:build` baut nur Geändertes und prüft (`-- --alles` baut alles, etwa 6 Minuten)
-- `npm run assets:materials | assets:vegetation | assets:landscape | assets:buildings | assets:icons | assets:validate` (alle Gebäude: etwa 30 Minuten)
+- `npm run assets:materials | assets:vegetation | assets:landscape | assets:buildings | assets:characters | assets:icons | assets:validate` (alle Gebäude: etwa 30 Minuten, Figuren etwa 9 Minuten)
 - `npm run dev`, `npm test`, `npm run build`; Sichtprüfung unter `/referenz.html` im Entwicklungsserver
 
 ## Ordner
@@ -32,7 +34,9 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Alle 14 Blender-Aufträge neu gebaut: 12 GLB, 122 Netze, 175.065 Dreiecke, 0 Fehler
 - Alle 46 Gebäude und Bilder neu gebaut: insgesamt 58 GLB, 313 Netze, 982.680 Dreiecke, 0 Fehler
 - Ältere Gebäude neu gebaut: insgesamt 74 GLB, 455 Netze. Im Spiel angesehen: alle Arten in den Zeitaltern II bis V, 18 Wohnhäuser nebeneinander in allen fünf, Bauphasen, Schäden, Holz- und Steintor. Leistung im Vergleich zur Fassung davor (Stadt mit 51 Gebäuden, Stufe Mittel, 1280 x 800, drei Reihen im Wechsel): beide etwa 35 ms je Bild, bis zu 20 % weniger Dreiecke
-- 127 Tests, Produktionsbuild
+- Siedler und Musketiere neu gebaut: insgesamt 76 GLB, 509 Netze, 2.116.168 Dreiecke, 0 Fehler. Im Spiel angesehen: alle drei Völker, frühe und späte Kleidung, Arbeit, Schuss, Laden, Karren, Jubel, drei Netzstufen
+- Leistung mit den neuen Figuren gegen 0.2.10, zwei gegeneinander vorrückende Heere, Stufe Mittel, 1280 x 800, abwechselnd gemessen, Zeit je Bild alt und neu: 100 Einheiten 40 und 38 ms, 500 Einheiten 45 und 45 ms, 1000 Einheiten 51 und 55 ms, 1600 Einheiten 56 und 61 ms (100 und 500 je drei Messungen, 1000 je zwei, 1600 je eine; Schwankung bis 20 %)
+- 128 Tests, Produktionsbuild
 - Im Spiel: Warenketten bis Brot, Möbelholz und Automobil, Karren, Arbeiter zuweisen, Ausbau des Dorfzentrums, Bauphasen, Schäden, Zeitaltertafel. Nur in der Sandbox und mit dem ersten Volk angesehen; eine ganze Partie über alle Zeitalter von Hand steht aus
 - Im laufenden Spiel: dieselbe Siedlung aus acht Richtungen, flach und senkrecht; Tasten, Zoom, Perspektiven, alle neun Kinomodi
 
@@ -42,10 +46,12 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 ## Bekannte Mängel
 - Im Winter tragen einzelne Laubbäume noch wenige grüne Blattkarten.
 - Strg + W schließt in Browsern den Tab; dafür geht Alt als Langsam-Taste. Im Windows-Programm gibt es das Problem nicht.
-- Figuren und Tiere stammen noch aus dem alten Baukasten, nicht aus Blender. Schiffe gibt es im Spiel nicht.
+- Alle Truppen außer Musketieren sowie Geschütze, Bauwagen und Tiere stammen noch aus dem alten Baukasten, nicht aus Blender. Schiffe gibt es im Spiel nicht.
+- Für die Figuren fehlen Treffer-, Block-, Angel- und Trageanimation, die Simulation kennt diese Zustände nicht.
+- Das Bild einer Einheit in der Befehlsleiste entsteht beim Start der Partie und zeigt danach weiter die Kleidung des Startzeitalters.
 - Neue Dateien unter `public` laden den Entwicklungsserver neu. Während Blender baut, im Spiel mit einem Server ohne Dateiüberwachung prüfen (`server.watch: null`).
 - Fabrikschornsteine: Eisenringe erscheinen im Bau vor dem Schaft, die Krone schwebt bei schwerem Schaden (`haus.py: schlot`, Phasen und Schwellen angleichen).
-- Leistung auf i5-10310U mit eingebauter Grafik, Stufe Mittel, 1600 x 900, volle Auflösung, Zeit je Bild vorher und jetzt (je eine Messreihe direkt nacheinander, Schwankung bis 30 %): Dorf 67 und 40 ms, Stadt mit 76 Gebäuden 74 und 47 ms, dichter Wald 88 und 44 ms, stehendes Heer mit 100 / 500 / 1000 / 2000 Einheiten 65 / 72 / 81 / 97 und 38 / 42 / 48 / 53 ms. Mit 70 % Auflösung, die die Automatik wählen darf, Dorf und Stadt 31 ms, Wald 26 ms. Im gepackten Programm zu Beginn einer Partie (Automatik, je eine Messung über 8 s): vorher 31, jetzt 43 Bilder je Sekunde. Kämpfende Massenheere sind nicht gemessen.
+- Leistung auf i5-10310U mit eingebauter Grafik, Stufe Mittel, 1600 x 900, volle Auflösung, Zeit je Bild vorher und jetzt (je eine Messreihe direkt nacheinander, Schwankung bis 30 %): Dorf 67 und 40 ms, Stadt mit 76 Gebäuden 74 und 47 ms, dichter Wald 88 und 44 ms, stehendes Heer mit 100 / 500 / 1000 / 2000 Einheiten 65 / 72 / 81 / 97 und 38 / 42 / 48 / 53 ms. Mit 70 % Auflösung, die die Automatik wählen darf, Dorf und Stadt 31 ms, Wald 26 ms. Im gepackten Programm zu Beginn einer Partie (Automatik, je eine Messung über 8 s): vorher 31, jetzt 43 Bilder je Sekunde. Vorrückende Heere stehen unter „Geprüft“, ein langes Gefecht mit vielen Toten ist nicht gemessen.
 - Wie es schneller wurde: knappe Lichtformel auf Niedrig und Mittel (`shared.js: licht`), Tiefendurchgang vorab für Laub (`wald.js: vor`) und fertige Häuser (`buildings.js: vorMat`), nur sichtbare Steine (`world.js: siebe`), Szene kleiner rechnen und nachschärfen (`post.js: skala`, gesteuert von `view.js: measure`). Beim Messen immer beide Fassungen abwechselnd laufen lassen, der Takt der Grafik schwankt stark. Das eingebaute Browserfenster zeigt höchstens 30 Bilder je Sekunde, die echte Bildrate meldet `npm run startprobe`.
 
 ## Was nicht ging und warum
@@ -55,5 +61,5 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Fernbilder wirken steil von oben und sehr flach falsch: dort bleibt das Netz länger (`wald.js`).
 
 ## Als Nächstes
-1. Figuren, Tiere und Fahrzeuge aus Blender; Schiffe samt Häfen
+1. Übrige Truppen, Tiere und Fahrzeuge aus Blender (Baukasten `figur.py` ist dafür da); Schiffe samt Häfen
 2. Aus der Bauliste fehlen: Straßen und Laternen, Eisenbahnnetz, Marine, weitere Militär- und Verwaltungsbauten, größere Grundflächen beim Ausbau, Umweltbelastung, Streiks, Brände, Zeitalter VI bis X

@@ -74,7 +74,7 @@ async function play(what = { opts: start.build() }) {
   const mehr = what.mehr; if (!mehr && netz) { netz.gehen(); netz = null; } if (!mehr) laedt = null; const alt = () => mehr && mehr !== laedt; // während des Ladens kann schon eine neue Fassung eintreffen
   game?.destroy(); game = null; view.menu = false;
   wake(); const stand = schirm(ui, what); await stand(0.15, 'Die Schiffe legen an …'); await laden(); await stand(0.35, 'Das Land wird vermessen …'); if (alt()) return;
-  const x = what.sim && (what.extra || {}), s = what.stand ? restore(what.stand) : what.sim ? restore(what.sim) : new Sim(what.scenario ? options(what.scenario) : what.opts); if (mehr) { s.blick(mehr.ich); if (what.alt?.me === s.me) { s.explored.set(what.alt.explored); s.updateVision(); } else karteHolen(s, mehr.lauf); if (!(await holeAuf(s, stand, alt))) return; } await stand(0.6, 'Die Truppen treten an …'); if (alt()) return; const pics = portraits(s.opts.civs[s.me]); await stand(0.8, 'Die Segel werden gerefft …'); if (alt()) return;
+  const x = what.sim && (what.extra || {}), s = what.stand ? restore(what.stand) : what.sim ? restore(what.sim) : new Sim(what.scenario ? options(what.scenario) : what.opts); if (mehr) { s.blick(mehr.ich); if (what.alt?.me === s.me) { s.explored.set(what.alt.explored); s.updateVision(); } else karteHolen(s, mehr.lauf); if (!(await holeAuf(s, stand, alt))) return; } await stand(0.6, 'Die Truppen treten an …'); if (alt()) return; const pics = portraits(s.opts.civs[s.me], s.players[s.me].age); await stand(0.8, 'Die Segel werden gerefft …'); if (alt()) return;
   sim = s; view = newView(sim); acc = 0; scape.enter(sim, view);
   if (x) {
     for (const id of x.known || []) { const v = view.b.get(id); if (v) v.g.visible = true; }

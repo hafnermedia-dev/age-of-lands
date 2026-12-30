@@ -202,12 +202,12 @@ export class View {
     this.walls.update(dt); for (const { q, m } of this.world.sites) m.visible = !s.occ[(q.z | 0) * N + (q.x | 0)];
     for (let i = this.collapsing.length - 1; i >= 0; i--) { const c = this.collapsing[i], g = c.v.g, b = c.v.b; c.t += dt; const k = c.t * c.t; g.position.y = b.y - k * b.def.h * 0.42; g.rotation.x = c.tilt[0] * k * 0.35; g.rotation.z = c.tilt[1] * k * 0.35; for (let j = 0; j < 5; j++) fx.dust(b.x + (Math.random() - 0.5) * b.size * 1.2, b.y + Math.random(), b.z + (Math.random() - 0.5) * b.size * 1.2, 2.1); if (c.t > 1.6) { c.v.dispose(); this.collapsing.splice(i, 1); } }
 
-    const R = this.units, sph = new THREE.Sphere(new THREE.Vector3(), 3.5); R.begin(this.cam, this.r.domElement.height, dt, time); this.rings.count = this.big.count = 0;
+    const R = this.units, sph = new THREE.Sphere(new THREE.Vector3(), 3.5); s.players.forEach((p, i) => { R.alter[i] = p.age; }); R.begin(this.cam, this.r.domElement.height, dt, time); this.rings.count = this.big.count = 0;
     for (const u of s.units) {
       if (!this.shown(u)) continue;
       const x = u.px + (u.x - u.px) * alpha, z = u.pz + (u.z - u.pz) * alpha, y = Math.max(-0.4, s.h(x, z)); u.rx = x; u.rz = z; sph.center.set(x, y, z); if (!this.frustum.intersectsSphere(sph)) continue;
       u.rd ??= u.dir; let d = u.dir - u.rd; d = Math.atan2(Math.sin(d), Math.cos(d)); u.rd += d * Math.min(1, dt * 12);
-      M.makeRotationY(u.rd); if (u.mod?.scale) M.scale(V.setScalar(u.mod.scale)); M.setPosition(x, y, z); const t = (s.tick - u.at + alpha) / 20; { const st = R.zeige(u.id, u.type, u.anim, t, (u.id * 1.7) % 6.28, M, u.owner); if (st) { u.ph = st.ph; u.gang = st.clip; } }
+      M.makeRotationY(u.rd); if (u.mod?.scale) M.scale(V.setScalar(u.mod.scale)); M.setPosition(x, y, z); const t = (s.tick - u.at + alpha) / 20; { const a = s.over?.winners.includes(u.owner) && u.anim === 'idle' && R.hat(u.type, 'jubel') ? 'jubel' : u.anim, st = R.zeige(u.id, u.type, a, t, (u.id * 1.7) % 6.28, M, u.owner); if (st) { u.ph = st.ph; u.gang = st.clip; } }
       this.workFx(u, t, dt, x, y, z);
       if (this.sel.has(u.id)) this.ring(x, z, u.r + 0.22, WHITE); else if (this.hover === u.id) this.ring(x, z, u.r + 0.22, s.hostile(s.me, u.owner) ? RED : WHITE); else if (u.owner !== s.me) this.ring(x, z, u.r + 0.1, TEAM[u.owner]);
     }
@@ -241,10 +241,10 @@ const startStufe = (r) => { const g = r.getContext(), e = g.getExtension('WEBGL_
 /** Modelle und Oberflächen laden; vor der ersten Partie abwarten */
 export const laden = () => Promise.all([ladeFiguren(), ladeStoffe(), ladeBaeume(), ladeGrund()]).then(ladeLandschaft);
 /** Porträts: Einheiten aus den Spielmodellen gerendert (braucht geladene Modelle), Gebäude als fertige Bilder aus Blender */
-export function portraits(civ) {
+export function portraits(civ, alter = 0) {
   const out = {}, c = document.createElement('canvas'), r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(144, 144, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 60), l = new THREE.DirectionalLight(0xffe2b5, 3.6); l.position.set(-2, 3, 4); sc.add(l, new THREE.HemisphereLight(0xb8cbe0, 0x6b5a3c, 0.8)); sc.environment = new Himmel(r).tex(l.position.clone().normalize()); sc.environmentIntensity = 0.7; U.uFow.value = 0;
-  const ur = new Figuren(sc), shot = (k) => { r.render(sc, cam); out[k] = c.toDataURL(); }; ur.civ = [civ]; ur.lod = 0; ur.setStufe(2);
+  const ur = new Figuren(sc), shot = (k) => { r.render(sc, cam); out[k] = c.toDataURL(); }; ur.civ = [civ]; ur.alter = [alter]; ur.lod = 0; ur.setStufe(2);
   if (bereit()) for (const t in UNITS) { const big = ['falconet', 'mortar', 'wagon'].includes(t), h = ['hussar', 'dragoon'].includes(t), y = big ? 0.55 : h ? 1.15 : t === 'wolf' ? 0.42 : 0.9, d = big ? 5.4 : h ? 4.8 : t === 'wolf' ? 3 : 2.55; cam.position.set(0, y + d * 0.16, d); cam.lookAt(h ? 0.12 : 0, y, 0); cam.updateMatrixWorld(); ur.begin(cam, 144, 0.016, 1); M.makeRotationY(0.55); ur.zeige(t, t, 'idle', 1.2, 0.4, M, t === 'wolf' || t === 'outlaw' ? NEUTRAL : 0); ur.end(); shot(t); }
   for (const t in BUILDINGS) out[t] = `${import.meta.env.BASE_URL}assets/icons/gebaeude/${t}.webp`;
   U.uFow.value = 1; r.dispose(); r.forceContextLoss(); return out;

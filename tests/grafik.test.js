@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { CLIPS, pose, bildzeit } from '../src/render/bewegung.js';
 import { skelett, index } from '../src/render/skelett.js';
-import { lesen } from '../src/render/figuren.js';
+import { lesen, AUS_BLENDER } from '../src/render/figuren.js';
 import { ARTEN, GESTALTEN } from '../src/render/baum.js';
 import { AZ } from '../src/render/laub.js';
-import { lese, pflanzeGeo, bauGeo } from '../src/render/asset.js';
+import { lese, pflanzeGeo, bauGeo, gestalten } from '../src/render/asset.js';
 import { OBJEKT } from '../src/render/materialien.js';
 import { zerlege, stilVon, FORMEN } from '../src/render/gebaeude.js';
 import { NEU, ALTE, WARE } from '../src/sim/bau.js';
@@ -15,9 +15,17 @@ import { UNITS, BUILDINGS } from '../src/sim/data.js';
 const ort = (w) => (w ? (Array.isArray(w) ? w.slice(0, 3) : w.p || w.o) : null);
 
 test('Jede Einheit hat ein gebackenes Modell mit drei Stufen und gültigen Knochen', () => {
-  const da = new Set(readdirSync('public/modelle').map((f) => f.replace('.bin', ''))); for (const t of [...Object.keys(UNITS), 'deer', 'gunner']) assert.ok(da.has(t), `Modell ${t} fehlt`);
+  const da = new Set(readdirSync('public/modelle').map((f) => f.replace('.bin', ''))); for (const t of [...Object.keys(UNITS), 'deer', 'gunner']) assert.ok(da.has(t) !== AUS_BLENDER.includes(t), `Modell ${t} fehlt oder liegt doppelt vor`);
   for (const t of da) { const b = readFileSync(`public/modelle/${t}.bin`), m = lesen(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), n = skelett(t).length; assert.ok(m.k.varianten.length >= 1);
     for (const v of m.k.varianten) { assert.equal(v.lods.length, 3, t); const T = v.lods.map((l) => l.ni / 3); assert.ok(T[0] > T[1] && T[1] > T[2], `${t} ${T}`); for (const l of v.lods) { const d = new Uint8Array(m.buf, m.v0 + l.v * 24, l.nv * 24); for (let i = 0; i < l.nv; i += 7) for (let k = 0; k < 4; k++) assert.ok(d[i * 24 + 16 + k] < n || !d[i * 24 + 20 + k], `${t}: Knochen außerhalb`); } } }
+});
+test('Siedler und Musketiere aus Blender: jede Gestalt mit drei Stufen, gültigen Knochen und Kleidung für jedes Zeitalter', async () => {
+  for (const t of AUS_BLENDER) {
+    const G = gestalten(await lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/figuren/${t}.glb`, import.meta.url))).buffer), index(skelett(t))), n = skelett(t).length; assert.ok(G.length >= 8, `${t}: ${G.length} Gestalten`);
+    for (const v of G) { assert.ok(v?.name, `${t}: Lücke in der Nummerierung`); assert.equal(v.lods.length, 3, v.name); const T = v.lods.map((l) => l.tri); assert.ok(T[0] <= 11100 && T[1] <= 2900 && T[2] <= 800 && T[0] > T[1] && T[1] > T[2], `${v.name} ${T}`);
+      for (const { geo } of v.lods) { const B = geo.attributes.aB.array, W = geo.attributes.aW.array, P = geo.attributes.position.array; for (let i = 0; i < B.length; i += 4) { assert.ok(B[i] < n && B[i + 1] < n && B[i + 2] < n, `${v.name}: Knochen außerhalb`); assert.equal(W[i] + W[i + 1] + W[i + 2], 255, `${v.name}: Gewichte`); } for (let i = 1; i < P.length; i += 4) assert.ok(Math.abs(P[i]) < 32000, `${v.name}: Punkt außerhalb`); } }
+    for (const civ of ['', ...new Set(G.map((v) => v.civ).filter(Boolean))]) for (let a = 0; a < 5; a++) assert.ok(G.some((v) => v.civ === civ && v.ab <= a && v.bis >= a), `${t}: ${civ || 'alle'} ohne Kleidung in Zeitalter ${a}`);
+  }
 });
 test('Bewegungen sind endlich, Schleifen schließen ohne Sprung', () => {
   for (const t in CLIPS) for (const n in CLIPS[t]) { const c = CLIPS[t][n], z = (i) => JSON.stringify(pose(t, n, i)); for (let i = 0; i < c.n; i += 3) assert.ok(!/null|NaN/.test(z(bildzeit(c, i))), `${t}.${n} Bild ${i}`);

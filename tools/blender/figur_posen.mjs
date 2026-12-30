@@ -1,0 +1,20 @@
+// Skelett und Bewegungen der Figuren für Blender; build.mjs reicht sie als Datei an generate_characters.py weiter.
+// Quelle bleibt src/render/bewegung.js; in der .blend-Datei liegen dieselben Bewegungen als benannte Aktionen.
+import { CLIPS, pose, bildzeit } from '../../src/render/bewegung.js';
+import { skelett } from '../../src/render/skelett.js';
+
+/** Name in Blender: [Clip im Spiel, von Sekunde, bis Sekunde] */
+const TOD = { Death_01: ['tod'], Death_02: ['tod2'], Death_03: ['tod3'] }, SCHUSS = { Aim: ['aim'], Shoot: ['fire', 0, 0.62], Reload: ['fire', 0.62, 2.95] };
+export const NAMEN = {
+  settler: { Idle_01: ['idle'], Idle_02: ['idle2'], Idle_03: ['idle3'], Walk: ['geh'], Run: ['lauf'], PullCart: ['zieh'], SitDrive: ['sitz'], ChopWood: ['chop'], Mining: ['mine'], Hammering: ['build'], Harvest: ['gather'], Digging: ['farm'], Planting: ['saeen'], ...SCHUSS, AxeAttack: ['melee'], Victory: ['jubel'], ...TOD },
+  musketeer: { Idle_01: ['idle'], Idle_02: ['idle2'], March: ['geh'], Run: ['lauf'], ...SCHUSS, BayonetAttack: ['melee'], Victory: ['jubel'], ...TOD },
+};
+const r = (v) => Math.round(v * 1e5) / 1e5;
+export function posen(typ) {
+  const clips = {}; for (const [n, [c, von, bis]] of Object.entries(NAMEN[typ])) {
+    const C = CLIPS[typ][c], teil = von != null, d = teil ? bis - von : C.weg ? C.f.schritt / 1.4 : C.d, k = Math.max(2, teil ? Math.round(d * 20) : C.n), offen = teil || !!C.offen;
+    const bilder = Array.from({ length: offen ? k : k + 1 }, (_, i) => { const W = pose(typ, c, teil ? von + (i / (k - 1)) * d : C.offen ? bildzeit(C, i) : (i % k) / k), o = {}; for (const b in W) o[b] = [...W[b].R, ...W[b].p].map(r); return o; });
+    clips[n] = { bps: (30 * d) / (bilder.length - 1), schleife: !offen, bilder };
+  }
+  return { skelett: skelett(typ), clips };
+}

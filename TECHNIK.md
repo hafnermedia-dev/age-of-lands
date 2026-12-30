@@ -7,9 +7,11 @@ Stand: 28. Dezember 2026. Beschreibt Grafik, Oberfläche, Mehrspieler und das Wi
 | Datei | Aufgabe |
 | --- | --- |
 | `tools/texturen.mjs` → `public/grafik` | Backt 19 Objekt- und 10 Bodenmaterialien (Farbe, Normale, Höhe) |
-| `tools/backen.mjs` → `public/modelle` | Backt 18 Figurentypen mit Varianten und drei Detailstufen. Nach Änderungen an `mensch.mjs`, `figuren.mjs`, `tiere.mjs`, `bauen.mjs` neu starten |
+| `tools/backen.mjs` → `public/modelle` | Backt die 16 Figuren- und Tierarten, die noch nicht aus Blender kommen. Nach Änderungen an `mensch.mjs`, `figuren.mjs`, `tiere.mjs`, `bauen.mjs` neu starten |
+| `tools/blender/figur.py`, `generate_characters.py` → `public/assets/models/figuren` | Siedler und Musketiere: Baukasten (Formen, Verschattung, Gewichte, drei Netzstufen) und Rezepte der Gestalten mit Volk und Zeitalter |
+| `tools/blender/figur_posen.mjs` | Reicht Skelett und Bewegungen aus `bewegung.js` an Blender weiter und legt die Namen der Aktionen fest |
 | `src/render/bewegung.js`, `skelett.js` | Skelette und alle Bewegungen als Formeln, läuft auch in Node |
-| `src/render/figuren.js` | Zeichnet Figuren als Instanzen, Bewegungen liegen in einer Knochentextur |
+| `src/render/figuren.js` | Zeichnet Figuren als Instanzen, Bewegungen liegen in einer Knochentextur. `AUS_BLENDER` nennt die Typen aus GLB-Dateien, `variante` wählt die Gestalt nach Volk und Zeitalter |
 | `src/render/gebaeude.js`, `buildings.js`, `walls.js` | Alle Gebäude aus Blender: Dateien, Baustile, Hausarten; Gerüst, Fahne, Rauch, Schäden; Mauern und Tore als Instanzen |
 | `src/render/geo.js` | Kleiner Baukasten für Gerüste, Karren und Trümmer |
 | `src/render/stoff.js` | Gemeinsames PBR-Material für Gebautes. `aMat` = Ebene + 32 × Faserrichtung (0 x, 1 y, 2 z), 19 = Glas |

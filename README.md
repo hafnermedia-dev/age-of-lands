@@ -51,7 +51,7 @@ Im Quelltext stehen alle Texte auf Deutsch. Die Übersetzungen liegen in `src/sp
 | `src/sim/modes.js` | Regelwerk der neun Spielmodi. Ein Modus besteht nur aus abweichenden Werten zu `BASE`. |
 | `src/sim/scenarios.js` | Kampagne, historische Schlachten und Übungen mit Zielen, Ereignissen und Medaillen |
 | `src/render` | Gelände, Wasser, Gebäude, Figuren, Partikel, Kamera (Einzelheiten in `TECHNIK.md`) |
-| `tools` | Bäckerei für Texturen, Figuren und Oberfläche: `node tools/texturen.mjs`, `node tools/backen.mjs [typ …]`, `node tools/oberflaeche.mjs [name …]` |
+| `tools` | Bäckerei für Texturen, Figuren und Oberfläche: `node tools/texturen.mjs`, `node tools/backen.mjs [typ …]` (Siedler und Musketiere: `npm run assets:characters`), `node tools/oberflaeche.mjs [name …]` |
 | `src/ui` | Hauptmenü, Ladebildschirm, HUD, Minimap, Eingaben, Symbole, Einstellungen (Einzelheiten in `TECHNIK.md`) |
 
 Spieler und Computergegner greifen nur über `sim.cmd()` ein. Gleiche Startwerte und gleiche Befehle ergeben denselben Verlauf (durch einen Test abgesichert). Darauf baut der Mehrspieler auf; auch Wiederholungen wären so möglich.

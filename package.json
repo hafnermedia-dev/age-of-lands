@@ -11,6 +11,7 @@
     "assets:vegetation": "node tools/blender/build.mjs vegetation",
     "assets:landscape": "node tools/blender/build.mjs landscape",
     "assets:buildings": "node tools/blender/build.mjs buildings",
+    "assets:characters": "node tools/blender/build.mjs characters",
     "assets:icons": "node tools/blender/build.mjs icons",
     "assets:validate": "node tools/blender/build.mjs validate",
     "assets:build": "node tools/blender/build.mjs",

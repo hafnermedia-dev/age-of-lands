@@ -1,3 +1,8 @@
+## Neue Siedler und Musketiere
+- Siedler und Musketiere sind in Blender neu modelliert: eigene Gesichter für Frauen und Männer, richtige Augen, Kleidung in Schichten, Knöpfe, Schnallen und Riemen.
+- Zehn Siedler und acht Musketiere. Ab der Industriezeit tragen sie andere Kleidung, etwa Schiebermütze und Melone oder Tschako und geschlossenen Waffenrock.
+- Auf dem Feld wird jetzt abwechselnd gehackt, gesät und geerntet. Karren werden an den Holmen gezogen, und die Sieger jubeln.
+
 ## Alle Gebäude neu modelliert
 - Stadtzentrum, Wohnhäuser, Markt, Kaserne, Reiterhof, Gießerei, Wachturm, Mühle, Plantage, Handelsposten, Mauern und Tore sind jetzt in Blender modelliert, mit eigener Bauweise je Zeitalter, sichtbaren Bauphasen und Schäden.
 - Wohnhäuser: sechs neue Grundrisse in jedem der fünf Zeitalter. Maße und Farben sind bei jedem Haus anders, viele stehen seitenverkehrt.

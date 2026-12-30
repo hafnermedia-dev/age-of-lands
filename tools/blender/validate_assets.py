@@ -17,7 +17,7 @@ for w, _, D in os.walk(os.path.join(lib.WURZEL, 'public', 'assets')):
         p = os.path.relpath(os.path.join(w, d), lib.WURZEL).replace('\\', '/')
         if p not in soll: F.append('nicht im Manifest: ' + p)
         if not d.endswith('.glb'): continue
-        lib.leer(); bpy.ops.import_scene.gltf(filepath=os.path.join(w, d)); gesamt[0] += 1; N = [o for o in bpy.data.objects if o.type == 'MESH']
+        lib.leer(); bpy.ops.import_scene.gltf(filepath=os.path.join(w, d), disable_bone_shape=True); gesamt[0] += 1; N = [o for o in bpy.data.objects if o.type == 'MESH']
         if not N: F.append('kein Netz: ' + p)
         for o in N:
             me = o.data; v = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); t = lib.dreiecke(o); gesamt[1] += 1; gesamt[2] += t; wo = f'{p} / {o.name}'
@@ -28,6 +28,9 @@ for w, _, D in os.walk(os.path.join(lib.WURZEL, 'public', 'assets')):
             a = np.zeros(len(me.polygons), np.float32); me.polygons.foreach_get('area', a); leer = float((a < 1e-10).mean())
             if leer > 0.02: F.append(f'{leer:.0%} entartete Flächen: {wo}')
             if not me.color_attributes: F.append('ohne Farben: ' + wo)
+            if '/figuren/' in p:
+                lose = sum(1 for q in me.vertices if abs(sum(g.weight for g in q.groups) - 1) > 0.02)
+                if lose or not o.vertex_groups: F.append(f'{lose} Punkte ohne volles Hautgewicht: {wo}')
 for f in F: print('FEHLER ' + f)
 print(f'PRUEF {gesamt[0]} GLB, {gesamt[1]} Netze, {gesamt[2]} Dreiecke, {len(F)} Fehler', flush=True)
 if F: raise SystemExit(1)

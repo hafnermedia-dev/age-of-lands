@@ -2230,6 +2230,177 @@
     }
    ]
   },
+  "figur_settler": {
+   "gruppe": "characters",
+   "skript": "tools/blender/generate_characters.py",
+   "marke": "d40b04db959da63d",
+   "quelle": "blender/characters/settler.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/figuren/settler.glb",
+     "bytes": 3111256
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "figur",
+     "name": "settler",
+     "bytes": 3111256,
+     "gestalten": 10,
+     "stufen": [
+      [
+       10981,
+       2776,
+       724
+      ],
+      [
+       10988,
+       2772,
+       678
+      ],
+      [
+       10977,
+       2769,
+       713
+      ],
+      [
+       10979,
+       2771,
+       783
+      ],
+      [
+       10979,
+       2770,
+       752
+      ],
+      [
+       10982,
+       2765,
+       719
+      ],
+      [
+       10986,
+       2769,
+       676
+      ],
+      [
+       10979,
+       2766,
+       715
+      ],
+      [
+       10984,
+       2772,
+       747
+      ],
+      [
+       10987,
+       2770,
+       682
+      ]
+     ],
+     "aktionen": [
+      "Idle_01",
+      "Idle_02",
+      "Idle_03",
+      "Walk",
+      "Run",
+      "PullCart",
+      "SitDrive",
+      "ChopWood",
+      "Mining",
+      "Hammering",
+      "Harvest",
+      "Digging",
+      "Planting",
+      "Aim",
+      "Shoot",
+      "Reload",
+      "AxeAttack",
+      "Victory",
+      "Death_01",
+      "Death_02",
+      "Death_03"
+     ]
+    }
+   ]
+  },
+  "figur_musketeer": {
+   "gruppe": "characters",
+   "skript": "tools/blender/generate_characters.py",
+   "marke": "60f58ce89f2fd77e",
+   "quelle": "blender/characters/musketeer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/figuren/musketeer.glb",
+     "bytes": 2690048
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "figur",
+     "name": "musketeer",
+     "bytes": 2690048,
+     "gestalten": 8,
+     "stufen": [
+      [
+       10924,
+       2816,
+       751
+      ],
+      [
+       10925,
+       2820,
+       759
+      ],
+      [
+       10923,
+       2816,
+       762
+      ],
+      [
+       10921,
+       2790,
+       769
+      ],
+      [
+       10986,
+       2769,
+       672
+      ],
+      [
+       10986,
+       2775,
+       674
+      ],
+      [
+       10984,
+       2791,
+       674
+      ],
+      [
+       10984,
+       2778,
+       689
+      ]
+     ],
+     "aktionen": [
+      "Idle_01",
+      "Idle_02",
+      "March",
+      "Run",
+      "Aim",
+      "Shoot",
+      "Reload",
+      "BayonetAttack",
+      "Victory",
+      "Death_01",
+      "Death_02",
+      "Death_03"
+     ]
+    }
+   ]
+  },
   "bild_waren": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",

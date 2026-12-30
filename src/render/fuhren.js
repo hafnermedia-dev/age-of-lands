@@ -10,7 +10,7 @@ const M = new THREE.Matrix4(), C = new THREE.Color(), MAX = 160;
 function karren(g) {
   for (const k of [-1, 1]) {
     g.at(k * 0.3, 0.24, 0, Math.PI / 2, () => { const r = 0.24; g.add(new THREE.TorusGeometry(r * 0.93, r * 0.075, 5, 18), 0x7c5c3c, HOLZ); g.cyl(r * 0.15, r * 0.15, r * 0.3, 0, 0, 0, 0x6d4e30, HOLZ, 8, Math.PI / 2); for (let i = 0; i < 4; i++) g.box(r * 0.09, r * 1.75, r * 0.07, 0, 0, 0, 0x86643f, HOLZ, 0, 0, (i * Math.PI) / 4); });
-    g.kasten(0.04, 0.045, 1.25, k * 0.19, 0.3, 0.2, 0x7d5d3c, HOLZ, 0.01, 0.1); g.box(0.022, 0.18, 0.7, k * 0.22, 0.43, -0.05, 0x94714a, PLANK);
+    g.kasten(0.04, 0.045, 0.76, k * 0.19, 0.315, -0.05, 0x7d5d3c, HOLZ, 0.01); g.kasten(0.036, 0.04, 0.66, k * 0.195, 0.42, 0.59, 0x7d5d3c, HOLZ, 0.01, -0.35); /* Holme steigen bis zu den Händen */ g.box(0.022, 0.18, 0.7, k * 0.22, 0.43, -0.05, 0x94714a, PLANK);
   }
   g.box(0.44, 0.03, 0.72, 0, 0.34, -0.05, 0x86643f, PLANK); g.box(0.44, 0.18, 0.022, 0, 0.43, -0.4, 0x94714a, PLANK);
 }
@@ -34,7 +34,7 @@ export class Fuhren {
       const L = w.P.length - 1, k = Math.min(1, Math.max(0, (s.tick - f.von + alpha) / (f.bis - f.von))), q = Math.min(L - 0.01, Math.max(0, w.u + (L - w.u - w.e) * k)), i = Math.floor(q), t = q - i, x = w.P[i][0] + (w.P[i + 1][0] - w.P[i][0]) * t, z = w.P[i][1] + (w.P[i + 1][1] - w.P[i][1]) * t; if (!s.friend(s.me, f.p) && !s.visible(x, z)) continue;
       const j = Math.min(L, i + 2), d = Math.atan2(w.P[j][0] - w.P[i][0], w.P[j][1] - w.P[i][1]), dx = Math.sin(d), dz = Math.cos(d), y = s.h(x, z);
       M.makeRotationY(d).setPosition(x - dx * 0.35, y, z - dz * 0.35); this.k.setMatrixAt(n, M); this.l.setMatrixAt(n, M); this.l.setColorAt(n++, C.set(FARBE[f.g] ?? 0xb09468));
-      M.makeRotationY(d).setPosition(x + dx * 0.62, y, z + dz * 0.62); R.zeige(`f${f.von}_${f.b}_${f.g}`, 'settler', 'walk', 0, (f.b * 1.7) % 6.28, M, f.p);
+      M.makeRotationY(d).setPosition(x + dx * 0.62, y, z + dz * 0.62); R.zeige(`f${f.von}_${f.b}_${f.g}`, 'settler', 'zieh', 0, (f.b * 1.7) % 6.28, M, f.p);
     }
     for (const m of [this.k, this.l]) { m.count = n; m.instanceMatrix.needsUpdate = true; } if (this.l.instanceColor) this.l.instanceColor.needsUpdate = true;
   }

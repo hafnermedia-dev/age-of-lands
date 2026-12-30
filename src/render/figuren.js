@@ -7,6 +7,8 @@ import { U, TEAM, TEXTUR } from './shared.js';
 import { S, WOLKE, LICHT } from './stoff.js';
 import { shaderTeile, pbrTeile } from './figurshader.js';
 import { FOW, licht } from './shared.js';
+import { lade, gestalten } from './asset.js';
+import { index } from './skelett.js';
 
 const STRIDE = 20, D = { typen: null, anim: null, uAnimS: { value: new THREE.Vector2(1, 1) }, uAnim: { value: null }, clips: {} }; let warten = null;
 const KOPFGROSS = { kopf: 1.07, r_kopf: 1.07, handR: 1.1, handL: 1.1, fingerR: 1.1, fingerL: 1.1, r_handR: 1.1, r_handL: 1.1, r_fingerR: 1.1, r_fingerL: 1.1 };
@@ -26,9 +28,11 @@ function geometrie(m, l) {
   for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { P[i * 4 + k] = i16[i * 12 + k]; N[i * 4 + k] = i8[i * 24 + 8 + k]; C[i * 4 + k] = u8[i * 24 + 12 + k]; K[i * 4 + k] = u8[i * 24 + 16 + k]; W[i * 4 + k] = u8[i * 24 + 20 + k]; }
   const g = new THREE.BufferGeometry(), a = (name, arr, no) => g.setAttribute(name, new THREE.BufferAttribute(arr, 4, no)); a('position', P, true); a('aN', N, true); g.setAttribute('normal', g.attributes.aN); /* ohne „normal“ schaltet three.js auf kantige Flächen um */ a('aC', C, true); a('aB', K, false); a('aW', W, true); const s = m.i0 + l.i * 2; g.setIndex(new THREE.BufferAttribute(new Uint16Array(m.buf.slice(s, s + l.ni * 2)), 1)); return g;
 }
+/** Diese Typen kommen aus Blender (tools/blender/generate_characters.py), die übrigen noch aus tools/backen.mjs */
+export const AUS_BLENDER = ['settler', 'musketeer'];
 /** Lädt Modelle und berechnet die Bewegungen; nur einmal je Seite */
 export function ladeFiguren() {
-  return (warten ||= (async () => { const T = Object.keys(CLIPS), M = await Promise.all(T.map(async (t) => lesen(await (await fetch(`${import.meta.env.BASE_URL}modelle/${t}.bin`)).arrayBuffer()))); D.typen = {}; T.forEach((t, i) => { D.typen[t] = { gross: M[i].k.gross * MASS, varianten: M[i].k.varianten.map((v) => ({ civ: v.civ, lods: v.lods.map((l) => ({ tri: l.ni / 3, geo: geometrie(M[i], l) })) })) }; });
+  return (warten ||= (async () => { const T = Object.keys(CLIPS), M = await Promise.all(T.map(async (t) => AUS_BLENDER.includes(t) ? gestalten(await lade(`figuren/${t}`), index(skelett(t))) : lesen(await (await fetch(`${import.meta.env.BASE_URL}modelle/${t}.bin`)).arrayBuffer()))); D.typen = {}; T.forEach((t, i) => { D.typen[t] = Array.isArray(M[i]) ? { gross: MASS, varianten: M[i] } : { gross: M[i].k.gross * MASS, varianten: M[i].k.varianten.map((v) => ({ civ: v.civ, lods: v.lods.map((l) => ({ tri: l.ni / 3, geo: geometrie(M[i], l) })) })) }; });
     const b = backeBewegungen(); D.clips = b.clips; D.roh = b; })());
 }
 export const bereit = () => !!D.typen;
@@ -57,7 +61,8 @@ const LANGSAM = { mensch: [2.9], reit: [2.6, 5.2], wild: [1.6, 3.6] };
 export function bewege(st, typ, anim, t, seed, weg, dt, time) {
   const C = D.clips[typ], gr = D.typen[typ].gross; let n = anim;
   if (anim === 'walk') { const v = weg / Math.max(1e-3, dt) / gr; st.v = st.v == null ? v : st.v + (v - st.v) * Math.min(1, dt * 6); const w = st.v; if (C.gang) n = 'gang'; else if (C.galopp) { const [a, b] = C.idle2 ? LANGSAM.wild : LANGSAM.reit; n = w < a ? 'schritt' : w < b ? 'trab' : 'galopp'; if (st.clip === 'trab' && n === 'schritt' && w > a * 0.85) n = 'trab'; if (st.clip === 'galopp' && n === 'trab' && w > b * 0.9) n = 'galopp'; } else n = w < LANGSAM.mensch[0] && !(st.clip === 'lauf' && w > 2.5) ? 'geh' : 'lauf'; } else st.v = null;
-  if (n === 'idle' && C.idle2 && hash(seed * 7 + Math.floor((time + seed * 9) / 21)) < 0.45) n = 'idle2'; if (n === 'farm' && !C.farm) n = 'gather'; if (!C[n]) n = C.aim && anim === 'aim' ? 'aim' : 'idle';
+  if (n === 'idle' && C.idle2) { const h = hash(seed * 7 + Math.floor((time + seed * 9) / 21)); n = h < 0.3 ? 'idle2' : h < 0.5 ? (C.idle3 ? 'idle3' : 'idle2') : n; }
+  if (n === 'farm') { const h = hash(seed * 5 + Math.floor((time + seed * 11) / 18)); n = !C.farm || h < 0.25 ? 'gather' : h < 0.5 && C.saeen ? 'saeen' : n; } // auf dem Feld wechseln Hacken, Säen und Ernten if (!C[n]) n = C.aim && anim === 'aim' ? 'aim' : 'idle';
   let c = C[n], neu = 0; if (c.offen && t > c.d + 0.02 && !n.startsWith('tod')) { n = n === 'melee' || n === 'deploy' ? (C.aim && typ !== 'settler' ? 'aim' : 'idle') : C.aim ? 'aim' : 'idle'; c = C[n]; }
   if (st.clip !== n || (c.offen && t < (st.t ?? 0) - 0.05)) { if (st.clip) { st.von = st.zeile; st.u = 1; st.ud = n === 'fire' || n === 'melee' || n.startsWith('tod') ? 0.09 : c.weg && C[st.clip]?.weg ? 0.28 : 0.22; } if (c.weg && C[st.clip]?.weg) neu = 1; st.clip = n; } st.t = t; void neu;
   if (c.weg) { st.ph = ((st.ph ?? seed) + weg / (c.weg * gr)) % 1000; st.zeile = c.y + (st.ph % 1) * c.n; } else if (c.hieb) st.zeile = c.y + ((t * c.hieb + (c.hieb < 0.6 ? seed / 6.283 : seed)) % 1) * c.n; // Phase wie der Klang in audio/world.js
@@ -66,7 +71,7 @@ export function bewege(st, typ, anim, t, seed, weg, dt, time) {
 }
 
 export class Figuren {
-  constructor(scene) { this.scene = scene; this.gr = new Map(); this.st = new Map(); this.H = 800; this.fak = 700; this.stufe = 2; this.time = 0; this.dt = 0.016; this.tri = 0; this.n = 0; this.civ = []; this.auge = new THREE.Vector3(); }
+  constructor(scene) { this.scene = scene; this.gr = new Map(); this.st = new Map(); this.H = 800; this.fak = 700; this.stufe = 2; this.time = 0; this.dt = 0.016; this.tri = 0; this.n = 0; this.civ = []; this.alter = []; this.auge = new THREE.Vector3(); }
   /** Detailstufe der Grafik: 0 niedrig bis 3 ultra */
   setStufe(q) { this.stufe = q; for (const g of this.gr.values()) g.mesh.material = this.mat(g.l); }
   mat(l) { const k = (l > 1 ? 'e' : 'v') + (this.stufe > 0 && l < 2 ? 'r' : ''); this.mats ||= {}; return (this.mats[k] ||= material(l > 1, this.stufe > 0 && l < 2)); }
@@ -79,10 +84,11 @@ export class Figuren {
   bild = 0;
   hat(typ, clip) { return !!D.clips[typ]?.[clip]; }
   zustand(id) { let s = this.st.get(id); if (!s) this.st.set(id, (s = {})); if (s.b < this.bild - 2) { s.u = 0; s.x = null; } s.b = this.bild; return s; }
-  variante(typ, seed, owner) { const V = D.typen[typ].varianten, c = this.civ[owner], own = V.map((v, i) => (v.civ === c ? i : -1)).filter((i) => i >= 0), L = own.length && c ? own : V.map((v, i) => (v.civ ? -1 : i)).filter((i) => i >= 0); return L[Math.floor(hash(seed + 3) * L.length)]; }
+  /** Gestalt nach Volk und Zeitalter des Besitzers; innerhalb der passenden entscheidet die Person */
+  variante(typ, seed, owner) { const V = D.typen[typ].varianten, c = this.civ[owner], a = this.alter[owner] || 0, passt = (civ) => V.map((v, i) => ((v.civ || '') === civ && a >= (v.ab ?? 0) && a <= (v.bis ?? 9) ? i : -1)).filter((i) => i >= 0), own = c ? passt(c) : [], L = own.length ? own : passt(''); return L[Math.floor(hash(seed + 3) * L.length)]; }
   /** Eine Figur zeichnen: M = Weltmatrix ohne Maßstab der Figur, st = Zustand aus bewege() */
   setze(typ, M, st, seed, owner, treffer = 0) {
-    const T = D.typen[typ], e = M.elements, d = Math.hypot(e[12] - this.auge.x, e[13] - this.auge.y, e[14] - this.auge.z), px = (T.gross * (typ === 'wagon' || typ === 'hussar' || typ === 'dragoon' ? 2.5 : typ === 'falconet' || typ === 'mortar' ? 2 : 1.8) * this.fak) / d, q = [1.5, 1, 0.8, 0.6][this.stufe] * (this.menge || 1), l = this.lod ?? (px > 230 * q ? 0 : px > 74 * q ? 1 : 2), v = (st.va ??= this.variante(typ, seed, owner)), g = this.gruppe(typ, v, l); if (g.n >= g.cap) this.wachse(g, g.cap * 2);
+    const T = D.typen[typ], e = M.elements, d = Math.hypot(e[12] - this.auge.x, e[13] - this.auge.y, e[14] - this.auge.z), px = (T.gross * (typ === 'wagon' || typ === 'hussar' || typ === 'dragoon' ? 2.5 : typ === 'falconet' || typ === 'mortar' ? 2 : 1.8) * this.fak) / d, q = [1.5, 1, 0.8, 0.6][this.stufe] * (this.menge || 1), l = this.lod ?? (px > 230 * q ? 0 : px > 74 * q ? 1 : 2), al = this.alter[owner] || 0, v = st.va != null && st.al === al ? st.va : ((st.al = al), (st.va = this.variante(typ, seed, owner))), g = this.gruppe(typ, v, l); if (g.n >= g.cap) this.wachse(g, g.cap * 2);
     const a = g.a, o = g.n++ * STRIDE, k = T.gross * (1 + (typ === 'falconet' || typ === 'mortar' || typ === 'wagon' ? 0 : (hash(seed + 5) - 0.5) * 0.09)), b = k * (1 + (hash(seed + 6) - 0.5) * 0.07); a[o] = e[0] * b; a[o + 1] = e[4] * k; a[o + 2] = e[8] * b; a[o + 3] = e[12]; a[o + 4] = e[1] * b; a[o + 5] = e[5] * k; a[o + 6] = e[9] * b; a[o + 7] = e[13]; a[o + 8] = e[2] * b; a[o + 9] = e[6] * k; a[o + 10] = e[10] * b; a[o + 11] = e[14];
     a[o + 12] = st.zeile + 0.5; a[o + 13] = (st.von ?? st.zeile) + 0.5; a[o + 14] = st.u || 0; a[o + 15] = treffer; const c = TEAM[owner] || TEAM[8]; a[o + 16] = c.r; a[o + 17] = c.g; a[o + 18] = c.b; a[o + 19] = hash(seed + 1); this.tri += g.tri; this.n++;
   }
@@ -95,7 +101,7 @@ export class Figuren {
     P.forEach(([px, pz, ry], i) => { const st = this.zustand(id + 0.1 * (i + 1)), sd = seed + i * 1.7 + 0.31; let a = w ? 'walk' : 'idle', X = px, Z = pz, Y = ry, tt = this.time; if (!w && !tot) { if (f && t < 0.75) a = 'ohren'; else if (i === 0 && f && t > 1.5 && t < 3.9) { a = 'stopfen'; X = m ? 0 : 0.03; Z = m ? 1.35 : 1.62; Y = Math.PI; } else if (anim === 'deploy') a = i ? 'walk' : 'idle'; if (i === 0 && a !== 'stopfen') Y = 0.5; }
       if (tot) a = ['tod', 'tod2', 'tod3'][i]; st.px ??= X; st.pz ??= Z; st.py ??= Y; const k = Math.min(1, this.dt * 5), dx = X - st.px, dz = Z - st.pz; st.px += dx * k; st.pz += dz * k; st.py += (Y - st.py) * k; N.makeRotationY(st.py).setPosition(st.px, 0, st.pz).premultiply(M); bewege(st, 'gunner', a, tot ? t : tt, sd, weg || (a === 'walk' ? this.dt * 1.2 : 0), this.dt, this.time); this.setze('gunner', N, st, sd, owner); });
   }
-  kutscher(id, seed, M, owner) { const st = this.zustand(id + 0.5); st.clip = 'sitz'; const c = D.clips.settler.sitz; st.zeile = c.y + ((this.time / c.d + seed) % 1) * c.n; N.makeTranslation(0, 0.42, 0.06).premultiply(M); st.va = 2; this.setze('settler', N, st, seed, owner); }
+  kutscher(id, seed, M, owner) { const st = this.zustand(id + 0.5); st.clip = 'sitz'; const c = D.clips.settler.sitz; st.zeile = c.y + ((this.time / c.d + seed) % 1) * c.n; N.makeTranslation(0, 0.42, 0.06).premultiply(M); st.al = this.alter[owner] || 0; st.va = D.typen.settler.varianten.findIndex((v) => v.name === (this.civ[owner] === 'sahran' ? 'sahran_m' : 'mann2')); this.setze('settler', N, st, seed, owner); }
   end() { for (const g of this.gr.values()) { g.mesh.visible = g.n > 0; g.geo.instanceCount = g.n; if (g.n) { g.buf.clearUpdateRanges(); g.buf.addUpdateRange(0, g.n * STRIDE); g.buf.needsUpdate = true; } } }
 }
 const N = new THREE.Matrix4();

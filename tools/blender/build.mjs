@@ -1,11 +1,13 @@
 // Baut alle Modelle und Texturen mit Blender. Nur was sich geändert hat, höchstens zwei Aufträge gleichzeitig.
-// Aufruf: node tools/blender/build.mjs [materials|vegetation|landscape|validate …] [--alles]   Blender: Umgebungsvariable BLENDER oder Standardordner
+// Aufruf: node tools/blender/build.mjs [materials|vegetation|landscape|buildings|characters|icons|validate …] [--alles]   Blender: Umgebungsvariable BLENDER oder Standardordner
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { zstdCompressSync, constants as Z } from 'node:zlib';
 import { join, resolve, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { NAMEN, posen } from './figur_posen.mjs';
 
 const WURZEL = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), T = 'tools/blender/', MANIFEST = join(WURZEL, 'ASSET_MANIFEST.json'), voll = (p) => join(WURZEL, p);
 const veg = ['fichte', 'kiefer', 'tanne', 'eiche', 'birke', 'buche', 'ahorn', 'tot'], land = ['felsen', 'holz', 'mine', 'dinge'];
@@ -18,13 +20,15 @@ const AUFTRAEGE = [
   ...land.map((n) => ({ id: n, gruppe: 'landscape', skript: 'generate_landscape.py', args: [n], quelle: `blender/props/${n}.blend`, ergibt: [`public/assets/models/landschaft/${n}.glb`] })),
   ...haus.map((n) => ({ id: `haus_${n}`, gruppe: 'buildings', skript: 'generate_buildings.py', args: [n], dazu: ['haus.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),
   ...grund.map((n) => ({ id: `grund_${n}`, gruppe: 'buildings', skript: 'generate_grund.py', args: [n], dazu: ['haus.py'], quelle: `blender/buildings/${n}.blend`, ergibt: [`public/assets/models/gebaeude/${n}.glb`] })),
+  ...Object.keys(NAMEN).map((n) => ({ id: `figur_${n}`, gruppe: 'characters', skript: 'generate_characters.py', args: [n], dazu: ['figur.py'], posen: n, quelle: `blender/characters/${n}.blend`, ergibt: [`public/assets/models/figuren/${n}.glb`] })),
   { id: 'bild_waren', gruppe: 'icons', skript: 'render_icons.py', args: ['waren'], dazu: ['haus.py'], ergibt: icon('waren', Object.keys(WAREN)) },
   ...[0, 1, 2, 3].map((i) => haus.filter((_, k) => k % 4 === i)).map((L, i) => ({ id: `bild_haus${i + 1}`, gruppe: 'icons', skript: 'render_icons.py', args: ['gebaeude', ...L], dazu: ['haus.py', 'generate_buildings.py'], ergibt: icon('gebaeude', L) })),
   { id: 'bild_grund', gruppe: 'icons', skript: 'render_icons.py', args: ['gebaeude', ...alt.map((n) => (n === 'house' ? 'house=house1:1v0' : n === 'towncenter' || n === 'market' ? `${n}=${n}:1` : n))], dazu: ['haus.py', 'generate_grund.py'], ergibt: icon('gebaeude', alt) },
 ];
 const blender = () => { const ordner = 'C:/Program Files/Blender Foundation', L = [process.env.BLENDER, ...(existsSync(ordner) ? readdirSync(ordner).sort().reverse().map((d) => `${ordner}/${d}/blender.exe`) : []), '/usr/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].filter(Boolean), f = L.find((p) => existsSync(p)); if (!f) throw new Error('Blender nicht gefunden. Pfad in der Umgebungsvariable BLENDER angeben.'); return f; };
 const lies = () => { try { return JSON.parse(readFileSync(MANIFEST, 'utf8')); } catch { return { auftraege: {} }; } };
-const marke = (a) => { const h = createHash('sha256'); for (const f of ['lib.py', a.skript, ...(a.dazu || [])]) h.update(readFileSync(voll(T + f), 'utf8').replace(/\r/g, '')); return h.update(a.args.join(' ')).digest('hex').slice(0, 16); };
+const gemerkt = {}, bewegt = (n) => (gemerkt[n] ||= JSON.stringify({ [n]: posen(n) }));
+const marke = (a) => { const h = createHash('sha256'); for (const f of ['lib.py', a.skript, ...(a.dazu || [])]) h.update(readFileSync(voll(T + f), 'utf8').replace(/\r/g, '')); if (a.posen) h.update(bewegt(a.posen)); return h.update(a.args.join(' ')).digest('hex').slice(0, 16); };
 
 function starte(skript, args) {
   return new Promise((ok, fehler) => {
@@ -40,7 +44,8 @@ function saeubere(pfad) {
   b = zstdCompressSync(b, { params: { [Z.ZSTD_c_compressionLevel]: 12 } }); writeFileSync(pfad, b); return n;
 }
 async function baue(a, m) {
-  const t = Date.now(), aus = await starte(a.skript, a.args), eintraege = aus.split(/\r?\n/).filter((z) => z.startsWith('ASSET ')).map((z) => JSON.parse(z.slice(6))); if (!eintraege.length) throw new Error(`${a.id}: Blender hat nichts gemeldet`);
+  const t = Date.now(), datei = a.posen && join(tmpdir(), `aol-posen-${a.posen}-${process.pid}.json`); if (datei) writeFileSync(datei, bewegt(a.posen));
+  const aus = await starte(a.skript, datei ? [...a.args, datei] : a.args).finally(() => datei && rmSync(datei, { force: true })), eintraege = aus.split(/\r?\n/).filter((z) => z.startsWith('ASSET ')).map((z) => JSON.parse(z.slice(6))); if (!eintraege.length) throw new Error(`${a.id}: Blender hat nichts gemeldet`);
   if (a.quelle) saeubere(voll(a.quelle)); for (const p of a.ergibt) if (!existsSync(voll(p))) throw new Error(`${a.id}: ${p} fehlt`);
   m.auftraege[a.id] = { gruppe: a.gruppe, skript: T + a.skript, marke: marke(a), quelle: a.quelle, dateien: a.ergibt.map((p) => ({ pfad: p, bytes: statSync(voll(p)).size })), eintraege }; schreibe(m); console.log(`  ${a.id}: fertig in ${((Date.now() - t) / 1000).toFixed(0)} s`);
 }
