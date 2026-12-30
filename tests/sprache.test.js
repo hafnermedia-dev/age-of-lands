@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { SPRACHEN, lies, uebersetzer } from '../src/sprache/uebersetzer.js';
 import * as data from '../src/sim/data.js';
 import * as modes from '../src/sim/modes.js';
+import * as buerger from '../src/sim/buerger.js';
 import { SCENARIOS, GROUPS } from '../src/sim/scenarios.js';
 const zeilen = lies(readFileSync(new URL('../src/sprache/texte.txt', import.meta.url), 'utf8')).slice(1), T = Object.fromEntries(SPRACHEN.slice(1).map(([k]) => [k, uebersetzer(zeilen, k)]));
 
@@ -17,7 +18,7 @@ test('Jeder Eintrag hat alle fünf Sprachen und dieselben Einschübe', () => {
 test('Alle Namen und Beschreibungen aus Daten, Modi und Szenarien sind übersetzt', () => {
   const texte = new Set(), FELD = /^(name|desc|text|title|brief|tip|note|leader|bonus|who|lose)$/, gesehen = new Set();
   const lauf = (o, k) => { if (typeof o === 'string') { if (FELD.test(k) && /\p{L}{2}/u.test(o)) texte.add(o); return; } if (!o || typeof o !== 'object' || gesehen.has(o)) return; gesehen.add(o); for (const [a, b] of Object.entries(o)) lauf(b, Array.isArray(o) ? k : a); };
-  for (const m of [data, modes, SCENARIOS, GROUPS]) for (const [k, v] of Object.entries(m)) lauf(v, k);
+  for (const m of [data, modes, SCENARIOS, GROUPS, buerger]) for (const [k, v] of Object.entries(m)) lauf(v, k); for (const v of Object.values(buerger.EINFLUSS)) texte.add(v);
   assert.ok(texte.size > 150, 'nur ' + texte.size); for (const [k, t] of Object.entries(T)) { for (const x of texte) t(x); assert.deepEqual([...t.fehlt], [], k); }
 });
 test('Einschübe, Zahlen, Zitate und zusammengesetzte Texte', () => {

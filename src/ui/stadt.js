@@ -4,6 +4,8 @@ import { NEU, WAREN, WARE, KATEGORIEN, STUFEN } from '../sim/bau.js';
 import { vorrat, preisVon, naechste, ausbauGrund, stufe, baubar, hatWaren } from '../sim/wirtschaft.js';
 import { sprache } from '../sprache/sprache.js';
 import { ICON } from './icons.js';
+import { aktiv, wohnraum } from '../sim/buerger.js';
+import { Einwohner } from './einwohner.js';
 import { FRUCHT, fruechte, TOT, GEHACKT, WAECHST, REIF } from '../sim/feld.js';
 
 const bildFrucht = (k) => `${import.meta.env?.BASE_URL ?? '/'}assets/icons/fruechte/${k}.webp`;
@@ -29,7 +31,7 @@ export class Stadt {
     for (const id of ['bau', 'wirt']) { const d = document.createElement('div'); d.id = id; d.className = 'paper on'; d.hidden = true; game.root.querySelector('#hud').before(d); this[id] = d; }
     this.bau.addEventListener('click', (e) => this.klick(e)); this.bau.addEventListener('input', (e) => { if (e.target.matches('input')) { this.such = e.target.value.trim().toLowerCase(); this.karten(); } });
     this.bau.addEventListener('pointerover', (e) => { const t = e.target.closest('[data-t]')?.dataset.t; if (t && t !== this.wahl) { this.wahl = t; this.neu.delete(t); this.info(); } });
-    this.wirt.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.zu) return this.wirtschaft(false); if (b.dataset.ort) { const o = game.sim.get(+b.dataset.ort); if (o) { game.select([o.id]); game.view.focus(o.x, o.z); } return; } if (b.dataset.g && game.cmd({ c: 'ware', g: b.dataset.g, n: 10, buy: b.dataset.k === '1' })) { game.sound.play('coins'); this.sig = null; } });
+    this.wirt.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.zu) return this.wirtschaft(false); if (b.dataset.blatt) { game.sound.play('click'); return this.blaettere(b.dataset.blatt); } if (b.dataset.ort) { const o = game.sim.get(+b.dataset.ort); if (o) { game.select([o.id]); game.view.focus(o.x, o.z); } return; } if (b.dataset.g && game.cmd({ c: 'ware', g: b.dataset.g, n: 10, buy: b.dataset.k === '1' })) { game.sound.play('coins'); this.sig = null; } });
   }
   zeitalter(a) { for (const t in NEU) if (NEU[t].age === a) this.neu.add(t); this.grund = null; if (!this.bau.hidden) this.auf(true); }
   /** Was ein neues Zeitalter bringt: Bilder der Gebäude und Einheiten, Zahl der Forschungen */
@@ -64,12 +66,17 @@ export class Stadt {
     const t = D.bauen || D.t; if (!t) return; const why = g.buildWhy(t); this.wahl = t; this.info(); if (why) { g.sound.play('error'); return g.log(why, 1); } this.auf(false); g.setMode({ t: t === 'wall' ? 'wall' : 'build', type: t });
   }
   // ---------- Übersicht ----------
-  wirtschaft(an = this.wirt.hidden) { this.wirt.hidden = !an; this.sig = null; if (an) { this.bau.hidden = true; this.takt(); } }
+  wirtschaft(an = this.wirt.hidden) {
+    this.wirt.hidden = !an; this.sig = null; if (!an) return; this.bau.hidden = true; const mit = aktiv(this.g.sim); if (!mit) this.blatt = 'waren';
+    if (!this.leute) { this.wirt.innerHTML = `<header><h2>Wirtschaft</h2><nav><button class="mini" data-blatt="leute">Einwohner</button><button class="mini" data-blatt="waren">Waren und Betriebe</button></nav><button class="btn alt" data-zu="1">Schließen</button></header><div class="leuteblatt"></div><div class="warenblatt"></div>`; this.leute = new Einwohner(this.wirt.querySelector('.leuteblatt'), this.g); }
+    this.wirt.querySelector('nav').hidden = !mit; this.blaettere(this.blatt || 'leute');
+  }
+  blaettere(k) { this.blatt = k; for (const b of this.wirt.querySelectorAll('nav button')) b.classList.toggle('act', b.dataset.blatt === k); this.wirt.querySelector('.leuteblatt').hidden = k !== 'leute'; this.wirt.querySelector('.warenblatt').hidden = k === 'leute'; this.sig = null; this.takt(); }
   takt() {
-    if (this.wirt.hidden) return; const g = this.g, p = g.p, w = p.w, s = g.sim, sek = (s.tick / 20) | 0; if (this.sig === sek) return; this.sig = sek; const B = s.buildings.filter((b) => b.owner === p.id && b.done && b.def.jobs), markt = s.buildings.some((b) => b.owner === p.id && b.done && b.def.trade), pro = (x) => `${Math.round(x * 100)} %`;
+    if (this.wirt.hidden) return; const g = this.g, p = g.p, w = p.w, s = g.sim, sek = (s.tick / 20) | 0; if (this.sig === sek) return; this.sig = sek; if (this.blatt === 'leute') return this.leute.zeige(); const el = this.wirt.querySelector('.warenblatt'), stadt = aktiv(s) && w.stadt; const B = s.buildings.filter((b) => b.owner === p.id && b.done && b.def.jobs), markt = s.buildings.some((b) => b.owner === p.id && b.done && b.def.trade), pro = (x) => `${Math.round(x * 100)} %`;
     const da = WARE.filter((q) => w.lager[q] > 0 || w.gemacht[q] || (WAREN[q].bedarf && p.age >= WAREN[q].ab)), leute = B.reduce((n, b) => n + b.workers, 0), plaetze = B.reduce((n, b) => n + b.def.jobs, 0), fuhren = s.fuhren.filter((f) => f.p === p.id).length;
     const roll = this.wirt.querySelector('.rolle')?.scrollTop || 0, engpass = B.filter((b) => b.not && b.not !== 'umbau');
-    this.wirt.innerHTML = `<header><h2>Wirtschaft</h2><button class="btn alt" data-zu="1">Schließen</button></header><div class="werte">${[['Zufriedenheit', pro(w.zuf)], ['Arbeiter', `${leute} / ${plaetze}`], ['Fuhren', `${fuhren} / ${w.karren}`], ['Wasser', `${Math.round(w.wasser[0])} / ${Math.round(w.wasser[1])}`, w.wasser[0] > w.wasser[1]], ['Strom', `${Math.round(w.strom[0])} / ${Math.round(w.strom[1])}`, w.strom[0] > w.strom[1]], ['Lagerplatz je Ware', w.kap], ['Steuern je Minute', Math.round(w.steuer * p.pop)], ['Unterhalt je Minute', Math.round(w.unterhalt)]].map(([a, b, rot]) => `<div class="${rot ? 'rot' : ''}"><span>${a}</span><b class="num">${b}</b></div>`).join('')}</div>
+    el.innerHTML = `<div class="werte">${[['Zufriedenheit', stadt ? Math.round(stadt.zuf) : pro(w.zuf)], ['Arbeiter', `${leute} / ${plaetze}`], ['Fuhren', `${fuhren} / ${w.karren}`], ['Wasser', `${Math.round(w.wasser[0])} / ${Math.round(w.wasser[1])}`, w.wasser[0] > w.wasser[1]], ['Strom', `${Math.round(w.strom[0])} / ${Math.round(w.strom[1])}`, w.strom[0] > w.strom[1]], ['Lagerplatz je Ware', w.kap], [stadt ? 'Bank und Verwaltung' : 'Steuern je Minute', Math.round(w.steuer * p.pop)], ['Unterhalt je Minute', Math.round(w.unterhalt)]].map(([a, b, rot]) => `<div class="${rot ? 'rot' : ''}"><span>${a}</span><b class="num">${b}</b></div>`).join('')}</div>
       <div class="rolle"><table><tr><th>Ware</th><th>Lager</th><th>Hergestellt</th><th>Preis</th><th>Versorgung</th><th>10 Stück</th></tr>${da.map((q) => { const v = w.lager[q] || 0, pr = preisVon(p, q); return `<tr><td><i class="w w-${q}"></i> <span>${WAREN[q].name}</span></td><td class="num"><span class="mess"><i style="transform:scaleX(${Math.min(1, v / w.kap).toFixed(2)})"></i></span>${Math.floor(v)}</td><td class="num">${Math.floor(w.gemacht[q] || 0)}</td><td class="num">${pr.toLocaleString(sprache(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td><td class="num">${WAREN[q].bedarf && p.age >= WAREN[q].ab ? pro(w.deckung[q] || 0) : ''}</td><td><button class="mini" data-g="${q}" data-k="1" ${!markt || p.coin < Math.ceil(pr * 16) ? 'disabled' : ''}>Kaufen</button><button class="mini" data-g="${q}" ${!markt || v < 10 ? 'disabled' : ''}>Verkaufen</button></td></tr>`; }).join('')}</table>
       <h3>Engpässe</h3>${engpass.length ? `<ul>${engpass.slice(0, 12).map((b) => `<li><button class="mini" data-ort="${b.id}">${stufe(b).name || b.def.name}</button> <span>${NOT[b.not]}</span>${b.not === 'rohstoff' ? ` <span class="wa"><i class="w w-${b.fehlt}"></i><span>${wname(b.fehlt)}</span></span>` : ''}</li>`).join('')}</ul>` : '<p>Alle Betriebe laufen.</p>'}</div>`; this.wirt.querySelector('.rolle').scrollTop = roll;
   }
@@ -77,7 +84,7 @@ export class Stadt {
   /** Zusatzzeilen für ein ausgewähltes Gebäude */
   feld(b) {
     const d = b.def; let x = ''; if (b.umbau) x += `<div class="bar num go"><i style="transform:scaleX(${(b.umbau.t / b.umbau.total).toFixed(3)})"></i><span>${Math.round((b.umbau.t / b.umbau.total) * 100)} %</span></div>`;
-    if (!d.jobs) return x + (d.gibt?.wasser && !b.umbau ? `<p>Wasser: <b>${Math.round(d.gibt.wasser * (stufe(b).wasser || 1))}</b></p>` : '');
+    if (!d.jobs) return x + (wohnraum(b) && aktiv(this.g.sim) ? `<p><span>Wohnraum</span> <b class="num">${wohnraum(b)}</b></p>` : '') + (d.gibt?.wasser && !b.umbau ? `<p>Wasser: <b>${Math.round(d.gibt.wasser * (stufe(b).wasser || 1))}</b></p>` : '');
     const teil = (o, l) => Object.keys(o || {}).map((g) => `<span class="wa" title="${wname(g)}">${RES.includes(g) ? ICON[g] : `<i class="w w-${g}"></i>`}<b class="num">${Math.floor(l?.[g] || 0)}</b></span>`).join('');
     return `${x}<div class="bar num xp"><i style="transform:scaleX(${(b.takt || 0).toFixed(3)})"></i><span>${Math.round((b.eff || 0) * 100)} %</span></div><div class="stats"><span>Arbeiter <b>${b.workers}/${d.jobs}</b></span>${d.ein ? `<span class="wa">${teil(d.ein, b.ein)}</span><i class="pf">→</i>` : ''}<span class="wa">${teil(d.aus, b.aus)}</span></div>${b.not && b.not !== 'umbau' ? `<p><b>${NOT[b.not]}</b></p>` : ''}`;
   }

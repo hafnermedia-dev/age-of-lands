@@ -10,6 +10,7 @@ import { neuesKonto, wirtTick, betrieb, stufe, zug, hatWaren, zahlWaren, preisVo
 import { WAREN } from './bau.js';
 import { feldArbeit, feldTick, feldPlan, feldAnlegen, feldBestellt, belege, ablegen, genug, fruechte } from './feld.js';
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
+import { sorte, verlust, stadtBefehl } from './buerger.js';
 import { SCENARIOS } from './scenarios.js';
 import { initNatur, naturTick } from './natur.js';
 import { initSandbox, sandboxTick, sandboxCmd, chronicle, modHp, isOn } from './sandbox.js';
@@ -375,6 +376,7 @@ export class Sim {
         this.shipments.push({ p: pid, card: c.card, t: this.rules.shipTime }); return true;
       }
       case 'ausbau': return !!b && b.owner === pid && ausbauStart(this, p, b, c.ids);
+      case 'stadt': return stadtBefehl(this, p, c);
       case 'pause': if (!b || b.owner !== pid || !b.def.jobs) return false; b.pause = !b.pause; return true;
       case 'ware': { // Waren am Markt handeln: teurer einkaufen als verkaufen
         const g = WAREN[c.g] && c.g, n = Math.min(100, Math.floor(c.n)); if (!g || !(n > 0) || !this.buildings.some((o) => o.owner === pid && o.done && o.def.trade)) return false;
@@ -607,7 +609,7 @@ export class Sim {
   kill(u, by, a) {
     u.hp = 0; this.removeEnt(u, this.units);
     const p = this.players[u.owner], k = by && this.players[by.owner];
-    if (p) { p.pop -= u.def.pop; p.stats.lost++; if (u.type === 'settler') p.stats.civil++; if (u.type === 'explorer') this.respawn.push({ p: p.id, t: 60 }); }
+    if (p) { p.pop -= u.def.pop; p.stats.lost++; if (by) verlust(this, p); if (u.type === 'settler') p.stats.civil++; if (u.type === 'explorer') this.respawn.push({ p: p.id, t: 60 }); }
     if (k) { k.stats.kills++; this.xp(k, 8 + RES.reduce((s, r) => s + (u.def.cost[r] || 0), 0) * 0.12); }
     if (this.sb) { this.heat[((u.z / 4) | 0) * 40 + ((u.x / 4) | 0)]++; const d = this.sb.dead; d.push({ type: u.type, owner: u.owner, x: u.x, z: u.z, ...(u.mod && { mod: u.mod }) }); if (d.length > 120) d.shift(); }
     this.emit('die', { u, blast: !!(a && a.aoe), bx: by?.x, bz: by?.z });
@@ -800,7 +802,7 @@ export class Sim {
     this.setAnim(u, anim);
     let g = rate * p.gather[o.res] * DT * (this.sb?.gather || 1) * (1 + p.w.zuf * 0.2) * (p.w.zieh.length ? zug(p, o.res, t.x, t.z) : 1);
     if (t.kind === 'res') { const k = Math.min(rate * DT, t.amount); if (!this.sb?.infinite || t.type === 'crate') t.amount -= k; if (t.type === 'crate') g = k; if (t.amount <= 0.001) this.removeRes(t); }
-    p[o.res] += g; p.stats.gathered += g;
+    p[o.res] += g; p.stats.gathered += g; if (o.res === 'food' && t.kind === 'res' && t.type !== 'crate') sorte(p, this, t.type);
   }
   /** Nächstes Vorkommen mit freiem, zugänglichem Platz; von = Standort des Siedlers, wenn um einen anderen Punkt gesucht wird */
   nearestRes(x, z, res, max, prefer, skip, owner, von = null) {

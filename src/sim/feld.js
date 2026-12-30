@@ -4,6 +4,7 @@
 import * as Mh from './mathe.js';
 import { N, DT, BUILDINGS } from './data.js';
 import { stufe, zug } from './wirtschaft.js';
+import { sorte } from './buerger.js';
 
 /** Zustände einer Teilfläche. TOT: dort steht etwas anderes, etwa ein Baum */
 export const TOT = -1, BRACHE = 0, GEHACKT = 1, WAECHST = 2, REIF = 3, GARBE = 4;
@@ -91,7 +92,7 @@ export function feldTick(s, b) {
 
 /** Bucht eine Last: Nahrung und Münzen sofort, Getreide in das Lager des Hofs */
 export function ablegen(s, u) {
-  const t = u.trag; u.trag = null; if (!t || !(t.n > 0)) return; const p = s.players[u.owner]; if (!p) return;
+  const t = u.trag; u.trag = null; if (!t || !(t.n > 0)) return; const p = s.players[u.owner]; if (!p) return; if (t.res === 'food') sorte(p, s, t.c);
   if (t.res === 'grain') { const b = s.ents.get(t.b); p.w.gemacht.grain = (p.w.gemacht.grain || 0) + t.n; if (b) { b.aus ||= {}; b.aus.grain = (b.aus.grain || 0) + t.n; } else p.w.lager.grain = Math.min(Math.max(p.w.kap, p.w.lager.grain || 0), (p.w.lager.grain || 0) + t.n); return; }
   p[t.res] += t.n; p.stats.gathered += t.n; s.emit('ernte', { p: u.owner, b: t.b, res: t.res, n: t.n });
 }

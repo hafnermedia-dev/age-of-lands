@@ -5,6 +5,7 @@ import { UNITS, BUILDINGS, AGES, CARDS, TECHS, TRAITS, NEUTRAL, N } from './data
 
 import { planWirtschaft } from './planer.js';
 import { feldPlan } from './feld.js';
+import { verwalte } from './buerger.js';
 const CAP = [17, 28, 38, 46, 52];
 const SPLIT = [{ food: 0.65, wood: 0.35, coin: 0 }, { food: 0.42, wood: 0.3, coin: 0.28 }, { food: 0.42, wood: 0.18, coin: 0.4 }, { food: 0.42, wood: 0.16, coin: 0.42 }, { food: 0.42, wood: 0.18, coin: 0.4 }];
 const COUNTER = { heavy: 'skirmisher', cav: 'pikeman', light: 'hussar', artillery: 'hussar', lightcav: 'skirmisher' };
@@ -63,6 +64,7 @@ export class AI {
     for (const w of mine) if (w.type === 'wagon' && !w.order) for (const t of ['barracks', 'market', 'stable', 'house']) { if (p.age < BUILDINGS[t].age || (t !== 'house' && has(t))) continue; const at = this.spot(t, tc); if (at && this.do({ c: 'build', ids: [w.id], type: t, x: at[0], z: at[1] })) return; }
     if (s.rules.packages && this.n % 10 === 0 && !saving) for (const i of [0, 2, 1]) if (this.do({ c: 'package', i })) break;
 
+    if (this.n % 10 === 5) { const v = p.w.stadt, k = verwalte(s, p); if (k) for (const q of ['steuer', 'ration']) if (v[q] !== k[q]) this.do({ c: 'stadt', k: q, v: k[q] }); }
     // Bauen
     const unfinished = blds.filter((b) => !b.done && !b.cells);
     for (const b of unfinished) if (!settlers.some((u) => u.order?.t === 'build' && u.order.id === b.id)) this.send(settlers, b, 2);

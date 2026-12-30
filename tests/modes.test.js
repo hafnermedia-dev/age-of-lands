@@ -31,7 +31,7 @@ test('Verbündete: kein Beschuss, gemeinsame Sicht, offene Tore, gemeinsamer Sie
   const s = game('supremacy', 4, { teams: [0, 1, 0, 1] }), [a, b] = duel(s, 0, 2); run(s, 15); assert.equal(a.hp, a.maxHp); assert.equal(b.hp, b.maxHp);
   const t = tc(s, 2); assert.ok(s.visible(t.x, t.z)); assert.ok(!s.visible(tc(s, 1).x, tc(s, 1).z));
   const w = [-1, 0, 1].map((i) => s.addBuilding('wall', 2, t.x + i, t.z + 9, true)); s.cmd(2, { c: 'gate', b: w[1].id }); s.path.who = 0; assert.ok(s.path.freeAt(t.x, t.z + 9)); s.path.who = 1; assert.ok(!s.path.freeAt(t.x, t.z + 9));
-  assert.ok(s.cmd(0, { c: 'tribute', to: 2, res: 'food', n: 100 })); assert.equal(s.players[2].food, 390); assert.equal(s.cmd(0, { c: 'tribute', to: 1, res: 'food', n: 100 }), false);
+  const vor = s.players[2].food; assert.ok(s.cmd(0, { c: 'tribute', to: 2, res: 'food', n: 100 })); assert.equal(s.players[2].food, vor + 90); assert.equal(s.cmd(0, { c: 'tribute', to: 1, res: 'food', n: 100 }), false);
   s.destroy(tc(s, 1), null); assert.equal(s.over, null); assert.ok(!s.units.some((u) => u.owner === 1)); s.destroy(tc(s, 3), null); assert.deepEqual(s.over.winners, [0, 2]);
 });
 

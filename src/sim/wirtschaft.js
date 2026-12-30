@@ -4,6 +4,7 @@ import * as Mh from './mathe.js';
 import { DT, RES, BUILDINGS } from './data.js';
 import { WAREN, WARE, STUFEN, grundStufe } from './bau.js';
 import { feldBetrieb } from './feld.js';
+import { aktiv, stadtTick } from './buerger.js';
 
 const GRUNDLAGER = 150, GRUNDKARREN = 3, GRUNDWASSER = 4, LADUNG = 12, TEMPO = 3.2; // Felder je Sekunde
 const RESERVE = 60; // so viel Holz, Nahrung und Münzen bleiben für die Bauherren liegen
@@ -62,16 +63,17 @@ function sekunde(s, p) {
   }
   Object.assign(w, { kap, karren, wasser: [wV, wH], strom: [sV, sH], forschung: Math.min(0.5, fo), tempo: Math.min(1.2, te), preis: pr, steuer: st, unterhalt: unter });
   // Bürger kaufen, was da ist: das bringt Münzen und Zufriedenheit
-  let arten = 0, satt = 0;
+  let arten = 0, satt = 0, handel = 0;
   for (const g of WARE) {
     const d = WAREN[g], da = w.lager[g] || 0, ziel = Math.max(0.5, Math.min(1.6, 1.6 - (da / kap) * 1.3)); w.kurs[g] = (w.kurs[g] ?? 1) + (ziel - (w.kurs[g] ?? 1)) * 0.02;
     if (!d.bedarf || p.age < d.ab) continue;
     const will = (p.pop * d.bedarf) / 60, n = Math.min(da, will); arten++;
-    if (n > 0) { w.lager[g] = da - n; const c = n * preisVon(p, g) * (1 + pr); p.coin += c; p.stats.gathered += c; w.umsatz = (w.umsatz || 0) + c; }
+    if (n > 0) { w.lager[g] = da - n; const c = n * preisVon(p, g) * (1 + pr); p.coin += c; handel += c; p.stats.gathered += c; w.umsatz = (w.umsatz || 0) + c; }
     w.deckung[g] = (w.deckung[g] || 0) * 0.95 + (will > 0 ? n / will : 0) * 0.05; satt += w.deckung[g];
   }
-  w.zuf = Math.min(1, zufr / 100 + (arten ? (satt / arten) * 0.55 : 0));
   p.coin = Math.max(0, p.coin + (st * p.pop - unter) / 60);
+  if (aktiv(s)) stadtTick(s, p, s.buildings.filter((b) => b.owner === p.id && b.done), { bank: (st * p.pop) / 60, handel, unterhalt: unter / 60 });
+  else w.zuf = Math.min(1, zufr / 100 + (arten ? (satt / arten) * 0.55 : 0));
   if (B.length) fahrplan(s, p, B);
 }
 

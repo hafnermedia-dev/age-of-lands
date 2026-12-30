@@ -11,7 +11,7 @@ test('Alarm bringt Siedler in Sicherheit und danach zurück zur Arbeit', () => {
   const job = us.map((u) => u.order.res); us[0].hp = 50;
   assert.ok(s.cmd(0, { c: 'alarm' })); run(s, 15);
   assert.equal(tc.inside.length, 6); assert.equal(p.pop, pop); assert.ok(us.every((u) => !s.get(u.id)));
-  const f = p.food; run(s, 5); assert.equal(p.food, f, 'drinnen wird nicht gesammelt'); assert.ok(us[0].hp > 65, 'Heilung');
+  const f = p.food; run(s, 5); assert.ok(p.food <= f && f - p.food < 2, 'drinnen wird nicht gesammelt, nur gegessen'); assert.ok(us[0].hp > 65, 'Heilung');
   assert.ok(s.cmd(0, { c: 'alarm' })); run(s, 1);
   assert.equal(tc.inside.length, 0); assert.deepEqual(us.map((u) => u.order?.res), job); assert.ok(us.every((u) => s.get(u.id) === u && s.path.freeAt(u.x, u.z)));
   run(s, 20); assert.ok(p.food > f);

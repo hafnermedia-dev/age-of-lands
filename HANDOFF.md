@@ -13,6 +13,7 @@ Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 
 - **Kinokamera** (`src/ui/kino.js`): Regie, freier Flug, Drohne, Umkreisen, Verfolgen, Überflug, Schiene, Pfad, Aufnahme; Tiefenschärfe, Blickfeld, Zeitlupe (nicht im Mehrspieler).
 - **Gebäuderegister** (`src/sim/bau.js`): Waren, Kategorien, 46 neue Gebäude, Ausbaustufen. `pruefe()` findet unbekannte Waren, fehlende Hersteller, unerreichbare Freischaltungen und Kreise.
 - **Wirtschaft** (`src/sim/wirtschaft.js`): Produktion mit Arbeitern, Wasser, Strom, örtlichen Lagern, Karren, Preisen, Zufriedenheit, Ausbau und Anhalten. Computergegner planen sie in `planer.js`. Spielstände der Fassung 2 werden übernommen.
+- **Einwohner** (`src/sim/buerger.js`, Blatt `src/ui/einwohner.js`): `p.w.stadt` mit Zahl, Wohnraum, Steuerstufe, Ration, Zufriedenheit. Einwohner sind eine Zahl, keine Figuren; `p.pop` zählt weiter nur Einheiten. Alle Startwerte (Steuern, Rationen, Stimmungen) stehen oben in der Datei. Ein Monat dauert eine Minute. Der Zielwert ist 50 plus die Einflüsse der jetzigen Lage (`einfluesse`), der wirkliche Wert nähert sich um höchstens 0,4 je Sekunde; nichts wird aufsummiert. `p.w.zuf` (Arbeitstempo) folgt aus der Stimmung, -2 bis 1. Mindestens 30 % der Stadt bleiben immer. Szenarien laufen ohne das System, in der Sandbox schaltet `sb.buerger`.
 - **Gebäudemodelle**: Baukasten `tools/blender/haus.py`, Rezepte in `generate_buildings.py`, 1 bis 3 Baustile je Art, zwei Netzstufen, Bauphase und Schadensschwelle je Teil, bewegliche Teile mit Drehpunkt. `src/render/gebaeude.js` lädt sie erst bei Bedarf.
 - **Ältere Gebäude** (`tools/blender/generate_grund.py`): Stadtzentrum, Markt, Kaserne, Reiterhof, Gießerei, Wachturm, Mühle, Plantage, Handelsposten mit 3 bis 5 Baustilen, Mauern und Tore als Einzelteile (`wall.glb`, `gate.glb`). Eigenes Skript, damit Änderungen daran die 46 anderen nicht neu bauen. Den kleinen Garten am Haus bepflanzt das Spiel (`gebaeude.js: GARTEN`).
 - **Wohnhäuser**: fünf Dateien `house0` bis `house4`, je sechs Grundrisse `<stil>v<form>`. `gebaeude.js: hausArt` leitet aus der Hausnummer Grundriss, Spiegelung, Maße und Farben ab, unverändert über Zeitalter und Spielstände. Stadtzentrum, Mauern und die ersten beiden Häuserdateien lädt `ladeGrund` vor der Partie, den Rest im Hintergrund; fehlt eine Datei noch, steht solange die nächstliegende Bauart da.
@@ -45,7 +46,8 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Ertrag je Siedler und Sekunde mit zehn Siedlern: Plantagenfrüchte 0,59 bis 0,71 Münzen; mit drei Siedlern bis etwa 1,0
 - Berufe: insgesamt 78 GLB, 651 Netze, 2.213.255 Dreiecke, 0 Fehler. Im Spiel angesehen: Fällen, Entasten, Sägen, Stapel, alle fünf Arbeitsorte, Löschen im Fass, Laden mitten im Sägen, Auswahltafel. Klänge nur eingebaut, nicht abgehört
 - Leistung der Berufe gegen 0.2.12, abwechselnd gemessen: 40 Holzfäller und 10 Bergleute im dichten Wald, Stufe Mittel, 1280 x 800, von weitem 66 und vorher 67 ms je Bild, nah 101 und vorher 102 ms (je drei Messungen, vor der Nachbesserung der Platzvergabe). Rechenschritt danach: im Mittel der ersten 10 s 1,8 und vorher 2,6 ms, im Dauerbetrieb 0,3 bis 0,6 und vorher 0,2 bis 0,3 ms
-- 149 Tests, Produktionsbuild
+- Einwohner: im Spiel angesehen mit Reglern, Warenblatt, Russisch und kleinem Fenster (900 x 620). Partien Computer gegen Computer über 9 Minuten (Karte 3): Gesamteinnahmen 10.427 und 10.508, vorher 10.309 und 8.941; Städte wachsen auf 41 bis 48 Einwohner. Nur eine Karte und die Stufe Normal gemessen, eine lange Partie von Hand steht aus
+- 158 Tests, Produktionsbuild
 - Im Spiel: Warenketten bis Brot, Möbelholz und Automobil, Karren, Arbeiter zuweisen, Ausbau des Dorfzentrums, Bauphasen, Schäden, Zeitaltertafel. Nur in der Sandbox und mit dem ersten Volk angesehen; eine ganze Partie über alle Zeitalter von Hand steht aus
 - Im laufenden Spiel: dieselbe Siedlung aus acht Richtungen, flach und senkrecht; Tasten, Zoom, Perspektiven, alle neun Kinomodi
 
@@ -73,6 +75,6 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Fernbilder wirken steil von oben und sehr flach falsch: dort bleibt das Netz länger (`wald.js`).
 
 ## Als Nächstes
-0. Auftrag Wirtschaft, Bevölkerung und Burg in 17 Phasen; zuerst Lager, Steuern, Rationen
+0. Auftrag Wirtschaft, Bevölkerung und Burg in 17 Phasen. Erledigt: Bestandsaufnahme, Steuern, Rationen, Zufriedenheit, Zuzug und Wegzug. Als Nächstes sichtbare Lager und Kornspeicher, danach Bevölkerungsschichten mit eigenen Bedürfnissen. Noch offen aus den erledigten Phasen: Arbeitsverweigerung und Streiks, Einwohner als sichtbare Figuren, Reichweite öffentlicher Gebäude
 1. Übrige Truppen, Tiere und Fahrzeuge aus Blender (Baukasten `figur.py` ist dafür da); Schiffe samt Häfen
 2. Aus der Bauliste fehlen: Straßen und Laternen, Eisenbahnnetz, Marine, weitere Militär- und Verwaltungsbauten, größere Grundflächen beim Ausbau, Umweltbelastung, Streiks, Brände, Zeitalter VI bis X

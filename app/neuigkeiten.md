@@ -1,3 +1,11 @@
+## Einwohner, Steuern und Rationen
+- In Euren Häusern leben jetzt Einwohner. Jedes Haus und das Stadtzentrum bietet Wohnraum, mit jeder Ausbaustufe mehr.
+- Elf Steuerstufen, von großzügiger Unterstützung bis Ausbeutung. Einmal im Monat, also jede Minute, fließt das Geld in die Kasse oder hinaus.
+- Acht Rationen, von keiner bis zur doppelten. Die Einwohner essen aus Eurem Vorrat; wer Beeren, Wild und verschiedene Feldfrüchte erntet, bekommt einen Bonus für Vielfalt.
+- Die Zufriedenheit reicht von 0 bis 100. Das neue Blatt "Einwohner" unter "Wirtschaft" zeigt jeden Grund mit seinem Wert, dazu Zuzug, Wegzug und die Monatskasse.
+- Zufriedene Städte wachsen und arbeiten schneller. Hungrige und ausgepresste Einwohner ziehen fort, arbeiten langsamer und plündern zuletzt die Kasse.
+- Computergegner stellen Steuern und Rationen selbst ein. In der Sandbox lässt sich das System abschalten, alte Spielstände bekommen ihre Einwohner beim Laden.
+
 ## Holzfäller, Bergleute und Schmiede bei der Arbeit
 - Holzfäller fällen den Baum, schlagen die Äste ab und zersägen den Stamm. Der Baum fällt dorthin, wo Platz ist, und wird mit jedem Schnitt kürzer. Holz gibt es erst vom liegenden Stamm.
 - Bergleute stehen rund um den Fels der Silbermine, in Kohle- und Eisenmine und im Steinbruch. Sie schlagen, schaufeln und behauen.

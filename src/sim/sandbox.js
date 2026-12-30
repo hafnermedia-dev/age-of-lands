@@ -33,7 +33,7 @@ export const goalText = (s, g, who) => ({ zerstoeren: `Zerstört alle Gebäude: 
 
 /* 0 = aus, 1 = nur eigene Seite, 2 = alle Seiten */
 const BASIS = {
-  free: 0, build: 0, train: 0, tech: 0, unlock: 0, noPop: false, maxPop: 200, infinite: false, regen: false, income: 0, gather: 1, consume: false, god: false, godOwn: false, reveal: false, loose: false,
+  free: 0, build: 0, train: 0, tech: 0, unlock: 0, noPop: false, maxPop: 200, infinite: false, regen: false, income: 0, gather: 1, consume: false, buerger: true, god: false, godOwn: false, reveal: false, loose: false,
   regrow: false, wild: false, refound: false, revolt: false, clash: false,
   weather: 'klar', autoWeather: false, season: 1, yearMin: 0, hour: 11, dayMin: 0, wind: 0.6, windDir: 0.6, haze: 0,
 };
@@ -380,7 +380,7 @@ export function chronicle(s, e, d) {
 }
 
 // ---------- Befehle ----------
-const TOGGLES = ['noPop', 'infinite', 'regen', 'consume', 'god', 'godOwn', 'reveal', 'loose', 'regrow', 'wild', 'refound', 'revolt', 'clash', 'autoWeather'], SCOPES = ['free', 'build', 'train', 'tech', 'unlock'];
+const TOGGLES = ['noPop', 'infinite', 'regen', 'consume', 'buerger', 'god', 'godOwn', 'reveal', 'loose', 'regrow', 'wild', 'refound', 'revolt', 'clash', 'autoWeather'], SCOPES = ['free', 'build', 'train', 'tech', 'unlock'];
 const RANGE = { maxPop: [10, 1000], income: [0, 5000], gather: [0.1, 20], season: [0, 3.99], yearMin: [0, 120], hour: [0, 23.99], dayMin: [0, 60], wind: [0, 3], windDir: [-10, 10], haze: [0, 1] };
 export function sandboxCmd(s, c) {
   const sb = s.sb, es = (c.ids || []).map((i) => s.ents.get(i)).filter(Boolean), P = s.players[c.p]; let r = true;

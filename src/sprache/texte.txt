@@ -1620,3 +1620,72 @@ Wein|Vines|Vid|Vite|Виноград
 Steht noch|Still standing|Aún en pie|Ancora in piedi|Ещё стоит
 Äste werden abgeschlagen|Branches being cut off|Se cortan las ramas|Si tagliano i rami|Обрубают ветви
 Stamm wird zersägt|Trunk being sawn|Se sierra el tronco|Si sega il tronco|Ствол распиливают
+Großzügige Unterstützung|Generous support|Ayuda generosa|Sostegno generoso|Щедрая помощь
+Kleine Unterstützung|Small support|Ayuda pequeña|Piccolo sostegno|Небольшая помощь
+Steuerfrei|Tax free|Sin impuestos|Esente da tasse|Без налогов
+Sehr niedrige Steuern|Very low taxes|Impuestos muy bajos|Tasse molto basse|Очень низкие налоги
+Niedrige Steuern|Low taxes|Impuestos bajos|Tasse basse|Низкие налоги
+Normale Steuern|Normal taxes|Impuestos normales|Tasse normali|Обычные налоги
+Erhöhte Steuern|Raised taxes|Impuestos elevados|Tasse aumentate|Повышенные налоги
+Hohe Steuern|High taxes|Impuestos altos|Tasse alte|Высокие налоги
+Sehr hohe Steuern|Very high taxes|Impuestos muy altos|Tasse molto alte|Очень высокие налоги
+Extreme Steuern|Extreme taxes|Impuestos extremos|Tasse estreme|Чрезмерные налоги
+Ausbeutung|Exploitation|Explotación|Sfruttamento|Обирание
+Keine Rationen|No rations|Sin raciones|Nessuna razione|Без пайков
+Viertelration|Quarter ration|Un cuarto de ración|Un quarto di razione|Четверть пайка
+Halbe Ration|Half ration|Media ración|Mezza razione|Половина пайка
+Kleine Ration|Small ration|Ración pequeña|Razione piccola|Малый паёк
+Normale Ration|Normal ration|Ración normal|Razione normale|Обычный паёк
+Großzügige Ration|Generous ration|Ración generosa|Razione generosa|Щедрый паёк
+Anderthalbfache Ration|One and a half rations|Ración y media|Una razione e mezza|Полуторный паёк
+Doppelte Ration|Double ration|Ración doble|Razione doppia|Двойной паёк
+Steuern|Taxes|Impuestos|Tasse|Налоги
+Rationen|Rations|Raciones|Razioni|Пайки
+Lebensmittelvielfalt|Food variety|Variedad de alimentos|Varietà di cibo|Разнообразие еды
+Hungersnot|Famine|Hambruna|Carestia|Голод
+Wasserversorgung|Water supply|Suministro de agua|Rifornimento d’acqua|Водоснабжение
+Wohnraum|Housing|Viviendas|Alloggi|Жильё
+Obdachlosigkeit|Homelessness|Falta de vivienda|Senzatetto|Бездомность
+Kirche|Church|Iglesia|Chiesa|Церковь
+Medizin|Medicine|Medicina|Medicina|Медицина
+Waren des Alltags|Everyday goods|Bienes cotidianos|Beni quotidiani|Повседневные товары
+Stadtbild|Cityscape|Aspecto de la ciudad|Aspetto della città|Облик города
+Untätige Siedler|Idle settlers|Colonos ociosos|Coloni inattivi|Праздные поселенцы
+Kriegsverluste|War losses|Bajas de guerra|Perdite di guerra|Военные потери
+Lange Friedenszeit|Long peace|Larga paz|Lunga pace|Долгий мир
+Begeistert|Delighted|Entusiasmados|Entusiasti|В восторге
+Sehr glücklich|Very happy|Muy felices|Molto felici|Очень счастливы
+Glücklich|Happy|Felices|Felici|Счастливы
+Zufrieden|Content|Satisfechos|Soddisfatti|Довольны
+Unzufrieden|Discontented|Descontentos|Scontenti|Недовольны
+Verärgert|Annoyed|Molestos|Irritati|Раздражены
+Wütend|Angry|Furiosos|Arrabbiati|В ярости
+Aufständisch|Rebellious|Rebeldes|Ribelli|Бунтуют
+Revolution|Revolution|Revolución|Rivoluzione|Революция
+Weniger|Less|Menos|Meno|Меньше
+Mehr|More|Más|Più|Больше
+Was die Stimmung bestimmt|What shapes the mood|Qué determina el ánimo|Cosa determina l’umore|Что влияет на настроение
+Grundwert|Base value|Valor base|Valore base|Базовое значение
+Monatskasse|Monthly accounts|Cuentas del mes|Conti del mese|Казна за месяц
+Münzen je Monat|Coins per month|Monedas al mes|Monete al mese|Монет в месяц
+Nahrung je Monat|Food per month|Comida al mes|Cibo al mese|Еды в месяц
+Vorrat reicht für|Stores last for|Las reservas duran|Le scorte bastano per|Запасов хватит на
+{} Monate|{} months|{} meses|{} mesi|{} мес.
+Sorten|Kinds|Tipos|Tipi|Виды
+keine frischen|none fresh|ninguno fresco|nessuno fresco|свежих нет
+Die Stimmung ist stabil.|The mood is stable.|El ánimo es estable.|L’umore è stabile.|Настроение стабильно.
+Steigt auf {}|Rising to {}|Sube a {}|Sale a {}|Растёт до {}
+Sinkt auf {}|Falling to {}|Baja a {}|Scende a {}|Падает до {}
+Zugezogen im letzten Monat|Moved in last month|Llegados el mes pasado|Arrivati il mese scorso|Приехали за прошлый месяц
+Fortgezogen im letzten Monat|Moved away last month|Marchados el mes pasado|Partiti il mese scorso|Уехали за прошлый месяц
+Bank und Verwaltung|Bank and administration|Banco y administración|Banca e amministrazione|Банк и управление
+Verkauf an Einwohner|Sales to inhabitants|Ventas a los habitantes|Vendite agli abitanti|Продажи жителям
+Unterhalt der Gebäude|Building upkeep|Mantenimiento de edificios|Mantenimento degli edifici|Содержание зданий
+Plünderung|Looting|Saqueo|Saccheggio|Грабёж
+Ergebnis|Result|Resultado|Risultato|Итог
+Der erste Bericht kommt nach einem Monat, also nach einer Minute.|The first report arrives after one month, that is one minute.|El primer informe llega tras un mes, es decir, un minuto.|Il primo rapporto arriva dopo un mese, cioè un minuto.|Первый отчёт придёт через месяц, то есть через минуту.
+Waren und Betriebe|Goods and businesses|Bienes y talleres|Merci e botteghe|Товары и предприятия
+Die Stimmung in der Stadt: {}|The mood in the city: {}|El ánimo en la ciudad: {}|L’umore in città: {}|Настроение в городе: {}
+Die Einwohner hungern! Beschafft Nahrung oder senkt die Ration.|The inhabitants are starving! Get food or lower the ration.|¡Los habitantes pasan hambre! Conseguid comida o bajad la ración.|Gli abitanti hanno fame! Procurate cibo o riducete la razione.|Жители голодают! Добудьте еду или уменьшите паёк.
+Aufruhr! Plünderer rauben {} Münzen.|Riot! Looters steal {} coins.|¡Disturbios! Los saqueadores roban {} monedas.|Tumulto! I saccheggiatori rubano {} monete.|Бунт! Грабители похищают монеты: {}.
+Steuern, Rationen und Zufriedenheit|Taxes, rations and contentment|Impuestos, raciones y satisfacción|Tasse, razioni e soddisfazione|Налоги, пайки и довольство
