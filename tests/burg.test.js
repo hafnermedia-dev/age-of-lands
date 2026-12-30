@@ -4,7 +4,7 @@ import { Sim } from '../src/sim/sim.js';
 import { BUILDINGS, UNITS } from '../src/sim/data.js';
 import { snapshot, restore } from '../src/sim/save.js';
 import { sandboxOptions } from '../src/sim/sandbox.js';
-import { hoehe, BURGWERT, treppenSeite, reichweite } from '../src/sim/burg.js';
+import { hoehe, BURGWERT, HOCHWERT, BRUSTWEHR, istHoch, treppenSeite, reichweite } from '../src/sim/burg.js';
 
 const run = (s, sec, until) => { for (let i = 0; i < sec * 20 && !s.over && !until?.(); i++) { s.step1(); s.events.length = 0; } };
 function field(s, r) {
@@ -132,4 +132,23 @@ test('Burggebäude wirken: Ausbildung, Schaden, Unterhalt, Steuerunmut, Plünder
   assert.ok(Math.abs(p.w.unterhalt - voll * 0.75) < 1e-6); assert.equal(st(), -7); assert.equal(p.w.stadt.raum, raum + 30); assert.ok(p.w.wasser[1] >= wasser + 14); assert.ok(p.w.stadt.spar < spar * 0.95); assert.equal(p.w.stadt.gruende.find((g) => g[0] === 'hof')[1], 10);
   assert.deepEqual([p.w.burg.drill, p.w.burg.reiter, p.w.burg.waffen, p.w.burg.schatz], [0.2, 0.25, 0.06, 1]);
   const b = setze('ritterquartier'), zeit = (burg) => { p.w.burg = burg; b.queue = [{ unit: 'hussar', n: 1, t: 0, total: 100 }]; s.updateBuilding(b); return b.queue[0].t; }; p.popCap = 200; const mit = zeit(p.w.burg), ohne = zeit(undefined); assert.ok(Math.abs(mit / ohne - 1.45) < 1e-6);
+});
+
+test('Erhöhen hebt Mauer, Turm und Torhaus an; der Weg dorthin führt stetig über die Stiege', () => {
+  const { s, p, x, z } = burg(), stein = p.w.lager.stone, holz = p.wood; const turm = s.get(s.cmd(0, { c: 'turm', b: s.wallAt(x + 4, z, 0).id })), hp = turm.maxHp; p.w.lager.stone = stein; p.wood = holz;
+  const u = s.addUnit('musketeer', 0, x, z + 4); for (const i of [2, 3, 4]) assert.ok(s.cmd(0, { c: 'erhoehen', b: s.wallAt(x + i, z, 0).id }));
+  assert.equal(stein - p.w.lager.stone, 8, 'zwei Stücke und ein Turm'); assert.equal(holz - p.wood, 16); const t = s.wallAt(x + 4, z, 0); assert.equal(t.type, 'mauerturm'); assert.ok(istHoch(t)); assert.equal(t.maxHp, Math.round(hp * HOCHWERT.fest));
+  assert.equal(s.cmd(0, { c: 'erhoehen', b: t.id }), false, 'nur einmal'); s.cmd(0, { c: 'move', ids: [u.id], x: x + 3, z, o: 1 }); let sprung = 0, vor = null;
+  run(s, 40, () => { const h = hoehe(s, u); if (vor != null) sprung = Math.max(sprung, Math.abs(h - vor)); vor = h; return !u.order; }); assert.ok(u.o && Math.abs(u.x - x - 3) < 0.4); assert.ok(sprung < 0.45, `größter Schritt ${sprung}`);
+  assert.ok(Math.abs(hoehe(s, u) - s.wallAt(x + 3, z, 0).y - HOCHWERT.hoch) < 1e-6); assert.equal(reichweite(s, u, u.def.r), u.def.r.range + HOCHWERT.weit); u.x = x + 4; assert.equal(reichweite(s, u, u.def.r), u.def.r.range + HOCHWERT.turmWeit);
+  p.wood = 1e4; p.w.lager.stone = 1e4; assert.ok(s.cmd(0, { c: 'erhoehen', b: s.wallAt(x - 4, z, 0).id, alle: true })); for (let i = -4; i <= 4; i++) assert.ok(istHoch(s.wallAt(x + i, z, 0)), String(i));
+  const tor = s.get(s.cmd(0, { c: 'gate', b: s.wallAt(x - 2, z, 0).id })); assert.ok(tor.type === 'burgtor' && tor.hoch); const r = restore(JSON.parse(JSON.stringify(snapshot(s)))); assert.ok(istHoch(r.get(tor.id))); assert.equal(r.get(tor.id).maxHp, tor.maxHp);
+});
+
+test('Niedrige Mauer: hält auf, ist nicht begehbar, deckt nur den, der dicht dahinter steht', () => {
+  const s = new Sim({ ai: [false, false], start: 'reich', seed: 3 }), p = s.players[0], [x, z] = field(s, 7); p.age = 1; p.wood = 500; p.w.lager.stone = 40; for (const b of s.buildings) b.def = { ...b.def, atk: null };
+  const w = s.addUnit('settler', 0, x, z + 3); assert.ok(s.cmd(0, { c: 'wall', art: 'niedermauer', ids: [w.id], x: x - 3, z, x1: x + 3, z1: z })); assert.equal(p.w.lager.stone, 33); run(s, 90, () => s.buildings.filter((b) => b.type === 'niedermauer').every((b) => b.done)); assert.ok(s.wallAt(x, z, 0).done);
+  assert.ok(!s.path.gang.some(Boolean)); assert.ok(s.path.find(x, z - 2, x, z + 2).length > 1, 'kein gerader Weg hindurch'); const a = still(s.addUnit('musketeer', 0, x, z + 1)), b = still(s.addUnit('musketeer', 1, x, z - 5)); a.hp = a.maxHp = b.hp = b.maxHp = 1e4;
+  const schuss = (t, by) => { const h = t.hp; s.hurt(t, 100, UNITS.musketeer.r, by); return h - t.hp; }, voll = schuss(b, a); assert.ok(Math.abs(schuss(a, b) / voll - BRUSTWEHR) < 1e-6); a.z = z + 4; assert.equal(schuss(a, b), voll, 'weiter hinten keine Deckung'); a.z = z + 1; b.z = z + 6; assert.equal(schuss(a, b), voll, 'von hinten keine Deckung');
+  s.removeEnt(a, s.units); s.removeEnt(b, s.units); const t = s.get(s.cmd(0, { c: 'gate', b: s.wallAt(x, z, 0).id })); assert.equal(t.type, 'gate'); p.age = 2; assert.ok(s.cmd(0, { c: 'staerken', b: s.wallAt(x - 3, z, 0).id })); assert.equal(s.wallAt(x - 3, z, 0).type, 'burgmauer');
 });

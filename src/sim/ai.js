@@ -3,7 +3,7 @@
 import * as Mh from './mathe.js';
 import { UNITS, BUILDINGS, AGES, CARDS, TECHS, TRAITS, NEUTRAL, N } from './data.js';
 
-import { istTor, istTurm, treppenSeite, steigt, gangPlaetze } from './burg.js';
+import { istTor, istTurm, istMauer, istHoch, treppenSeite, steigt, gangPlaetze } from './burg.js';
 import { planWirtschaft, mangel } from './planer.js';
 import { HAUSHALT, haushalt, siedlerZuerst, streifzug, ueberlegen } from './haushalt.js';
 import { seePlan, seezug, kolonie, nurPerSchiff } from './seeplan.js';
@@ -111,6 +111,7 @@ export class AI {
     seePlan(this, p, tc, settlers, blds.filter((b) => !b.cells), unfinished.length < bauten && !saving && !this.threat);
     if (this.L.walls && p.age >= 2 && has('barracks') && has('stable') && !this.threat && this.n % 3 === 0) this.walls(p, tc, settlers, blds);
     if (p.age >= 2 && this.sides && !this.walling && this.n % 3 === 1) this.burg(p, tc, blds, army);
+    if (p.age >= 1 && this.sides && !this.walling && !this.threat && this.n % 12 === 5) this.brustwehr(p, settlers, blds);
 
     // Arbeiter verteilen
     const cnt = { food: 0, wood: 0, coin: 0 }, by = { food: [], wood: [], coin: [] };
@@ -256,8 +257,8 @@ export class AI {
   }
   /** Steht der Ring, wird er nach und nach zur begehbaren Burgmauer: Stücke verstärken, Treppen an den Toren, Türme, Wachen */
   burg(p, tc, blds, army) {
-    const ring = !blds.some((b) => b.type === 'wall' || b.type === 'gate'), ziel = ring || blds.filter((b) => b.type === 'burgmauer').length > 40 ? this.hofwunsch(p, blds) : null;
-    const s = this.s, stein = p.w.lager.stone || 0, dist = (b, o) => Mh.hypot(b.x - o.x, b.z - o.z), T = blds.filter((b) => b.type === 'treppe'), tore = blds.filter((b) => b.type === 'burgtor'), M = blds.filter((b) => b.done && b.type === 'burgmauer');
+    const ring = !blds.some((b) => b.type === 'wall' || b.type === 'gate'), ziel = ring || blds.filter(istMauer).length > 40 ? this.hofwunsch(p, blds) : null;
+    const s = this.s, stein = p.w.lager.stone || 0, dist = (b, o) => Mh.hypot(b.x - o.x, b.z - o.z), T = blds.filter((b) => b.type === 'treppe'), tore = blds.filter((b) => b.type === 'burgtor'), M = blds.filter((b) => b.done && istMauer(b));
     if (this.threat) return this.wache(blds, army);
     if (stein < Math.max(24, ziel ? BUILDINGS[ziel].waren.stone : 0) && p.coin > 450 && this.do({ c: 'ware', g: 'stone', n: 10, buy: true })) return; // was der Steinbruch nicht liefert, kommt vom Markt
     if (T.some((b) => !b.done)) { const b = T.find((q) => !q.done); if (!s.units.some((u) => u.owner === this.id && u.order?.t === 'build' && u.order.id === b.id)) { const u = s.units.find((q) => q.owner === this.id && q.type === 'settler' && q.order?.t !== 'build'); if (u) this.do({ c: 'smart', ids: [u.id], t: b.id }); } }
@@ -272,11 +273,25 @@ export class AI {
     }
     const alt = blds.filter((b) => b.done && (b.type === 'wall' || b.type === 'gate')), q = this.sides.find((o) => o.gate != null);
     const leute = s.units.filter((u) => u.owner === this.id && u.type === 'settler'); if (ziel && this.hofbau(ziel, p, tc, leute)) return;
-    if (!alt.length) this.graben(p, leute, blds);
+    if (!alt.length) { if (!this.hoeher(p, tc, q, blds)) this.graben(p, leute, blds); }
     else if (stein >= 8 && p.wood > 120) { // vom Haupttor aus nach beiden Seiten, damit der Wehrgang zusammenhängt
       const [x, z] = q ? q.at(q.gate) : [tc.x, tc.z]; alt.sort((c, d) => Mh.hypot(c.x - x, c.z - z) - Mh.hypot(d.x - x, d.z - z) || c.id - d.id); for (let i = 0; i < 4 && i < alt.length; i++) if (!this.do({ c: 'staerken', b: alt[i].id })) break;
     }
     this.wache(blds, army);
+  }
+  /** Ist viel Stein übrig, wächst die Mauer rund um das Haupttor zur hohen Mauer */
+  hoeher(p, tc, q, blds) {
+    if ((p.w.lager.stone || 0) < 70 || p.wood < 380 || blds.filter(istHoch).length >= 24) return false; const [x, z] = q ? q.at(q.gate) : [tc.x, tc.z], d = (b) => Mh.hypot(b.x - x, b.z - z);
+    const b = blds.filter((o) => o.done && o.def.gang === 1 && !istHoch(o) && d(o) < 14).sort((a, c) => d(a) - d(c) || a.id - c.id)[0]; return !!b && !!this.do({ c: 'erhoehen', b: b.id });
+  }
+  /** Brustwehr: zwei kurze niedrige Mauern vor jedem Tor, hinter denen Schützen in Deckung stehen. Das Tor selbst bleibt frei. */
+  brustwehr(p, settlers, blds) {
+    if ((p.w.lager.stone || 0) < 12 || p.wood < 260 || blds.some((b) => b.cells && !b.done)) return;
+    for (const q of this.sides) {
+      if (q.gate == null || (q.brust || 0) > 1) continue; const t = q.brust ? 1 : -1, F = [2, 3, 4, 5].map((k) => q.gate + t * k); q.brust = (q.brust || 0) + 1;
+      if (!F.every((i) => this.frei('niedermauer', ...q.at(i, 6)))) continue; const a = q.at(F[0], 6), b = q.at(F[3], 6), w = this.pick(settlers, a[0], a[1], 2);
+      if (w.length && this.do({ c: 'wall', art: 'niedermauer', ids: w, x: a[0], z: a[1], x1: b[0], z1: b[1] })) return;
+    }
   }
   /** Bis zu acht Schützen halten den Wehrgang über den Treppen */
   wache(blds, army) {

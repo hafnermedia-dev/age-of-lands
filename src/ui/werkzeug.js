@@ -73,7 +73,7 @@ export class Werkzeuge {
   }
   warum(b, w) { const n = naechste(b); return w === 'zeitalter' ? `Benötigt: ${AGES[b.st + 1].name}` : w === 'kosten' ? this.g.stadt.fehlt(n.cost, n.waren) : w; }
   kopie(b, o) {
-    const g = this.g, art = !b && o ? g.sim.weg[(o.z | 0) * 160 + (o.x | 0)] : 0, t = b ? { gate: 'wall', burgtor: 'burgmauer', zugbruecke: 'graben', treppe: 'burgmauer', burgturm: 'burgmauer' }[b.type] || b.type : art ? `weg${art}` : null; if (!t) return; const why = g.buildWhy(t); if (why) return this.nein(why); g.sound.play('click'); g.stadt.gewaehlt(t);
+    const g = this.g, art = !b && o ? g.sim.weg[(o.z | 0) * 160 + (o.x | 0)] : 0, t = b ? (b.hoch ? 'hochmauer' : null) || { gate: 'wall', burgtor: 'burgmauer', zugbruecke: 'graben', treppe: 'burgmauer', burgturm: 'burgmauer' }[b.type] || b.type : art ? `weg${art}` : null; if (!t) return; const why = g.buildWhy(t); if (why) return this.nein(why); g.sound.play('click'); g.stadt.gewaehlt(t);
     g.setMode(art ? { t: 'strasse', type: t, art } : { t: BUILDINGS[t].wall ? 'wall' : 'build', type: t, rot: b.rot || 0 });
   }
   greife(b) { const g = this.g; if (!b) return; const w = versetzGrund(g.sim, g.p, b) || this.g.stadt.fehlt(...Object.values(versetzPreis(g.sim, g.p, b))); if (w) return this.nein(w); g.sound.play('click'); g.setMode({ t: 'umzug', type: b.type, b: b.id, rot: b.rot || 0 }); }

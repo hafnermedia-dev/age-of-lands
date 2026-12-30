@@ -87,6 +87,7 @@ for (const seed of [3, 5, 7, 11]) test(`KI baut eine Stadtmauer und sperrt sich 
   const s = new Sim({ ai: [false, true], civs: ['albion', 'sahran'], level: 'normal', seed }), p = s.players[1], tc = s.buildings.find((b) => b.owner === 1);
   for (const u of s.units.filter((o) => o.owner === 0)) s.kill(u, null);
   for (let i = 0; i < 14; i++) s.addUnit('settler', 1, tc.x - 4 + (i % 7), tc.z + 4 + (i / 7 | 0));
+  { const f = s.buildings.find((b) => b.owner === 0); f.hp = f.maxHp = 1e9; } // sonst endet die Partie mit dem Sieg, bevor gezählt wird
   p.age = 2; p.popCap = 60; for (const t of ['barracks', 'stable']) { const at = p.ai?.spot?.(t, tc) || (s.ais || s.ai).find((a) => a?.id === 1).spot(t, tc); s.addBuilding(t, 1, ...at, true); }
   run(s, 480); // der Ring schließt sich je nach Karte zwischen 300 und 480 Sekunden
   const mine = s.buildings.filter((b) => b.owner === 1), gates = mine.filter((b) => b.type === 'gate'), walls = mine.filter((b) => b.type === 'wall' && b.done);

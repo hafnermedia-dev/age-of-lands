@@ -5,12 +5,15 @@ import { form } from './asset.js';
 import { fahnenTuch } from './tuch.js';
 import { TEAM } from './shared.js';
 import { plast } from './stoff.js';
+import { istHoch, istMauer, hohe } from '../sim/burg.js';
 
-/** Bauteile der Burg: Datei, Name, Platz für so viele Stücke */
+/** Bauteile der Burg: Datei, Platz für so viele Stücke, Name in der Datei, falls er vom Schlüssel abweicht */
 const BURGTEIL = { kern: ['burgmauer', 1500], seite: ['burgmauer', 3000], zinne: ['burgmauer', 6000], schraeg: ['burgmauer', 1500], treppe: ['treppe', 200], eckturm: ['burgturm', 300], turmzinne: ['burgturm', 900], rundturm: ['burgturm', 300], rundzinne: ['burgturm', 900], kanonenturm: ['burgturm', 300] };
+for (const k of ['kern', 'seite', 'zinne', 'schraeg', 'treppe', 'eckturm', 'turmzinne', 'rundturm', 'rundzinne', 'kanonenturm']) BURGTEIL['h_' + k] = ['hochmauer', BURGTEIL[k][1], k]; // hohe Mauer: dieselben Teile mit höherem Wehrgang
+Object.assign(BURGTEIL, { h_stiege: ['hochmauer', 300, 'stiege'], n_pfosten: ['niedermauer', 1500, 'pfosten'], n_stueck: ['niedermauer', 1500, 'stueck'] });
 const GRABEN = { rand: ['graben', 4000], eck: ['graben', 3000] };
 const FERN = 36; // ab diesem Kameraabstand die einfache Fassung
-const CAP = 1500, R = new THREE.Matrix4(), M = new THREE.Matrix4(), S = new THREE.Vector3(), C = new THREE.Color();
+const N = 160, CAP = 1500, R = new THREE.Matrix4(), M = new THREE.Matrix4(), S = new THREE.Vector3(), C3 = new THREE.Vector3(), C = new THREE.Color();
 const make = (f, ...a) => { const g = new Geo(); f(g, ...a); return g.build(); };
 
 export class Walls {
@@ -18,7 +21,7 @@ export class Walls {
     this.view = view; this.list = new Map(); this.t = 0; this.mat = plast({ build: true });
     const pool = (g, cap = CAP) => { const m = new THREE.InstancedMesh(g, this.mat, cap); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.setColorAt(0, C.set(0xffffff)); view.scene.add(m); return m; };
     const teil = (n) => ['holz', 'stein'].map((s) => pool(form('gebaeude/wall', `${s}_${n}`))); this.post = teil('pfosten'); this.link = teil('stueck');
-    this.burg = {}; for (const k in BURGTEIL) { const [d, n] = BURGTEIL[k], a = form(`gebaeude/${d}`, `stein_${k}`), m = (this.burg[k] = pool(a, n)); m.userData = { a, b: form(`gebaeude/${d}`, `stein_${k}_b`), n }; }
+    this.burg = {}; for (const k in BURGTEIL) { const [d, n, t = k] = BURGTEIL[k], a = form(`gebaeude/${d}`, `stein_${t}`), m = (this.burg[k] = pool(a, n)); m.userData = { a, b: form(`gebaeude/${d}`, `stein_${t}_b`), n }; }
     for (const k in GRABEN) { const [d, n] = GRABEN[k], a = form(`gebaeude/${d}`, `stein_${k}`), m = (this.burg[k] = pool(a, n)); m.userData = { a, b: a, n }; }
     this.wasser = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x31504c, roughness: 0.12, metalness: 0.1 })); this.wasser.receiveShadow = true; this.wasser.frustumCulled = false; view.scene.add(this.wasser);
     this.geo = {};
@@ -50,7 +53,7 @@ export class Walls {
   }
   /** Torhaus: die Schildwand zeigt vom Stadtzentrum weg, das Fallgatter läuft in ihrem Schlitz */
   torhaus(e) {
-    const b = e.b, r = b.axis[0] && b.axis[1] ? 'schraeg' : 'gerade', g = (e.grp = new THREE.Group()), mesh = (n) => { const m = new THREE.Mesh(form('gebaeude/burgtor', n), this.mat); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+    const b = e.b, r = b.axis[0] && b.axis[1] ? 'schraeg' : 'gerade', datei = istHoch(b) ? 'gebaeude/hochtor' : 'gebaeude/burgtor', g = (e.grp = new THREE.Group()), mesh = (n) => { const m = new THREE.Mesh(form(datei, n), this.mat); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
     mesh(`stein_${r}`); e.gatter = mesh(`gatter_${r}`); e.gatter.position.z = 0.64; g.position.set(b.x, b.y, b.z); g.rotation.y = this.richtung(b); this.view.scene.add(g);
   }
   /** Zugbrücke: Rahmen auf der Stadtseite, Klappe mit Drehpunkt am Ufer, Ketten von den Pfosten zur Spitze der Klappe */
@@ -72,7 +75,7 @@ export class Walls {
     }
     if (b.type === 'burgtor') {
       if (!e.grp) this.torhaus(e); e.grp.visible = e.g.visible;
-      if (vis) { let near = false; const was = e.go, s = this.view.sim; s.near(b.x, b.z, 3, (u) => { if (!u.o && s.friend(b.owner, u.owner) && Math.hypot(u.x - b.x, u.z - b.z) < 3) near = true; }); e.go = near && !b.locked; if (was != null && was !== e.go) this.view.sound?.at('gate', b.x, b.z); const ziel = e.go ? 1 : 0, o = e.open || 0; e.open = o + Math.sign(ziel - o) * Math.min(Math.abs(ziel - o), dt * (ziel ? 1.6 : 2.4)); e.gatter.position.y = e.open * 1.68; }
+      if (vis) { let near = false; const was = e.go, s = this.view.sim; s.near(b.x, b.z, 3, (u) => { if (!u.o && s.friend(b.owner, u.owner) && Math.hypot(u.x - b.x, u.z - b.z) < 3) near = true; }); e.go = near && !b.locked; if (was != null && was !== e.go) this.view.sound?.at('gate', b.x, b.z); const ziel = e.go ? 1 : 0, o = e.open || 0; e.open = o + Math.sign(ziel - o) * Math.min(Math.abs(ziel - o), dt * (ziel ? 1.6 : 2.4)); e.gatter.position.y = e.open * (istHoch(b) ? 2.48 : 1.68); }
     }
     if (b.type === 'zugbruecke') {
       if (!e.grp) { this.bruecke(e); this.klappen(e); } e.grp.visible = e.g.visible;
@@ -86,8 +89,8 @@ export class Walls {
     const all = [...this.post, ...this.link, ...Object.values(this.burg)]; for (const m of all) m.count = 0; this.flut = []; this.flutIx = [];
     const put = (m, b, ry, sz) => { if (m.count >= CAP) return; const k = 0.7 * Math.min(1, b.done ? b.hp / b.maxHp : 1) + 0.3; M.makeRotationY(ry).scale(S.set(1, b.done ? 1 : 0.12 + 0.85 * b.prog, sz)).setPosition(b.x, b.y, b.z); m.setMatrixAt(m.count, M); m.setColorAt(m.count++, C.setRGB(k, k, k)); };
     for (const { b, g } of this.list.values()) {
-      if (!g.visible || b.type === 'gate') continue; if (b.def.grab) { this.grabenStueck(b); continue; } if (b.def.gang) { this.burgStueck(b); continue; } const st = this.stone(b) ? 1 : 0, w = (dx, dz) => s.wallAt(b.x + dx, b.z + dz, b.owner); put(this.post[st], b, 0, 1);
-      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { if ((!dx && !dz) || !w(dx, dz)) continue; const diag = dx && dz; if (diag && (w(dx, 0) || w(0, dz))) continue; put(this.link[st], b, Math.atan2(dx, dz), diag ? 1.414 : 1); }
+      if (!g.visible || b.type === 'gate') continue; if (b.def.grab) { this.grabenStueck(b); continue; } if (b.def.gang) { this.burgStueck(b); continue; } const st = this.stone(b) ? 1 : 0, nied = b.type === 'niedermauer', glied = nied ? this.burg.n_stueck : this.link[st], w = (dx, dz) => s.wallAt(b.x + dx, b.z + dz, b.owner); put(nied ? this.burg.n_pfosten : this.post[st], b, 0, 1);
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { if ((!dx && !dz) || !w(dx, dz)) continue; const diag = dx && dz; if (diag && (w(dx, 0) || w(0, dz))) continue; put(glied, b, Math.atan2(dx, dz), diag ? 1.414 : 1); }
     }
     for (const m of all) if (m.count) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
     if (this.flut.length || this.wasser.visible) { this.wasser.visible = this.flut.length > 0; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.flut, 3)); g.setIndex(this.flutIx); g.computeVertexNormals(); this.wasser.geometry.dispose(); this.wasser.geometry = g; }
@@ -109,14 +112,16 @@ export class Walls {
   burgStueck(b) {
     const s = this.view.sim, k = 0.7 * Math.min(1, b.done ? b.hp / b.maxHp : 1) + 0.3, hoch = b.done ? 1 : 0.1 + 0.88 * b.prog;
     const put = (n, ry, dx = 0, dz = 0) => { const m = this.burg[n]; if (m.count >= m.userData.n) return; M.makeRotationY(ry); if (dx || dz) M.multiply(R.makeTranslation(dx, 0, dz)); M.elements[1] *= hoch; M.elements[5] *= hoch; M.elements[9] *= hoch; M.setPosition(M.elements[12] + b.x, b.y, M.elements[14] + b.z); m.setMatrixAt(m.count, M); m.setColorAt(m.count++, C.setRGB(k, k, k)); };
-    if (b.type === 'burgtor') return; if (b.type === 'treppe') return put('treppe', Math.atan2(b.axis[0], b.axis[1]));
+    if (b.type === 'treppe') { const [x, z] = b.cells[0]; return put(istHoch(s.ents.get(s.occ[((z - b.axis[1]) | 0) * N + ((x - b.axis[0]) | 0)])) ? 'h_treppe' : 'treppe', Math.atan2(b.axis[0], b.axis[1])); }
+    const H = istHoch(b) ? 'h_' : ''; if (!H && b.done) for (const [x, z] of b.cells) for (const [dx, dz] of hohe(s, x, z)) { const m = this.burg.h_stiege; if (m.count >= m.userData.n) break; M.makeRotationY(Math.atan2(dx, dz)).scale(C3.set(1, 1, dx && dz ? 1.414 : 1)).setPosition(x, b.y, z); m.setMatrixAt(m.count, M); m.setColorAt(m.count++, C.setRGB(k, k, k)); }
+    if (b.type === 'burgtor') return;
     const w = (dx, dz) => { const o = s.wallAt(b.x + dx, b.z + dz, b.owner); if (!o?.def.gang) return false; if (o.type !== 'treppe') return true; return o.axis[0] === dx && o.axis[1] === dz && o.cells[0][0] === b.x + dx && o.cells[0][1] === b.z + dz; };
     const S = [[0, 1], [1, 0], [0, -1], [-1, 0]], an = S.map(([x, z]) => w(x, z)), quer = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([x, z]) => !w(x, 0) && !w(0, z) && w(x, z)), Q = Math.PI / 2; // quer[i]: Ecke zwischen Seite i und i + 1
-    if (b.type !== 'burgmauer') {
-      const rund = b.type === 'rundturm', dreh = quer.some(Boolean) && !an.some(Boolean) ? Q / 2 : 0; put(rund ? 'rundturm' : b.type === 'kanonenturm' ? 'kanonenturm' : 'eckturm', dreh);
-      for (let i = 0; i < 4; i++) if (dreh ? !quer[i] : !an[i]) put(rund ? 'rundzinne' : 'turmzinne', i * Q + dreh); if (dreh) quer.forEach((q, i) => q && put('schraeg', i * Q + Q / 2)); return;
+    if (!istMauer(b)) {
+      const rund = b.type === 'rundturm', dreh = quer.some(Boolean) && !an.some(Boolean) ? Q / 2 : 0; put(H + (rund ? 'rundturm' : b.type === 'kanonenturm' ? 'kanonenturm' : 'eckturm'), dreh);
+      for (let i = 0; i < 4; i++) if (dreh ? !quer[i] : !an[i]) put(H + (rund ? 'rundzinne' : 'turmzinne'), i * Q + dreh); if (dreh) quer.forEach((q, i) => q && put(H + 'schraeg', i * Q + Q / 2)); return;
     }
-    put('kern', 0); for (let i = 0; i < 4; i++) { if (quer[i]) put('schraeg', i * Q + Q / 2); if (an[i]) continue; put('seite', i * Q); if (!quer[i]) put('zinne', i * Q, 0.25); if (!quer[(i + 3) % 4]) put('zinne', i * Q, -0.25); }
+    put(H + 'kern', 0); for (let i = 0; i < 4; i++) { if (quer[i]) put(H + 'schraeg', i * Q + Q / 2); if (an[i]) continue; put(H + 'seite', i * Q); if (!quer[i]) put(H + 'zinne', i * Q, 0.25); if (!quer[(i + 3) % 4]) put(H + 'zinne', i * Q, -0.25); }
   }
   ghost(cells) {
     const m = this.gm; m.count = 0; if (!cells) return;

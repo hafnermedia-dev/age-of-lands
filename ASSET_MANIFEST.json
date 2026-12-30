@@ -2216,7 +2216,7 @@
   "burg_burgmauer": {
    "gruppe": "burg",
    "skript": "tools/blender/generate_burg.py",
-   "marke": "1b5ca0bcd6a540e9",
+   "marke": "987418ee83d77d48",
    "quelle": "blender/buildings/burgmauer.blend",
    "dateien": [
     {
@@ -2247,7 +2247,7 @@
   "burg_treppe": {
    "gruppe": "burg",
    "skript": "tools/blender/generate_burg.py",
-   "marke": "0dca43a76a5ef46a",
+   "marke": "f4e02d7da0197668",
    "quelle": "blender/buildings/treppe.blend",
    "dateien": [
     {
@@ -2272,7 +2272,7 @@
   "burg_burgturm": {
    "gruppe": "burg",
    "skript": "tools/blender/generate_burg.py",
-   "marke": "1f9e98a68da5b364",
+   "marke": "1ff9258aec71db59",
    "quelle": "blender/buildings/burgturm.blend",
    "dateien": [
     {
@@ -2305,7 +2305,7 @@
   "burg_burgtor": {
    "gruppe": "burg",
    "skript": "tools/blender/generate_burg.py",
-   "marke": "7b622997c1fc7013",
+   "marke": "9fc6d7c8cb5104d3",
    "quelle": "blender/buildings/burgtor.blend",
    "dateien": [
     {
@@ -2325,6 +2325,105 @@
       "gatter_schraeg": 1712
      },
      "bytes": 440056,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burg_hochmauer": {
+   "gruppe": "burg",
+   "skript": "tools/blender/generate_burg.py",
+   "marke": "478f8a04457f2ad3",
+   "quelle": "blender/buildings/hochmauer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/hochmauer.glb",
+     "bytes": 660664
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "hochmauer",
+     "netze": 22,
+     "dreiecke": {
+      "stein_kern": 716,
+      "stein_kern_b": 24,
+      "stein_seite": 440,
+      "stein_seite_b": 36,
+      "stein_zinne": 220,
+      "stein_zinne_b": 36,
+      "stein_schraeg": 288,
+      "stein_schraeg_b": 72,
+      "stein_treppe": 2116,
+      "stein_treppe_b": 648,
+      "stein_eckturm": 5664,
+      "stein_eckturm_b": 888,
+      "stein_turmzinne": 660,
+      "stein_turmzinne_b": 108,
+      "stein_rundturm": 4566,
+      "stein_rundturm_b": 393,
+      "stein_rundzinne": 880,
+      "stein_rundzinne_b": 96,
+      "stein_kanonenturm": 5908,
+      "stein_kanonenturm_b": 1252,
+      "stein_stiege": 544,
+      "stein_stiege_b": 168
+     },
+     "bytes": 660664,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burg_hochtor": {
+   "gruppe": "burg",
+   "skript": "tools/blender/generate_burg.py",
+   "marke": "d0302681a80e807f",
+   "quelle": "blender/buildings/hochtor.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/hochtor.glb",
+     "bytes": 495528
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "hochtor",
+     "netze": 4,
+     "dreiecke": {
+      "stein_gerade": 7452,
+      "gatter_gerade": 1784,
+      "stein_schraeg": 9140,
+      "gatter_schraeg": 2168
+     },
+     "bytes": 495528,
+     "bewegt": 0
+    }
+   ]
+  },
+  "burg_niedermauer": {
+   "gruppe": "burg",
+   "skript": "tools/blender/generate_burg.py",
+   "marke": "eb4349aef142bdc1",
+   "quelle": "blender/buildings/niedermauer.blend",
+   "dateien": [
+    {
+     "pfad": "public/assets/models/gebaeude/niedermauer.glb",
+     "bytes": 53472
+    }
+   ],
+   "eintraege": [
+    {
+     "typ": "modell",
+     "name": "niedermauer",
+     "netze": 4,
+     "dreiecke": {
+      "stein_pfosten": 616,
+      "stein_pfosten_b": 168,
+      "stein_stueck": 936,
+      "stein_stueck_b": 48
+     },
+     "bytes": 53472,
      "bewegt": 0
     }
    ]
@@ -6297,11 +6396,19 @@
   "bild_burg": {
    "gruppe": "icons",
    "skript": "tools/blender/render_icons.py",
-   "marke": "4fe83dce9265035d",
+   "marke": "eed4f799931fc611",
    "dateien": [
     {
      "pfad": "public/assets/icons/gebaeude/burgmauer.webp",
      "bytes": 8792
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/hochmauer.webp",
+     "bytes": 7790
+    },
+    {
+     "pfad": "public/assets/icons/gebaeude/niedermauer.webp",
+     "bytes": 5320
     },
     {
      "pfad": "public/assets/icons/gebaeude/treppe.webp",
@@ -6329,6 +6436,16 @@
      "typ": "bild",
      "name": "gebaeude/burgmauer",
      "bytes": 8792
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/hochmauer",
+     "bytes": 7790
+    },
+    {
+     "typ": "bild",
+     "name": "gebaeude/niedermauer",
+     "bytes": 5320
     },
     {
      "typ": "bild",

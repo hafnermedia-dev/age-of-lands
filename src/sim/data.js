@@ -188,7 +188,7 @@ export const POST_RATE = { xp: 1, food: 1.7, wood: 1.5, coin: 1.5 }; // pro Seku
 export const MONO = { need: 3, time: 300, age: 2 }; // Handelsmonopol: so viele Posten so lange halten
 export const HEAL = { range: 7, seek: 14, calm: 9, fight: 3 }; // Lebenspunkte pro Sekunde
 export const GATE_COST = { wood: 30 };
-export const BUILD_ORDER = ['house', 'market', 'barracks', 'stable', 'tower', 'mill', 'foundry', 'plantation', 'towncenter', 'wall', 'burgmauer', 'graben', 'post', ...Object.keys(NEU)];
+export const BUILD_ORDER = ['house', 'market', 'barracks', 'stable', 'tower', 'mill', 'foundry', 'plantation', 'towncenter', 'wall', 'niedermauer', 'burgmauer', 'hochmauer', 'graben', 'post', ...Object.keys(NEU)];
 
 // rate: Einheiten pro Sekunde und Siedler
 export const RESOURCES = {

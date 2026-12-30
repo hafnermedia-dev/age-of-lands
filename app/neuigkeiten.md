@@ -1,3 +1,9 @@
+## Hohe und niedrige Mauern
+- Hohe Burgmauer: Ihr Wehrgang liegt höher. Schützen treffen von dort noch weiter und stehen besser gedeckt. Türme, Torhäuser und Treppen gibt es passend dazu in hoher Bauweise.
+- Eine vorhandene Burgmauer lässt sich erhöhen, Stück für Stück oder im Ganzen. Zwischen hohem und gewöhnlichem Wehrgang führt eine Stiege, Eure Truppen gehen einfach hinüber.
+- Niedrige Steinmauer: brusthoch, billig und schon im zweiten Zeitalter zu haben. Wer dicht dahinter steht, ist vor Schüssen von vorn gedeckt.
+- Computergegner setzen niedrige Mauern vor ihre Tore und erhöhen die Burgmauer rund um das Haupttor, wenn sie genug Stein haben.
+
 ## Handwerk vom Hopfen bis zum Buch
 - Elf neue Betriebe mit eigenen Modellen: Hopfengarten, Viehstall, Metzgerei, Räucherei, Gerberei, Sattlerei, Hanffeld, Seilerei, Fassbinderei, Papiermühle und Druckerei. An der Papiermühle und der Seilerei drehen sich die Räder, in der Druckerei arbeitet die Presse.
 - Zwölf neue Waren: Hopfen, Vieh, Fleisch, Räucherfleisch, Tierhäute, Leder, Hanf, Seile, Fässer, Papier, Bücher und Sättel. Sie liegen sichtbar auf Euren Lagerplätzen.

@@ -20,7 +20,7 @@ import { einschiffen, ausschiffen, bordSchritt, ladeSchritt, landeSchritt, mitge
 import { STRASSE, wegArt, strasseBauen, strassenPlan, unterbau, neuesNetz } from './strasse.js';
 import { versetzen, planen, planWeg, planBau, planTick } from './planung.js';
 import { SCENARIOS } from './scenarios.js';
-import { istTor, ZIEHBAR, gangFelder, stuerze, hoehe, reichweite, deckung, oben, aufMauer, burgBefehl } from './burg.js';
+import { istTor, ZIEHBAR, gangFelder, stuerze, hoehe, reichweite, deckung, oben, aufMauer, burgBefehl, erhoehe } from './burg.js';
 import { initNatur, naturTick } from './natur.js';
 import { initSandbox, sandboxTick, sandboxCmd, chronicle, modHp, isOn } from './sandbox.js';
 
@@ -341,9 +341,9 @@ export class Sim {
         const g = b && b.owner === pid && this.gateSpan(b), neu = ZIEHBAR[b?.type], cost = neu === 'gate' ? GATE_COST : BUILDINGS[neu]?.cost, W = g && !this.ohneWaren(p) ? BUILDINGS[neu].waren : null; if (!g || !this.can(p, cost) || (W && !hatWaren(p, W))) return false;
         this.pay(p, cost); if (W) zahlWaren(p, W); const k = g.walls.reduce((s, w) => s + w.hp / w.maxHp, 0) / 3;
         for (const w of g.walls) { this.setCells(w, 0); this.removeEnt(w, this.buildings); this.emit('swap', { id: w.id }); }
-        const n = this.addBuilding(neu, pid, b.x, b.z, true, g.walls.map((w) => [w.x, w.z]), g.axis); n.hp = n.maxHp * k; return n.id;
+        const n = this.addBuilding(neu, pid, b.x, b.z, true, g.walls.map((w) => [w.x, w.z]), g.axis); if (b.type === 'hochmauer') erhoehe(n); n.hp = n.maxHp * k; return n.id;
       }
-      case 'treppe': case 'turm': case 'staerken': return burgBefehl(this, p, b, c);
+      case 'treppe': case 'turm': case 'staerken': case 'erhoehen': return burgBefehl(this, p, b, c);
       case 'frucht': if (!b || b.owner !== pid || !b.feld || !fruechte(b.type).includes(c.art)) return false; b.feld.art = c.art; return true;
       case 'lock': if (!b || b.owner !== pid || !istTor(b)) return false; b.locked = !b.locked; this.setCells(b, b.id); return true;
       case 'bord': return t?.owner === pid && einschiffen(this, t, this.mine(pid, c.ids), c.q) > 0;

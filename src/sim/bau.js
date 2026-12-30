@@ -70,12 +70,14 @@ export const KATEGORIEN = {
 /** Kategorie der schon länger vorhandenen Gebäude */
 export const ALTE = {
   towncenter: 'amt', house: 'wohnen', market: 'handel', post: 'handel', barracks: 'militaer', stable: 'militaer', foundry: 'militaer',
-  tower: 'wehr', wall: 'wehr', gate: 'wehr', burgmauer: 'wehr', burgtor: 'wehr', mauerturm: 'wehr', rundturm: 'wehr', kanonenturm: 'wehr', treppe: 'wehr', graben: 'wehr', zugbruecke: 'wehr', mill: 'land', plantation: 'land',
+  tower: 'wehr', wall: 'wehr', gate: 'wehr', burgmauer: 'wehr', hochmauer: 'wehr', niedermauer: 'wehr', burgtor: 'wehr', mauerturm: 'wehr', rundturm: 'wehr', kanonenturm: 'wehr', treppe: 'wehr', graben: 'wehr', zugbruecke: 'wehr', mill: 'land', plantation: 'land',
 };
 
 /** Burgteile (Regeln in burg.js). gang: 1 = begehbar in Höhe des Wehrgangs, 2 = Treppe. nurAus: entsteht nur aus einem Mauerstück, steht nicht im Baumenü. */
 export const BURG = {
   burgmauer: { name: 'Burgmauer', desc: 'Starke Steinmauer mit begehbarem Wehrgang. Mit gedrückter Maustaste als Linie ziehen.', size: 1, h: 2.4, cost: { wood: 4 }, waren: { stone: 2 }, time: 5, hp: 3600, los: 4, age: 2, wall: true, gang: 1 },
+  hochmauer: { name: 'Hohe Burgmauer', desc: 'Höherer Wehrgang: Schützen treffen noch weiter und stehen besser gedeckt. Türme und Torhäuser wachsen mit. Mit gedrückter Maustaste als Linie ziehen.', size: 1, h: 3.2, cost: { wood: 6 }, waren: { stone: 4 }, time: 8, hp: 5400, los: 5, age: 2, wall: true, gang: 1 },
+  niedermauer: { name: 'Niedrige Steinmauer', desc: 'Brusthohe Mauer aus Feldsteinen. Hält Feinde auf, und wer dicht dahinter steht, ist vor Schüssen gedeckt. Mit gedrückter Maustaste als Linie ziehen.', size: 1, h: 0.9, cost: { wood: 2 }, waren: { stone: 1 }, time: 3, hp: 1700, los: 3, age: 1, wall: true },
   burgtor: { name: 'Torhaus', desc: 'Fallgatter für eigene Einheiten, der Wehrgang läuft darüber hinweg.', size: 1, h: 2.8, cost: { wood: 40 }, waren: { stone: 6 }, time: 1, hp: 6400, los: 6, age: 2, wall: true, gang: 1, nurAus: true },
   mauerturm: { name: 'Mauerturm', desc: 'Turm in der Burgmauer: Schützen darauf treffen weiter und stehen besser gedeckt.', size: 1, h: 2.9, cost: { wood: 20 }, waren: { stone: 10 }, time: 1, hp: 6000, los: 9, age: 2, wall: true, gang: 1, nurAus: true },
   rundturm: { name: 'Rundturm', desc: 'Runder Mauerturm ohne schwache Ecken: hält Beschuss länger stand.', size: 1, h: 2.9, cost: { wood: 20 }, waren: { stone: 16 }, time: 1, hp: 9000, los: 9, age: 2, wall: true, gang: 1, nurAus: true },

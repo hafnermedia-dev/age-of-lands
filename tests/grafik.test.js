@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { BURGWERT } from '../src/sim/burg.js';
+import { BURGWERT, HOCHWERT } from '../src/sim/burg.js';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { CLIPS, pose, bildzeit } from '../src/render/bewegung.js';
@@ -66,6 +66,11 @@ test('Burg: alle Teile mit Fernstufe, Wehrgang in Höhe der Regeln', async () =>
   for (const n of ['kern', 'seite', 'zinne', 'schraeg', 'treppe', 'eckturm', 'turmzinne', 'rundturm', 'rundzinne', 'kanonenturm']) { const a = T[`stein_${n}`], b = T[`stein_${n}_b`]; assert.ok(a && b, n); assert.ok(bauGeo(b).index.count < bauGeo(a).index.count / 3, `${n}: Fernstufe zu schwer`); }
   for (const n of ['stein_gerade', 'stein_schraeg', 'gatter_gerade', 'gatter_schraeg']) assert.ok(T[n], n);
   for (const n of ['stein_kern', 'stein_treppe', 'stein_kern_b']) assert.ok(Math.abs(bauGeo(T[n]).boundingBox.max.y - BURGWERT.hoch) < (n === 'stein_treppe' ? 0.45 : 0.03), n);
+});
+test('Hohe und niedrige Mauer: alle Teile mit Fernstufe, Höhe passt zu den Regeln', async () => {
+  const lad = async (n) => lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/gebaeude/${n}.glb`, import.meta.url))).buffer), [H, T, N] = await Promise.all(['hochmauer', 'hochtor', 'niedermauer'].map(lad));
+  for (const n of ['kern', 'seite', 'zinne', 'schraeg', 'treppe', 'eckturm', 'turmzinne', 'rundturm', 'rundzinne', 'kanonenturm', 'stiege']) assert.ok(H[`stein_${n}`] && H[`stein_${n}_b`], n); for (const n of ['stein_gerade', 'stein_schraeg', 'gatter_gerade', 'gatter_schraeg']) assert.ok(T[n], n);
+  assert.ok(Math.abs(bauGeo(H.stein_kern).boundingBox.max.y - HOCHWERT.hoch) < 0.03); const s = bauGeo(H.stein_stiege).boundingBox; assert.ok(s.min.y > BURGWERT.hoch - 0.06 && s.max.z < 0.62); for (const n of ['pfosten', 'stueck']) { const b = bauGeo(N[`stein_${n}`]).boundingBox.max.y; assert.ok(b > 0.6 && b < 0.95, n); assert.ok(N[`stein_${n}_b`]); }
 });
 test('Mauer und Tor: alle Bauteile vorhanden, Maße passen zueinander', async () => {
   const [W, G] = await Promise.all(['wall', 'gate'].map(async (n) => lese(new Uint8Array(readFileSync(new URL(`../public/assets/models/gebaeude/${n}.glb`, import.meta.url))).buffer))), box = (m) => { assert.ok(m); return bauGeo(m).boundingBox; };

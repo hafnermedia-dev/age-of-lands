@@ -138,7 +138,7 @@ export class View {
     if (best) return best;
     for (const t of s.treasures) if (s.seen(t.x, t.z)) test(t, 0.8, 0.5); if (best) return best;
     const ray = this.ray(mx, my).ray, box = new THREE.Box3(); let bd = 1e9;
-    for (const v of this.b.values()) if (v.g.visible) { const b = v.b, k = b.type === 'gate' || b.type === 'burgtor' ? 1.2 : b.type === 'treppe' ? 0.8 : b.size / 2; box.min.set(b.x - k, b.y - 1, b.z - k); box.max.set(b.x + k, b.y + b.def.h * 0.75, b.z + k); const p = ray.intersectBox(box, V); if (p) { const d = p.distanceTo(this.cam.position); if (d < bd) { bd = d; best = b; } } } if (best) return best;
+    for (const v of this.b.values()) if (v.g.visible) { const b = v.b, k = b.type === 'gate' || b.type === 'burgtor' ? 1.2 : b.type === 'treppe' ? 0.8 : b.size / 2; box.min.set(b.x - k, b.y - 1, b.z - k); box.max.set(b.x + k, b.y + (b.def.h + (b.hoch ? 0.8 : 0)) * 0.75, b.z + k); const p = ray.intersectBox(box, V); if (p) { const d = p.distanceTo(this.cam.position); if (d < bd) { bd = d; best = b; } } } if (best) return best;
     const g = this.ground(mx, my); if (!g) return null;
     for (const r of s.res) if (Math.abs(r.x - g.x) < 7 && Math.abs(r.z - g.z) < 7 && s.seen(r.x, r.z)) test(r, r.type === 'tree' ? 2.6 : r.type === 'mine' ? 1 : 0.7, r.type === 'mine' ? 1 : r.type === 'tree' ? 0.7 : 0.5);
     return best;
