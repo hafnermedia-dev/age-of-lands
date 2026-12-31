@@ -2451,3 +2451,5 @@ Verdirbt|Spoiling|Se echa a perder|Si guasta|Портится
 Verdirbt in|Spoils in|Se echa a perder en|Si guasta tra|Испортится через
 Erlegtes Wild verdirbt|Hunted game spoils|La caza abatida se echa a perder|La selvaggina abbattuta si guasta|Добытая дичь портится
 Aus: Ein erlegtes Tier bleibt liegen, bis alles geborgen ist.|Off: a killed animal stays until everything has been gathered.|Desactivado: un animal abatido permanece hasta recogerlo todo.|Disattivato: un animale abbattuto resta finché non è stato raccolto tutto.|Выкл.: добытый зверь лежит, пока не собрано всё.
+Küstenwache: Fremde Truppen landen an unserer Küste! Zum Ort springen|Coast guard: Foreign troops are landing on our shore! Jump to the location|Guardacostas: ¡Tropas extranjeras desembarcan en nuestra costa! Ir al lugar|Guardia costiera: truppe straniere sbarcano sulla nostra costa! Vai sul posto|Береговая стража: чужие войска высаживаются на нашем берегу! Перейти к месту
+Feindliche Truppen in Sicht! Zum Ort springen|Enemy troops in sight! Jump to the location|¡Tropas enemigas a la vista! Ir al lugar|Truppe nemiche in vista! Vai sul posto|Вражеские войска на виду! Перейти к месту

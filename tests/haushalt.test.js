@@ -39,7 +39,7 @@ test('Wenig Siedler: Nahrung geht zuerst in neue Siedler, aber nie ohne Grundhee
 test('Angriff nur mit genug Kraft, Streifzug nur mit Heer daheim; beides übersteht das Speichern', () => {
   const s = welt(), { a, tc } = teile(s), o = s.buildings.find((b) => b.owner === 0), add = (t, w, n, x) => Array.from({ length: n }, (_, i) => s.addUnit(t, w, x.x + 6 + (i % 5), x.z + 6 + ((i / 5) | 0))), R = add('hussar', 1, 6, tc), F = add('musketeer', 0, 18, o), foe = () => s.units.filter((u) => u.owner === 0 && !u.def.tags.includes('civil'));
   assert.ok(!ueberlegen(a, R, foe())); const M = add('musketeer', 1, 22, tc); assert.ok(ueberlegen(a, [...R, ...M], foe()));
-  const z = s.units.find((u) => u.owner === 0 && u.type === 'settler'); z.x = 80; z.z = 80; a.waves = 1; streifzug(a, R, 500, tc); assert.equal(a.streif.size, 0); streifzug(a, [...R, ...M], 500, tc); assert.equal(a.streif.size, 6); assert.ok(R.every((u) => u.order?.t === 'amove'));
+  const z = s.units.find((u) => u.owner === 0 && u.type === 'settler'); z.x = 80; z.z = 80; a.waves = 1; s.addUnit('hussar', 1, 84, 80); a.blick.schau(); /* er muss den Siedler sehen */ streifzug(a, R, 500, tc); assert.equal(a.streif.size, 0); streifzug(a, [...R, ...M], 500, tc); assert.equal(a.streif.size, 6); assert.ok(R.every((u) => u.order?.t === 'amove'));
   const n = restore(snapshot(s)); assert.deepEqual([...n.ais[1].streif], [...a.streif]); assert.equal(n.ais[1].streifEnde, a.streifEnde); assert.ok(F.length);
 });
 test('Fregatten geben beladenen Truppentransporten Geleit', () => {

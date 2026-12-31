@@ -4,6 +4,7 @@ import * as Mh from './mathe.js';
 import { N } from './data.js';
 import { fahrwasser, fahre } from './see.js';
 import { modHp } from './sandbox.js';
+import { kuestenwache } from './blick.js';
 
 /** weit: so weit vom Strand darf das Schiff ankern · boot: Takte für eine ganze Fahrt, davon hin: Ankunft am Strand, holt: Ein- oder Aussteigen, ab: Rückweg · je: Gewicht je Fahrt · nah: so weit vom Treffpunkt warten die Leute · warten: danach fährt das Schiff ohne Nachzügler */
 export const BORD = { weit: 8, kurz: 4.4, boot: 76, hin: 26, holt: 30, ab: 50, je: 4, nah: 5.5, warten: 900 };
@@ -92,6 +93,7 @@ export function ladeSchritt(s, u, o) {
 }
 /** Schiff bringt Leute an Land; dort verteilen sie sich */
 export function landeSchritt(s, u, o) {
+  kuestenwache(s, u, o);
   if (!ankern(s, u, o)) return; quer(s, u, o); const L = anLand(u, o);
   if (o.boot) { const t = s.tick - o.boot; if (t >= BORD.holt && !o.holt) { o.holt = s.tick; an_land(s, u, o, fuhre(L, o.schwer)); } if (t >= BORD.boot) { o.boot = 0; delete o.holt; } return; }
   if (!L.length) { if (o.zahl) s.emit('anland', { p: u.owner, id: u.id, x: o.lx, z: o.lz }); return s.next(u); } leinen(s, o, L[0]);

@@ -37,7 +37,7 @@ export function seePlan(ai, p, tc, settlers, B, darf) {
   const s = ai.s, handel = zaehltSee(s), insel = nurPerSchiff(ai, tc); if (!handel && !insel) { ai.meer = false; return; } const U = s.units.filter((u) => u.owner === p.id && u.def.see); if (ai.n % 4 === 0 && U.length) flottePlan(ai, p, U);
   if (ai.n % 8 !== 2) return; const n = (t) => B.filter((b) => b.type === t).length, H = haefen(s, p.id);
   if (handel && H.length && ai.n % 40 === 2) routen(s, ai, p, B, U);
-  const W = B.find((b) => b.done && b.def.werft && b.kai && !b.queue.length), hd = U.filter((u) => u.def.laden).length, tr = U.filter((u) => u.def.traegt).length, fehlt = insel && tr < (p.age > 1 ? 2 : 1) + (p.wood > 900 && p.age > 1 ? 1 : 0) && !U.some((u) => u.def.traegt && !u.order && !u.inside?.length), fr = U.length - hd - tr, foe = s.units.some((u) => u.type === 'fregatte' && s.foe(p.id, u.owner));
+  const W = B.find((b) => b.done && b.def.werft && b.kai && !b.queue.length), hd = U.filter((u) => u.def.laden).length, tr = U.filter((u) => u.def.traegt).length, fehlt = insel && tr < (p.age > 1 ? 2 : 1) + (p.wood > 900 && p.age > 1 ? 1 : 0) && !U.some((u) => u.def.traegt && !u.order && !u.inside?.length), fr = U.length - hd - tr, foe = s.units.some((u) => u.type === 'fregatte' && s.foe(p.id, u.owner) && ai.blick.sieht(u.x, u.z));
   // Kein Platz mehr für ein Schiff: Schützen im Lager werden wieder Bürger, sonst säße das Heer auf der Insel fest
   const V = B.find((b) => b.done && b.def.werft && b.kai); if (V && insel && !tr && !ai.threat && p.pop + UNITS.transporter.pop > Math.min(p.popCap, 200) && (!V.queue.length || V.queue[0].t >= V.queue[0].total - 0.1)) { const L = s.units.filter((u) => u.owner === p.id && !u.eng && !u.def.see && soldat(u.type) && !getrennt(s, u.x, u.z, tc.x, tc.z)).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.id - b.id); let zuviel = p.pop - Math.min(p.popCap, 200) + UNITS.transporter.pop; const G = L.filter((u) => zuviel > 0 && (zuviel -= UNITS[u.type].pop, true)), da = G.filter((u) => abgabe(s, u)), weit = G.filter((u) => !da.includes(u)), k = B.find((b) => b.done && b.type === 'barracks'); if (da.length) ai.do({ c: 'entlassen', ids: da.map((u) => u.id) }); if (weit.length && k) ai.do({ c: 'move', ids: weit.map((u) => u.id), x: k.x, z: k.z }); }
   if (W && !ai.threat && !laeuft(p, 'blockade')) {
@@ -87,14 +87,14 @@ function flottePlan(ai, p, U) {
   if (!fit.length) return;
   // Geleit: Truppentransporte mit Soldaten an Bord haben Vorrang vor der Jagd
   const T = U.find((u) => u.def.traegt && u.order?.t === 'landen' && u.inside?.some((q) => q.type !== 'settler')); if (T) { const r = fit.filter((u) => u.order?.t !== 'attack' && Mh.hypot((u.order?.x ?? u.x) - T.order.x, (u.order?.z ?? u.z) - T.order.z) > 6).map((u) => u.id); if (r.length) ai.do({ c: 'amove', ids: r, x: T.order.x, z: T.order.z }); return; }
-  const Z = s.units.filter((u) => u.def.see && !u.fern && s.foe(p.id, u.owner) && !s.closed?.(p.id, u.x, u.z)).map((u) => [u, Mh.hypot(u.x - fit[0].x, u.z - fit[0].z) - (u.type === 'fregatte' && H && Mh.hypot(u.x - H.x, u.z - H.z) < 40 ? 40 : 0)]).sort((a, b) => a[1] - b[1] || a[0].id - b[0].id)[0];
+  const Z = s.units.filter((u) => u.def.see && !u.fern && s.foe(p.id, u.owner) && ai.blick.sieht(u.x, u.z) && !s.closed?.(p.id, u.x, u.z)).map((u) => [u, Mh.hypot(u.x - fit[0].x, u.z - fit[0].z) - (u.type === 'fregatte' && H && Mh.hypot(u.x - H.x, u.z - H.z) < 40 ? 40 : 0)]).sort((a, b) => a[1] - b[1] || a[0].id - b[0].id)[0];
   if (Z && (Z[0].def.laden || fit.length > 1 || Z[1] < 25)) { const ids = fit.filter((u) => u.order?.t !== 'attack').map((u) => u.id); if (ids.length && s.tick >= (s.rules.treaty || 0) * 1200) ai.do({ c: 'smart', ids, t: Z[0].id, x: Z[0].x, z: Z[0].z }); return; }
   const a = H && ausfahrt(s, H); const ruht = fit.filter((u) => !u.order).map((u) => u.id); if (a && ruht.length && H.kai) ai.do({ c: 'patrol', ids: ruht, x: (a[0] + H.kai.x) / 2, z: (a[1] + H.kai.z) / 2 });
 }
 
 // ---------- Truppen über See ----------
-/** Länder mit feindlichen Gebäuden */
-function feindland(ai) { const s = ai.s, L = new Map(); for (const b of s.buildings) if (s.foe(ai.id, b.owner) && !b.cells) { const l = land(s, b.x, b.z); if (l) (L.get(l) || L.set(l, []).get(l)).push(b); } return L; }
+/** Länder mit bekannten feindlichen Gebäuden; kennt er noch keine, die Länder, auf denen er welche vermutet */
+function feindland(ai) { const s = ai.s, L = new Map(); for (const b of ai.blick.ziele()) { const l = land(s, b.x, b.z); if (l) (L.get(l) || L.set(l, []).get(l)).push(b); } return L; }
 /** Liegt kein Feind auf dem eigenen Land, führt jeder Angriff übers Meer */
 export function nurPerSchiff(ai, tc) { const s = ai.s; fahrwasser(s); if (s.laender < 2) return false; const h = land(s, tc.x, tc.z), F = feindland(ai); return !!h && F.size > 0 && !F.has(h); }
 

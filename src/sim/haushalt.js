@@ -9,6 +9,7 @@ export const HAUSHALT = {
   siedler: [17, 30, 43, 53, 60], // angestrebte Siedler je Zeitalter, mal Können des Gegners
   kern: 0.7,        // unter diesem Teil der Siedler geht Nahrung zuerst in neue Siedler
   heer: [5, 11, 16, 20, 22], // so viele Soldaten stehen vorher bereit
+  stehend: [12, 24, 38, 54, 70], // größtes stehendes Heer je Zeitalter, mal Stufe; in Not zählt die Grenze nicht
   not: 220,          // Nahrung, unter der eingekauft wird
   muenzen: 250,      // bleibt beim Einkauf in der Kasse
   holz: 350, reich: 650, // darunter kauft er Holz, wenn mindestens so viele Münzen da sind
@@ -74,7 +75,7 @@ export function streifzug(ai, army, time, sammel) {
   const s = ai.s, S = HAUSHALT.streif; for (const id of ai.streif) if (!s.get(id)) ai.streif.delete(id);
   const L = [...ai.streif].map((i) => s.get(i));
   if (L.length) {
-    const o = L[0], nah = s.units.filter((u) => s.foe(ai.id, u.owner) && !u.def.see && !u.def.tags.includes('civil') && Mh.hypot(u.x - o.x, u.z - o.z) < 14).length;
+    const o = L[0], nah = ai.blick.truppen().filter((u) => Mh.hypot(u.x - o.x, u.z - o.z) < 14).length;
     if (L.length < 3 || nah > L.length * 1.2 || L.reduce((n, u) => n + u.hp / u.maxHp, 0) < L.length * S.heim || time > ai.streifEnde) { ai.do({ c: 'move', ids: L.map((u) => u.id), x: sammel.x, z: sammel.z }); ai.streif.clear(); return; }
     const ruht = L.filter((u) => !u.order && !u.eng); if (ruht.length) { const z = beute(ai, ruht[0]); if (z) ai.do({ c: 'amove', ids: ruht.map((u) => u.id), x: z.x, z: z.z }); else ai.streif.clear(); }
     return;
@@ -84,9 +85,9 @@ export function streifzug(ai, army, time, sammel) {
   const z = beute(ai, R[0]); ai.streifEnde = time + (z ? 90 : 0); if (!z) return;
   for (const u of R) ai.streif.add(u.id); ai.do({ c: 'amove', ids: R.map((u) => u.id), x: z.x, z: z.z });
 }
-/** Feindliche Siedler, die am weitesten von Türmen und Stadtzentrum weg arbeiten */
+/** Siedler, die er sieht, möglichst weit weg von Türmen und Stadtzentrum; sonst ein bekannter Betrieb, bei dem welche sein könnten */
 function beute(ai, von) {
-  const s = ai.s, F = s.buildings.filter((b) => s.foe(ai.id, b.owner) && (b.type === 'towncenter' || b.type === 'tower' || b.def.gang)); let best = null, bw = 1e9;
-  for (const u of s.units) { if (u.type !== 'settler' || !s.foe(ai.id, u.owner) || u.inside || s.closed(ai.id, u.x, u.z)) continue; let d = 99; for (const b of F) d = Math.min(d, Mh.hypot(b.x - u.x, b.z - u.z)); if (d < 9) continue; const w = Mh.hypot(u.x - von.x, u.z - von.z) - Math.min(d, 30) * 2; if (w < bw || (w === bw && u.id < best.id)) { bw = w; best = u; } }
-  return best;
+  const s = ai.s, K = ai.blick.bauten(), F = K.filter((b) => b.type === 'towncenter' || b.type === 'tower' || b.def.gang), weg = (o) => F.reduce((d, b) => Math.min(d, Mh.hypot(b.x - o.x, b.z - o.z)), 99); let best = null, bw = 1e9;
+  for (const u of s.units) { if (u.type !== 'settler' || !s.foe(ai.id, u.owner) || !ai.blick.sieht(u.x, u.z) || s.closed(ai.id, u.x, u.z)) continue; const d = weg(u); if (d < 9) continue; const w = Mh.hypot(u.x - von.x, u.z - von.z) - Math.min(d, 30) * 2; if (w < bw || (w === bw && u.id < best.id)) { bw = w; best = u; } }
+  if (best) return best; const L = K.filter((b) => (b.def.jobs || b.def.gather) && weg(b) > 9 && !s.closed(ai.id, b.x, b.z)); return L.sort((a, b) => Mh.hypot(a.x - von.x, a.z - von.z) - Mh.hypot(b.x - von.x, b.z - von.z) || a.id - b.id)[0] || null;
 }

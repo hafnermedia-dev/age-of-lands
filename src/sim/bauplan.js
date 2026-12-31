@@ -15,7 +15,7 @@ export function verloren(ai, b) {
   if (!b.done || b.cells || b.type === 'post' || b.def.kat === 'zier' || !planbar(b.type)) return;
   ai.ruinen = ai.ruinen.filter((r) => r.x !== b.x || r.z !== b.z); ai.ruinen.push({ t: b.type, x: b.x, z: b.z, r: b.rot || 0 }); if (ai.ruinen.length > VORAUS.ruine) ai.ruinen.shift();
 }
-const feindNah = (s, id, x, z, w) => s.units.some((u) => s.foe(id, u.owner) && !u.def.see && Mh.hypot(u.x - x, u.z - z) < w);
+const feindNah = (s, id, x, z, w) => s.units.some((u) => s.foe(id, u.owner) && !u.def.see && s.ais[id].blick.sieht(u.x, u.z) && Mh.hypot(u.x - x, u.z - z) < w);
 /** Arten, die schon als Plan auf der Karte stehen: sie werden nicht noch einmal gewünscht */
 export const geplant = (p) => new Set((p.w.plan || []).map((q) => q.t));
 const engAnHaus = (p) => p.popCap < MAX_POP && p.pop + 5 + p.age * 4 > p.popCap;

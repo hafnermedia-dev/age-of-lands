@@ -1,3 +1,10 @@
+## Gleiche Regeln für alle
+- Der Computergegner spielt jetzt wie Ihr: Er sammelt auf keiner Stufe mehr schneller, bezahlt weiterhin alles, was er baut und ausbildet, und sein Kundschafter heilt sich nicht mehr von selbst.
+- Auch für ihn gilt der Nebel. Er muss Euch erst finden und kennt nur, was seine Leute gesehen haben.
+- Kein Heer mehr aus dem Nichts: Setzt der Gegner mit Schiffen über, meldet die Küstenwache die Landung, bevor jemand an Land geht, und zeigt Euch Schiff und Strand.
+- Kommt ein feindlicher Trupp in Sicht, werdet Ihr gewarnt, bevor er zuschlägt.
+- Die Angriffe beginnen später, liegen weiter auseinander und wachsen langsamer. Auf „Leicht“ und „Mittel“ ist das deutlich zu spüren.
+
 ## Vergänglichkeit und Schätze
 - Erlegtes Wild bleibt zwei Minuten frisch, dann verdirbt es. Was Eure Siedler bis dahin nicht bergen, ist verloren. Zurück bleibt ein Gerippe, das nach einer Weile verschwindet. Das Auswahlfenster zeigt, wie lange das Fleisch noch hält.
 - Siedler bergen erst das erlegte Tier, bevor sie das nächste schießen.

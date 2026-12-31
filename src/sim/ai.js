@@ -12,6 +12,7 @@ import { feldPlan, genug } from './feld.js';
 import { verwalte } from './buerger.js';
 import { ereignisPlan } from './ereignis.js';
 import { baubar, hatWaren } from './wirtschaft.js';
+import { Blick } from './blick.js';
 import { trifft } from './planung.js';
 import { vorausplanen, verloren, viertel, umziehen, geplant, VORAUS } from './bauplan.js';
 const CAP = HAUSHALT.siedler;
@@ -24,7 +25,7 @@ const RING = 14; // halbe Seitenlänge der Stadtmauer
 const HOFBAU = ['burghof', 'burgbrunnen', 'bergfried', 'waffenkammer', 'vorratskeller', 'schatzkammer', 'burgkueche', 'gesindehaus', 'burgkapelle', 'kerker', 'ritterquartier', 'burgstall', 'burggarten', 'festsaal', 'herrenhaus', 'thronsaal', 'burgverwaltung'];
 
 export class AI {
-  constructor(sim, id, level) { this.s = sim; this.id = id; const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.holz = false; this.meer = false; this.stark = false; this.wege = []; this.ruinen = []; this.umzugT = 0; this.kopf = null; this.viertelN = -99; this.zu = {}; this.dicht = {}; this.warte = null; this.attack = new Set(); this.streif = new Set(); this.streifEnde = 0; this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
+  constructor(sim, id, level) { this.s = sim; this.id = id; this.blick = new Blick(sim, id); const t = (this.T = TRAITS[sim.players[id].civ]); this.L = { ...level, first: level.first * t.first, cap: level.cap * t.cap, walls: level.walls && t.walls }; this.waves = 0; this.holz = false; this.meer = false; this.stark = false; this.wege = []; this.ruinen = []; this.umzugT = 0; this.kopf = null; this.viertelN = -99; this.zu = {}; this.dicht = {}; this.warte = null; this.attack = new Set(); this.streif = new Set(); this.streifEnde = 0; this.threat = null; const R = sim.rules; this.nextWave = Math.max(R.treaty * 60 + 10, level.first * (R.packages ? 1.6 : R.startAge ? 0.75 : R.hill ? 0.7 : 1)); this.n = 0; this.like = sim.players.map(() => 0); this.pact = 0; }
   gift(p, n) { this.like[p] += n / 100; }
   grudge(p, n) { this.like[p] -= n; }
   /** Nimmt die KI ein Bündnis an? Zählt Geschenke und Angriffe; gegen den Stärksten verbündet man sich gern, mit ihm nur gegen Tribut. */
@@ -35,8 +36,8 @@ export class AI {
     this.like[a.id] = Math.max(-3, this.like[a.id] - 0.15); // Dankbarkeit verblasst
     if (this.n - this.pact > 360 && s.score(a) > s.score(s.players[this.id]) * 1.4 && this.like[a.id] < 1) this.do({ c: 'break', to: a.id });
   }
-  save() { return { wege: [...this.wege], ruinen: this.ruinen.map((r) => ({ ...r })), umzugT: this.umzugT, viertelN: this.viertelN, kopf: this.kopf && [...this.kopf], attack: [...this.attack], streif: [...this.streif], streifEnde: this.streifEnde, threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, holz: this.holz, meer: this.meer, stark: this.stark, zu: { ...this.zu }, dicht: { ...this.dicht }, warte: this.warte && { ...this.warte }, trocken: this.sides?.map((q) => !!q.trocken), core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
-  load(d) { Object.assign(this, { wege: d.wege ? [...d.wege] : [], ruinen: (d.ruinen || []).map((r) => ({ ...r })), umzugT: d.umzugT || 0, viertelN: d.viertelN ?? -99, kopf: d.kopf ? [...d.kopf] : null, attack: new Set(d.attack), streif: new Set(d.streif || []), streifEnde: d.streifEnde || 0, threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, holz: !!d.holz, meer: !!d.meer, stark: !!d.stark, zu: { ...d.zu }, dicht: { ...d.dicht }, warte: d.warte ? { ...d.warte } : null, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; if (d.trocken?.[i]) this.sides[i].trocken = true; }); } }
+  save() { return { blick: this.blick.save(), wege: [...this.wege], ruinen: this.ruinen.map((r) => ({ ...r })), umzugT: this.umzugT, viertelN: this.viertelN, kopf: this.kopf && [...this.kopf], attack: [...this.attack], streif: [...this.streif], streifEnde: this.streifEnde, threat: this.threat, waves: this.waves, nextWave: this.nextWave, n: this.n, walling: this.walling, holz: this.holz, meer: this.meer, stark: this.stark, zu: { ...this.zu }, dicht: { ...this.dicht }, warte: this.warte && { ...this.warte }, trocken: this.sides?.map((q) => !!q.trocken), core: this.core, gates: this.sides?.map((q) => (q.gate === undefined ? 'neu' : q.gate)), said: this.said, like: this.like, pact: this.pact }; }
+  load(d) { this.blick.load(d.blick); Object.assign(this, { wege: d.wege ? [...d.wege] : [], ruinen: (d.ruinen || []).map((r) => ({ ...r })), umzugT: d.umzugT || 0, viertelN: d.viertelN ?? -99, kopf: d.kopf ? [...d.kopf] : null, attack: new Set(d.attack), streif: new Set(d.streif || []), streifEnde: d.streifEnde || 0, threat: d.threat, waves: d.waves, nextWave: d.nextWave, n: d.n, walling: d.walling, holz: !!d.holz, meer: !!d.meer, stark: !!d.stark, zu: { ...d.zu }, dicht: { ...d.dicht }, warte: d.warte ? { ...d.warte } : null, said: d.said, like: d.like || this.like, pact: d.pact || 0 }); if (d.core) { this.makeSides(...d.core); d.gates.forEach((g, i) => { this.sides[i].gate = g === 'neu' ? undefined : g; if (d.trocken?.[i]) this.sides[i].trocken = true; }); } }
   /** Einmalige Ansprache des Anführers */
   say(i) { this.said ||= {}; if (this.said[i]) return; this.said[i] = true; this.s.emit('say', { p: this.id, text: this.T.say[i] }); }
   makeSides(cx, cz) {
@@ -54,7 +55,7 @@ export class AI {
   home() { return this.s.buildings.find((b) => b.owner === this.id && b.type === 'towncenter'); }
 
   think() {
-    const s = this.s, p = s.players[this.id], tc = this.home(); this.n++; if (s.tick > 200) this.say(0);
+    const s = this.s, p = s.players[this.id], tc = this.home(); this.n++; this.blick.schau(); if (s.tick > 200) this.say(0);
     if (s.rules.diplo) this.diplomacy();
     if (!tc) { const l = s.units.filter((u) => u.owner === this.id && !u.def.tags.includes('civil') && !u.order && !u.eng).map((u) => u.id); if (l.length && this.n % 5 === 0 && s.tick >= s.rules.treaty * 1200) this.march(l); return; }
     const mine = s.units.filter((u) => u.owner === this.id), settlers = mine.filter((u) => u.type === 'settler');
@@ -155,17 +156,18 @@ export class AI {
   }
 
   military(p, tc, army, blds, saving, time) {
-    const s = this.s, foe = s.units.filter((u) => s.foe(this.id, u.owner) && !u.def.see && !u.def.tags.includes('civil'));
+    const s = this.s, foe = this.blick.truppen(); // nur was er gesehen hat
     const m = N / 2, rally = { x: tc.x + (m - tc.x) * 0.24, z: tc.z + (m - tc.z) * 0.24 };
     // Konter zur sichtbaren Truppenmischung des Gegners
     const w = { musketeer: 2, hussar: 1.2, pikeman: 0.6, skirmisher: p.age > 1 ? 1.5 : 0, dragoon: p.age > 1 ? 0.8 : 0, falconet: p.age > 1 ? 0.5 : 0, mortar: p.age > 2 ? 0.25 : 0, crossbow: p.age < 2 ? 1.2 : 0.3, grenadier: p.age > 1 ? 0.8 : 0 };
-    if (s.buildings.some((b) => (b.type === 'wall' || b.def.gang) && s.foe(this.id, b.owner))) { w.mortar *= 2; w.falconet *= 1.5; w.grenadier *= 1.5; }
+    if (this.blick.bauten().some((b) => b.type === 'wall' || b.def.gang)) { w.mortar *= 2; w.falconet *= 1.5; w.grenadier *= 1.5; }
     for (const t in this.T.w) w[t] *= this.T.w[t];
     for (const u of foe) for (const t of u.def.tags) if (COUNTER[t]) w[COUNTER[t]] += 0.18;
     const have = {}; for (const u of army) have[u.type] = (have[u.type] || 0) + 1;
     // Auf der Insel bleibt Platz für Transportschiffe frei
     const voll = p.pop > Math.min(p.popCap, 200) - 8 && nurPerSchiff(this, tc) && !blds.some((b) => b.def.werft && b.queue.length) && s.units.filter((u) => u.owner === this.id && u.def.traegt).length < 2;
-    if ((!saving && !voll) || this.threat) for (const b of blds) if (b.done && b.def.trains && !b.def.werft && b.type !== 'towncenter' && b.queue.length < 1) {
+    const satt = army.length >= Math.max(HAUSHALT.stehend[p.age] * this.L.heer, (this.L.wave + this.waves * this.L.wuchs) * 1.6); // Er rüstet nicht ohne Ende: genug für die nächste Welle und die Wache daheim
+    if ((!saving && !voll && !satt) || this.threat) for (const b of blds) if (b.done && b.def.trains && !b.def.werft && b.type !== 'towncenter' && b.queue.length < 1) {
       const c = b.def.trains.filter((t) => p.age >= UNITS[t].age && (!this.knapp || this.threat || !UNITS[t].cost.food)).sort((x, y) => w[y] / (1 + (have[y] || 0)) - w[x] / (1 + (have[x] || 0)));
       for (const t of c) if (this.do({ c: 'train', b: b.id, type: t, n: UNITS[t].pop > 3 ? 1 : 5 })) break;
       if (!b.rally) this.do({ c: 'rally', b: b.id, x: rally.x, z: rally.z });
@@ -178,11 +180,11 @@ export class AI {
     }
     this.threat = null;
     if (this.n % 2 === 0 && nurPerSchiff(this, tc)) { // Inselwelt: Angriffe setzen mit Transportschiffen über
-      const ruhig = army.filter((u) => !this.attack.has(u.id)), T = s.units.some((u) => u.owner === this.id && u.def.traegt); if (time > this.nextWave && T && ruhig.length >= Math.min(24, this.L.wave + this.waves * 3) && (time > this.nextWave + HAUSHALT.geduld || ueberlegen(this, ruhig, foe))) { this.say(1); this.waves++; this.nextWave = time + 150; ruhig.slice(0, 40).forEach((u) => this.attack.add(u.id)); }
+      const ruhig = army.filter((u) => !this.attack.has(u.id)), T = s.units.some((u) => u.owner === this.id && u.def.traegt); if (time > this.nextWave && T && ruhig.length >= Math.min(24, this.L.wave + this.waves * Math.min(3, this.L.wuchs)) && (time > this.nextWave + HAUSHALT.geduld || ueberlegen(this, ruhig, foe))) { this.say(1); this.waves++; this.nextWave = time + this.L.pause; const zug = this.zug(ruhig, this.L.wave + (this.waves - 1) * Math.min(3, this.L.wuchs)); zug.slice(0, 40).forEach((u) => this.attack.add(u.id)); }
       seezug(this, p, tc, army); return;
     } else if (s.laender > 1 && nurPerSchiff(this, tc)) return;
     if (this.n % 2 === 0 && s.tick >= (s.rules.treaty || 0) * 1200 && !s.hill) streifzug(this, army.filter((u) => !this.attack.has(u.id)), time, rally);
-    const idle = army.filter((u) => !this.attack.has(u.id) && !this.streif.has(u.id)), h = s.hill, rush = (s.mono && !s.friend(this.id, s.mono.p)) || (h && h.p !== null && !s.friend(this.id, h.p)), size = rush ? 6 : this.L.wave + this.waves * 4;
+    const idle = army.filter((u) => !this.attack.has(u.id) && !this.streif.has(u.id)), h = s.hill, rush = (s.mono && !s.friend(this.id, s.mono.p)) || (h && h.p !== null && !s.friend(this.id, h.p)), size = rush ? 6 : this.L.wave + this.waves * this.L.wuchs;
     if (s.mono?.p === this.id) this.say(2);
     // Verbündeten zu Hilfe eilen
     if (!this.attack.size && idle.length >= 6 && this.n % 4 === 0) { const f = s.players.find((q) => q.id !== this.id && !q.out && s.friend(this.id, q.id) && q.hurtAt && s.tick - q.hurtAt.t < 200); if (f) { this.do({ c: 'amove', ids: idle.map((u) => u.id), x: f.hurtAt.x, z: f.hurtAt.z }); return; } }
@@ -194,19 +196,20 @@ export class AI {
       const st = g.filter((u) => !u.order && !u.eng);
       if (st.length) this.march(st.map((u) => u.id));
     } else if ((rush || time > this.nextWave) && idle.length >= size && (rush || time > this.nextWave + HAUSHALT.geduld || ueberlegen(this, idle, foe))) {
-      this.say(1); this.waves++; this.nextWave = time + 130; idle.forEach((u) => this.attack.add(u.id)); this.march([...this.attack]);
+      this.say(1); this.waves++; this.nextWave = time + this.L.pause; (rush ? idle : this.zug(idle, size)).forEach((u) => this.attack.add(u.id)); this.march([...this.attack]);
     }
   }
+  /** Wer mitzieht: von jeder Truppenart gleich viele Anteile, der Rest bewacht die Stadt */
+  zug(L, n) { const z = Math.max(n, Math.round(n * this.L.schub)); if (L.length <= z) return L; const G = {}; for (const u of L) (G[u.type] ||= []).push(u); const k = z / L.length; return Object.values(G).flatMap((g) => g.slice(0, Math.max(1, Math.round(g.length * k)))); }
   march(ids) {
     const s = this.s, u = s.get(ids[0]), h = s.hill; if (!u) return;
     if (h) { // Festung nehmen und besetzt halten
       const far = ids.filter((i) => { const e = s.get(i); return Mh.hypot(e.x - h.x, e.z - h.z) > h.r - 1; }); if (far.length) this.do({ c: 'amove', ids: far, x: h.x + (u.x < h.x ? -3 : 3), z: h.z + (u.z < h.z ? -3 : 3) }); return;
     }
-    const t = s.buildings.filter((b) => s.foe(this.id, b.owner) && !b.cells);
-    if (!t.length) { const v = s.units.find((e) => s.foe(this.id, e.owner)); if (v) this.do({ c: 'amove', ids, x: v.x, z: v.z }); return; }
+    const t = this.blick.ziele(); if (!t.length) return;
     // Bei mehreren Feinden zählt neben dem Weg auch die Stärke: Der Schwächere wird eher angegriffen
     const st = s.players.map((q) => s.score(q)), mx = Math.max(1, ...st), w = (b) => Mh.hypot(b.x - u.x, b.z - u.z) + ((st[b.owner] || 0) / mx) * 25; t.sort((a, b) => w(a) - w(b) || a.id - b.id);
-    const post = s.mono && !s.friend(this.id, s.mono.p) && t.find((b) => b.def.post); if (post) return this.do({ c: 'amove', ids, x: post.x, z: post.z });
+    const post = s.mono && !s.friend(this.id, s.mono.p) && s.buildings.filter((b) => b.def.post && s.foe(this.id, b.owner)).sort((a, b) => w(a) - w(b) || a.id - b.id)[0]; /* ein Monopol wird allen gemeldet */ if (post) return this.do({ c: 'amove', ids, x: post.x, z: post.z });
     const g = this.waves > 2 ? t.find((b) => b.type === 'towncenter') || t[0] : t[0];
     this.do({ c: 'amove', ids, x: g.x, z: g.z });
   }
@@ -317,11 +320,14 @@ export class AI {
     }
     return null;
   }
+  /** Der Kundschafter birgt gesehene Schätze und erkundet sonst das Land. Verwundet erholt er sich wie jeder andere im Stadtzentrum. */
   scout(e, tc) {
+    const drin = tc.inside.find((u) => u.type === 'explorer'); if (drin && drin.hp >= drin.maxHp && !tc.inside.some((u) => u.type === 'regent') && !this.s.players[this.id].alarm) return void this.do({ c: 'ungarrison', b: tc.id });
     if (!e || e.order || e.eng) return;
-    if (e.hp < e.maxHp * 0.45) { e.hp = Math.min(e.maxHp, e.hp + 3); if (Mh.hypot(e.x - tc.x, e.z - tc.z) > 10) this.do({ c: 'move', ids: [e.id], x: tc.x + 5, z: tc.z + 5 }); return; }
-    const t = this.s.treasures.filter((q) => !getrennt(this.s, e.x, e.z, q.x, q.z) && q.guards.filter((g) => this.s.get(g)).length < 3).sort((a, b) => Mh.hypot(a.x - e.x, a.z - e.z) - Mh.hypot(b.x - e.x, b.z - e.z))[0];
-    if (t && Mh.hypot(t.x - tc.x, t.z - tc.z) < 75) this.do({ c: 'smart', ids: [e.id], t: t.id, x: t.x, z: t.z });
+    if (e.hp < e.maxHp * 0.45 && this.s.room(tc) > 0) return void this.do({ c: 'garrison', ids: [e.id], t: tc.id });
+    const t = this.s.treasures.filter((q) => this.blick.war(q.x, q.z) && !getrennt(this.s, e.x, e.z, q.x, q.z) && q.guards.filter((g) => this.s.get(g)).length < 3).sort((a, b) => Mh.hypot(a.x - e.x, a.z - e.z) - Mh.hypot(b.x - e.x, b.z - e.z))[0];
+    if (t && Mh.hypot(t.x - tc.x, t.z - tc.z) < 75) return void this.do({ c: 'smart', ids: [e.id], t: t.id, x: t.x, z: t.z });
+    const o = this.blick.kundschaft(e, tc); if (o) this.do({ c: 'move', ids: [e.id], x: o.x, z: o.z });
   }
   pick(settlers, x, z, n) { return [...settlers].filter((u) => u.order?.t !== 'build' && u.order?.t !== 'bord' && !getrennt(this.s, u.x, u.z, x, z)).sort((a, b) => Mh.hypot(a.x - x, a.z - z) - Mh.hypot(b.x - x, b.z - z)).slice(0, n).map((u) => u.id); }
   send(settlers, b, n) { const ids = this.pick(settlers, b.x, b.z, n); if (ids.length) this.do({ c: 'smart', ids, t: b.id, x: b.x, z: b.z }); }
@@ -332,7 +338,7 @@ export class AI {
   platz(type, x, z, rand = 1) { const s = this.s, m = BUILDINGS[type].size / 2, h = this.home(); if (!s.canPlace(type, x, z, rand) || (h && getrennt(s, h.x, h.z, x, z)) || s.buildings.some((b) => istTor(b) && Mh.hypot(b.x - x, b.z - z) < m + 4) || s.players[this.id].w.plan?.some((q) => trifft(q, type, x, z))) return false; for (let b = 0.5 - m; b < m; b++) for (let a = 0.5 - m; a < m; a++) if (s.weg[((z + b) | 0) * N + ((x + a) | 0)]) return false; return true; }
   spot(type, tc) {
     if (type === 'post') { // nächster freier Handelsplatz ohne Feinde in der Nähe
-      const q = this.s.sites.filter((o) => this.s.canPlace('post', o.x, o.z) && !getrennt(this.s, tc.x, tc.z, o.x, o.z) && !this.s.closed(this.id, o.x, o.z) && !this.s.units.some((u) => this.s.hostile(this.id, u.owner) && Mh.hypot(u.x - o.x, u.z - o.z) < 14)).sort((a, b) => Mh.hypot(a.x - tc.x, a.z - tc.z) - Mh.hypot(b.x - tc.x, b.z - tc.z))[0];
+      const q = this.s.sites.filter((o) => this.blick.war(o.x, o.z) && this.s.canPlace('post', o.x, o.z) && !getrennt(this.s, tc.x, tc.z, o.x, o.z) && !this.s.closed(this.id, o.x, o.z) && !this.s.units.some((u) => this.s.hostile(this.id, u.owner) && Mh.hypot(u.x - o.x, u.z - o.z) < 14)).sort((a, b) => Mh.hypot(a.x - tc.x, a.z - tc.z) - Mh.hypot(b.x - tc.x, b.z - tc.z))[0];
       return q ? [q.x, q.z] : null;
     }
     let ersatz = null; const s = this.s, front = Mh.atan2(N / 2 - tc.x, N / 2 - tc.z), mil = ['barracks', 'stable', 'tower', 'foundry'].includes(type), r0 = type === 'house' ? 8 : 7;

@@ -245,10 +245,11 @@ export const TRAITS = {
   sahran: { name: 'die Belagerin', posts: 3, first: 1, cap: 1, walls: true, w: { falconet: 2.2, mortar: 2.2, dragoon: 1.4, crossbow: 1.3 }, say: ['Mauern sind nur Steine, die noch fallen müssen.', 'Bringt die Geschütze nach vorn!', 'Die Handelswege gehorchen nun mir.'] },
 };
 
+/* Computergegner spielen nach den Regeln des Menschen. gather: Sammeltempo, nie über 1 · first: frühester Angriff in Sekunden · wave, wuchs: Stärke der ersten Welle und Zuwachs · schub: höchstens so viel davon zieht wirklich los · heer: Größe des stehenden Heeres · pause: Sekunden zwischen zwei Wellen · cap: Anteil der angestrebten Siedler */
 export const LEVELS = {
-  easy: { name: 'Leicht', gather: 0.7, first: 600, wave: 8, cap: 0.65, streif: false },
-  normal: { name: 'Mittel', gather: 0.95, first: 420, wave: 10, cap: 0.85, walls: true },
-  hard: { name: 'Schwer', gather: 1.2, first: 300, wave: 13, cap: 1, walls: true },
+  easy: { name: 'Leicht', gather: 0.7, first: 900, wave: 6, wuchs: 2, schub: 1.2, heer: 0.4, pause: 300, cap: 0.6, streif: false },
+  normal: { name: 'Mittel', gather: 0.9, first: 600, wave: 8, wuchs: 3, schub: 1.35, heer: 0.7, pause: 240, cap: 0.8, walls: true },
+  hard: { name: 'Schwer', gather: 1, first: 360, wave: 12, wuchs: 4, schub: 2, heer: 1.4, pause: 130, cap: 1, walls: true },
 };
 
 export const costText = (c) => RES.filter((r) => c[r]).map((r) => `${c[r]} ${RES_NAME[r]}`).join(', ');

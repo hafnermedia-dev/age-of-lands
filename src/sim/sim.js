@@ -18,6 +18,7 @@ import { wundSchritt } from './unfall.js';
 import { hatPlaetze, istVoll, berufsArbeit, hinaus, zugang } from './beruf.js';
 import { sorte, verlust, stadtBefehl } from './buerger.js';
 import { gilt } from './schalter.js';
+import { sicht } from './blick.js';
 import { ereignisBefehl, laeuft } from './ereignis.js';
 import { fahrwasser, raster, kaiFinden, segle, routeSchritt, routeBefehl, seeTick, versenkt, heuert, erstesSchiff, zaehltSee } from './see.js';
 import { einschiffen, ausschiffen, bordSchritt, ladeSchritt, landeSchritt, mitgerissen, land, getrennt, anDenStrand } from './landung.js';
@@ -962,16 +963,7 @@ export class Sim {
   // ---------- Sicht ----------
   updateVision() {
     const v = this.vis, e = this.explored; if (this.sb?.reveal || this.schau) { v.fill(1); e.fill(1); return; } v.fill(0);
-    const mark = (x, z, r) => {
-      const cx = x / 2, cz = z / 2, q = r / 2, z0 = Math.max(0, (cz - q) | 0), z1 = Math.min(F - 1, Math.ceil(cz + q));
-      for (let b = z0; b <= z1; b++) {
-        const w = q * q - (b + 0.5 - cz) * (b + 0.5 - cz); if (w <= 0) continue;
-        const s = Math.sqrt(w), x0 = Math.max(0, Math.round(cx - s)), x1 = Math.min(F - 1, Math.round(cx + s) - 1);
-        for (let a = x0; a <= x1; a++) { v[b * F + a] = 1; e[b * F + a] = 1; }
-      }
-    };
-    for (const u of this.units) if (!u.fern && this.friend(this.me, u.owner)) mark(u.x, u.z, u.def.los);
-    for (const b of this.buildings) if (this.friend(this.me, b.owner)) mark(b.x, b.z, b.done ? b.def.los + b.size / 2 : 5);
+    sicht(this, this.me, v, e);
   }
   /** Wechselt den Blickwinkel auf Seite i; schau: Zuschauer sehen alles */
   blick(i, schau = false) { this.me = i; this.schau = schau; this.explored.fill(0); this.updateVision(); }
