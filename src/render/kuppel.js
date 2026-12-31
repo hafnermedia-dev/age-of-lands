@@ -6,7 +6,7 @@ U.uDunst ||= { value: new THREE.Vector4(0.4, 0.45, 0.42, 0) }; // Farbe des Hori
 export class Kuppel {
   constructor(scene) {
     this.u = { uNoise: U.uNoise, uTime: U.uTime, uNacht: U.uNacht, uDunst: U.uDunst, uSun: { value: SUN }, uGlut: { value: 0 }, uTag: { value: 1 }, uGrau: { value: 0 } };
-    this.m = new THREE.Mesh(new THREE.SphereGeometry(380, 48, 24), new THREE.ShaderMaterial({
+    this.m = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, depthTest: false, toneMapped: false, fog: false, uniforms: this.u, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform float uTime, uNacht, uGlut, uTag, uGrau; uniform vec3 uSun; uniform vec4 uDunst;
       float w(vec2 p){ vec2 q = p + (texture2D(uNoise, p*.31).rg - .5)*.35; return texture2D(uNoise, q*.23).r*.42 + texture2D(uNoise, q*.52 + 3.1).g*.28 + texture2D(uNoise, q*1.3 + 7.).b*.18 + texture2D(uNoise, q*3.1).a*.12; }

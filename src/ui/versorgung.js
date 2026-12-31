@@ -1,4 +1,5 @@
 // Anzeige der öffentlichen Versorgung: welche Häuser ein Gebäude erreicht (beim Platzieren und bei der Auswahl) und die Übersicht eines Dienstes über die ganze Stadt. Dazu das Werkzeug für Straßen.
+import { name as tname } from './tasten.js';
 import { N, BUILDINGS, AGES } from '../sim/data.js';
 import { DIENST, erreicht, plaetze, bewohner, zaehltWeg } from '../sim/dienst.js';
 import { SCHOEN, schmutz, hausReiz, hausWert, zaehltReiz } from '../sim/reiz.js';
@@ -40,13 +41,13 @@ export class Versorgung {
     if (z.b && wohnraum(z.b)) L.set(z.b.id, 0); let rest = plaetze(z.b || { type: z.type, st: 0 }, k), neu = 0; const platz = rest, W = new Map();
     if (z.vor) for (const id of L.keys()) { const h = s.get(id), da = h.vers?.[k] || 0, n = v && v.n > 0 ? bewohner(v, h) : 0; if (da >= 1) continue; const gibt = n > 0 ? Math.min(rest, n * (1 - da)) : 0; rest -= gibt; const w = n > 0 ? da + gibt / n : rest > 0 ? 1 : da; if (w > da + 0.01) neu++; W.set(id, w); }
     g.view.reich.zeige(H.filter((h) => z.vor || L.has(h.id) || !(h.vers?.[k] > 0.02)).map((h) => [h, W.get(h.id) ?? h.vers?.[k] ?? 0, z.vor ? W.has(h.id) : L.has(h.id)]), felder);
-    if (z.vor) g.hint(`${dingName(k)}: erreicht ${L.size} von ${H.length} Häusern, ${neu} davon neu. ${platz} Plätze. R: drehen. Rechtsklick: abbrechen.`);
+    if (z.vor) g.hint(`${dingName(k)}: erreicht ${L.size} von ${H.length} Häusern, ${neu} davon neu. ${platz} Plätze. ${tname('KeyR')}: drehen. Rechtsklick: abbrechen.`);
   }
   umkreis(z, p, H) {
     const g = this.g, s = g.sim, d = BUILDINGS[z.type], S = SCHOEN[z.type], X = schmutz(d), w = (S || X)[1], B = s.buildings.filter((b) => b.owner === g.me && b.done), neu = z.vor ? [...B, { id: 1e9, type: z.type, def: d, x: p.x, z: p.z, size: d.size, eff: 1 }] : B, L = [], nah = (h) => Math.hypot(h.x - p.x, h.z - p.z) - (h.size + d.size) / 2 + 1 < w;
     let n = 0; for (const h of H) { const t = nah(h); if (t) n++; L.push([h, wertKlasse(hausWert(hausReiz(s, h, neu))), t]); }
     g.view.reich.zeige(L.filter((q) => q[2]), (setze) => { const r = w + d.size / 2; for (let c = Math.max(0, Math.floor(p.z - r)); c <= Math.min(N - 1, p.z + r); c++) for (let a = Math.max(0, Math.floor(p.x - r)); a <= Math.min(N - 1, p.x + r); a++) { const e = Math.hypot(a + 0.5 - p.x, c + 0.5 - p.z) / r; if (e < 1) setze(c * N + a, 0.6 - e * 0.35); } }, S ? undefined : [240, 120, 50]);
-    if (z.vor) g.hint(S ? `Verschönert ${n} Häuser. R: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.` : `Rauch und Lärm stören ${n} Häuser. R: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.`);
+    if (z.vor) g.hint(S ? `Verschönert ${n} Häuser. ${tname('KeyR')}: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.` : `Rauch und Lärm stören ${n} Häuser. ${tname('KeyR')}: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.`);
   }
 
   // ---------- Straßen ----------

@@ -40,7 +40,7 @@ export class View {
     r.setPixelRatio(Math.min(1.75, devicePixelRatio)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; this.post = new Post(r); this.himmel = new Himmel(r);
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0x0b1013); this.scene.fog = new THREE.Fog(0xa9b2ac, 62, 230);
     this.cam = new THREE.PerspectiveCamera(36, 1, 0.5, 400);
-    this.k = new Kamera({ boden: (x, z) => sim.h(x, z), bauten: () => this.steht || [], N, weite: sim.sb ? [2.2, 170] : [2.6, 90] }); this.look = this.k.look; this.shake = 0; this.loecher = []; // k: Steuerung, look: ihr Zustand
+    this.k = new Kamera({ boden: (x, z) => sim.h(x, z), bauten: () => this.steht || [], N, weite: sim.sb ? [2.2, 170] : [2.6, 90] }); this.weit = this.k.weite[1]; this.fern = 1; this.look = this.k.look; this.shake = 0; this.loecher = []; // k: Steuerung, look: ihr Zustand
     const sun = (this.sun = new THREE.DirectionalLight(0xffdfae, 3.5)); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035; sun.shadow.intensity = 0.88; this.scene.add(sun, sun.target);
     this.hemi = new THREE.HemisphereLight(0xaec6e0, 0x6b5a3c, 0.5); this.scene.add(this.hemi); this.scene.environment = this.himmel.tex(SUN); this.scene.environmentIntensity = 0.62;
     this.world = new World(this.scene, sim, r); this.felder = new Felder(this); this.schiffe = new Schiffe(this); this.reich = new Reichweite(this); this.fx = new FX(this.scene, (x, z) => sim.h(x, z)); this.units = new Figuren(this.scene); this.units.civ = sim.players.map((p) => p.civ);
@@ -110,21 +110,27 @@ export class View {
     for (const b of this.steht || []) { const k = b.size / 2; box.min.set(b.x - k, b.y - 1, b.z - k); box.max.set(b.x + k, b.y + b.h, b.z + k); if (ray.intersectBox(box, V) && V.distanceTo(o) < L - 0.6) return true; }
     const q = dx * dx + dz * dz || 1; for (const d of this.world.wald.d.values()) { if (d.klein) continue; const t = ((d.x - o.x) * dx + (d.z - o.z) * dz) / q; if (t < 0 || t > 1.02 || Math.hypot(o.x + dx * t - d.x, o.z + dz * t - d.z) > 1.7 * d.s) continue; const h = o.y + dy * t - d.y; if (h > 0.4 && h < 5.2 * d.sy && L * (1 - t) > 0.5) return true; } return false;
   }
+  /** Sichtweite aus den Optionen, 1 ist normal: größter Abstand der Kamera, Beginn des Dunstes, Fernebene und Reichweite der Schatten */
+  sichtweite(s) { const w = this.weit; this.fern = s; this.k.weite[1] = Math.min(w * s, Math.max(w, 230)); this.look.tdist = Math.min(this.look.tdist, this.k.weite[1]); U.uWeite.value = s; }
+  /** Dunst der Ferne; trueb 0 bis 1: Nebelwetter bleibt auch bei großer Sichtweite dicht */
+  dunst(trueb = 0) { const f = this.scene.fog, s = this.fern + (1 - this.fern) * trueb, weg = Math.max(0, this.look.dist - 62 * s); f.near = (62 - 54 * trueb) * s + weg * 1.4; f.far = (230 - 156 * trueb) * s + weg * 2; }
+  /** Hinter dem dichten Dunst muss bei kleiner Sichtweite nichts mehr gezeichnet werden */
+  get fernebene() { return this.fern < 1 && !this.menu ? Math.min(400, this.scene.fog.far + 10) : 400 * this.fern; }
   /** Goldene Abendsonne für das Hauptmenü */
   abend() { U.uFow.value = 0; SUN.set(-0.62, 0.30, -0.42).normalize(); this.sun.color.set(0xffb36b); this.sun.intensity = 3.6; this.hemi.color.set(0x9fb0d8); this.hemi.intensity = 0.55; this.scene.fog.color.set(0xd0a27c); this.scene.fog.near = 40; this.scene.fog.far = 210; this.stimmung = [0.9, 0.75, 0]; }
   updateCam(dt) {
     const l = this.look, K = this.k, c0 = this.cam; if ((this.bt = (this.bt || 0) - dt) <= 0) { this.bt = 0.5; this.steht = []; for (const v of this.b.values()) { const b = v.b; if (v.g.visible && b.size && !b.cells) this.steht.push({ x: b.x, z: b.z, y: b.y, size: b.type === 'gate' ? 2 : b.size, h: b.def.h * (b.done ? 1 : 0.6) }); } }
-    K.update(dt); if (!this.ride) this.linse(l.fov, K.nah);
+    K.update(dt); if (!this.sky && !this.menu) this.dunst(); if (!this.ride) this.linse(l.fov, K.nah);
     const sx = (Math.random() - 0.5) * this.shake, sy = (Math.random() - 0.5) * this.shake; this.shake *= Math.exp(-dt * 7);
     c0.position.copy(K.pos); c0.quaternion.copy(K.q); if (this.shake > 0.002) { V.set(sx, sy, 0).applyQuaternion(K.q); c0.position.add(V); } c0.updateMatrixWorld();
     this.ride?.(dt); const e = c0.matrixWorld.elements, st0 = Math.asin(Math.min(1, Math.max(-1, e[9]))), rand = (c0.fov * Math.PI) / 360 + 0.05, flach = Math.min(1, Math.max(0, (rand + 0.24 - st0) / 0.2)); this.kuppel.update(flach, c0, this.scene.fog.color, ...this.stimmung); this.sicht(dt); // je flacher der Blick, desto weiter reichen Dunst und Schatten
-    const R = Math.min(75, l.dist * (0.95 + flach * 0.5) + 10 + flach * 10), c = this.sun.shadow.camera, vor = 0.15 * l.dist + flach * R * 0.45, fx = l.x - Math.sin(l.yaw) * vor, fz = l.z - Math.cos(l.yaw) * vor, st = (R * 2) / 2048;
-    if (Math.abs((this.sr || 0) - R) > 2) { this.sr = R; c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = 220; c.updateProjectionMatrix(); }
-    const q = st * 8; this.sun.target.position.set(Math.round(fx / q) * q, 0, Math.round(fz / q) * q); this.sun.position.copy(this.sun.target.position).addScaledVector(SUN, 100);
+    const R = Math.min(75 * Math.max(1, this.fern), l.dist * (0.95 + flach * 0.5) + 10 + flach * 10), c = this.sun.shadow.camera, ab = Math.max(100, R * 1.34), vor = 0.15 * l.dist + flach * R * 0.45, fx = l.x - Math.sin(l.yaw) * vor, fz = l.z - Math.cos(l.yaw) * vor, st = (R * 2) / 2048;
+    if (Math.abs((this.sr || 0) - R) > 2) { this.sr = R; c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = ab * 2.2; c.updateProjectionMatrix(); }
+    const q = st * 8; this.sun.target.position.set(Math.round(fx / q) * q, 0, Math.round(fz / q) * q); this.sun.position.copy(this.sun.target.position).addScaledVector(SUN, ab);
     this.frustum.setFromProjectionMatrix(M.multiplyMatrices(this.cam.projectionMatrix, this.cam.matrixWorldInverse));
   }
   /** Brennweite und nahe Schnittebene */
-  linse(fov, nah) { const c = this.cam; if (Math.abs(c.fov - fov) < 0.01 && Math.abs(c.near - nah) < c.near * 0.04) return; c.fov = fov; c.near = nah; c.updateProjectionMatrix(); this.fx.uH.value = (this.r.domElement.height * this.post.skala) / (2 * Math.tan((fov * Math.PI) / 360)); }
+  linse(fov, nah) { const c = this.cam, fern = this.fernebene; if (Math.abs(c.fov - fov) < 0.01 && Math.abs(c.near - nah) < c.near * 0.04 && Math.abs(c.far - fern) < 3) return; c.fov = fov; c.near = nah; c.far = fern; c.updateProjectionMatrix(); this.fx.uH.value = (this.r.domElement.height * this.post.skala) / (2 * Math.tan((fov * Math.PI) / 360)); }
   project(x, y, z) { V.set(x, y, z).project(this.cam); return [(V.x * 0.5 + 0.5) * innerWidth, (-V.y * 0.5 + 0.5) * innerHeight, V.z]; }
   ray(mx, my) { const r = (this.rc ||= new THREE.Raycaster()); r.setFromCamera(new THREE.Vector2((mx / innerWidth) * 2 - 1, -(my / innerHeight) * 2 + 1), this.cam); return r; }
   ground(mx, my) {

@@ -1,4 +1,5 @@
 // Bauwerkzeuge: Abreißen, Versetzen, Ausbauen, Kopieren und der Planungsmodus. Die Leiste steht über dem Baumenü (F7).
+import { name as tname } from './tasten.js';
 import { RES, RES_NAME, BUILDINGS, AGES } from '../sim/data.js';
 import { WAREN } from '../sim/bau.js';
 import { naechste, ausbauGrund } from '../sim/wirtschaft.js';
@@ -32,7 +33,7 @@ export class Werkzeuge {
     else if (g.mode?.t === k) g.setMode(null); else { g.stadt.auf(false); g.stadt.wirtschaft(false); g.setMode({ t: k }); }
     this.takt(true);
   }
-  hinweis(m) { return m.t === 'umzug' ? 'Neuen Ort wählen. R: drehen. Rechtsklick: abbrechen.' : TEXT[m.t]; }
+  hinweis(m) { return m.t === 'umzug' ? `Neuen Ort wählen. ${tname('KeyR')}: drehen. Rechtsklick: abbrechen.` : TEXT[m.t]; }
   /** Wechsel des Modus: Markierungen vergessen */
   wechsel(m) { this.marken = []; this.rand = null; this.strich = null; if (!m || !this.an) this.g.view.plaene.zeige(null); }
   takt(jetzt) {

@@ -5,6 +5,7 @@ import { aktiv, saldo, zuzug, stimmung } from '../sim/buerger.js';
 import { bilanz } from '../sim/arbeit.js';
 import { vorrat } from '../sim/wirtschaft.js';
 import { ICON } from './icons.js';
+import { name as tname } from './tasten.js';
 import { zahl, plus, datum, kasse } from './zahlen.js';
 
 const AUF = 'age-of-lands:warenleiste';
@@ -64,7 +65,7 @@ export class Kopf {
     if (k === 'laune') return `<h3>Zufriedenheit</h3><p><b>${stimmung(v.zuf).name}</b></p>${[...v.gruende].sort((a, b) => a[1] - b[1]).slice(0, 1).filter((q) => q[1] < 0).map(([q, n]) => z(g.stadt.statistik.grund(q), plus(n), 'rot')).join('')}<p>Ein Klick zeigt alle Einflüsse.</p>`;
     if (k === 'datum') { const d = datum(s); return `<h3>${d.zeit}</h3>${s.sb ? '' : `<p><span>${d.monat}</span>, <span>Jahr ${d.jahr}</span></p>`}<p>Ein Monat dauert eine Minute. Am Monatsende rechnet die Stadtkasse ab.</p>`; }
     if (k === 'zeitalter') return `<h3>${AGES[p.age].name}</h3>${p.aging ? '<p>Der Aufstieg läuft.</p>' : p.age < 4 && s.nextAge(p) ? `<p>Der Aufstieg beginnt im Stadtzentrum.</p>` : ''}`;
-    if (k === 'ship') return `<h3>Lieferungen (Tabulator)</h3>${z('Erfahrung', `${zahl(p.xp)} / ${zahl(s.xpNeed(p))}`)}<p>Erfahrung durch Bauen, Ausbilden, Schätze und Siege schaltet Lieferungen aus der Heimat frei.</p>`;
-    return { idle: '<h3>Freie Arbeitskräfte (Punkt)</h3>Springt zum nächsten Siedler ohne Arbeit.', dip: '<h3>Mitspieler (Komma)</h3>Bündnisse, Tribut und Punktestand.', statistik: '<h3>Statistik (F9)</h3>Finanzen, Waren, Arbeitskräfte, Zufriedenheit und mehr.', menue: '<h3>Menü (Esc)</h3>Speichern, Einstellungen, Partie verlassen.', pause: '<h3>Pause (P)</h3>Befehle sind weiterhin möglich.' }[k] || '';
+    if (k === 'ship') return `<h3>Lieferungen (${tname('Tab')})</h3>${z('Erfahrung', `${zahl(p.xp)} / ${zahl(s.xpNeed(p))}`)}<p>Erfahrung durch Bauen, Ausbilden, Schätze und Siege schaltet Lieferungen aus der Heimat frei.</p>`;
+    return { idle: `<h3>Freie Arbeitskräfte (${tname('Period')})</h3>Springt zum nächsten Siedler ohne Arbeit.`, dip: `<h3>Mitspieler (${tname('Comma')})</h3>Bündnisse, Tribut und Punktestand.`, statistik: `<h3>Statistik (${tname('F9')})</h3>Finanzen, Waren, Arbeitskräfte, Zufriedenheit und mehr.`, menue: '<h3>Menü (Esc)</h3>Speichern, Optionen, Partie verlassen.', pause: `<h3>Pause (${tname('KeyP')})</h3>Befehle sind weiterhin möglich.` }[k] || '';
   }
 }

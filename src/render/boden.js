@@ -64,11 +64,11 @@ export function bodenMat(stufe = 2) {
   }; m.customProgramCacheKey = () => 'boden' + stufe + TEXTUR.fein; return m;
 }
 
-U.uHell ||= { value: 1 }; U.uDunst ||= { value: new THREE.Vector4(0, 0, 0, 0) };
+U.uHell ||= { value: 1 }; U.uDunst ||= { value: new THREE.Vector4(0, 0, 0, 0) }; U.uWeite ||= { value: 1 }; // Sichtweite aus den Optionen
 export const wasserMat = (uH) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, toneMapped: false, uniforms: { ...U, uH, uSun: { value: SUN }, uHell: U.uHell, uFlut: { value: 0 } },
   vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
-  fragmentShader: `varying vec3 vW; uniform sampler2D uH, uNoise, uFog; uniform float uTime, uN, uFow, uWolke, uHell, uWind, uFlut; uniform vec3 uSun; uniform vec4 uDunst; ${HOEHE}\n${WOLKE}
+  fragmentShader: `varying vec3 vW; uniform sampler2D uH, uNoise, uFog; uniform float uTime, uN, uFow, uWolke, uHell, uWind, uFlut; uniform vec3 uSun; uniform vec4 uDunst; uniform float uWeite; ${HOEHE}\n${WOLKE}
   float tief(vec2 p){ if (p.x<0.||p.y<0.||p.x>=uN||p.y>=uN) return 2.6; return max(0., uFlut - ht(p)); }
   void main(){ vec2 p = vW.xz; float t = uTime, fern = length(cameraPosition - vW);
     vec4 a = texture2D(uNoise, p*.035 + t*vec2(.007,.010)), b = texture2D(uNoise, p*.093 - t*vec2(.015,.006)), c = texture2D(uNoise, p*.29 + t*vec2(-.021,.027)), d = texture2D(uNoise, p*.83 + t*vec2(.05,.035)); float ruhe = 1./(1. + fern*.012);
@@ -81,7 +81,7 @@ export const wasserMat = (uH) => new THREE.ShaderMaterial({
     // Brandung läuft in Bändern auf das Ufer zu
     float wv = sin(dep*13. - t*1.3 + a.r*8.)*.5+.5, sc = c.r*.55 + d.g*.45, foam = smoothstep(.34,.0,dep)*smoothstep(.55,.72, sc*.7 + wv*.36)*.8 + smoothstep(.07,.0,dep)*smoothstep(.35,.6,sc)*.7;
     col = mix(col, vec3(.62,.66,.64)*uHell*w, clamp(foam,0.,1.)*.85); float al = clamp(1. - durch.g*.92 + fr*.5 + foam*.6 + sp*.2, 0., .97) * smoothstep(-.005,.05,dep); gl_FragColor = vec4(col, al);
-    gl_FragColor = mix(gl_FragColor, vec4(uDunst.rgb, 1.), smoothstep(55., 300., fern)*uDunst.w); float e = (p.x<0.||p.y<0.||p.x>uN||p.y>uN) ? .25 + uDunst.w : texture2D(uFog, p/uN).r; vec3 q = gl_FragColor.rgb; float l = dot(q, vec3(.33)); vec3 z = mix(vec3(.0006,.0010,.0016), mix(vec3(l),q,.4)*vec3(.17,.205,.26), smoothstep(0.,.5,e)); z = mix(z, q, smoothstep(.5,1.,e)); gl_FragColor.rgb = mix(q, z, uFow); if (e < .5 && uFow > .5) gl_FragColor.a = max(al, 1. - e*2.*(1.-al)); }`,
+    gl_FragColor = mix(gl_FragColor, vec4(uDunst.rgb, 1.), smoothstep(55.*uWeite, 300.*uWeite, fern)*uDunst.w); float e = (p.x<0.||p.y<0.||p.x>uN||p.y>uN) ? .25 + uDunst.w : texture2D(uFog, p/uN).r; vec3 q = gl_FragColor.rgb; float l = dot(q, vec3(.33)); vec3 z = mix(vec3(.0006,.0010,.0016), mix(vec3(l),q,.4)*vec3(.17,.205,.26), smoothstep(0.,.5,e)); z = mix(z, q, smoothstep(.5,1.,e)); gl_FragColor.rgb = mix(q, z, uFow); if (e < .5 && uFow > .5) gl_FragColor.a = max(al, 1. - e*2.*(1.-al)); }`,
 });
 
 /** Wiese: ein Raster von Büscheln folgt dem Blickpunkt, jedes steht fest in der Welt. Kostet keine Rechenzeit auf dem Prozessor.

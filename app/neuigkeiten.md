@@ -1,3 +1,8 @@
+## Optionen und Sichtweite
+- Aus den Einstellungen sind die „Optionen“ geworden, mit getrennten Seiten für Grafik, Sound, Tastenbelegung sowie Spiel und Kamera. Ihr findet sie im Hauptmenü und in der Pause.
+- Neu bei der Grafik: die Sichtweite in vier Stufen. Sie bestimmt, wie weit Ihr herauszoomen könnt und wo der Dunst beginnt. „Sehr weit“ zeigt fast doppelt so viel Abstand, „Gering“ entlastet schwächere Rechner.
+- Tasten lassen sich jetzt frei belegen: Taste anklicken, neue drücken, fertig. Ist sie schon vergeben, tauschen beide den Platz. Die Hinweise im Spiel zeigen immer Eure Tasten, und ein Knopf stellt alles wieder zurück.
+
 ## Gleiche Regeln für alle
 - Der Computergegner spielt jetzt wie Ihr: Er sammelt auf keiner Stufe mehr schneller, bezahlt weiterhin alles, was er baut und ausbildet, und sein Kundschafter heilt sich nicht mehr von selbst.
 - Auch für ihn gilt der Nebel. Er muss Euch erst finden und kennt nur, was seine Leute gesehen haben.

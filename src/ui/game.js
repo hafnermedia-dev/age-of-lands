@@ -2,6 +2,7 @@
 import { zustand } from '../sim/wild.js';
 import { sprache } from '../sprache/sprache.js';
 import * as ein from './einstellungen.js';
+import { taste, verlegt, FELD, name as tname } from './tasten.js';
 import { RES, RES_NAME, AGES, UNITS, BUILDINGS, TECHS, CARDS, POLITICIANS, CIVS, RESOURCES, POST_RATE, MONO, GATE_COST, canHide, costText } from '../sim/data.js';
 import { ICON, BILD, bild, ZEIGER } from './icons.js';
 import { Versorgung, WEGE } from './versorgung.js';
@@ -33,9 +34,8 @@ import { Kopf } from './kopf.js';
 import { hatPlaetze, hoechstens, belegt, liegt, FAELLEN, ENTASTEN } from '../sim/beruf.js';
 import { goalText, goalNow } from '../sim/sandbox.js';
 
-// W, A, S, D, Q, E und F gehören der Kamera, T dem Chat; die Befehle liegen rechts daneben
-const KEYS = ['KeyR', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB'], LABEL = [...'RZUIOGHJKLYXCVB'], KAM = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyF'];
-globalThis.navigator?.keyboard?.getLayoutMap?.().then((m) => KEYS.forEach((k, i) => { const c = m.get(k); if (c && /^[a-zà-ÿа-я]$/i.test(c)) LABEL[i] = c.toUpperCase(); })).catch(() => {}); // Beschriftung nach der angeschlossenen Tastatur
+// Das Spiel kennt nur die gewohnten Tasten; welche der Spieler dafür drückt, regelt tasten.js
+const KAM = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyF'];
 const TAG = { inf: 'Infanterie', heavy: 'schwere Infanterie', light: 'leichte Infanterie', cav: 'schwere Reiterei', lightcav: 'leichte Reiterei', artillery: 'Artillerie', guardian: 'Wächter' };
 const GAIN = { xp: 'Erfahrung', food: 'Nahrung', wood: 'Holz', coin: 'Münzen' };
 const $ = (s, r = document) => r.querySelector(s);
@@ -100,24 +100,24 @@ export class Game {
     on(this.el.sel, 'click', (e) => { const q = e.target.closest('.q'), u = e.target.closest('.uc'); if (u?.dataset.ab) { absetzen(this, u.dataset.ab, e.shiftKey); this.sig = {}; return; } if (q) { this.cmd({ c: 'cancel', b: this.sel[0], i: +q.dataset.i }); this.sig = {}; this.sound.play('click'); } if (u) { const l = this.ents().filter((n) => n.type === u.dataset.t).map((n) => n.id), rest = this.ents().filter((n) => n.type !== u.dataset.t).map((n) => n.id); this.select(e.shiftKey ? rest : l); } });
     on(this.el.kompass, 'click', () => this.normal()); on(this.el.kamb, 'click', () => this.kameras()); on(this.el.kam, 'click', (e) => { const d = e.target.closest('[data-p],[data-kino],[data-m]')?.dataset; if (!d) return; if (d.p) this.perspektive(d.p); else if (d.kino) { this.el.kam.hidden = true; this.kino.start(d.kino); } else this.marke(d.m, e.target.closest('[data-setz]')); });
     on(this.el.idle, 'click', () => this.idle()); on(this.el.shipb, 'click', () => this.deck()); on(this.el.menub, 'click', () => this.menu());
-    on(window, 'keydown', (e) => this.key(e)); on(window, 'keyup', (e) => this.keys.delete(e.code));
+    on(window, 'keydown', (e) => this.key(e)); on(window, 'keyup', (e) => this.keys.delete(taste(e.code)));
   }
   key(e) {
-    if (e.target.matches('input:not([type=range],[type=checkbox]),select,textarea')) return; if (!this.over && this.sb?.key(e)) return; if (e.code === 'F11' || e.code === 'F10') { e.preventDefault(); if (e.repeat || this.modal || this.over) return; if (e.code === 'F11') this.nurBild(!document.body.classList.contains('nohud')); else if (this.kino.an) this.kino.stop(); else this.kino.start('regie'); return; }
-    if (e.code === 'Escape') { if (this.modal) this.close(); else if (this.kino.an) this.kino.stop(); else if (document.body.classList.contains('nohud')) this.nurBild(false); else if (!this.el.kam.hidden) this.el.kam.hidden = true; else if (!this.stadt.bau.hidden || this.stadt.statistik.offen) { this.stadt.auf(false); this.stadt.wirtschaft(false); } else if (this.versorgung.dienst) this.versorgung.schalte(null); else if (this.mode || this.page) { if (this.werkzeuge.zurueck()) return; this.setMode(null); this.page = null; } else if (!this.el.werk.hidden) this.werkzeuge.auf(false); else if (this.sel.length) this.select([]); else this.menu(); return; }
+    if (e.target.matches('input:not([type=range],[type=checkbox]),select,textarea')) return; if (!this.over && this.sb?.key(e)) return; const c = taste(e.code); if (c === 'F11' || c === 'F10') { e.preventDefault(); if (e.repeat || this.modal || this.over) return; if (c === 'F11') this.nurBild(!document.body.classList.contains('nohud')); else if (this.kino.an) this.kino.stop(); else this.kino.start('regie'); return; }
+    if (e.code === 'Escape') { if (this.modal) this.zurueck ? this.zurueck() : this.close(); else if (this.kino.an) this.kino.stop(); else if (document.body.classList.contains('nohud')) this.nurBild(false); else if (!this.el.kam.hidden) this.el.kam.hidden = true; else if (!this.stadt.bau.hidden || this.stadt.statistik.offen) { this.stadt.auf(false); this.stadt.wirtschaft(false); } else if (this.versorgung.dienst) this.versorgung.schalte(null); else if (this.mode || this.page) { if (this.werkzeuge.zurueck()) return; this.setMode(null); this.page = null; } else if (!this.el.werk.hidden) this.werkzeuge.auf(false); else if (this.sel.length) this.select([]); else this.menu(); return; }
     if (e.code === 'Enter' && !this.modal && this.werkzeuge.reisse()) return e.preventDefault();
-    if (['Enter', 'KeyT'].includes(e.code) && this.netz && !this.modal && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); return this.chat(e.shiftKey); } if (this.modal || this.over) return; this.keys.add(e.code);
-    if (/^Arrow|Space|Tab|^F\d+$/.test(e.code) && e.code !== 'F5' && e.code !== 'F12' || e.code === 'Home' || e.code === 'Backspace' || (KAM.includes(e.code) && (e.ctrlKey || e.altKey))) e.preventDefault(); if (this.kino.an) this.kino.taste(e.code);
-    if (e.code === 'F9' && !e.repeat) return this.stadt.wirtschaft(); if (e.code === 'F8' && !e.repeat) return this.stadt.auf(); if (e.code === 'F7' && !e.repeat) return this.werkzeuge.auf();
+    if (['Enter', 'KeyT'].includes(c) && this.netz && !this.modal && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); return this.chat(e.shiftKey); } if (this.modal || this.over) return; if (c) this.keys.add(c);
+    if (/^Arrow|Space|Tab|^F\d+$/.test(e.code) && e.code !== 'F5' && e.code !== 'F12' || e.code === 'Home' || e.code === 'Backspace' || (KAM.includes(c) && (e.ctrlKey || e.altKey)) || (verlegt(e.code) && !e.ctrlKey)) e.preventDefault(); if (this.kino.an) this.kino.taste(c);
+    if (c === 'F9' && !e.repeat) return this.stadt.wirtschaft(); if (c === 'F8' && !e.repeat) return this.stadt.auf(); if (c === 'F7' && !e.repeat) return this.werkzeuge.auf();
     if (/^F[1-4]$/.test(e.code)) { if (!e.repeat) this.marke(e.code[1], e.ctrlKey || e.shiftKey); return; }
     if (/^Digit\d$/.test(e.code)) { const n = e.code[5]; e.preventDefault(); if (e.ctrlKey || e.altKey) { if (this.sel.length) { this.groups[n] = [...this.sel]; this.log(`Gruppe ${n} zugewiesen`); } } else if (this.groups[n]) { const l = this.groups[n].filter((i) => this.sim.get(i)), again = this.lastG === n && performance.now() - this.lastT < 350; this.lastG = n; this.lastT = performance.now(); this.select(l); if (again) this.center(); } return; }
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
-    if (e.code === 'KeyF') return this.folge(); if (e.code === 'Space') return this.letzterOrt(); if (e.code === 'Home') return this.normal();
-    if (e.code === 'Period') return this.idle(); if (e.code === 'Tab') return this.sim.rules.ships && this.deck(); if (e.code === 'Comma') return this.sim.players.length > 2 && !this.sim.sc && !this.sb && this.diplomacy(); if (e.code === 'KeyN') return this.alarm(); if (e.code === 'KeyP') return this.pause();
-    if (e.code === 'Backspace') { const l = this.sim.buildings.filter((b) => b.owner === this.me && b.type === 'towncenter'); if (l[0]) { this.select([l[0].id]); this.center(); } return; } if (e.code === 'Delete') return this.del();
-    if (e.code === 'KeyM') return this.select(this.sim.units.filter((u) => u.owner === this.me && !u.def.tags.includes('civil') && u.type !== 'explorer').map((u) => u.id));
-    if (e.code === 'KeyR' && ['build', 'umzug'].includes(this.mode?.t)) { this.mode.rot = ((this.mode.rot || 0) + 1) % 4; this.view.ghost.rotation.y = (this.mode.rot * Math.PI) / 2; return this.sound.play('click'); }
-    const i = KEYS.indexOf(e.code); if (i >= 0) this.runCmd(i, e.shiftKey);
+    if (c === 'KeyF') return this.folge(); if (c === 'Space') return this.letzterOrt(); if (c === 'Home') return this.normal();
+    if (c === 'Period') return this.idle(); if (c === 'Tab') return this.sim.rules.ships && this.deck(); if (c === 'Comma') return this.sim.players.length > 2 && !this.sim.sc && !this.sb && this.diplomacy(); if (c === 'KeyN') return this.alarm(); if (c === 'KeyP') return this.pause();
+    if (c === 'Backspace') { const l = this.sim.buildings.filter((b) => b.owner === this.me && b.type === 'towncenter'); if (l[0]) { this.select([l[0].id]); this.center(); } return; } if (c === 'Delete') return this.del();
+    if (c === 'KeyM') return this.select(this.sim.units.filter((u) => u.owner === this.me && !u.def.tags.includes('civil') && u.type !== 'explorer').map((u) => u.id));
+    if (c === 'KeyR' && ['build', 'umzug'].includes(this.mode?.t)) { this.mode.rot = ((this.mode.rot || 0) + 1) % 4; this.view.ghost.rotation.y = (this.mode.rot * Math.PI) / 2; return this.sound.play('click'); }
+    const i = FELD.indexOf(c); if (i >= 0) this.runCmd(i, e.shiftKey);
   }
   /** Umschalt: schnell, Strg oder Alt: langsam (Strg + W schließt in Browsern den Tab, deshalb auch Alt) */
   tempoTaste() { const k = this.keys; return k.has('ShiftLeft') || k.has('ShiftRight') ? 2.6 : k.has('ControlLeft') || k.has('ControlRight') || k.has('AltLeft') ? 0.35 : 1; }
@@ -185,7 +185,7 @@ export class Game {
   }
   /** Planungsmodus: Gesetztes wird nur gezeichnet */
   get planen() { return !!this.werkzeuge?.planen; }
-  bauHinweis(t) { return this.planen ? `${BUILDINGS[t]?.name} einplanen. R: drehen. Rechtsklick: beenden.` : `${BUILDINGS[t]?.name} platzieren. R: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.`; }
+  bauHinweis(t) { return this.planen ? `${BUILDINGS[t]?.name} einplanen. ${tname('KeyR')}: drehen. Rechtsklick: beenden.` : `${BUILDINGS[t]?.name} platzieren. ${tname('KeyR')}: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.`; }
   setMode(m) { if (m && this.sb?.tool) this.sb.setTool(null); /* sonst bekäme das Sandkasten-Werkzeug die Klicks */ this.view.walls.ghost(null); this.view.reich.strasse(null); if (m && this.versorgung?.dienst) this.versorgung.schalte(null); this.mode = m; this.werkzeuge?.wechsel(m); this.view.setGhost(m?.t === 'build' || m?.t === 'umzug' ? m.type : null, this.me, m?.rot || 0, m?.b && this.sim.get(m.b)); this.view.canvas.style.cursor = m ? ZEIGER.ziel : ''; this.hint(m ? this.werkzeuge?.hinweis(m) || { build: this.bauHinweis(m.type), wall: WALL_HINT, strasse: this.versorgung?.hinweis(m.art), garrison: 'Eigenes Stadtzentrum oder eigenen Wachturm wählen', amove: 'Ziel für den Angriffsmarsch wählen', patrol: 'Wendepunkt der Patrouille wählen', landen: 'Landestelle oder Ziel an Land wählen' }[m.t] : ''); this.sig.cmd = null; }
   modeClick(mx, my, q) { const g = this.view.ground(mx, my); if (g) this.modeAt(g, this.view.pick(mx, my), q); }
   modeAt(g, e, q) {
@@ -229,7 +229,7 @@ export class Game {
       seeBefehle(this, l, out); bordBefehle(this, l, out); out[14] = { icon: 'delete', name: 'Entlassen', desc: 'Entfernt die erste gewählte Einheit.', fn: () => this.del() }; return out;
     }
     if (e.kind !== 'building') return out; if (!e.done) { out[14] = { icon: 'delete', name: 'Bau abbrechen', desc: 'Erstattet 75 % der Kosten.', fn: () => this.del() }; return out; }
-    if (e.type === 'towncenter') out[10] = { icon: 'bell', name: p.alarm ? 'Entwarnung (N)' : 'Alarm läuten (N)', desc: p.alarm ? 'Alle Siedler kehren an ihre Arbeit zurück.' : 'Alle Siedler suchen Schutz in Stadtzentrum und Wachtürmen.', act: p.alarm, fn: () => this.alarm() };
+    if (e.type === 'towncenter') out[10] = { icon: 'bell', name: `${p.alarm ? 'Entwarnung' : 'Alarm läuten'} (${tname('KeyN')})`, desc: p.alarm ? 'Alle Siedler kehren an ihre Arbeit zurück.' : 'Alle Siedler suchen Schutz in Stadtzentrum und Wachtürmen.', act: p.alarm, fn: () => this.alarm() };
     if (e.def.post) ['xp', 'food', 'wood', 'coin'].forEach((r, k) => { out[k] = { icon: r, name: `Ertrag: ${GAIN[r]}`, desc: `Liefert ${(POST_RATE[r] * 60).toLocaleString(sprache())} ${GAIN[r]} pro Minute.`, act: e.give === r, fn: () => this.cmd({ c: 'post', b: e.id, res: r }) }; });
     if (e.def.hold) out[11] = { icon: 'eject', name: 'Besatzung entlassen', desc: 'Siedler nehmen ihre frühere Arbeit wieder auf.', why: e.inside.length ? '' : 'Niemand ist einquartiert', fn: () => this.cmd({ c: 'ungarrison', b: e.id }) };
     if (istTor(e)) out[0] = { icon: e.locked ? 'unlock' : 'lock', name: e.locked ? 'Tor entriegeln' : 'Tor verriegeln', desc: e.locked ? 'Eigene Einheiten können wieder hindurch.' : 'Das Tor bleibt auch für eigene Einheiten geschlossen.', act: e.locked, fn: () => { const war = !!e.locked; if (this.cmd({ c: 'lock', b: e.id })) { this.sound.play('lock'); this.log((this.netz ? !war : e.locked) ? 'Tor verriegelt.' : 'Tor entriegelt.'); this.sig.cmd = null; } } };
@@ -250,7 +250,7 @@ export class Game {
   }
 
   // ---------- Fenster ----------
-  open(html, pause) { this.sound.play('ui_paper'); this.modal = true; this.wasPaused = this.paused; if (pause && !this.netz) this.paused = true; this.el.tip.hidden = true; this.el.dlg.innerHTML = `<div class="modal on"><div class="win wood" role="dialog" aria-modal="true">${html}</div></div>`; const m = $('.modal', this.el.dlg); m.addEventListener('pointerdown', (e) => { if (e.target === m) this.close(); }); $('button:not(:disabled)', m)?.focus({ preventScroll: true }); return m; }
+  open(html, pause) { this.sound.play('ui_paper'); this.modal = true; this.zurueck = null; this.wasPaused = this.paused; if (pause && !this.netz) this.paused = true; this.el.tip.hidden = true; this.el.dlg.innerHTML = `<div class="modal on"><div class="win wood" role="dialog" aria-modal="true">${html}</div></div>`; const m = $('.modal', this.el.dlg); m.addEventListener('pointerdown', (e) => { if (e.target === m) this.close(); }); $('button:not(:disabled)', m)?.focus({ preventScroll: true }); return m; }
   close() { if (this.over && !this.schaut) return; if (this.modal) this.sound.play('ui_paper', 0.6); this.modal = false; this.paused = this.wasPaused; this.el.dlg.innerHTML = ''; this.keys.clear(); }
   politician(b) {
     const a = this.p.age + 1, m = this.open(`<img class="oben" src="${bild(BILD.zeit[a])}" alt=""><h2>${AGES[a].name}</h2><p>Wählt einen Ratgeber für den Aufstieg.</p><div class="pols">${POLITICIANS[a].map((x, i) => `<button class="pol paper" data-i="${i}"><h3>${x.name}</h3>${x.text}</button>`).join('')}</div>`);
@@ -265,13 +265,17 @@ export class Game {
     const code = this.netz.raum.code, o = $('#ezahl', m), a = $('#eauge', m), zeige = (an) => { o.textContent = an ? code : '•'.repeat(code.length); a.setAttribute('aria-pressed', an); a.title = an ? 'Code verbergen' : 'Code anzeigen'; a.setAttribute('aria-label', a.title); };
     zeige(false); a.onclick = () => zeige(a.getAttribute('aria-pressed') !== 'true'); $('#ekopie', m).onclick = (e) => kopiere(e.currentTarget, code);
   }
-  menu(seite = 'einst') {
-    const N = this.netz, T = [['go', 'weiter', 'Weiterspielen'], ...(N ? [['pa', 'pause', N.wer ? 'Partie fortsetzen' : 'Partie anhalten']] : [['sv', 'speichern', 'Speichern'], ['ld', 'laden', 'Laden']]), ['ta', 'regeln', seite === 'einst' ? 'Tastenübersicht' : 'Einstellungen'], ...(this.sb || this.p.out || this.over ? [] : [['gi', 'rally', 'Aufgeben']]), ['ex', 'back', 'Partie verlassen']];
-    const m = this.open(`<h2>${N ? 'Menü' : 'Pause'}</h2><div class="pausen"><div class="links"><nav class="tafeln">${T.map(([id, i, n]) => `<button class="tafel" id="${id}"><span class="bild">${ICON[i]}</span><b>${n}</b></button>`).join('')}</nav>${N?.raum?.code ? `<div class="codefeld"><span>Einladungscode</span><output id="ezahl" translate="no"></output><button class="mini auge" id="eauge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-14 20 0-10 14-20 0z"/><circle cx="12" cy="12" r="3.2"/><path class="zu" d="M4 21 20 3"/></svg></button><button class="mini" id="ekopie" aria-live="polite">Kopieren</button></div>` : ''}</div><div>${seite === 'einst' ? ein.html({ sound: this.sound, music: this.sound.music, tempo: N ? null : this.speed }) : ein.tasten()}</div></div>`, true);
-    ein.binde(m, { sound: this.sound, music: this.sound.music, view: () => this.view, setTempo: (v) => { this.speed = v; this.sb?.drawBar(); } });
+  /** Optionen aus der Pause heraus; Zurück und Esc führen wieder in die Pause */
+  optionen() {
+    const u = { sound: this.sound, music: this.sound.music, view: () => this.view, tempo: () => (this.netz ? null : this.speed), setTempo: (v) => { this.speed = v; this.sb?.drawBar(); } }, m = this.open(`<header class="okopf"><button class="btn alt" id="zurueck">Zurück</button><h2>Optionen</h2></header>${ein.html(u)}`, true);
+    ein.binde(m, u); this.zurueck = () => { this.close(); this.menu(); $('#ta', this.el.dlg)?.focus({ preventScroll: true }); }; $('#zurueck', m).onclick = this.zurueck; $('[aria-selected=true]', m)?.focus({ preventScroll: true });
+  }
+  menu() {
+    const N = this.netz, T = [['go', 'weiter', 'Weiterspielen'], ...(N ? [['pa', 'pause', N.wer ? 'Partie fortsetzen' : 'Partie anhalten']] : [['sv', 'speichern', 'Speichern'], ['ld', 'laden', 'Laden']]), ['ta', 'einstellungen', 'Optionen'], ...(this.sb || this.p.out || this.over ? [] : [['gi', 'rally', 'Aufgeben']]), ['ex', 'back', 'Partie verlassen']];
+    const m = this.open(`<h2>${N ? 'Menü' : 'Pause'}</h2><div class="pausen"><div class="links"><nav class="tafeln">${T.map(([id, i, n]) => `<button class="tafel" id="${id}"><span class="bild">${ICON[i]}</span><b>${n}</b></button>`).join('')}</nav>${N?.raum?.code ? `<div class="codefeld"><span>Einladungscode</span><output id="ezahl" translate="no"></output><button class="mini auge" id="eauge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-14 20 0-10 14-20 0z"/><circle cx="12" cy="12" r="3.2"/><path class="zu" d="M4 21 20 3"/></svg></button><button class="mini" id="ekopie" aria-live="polite">Kopieren</button></div>` : ''}</div></div>`, true);
     if (N?.raum?.code) this.einladung(m);
     if (N) $('#pa', m).onclick = () => { this.close(); this.pause(); }; if ($('#gi', m)) $('#gi', m).onclick = () => { this.close(); this.open(`<h2>Wirklich aufgeben?</h2><p>Die Partie zählt als Niederlage.</p><div class="row"><button class="btn" id="no">Weiterspielen</button><button class="btn alt" id="yes">Aufgeben</button></div>`, true); $('#no', this.el.dlg).onclick = () => this.close(); $('#yes', this.el.dlg).onclick = () => { this.close(); this.paused = false; this.cmd({ c: 'resign' }); }; };
-    $('#go', m).onclick = () => this.close(); if (!N) { $('#sv', m).onclick = () => this.slots(true); $('#ld', m).onclick = () => this.slots(false); } $('#ta', m).onclick = () => { this.close(); this.menu(seite === 'einst' ? 'tasten' : 'einst'); $('#ta', this.el.dlg)?.focus(); }; $('#ex', m).onclick = () => (N && !this.over && !this.p.out ? this.verlassen() : this.onExit(this.sb ? 'sandbox' : this.sim.sc && SCENARIOS[this.sim.sc.id].group));
+    $('#go', m).onclick = () => this.close(); if (!N) { $('#sv', m).onclick = () => this.slots(true); $('#ld', m).onclick = () => this.slots(false); } $('#ta', m).onclick = () => { this.close(); this.optionen(); }; $('#ex', m).onclick = () => (N && !this.over && !this.p.out ? this.verlassen() : this.onExit(this.sb ? 'sandbox' : this.sim.sc && SCENARIOS[this.sim.sc.id].group));
   }
   /** Aufstieg in ein neues Zeitalter: Gemälde rollt kurz herab, das Spiel läuft weiter */
   feier(a) { $('#feier', this.root)?.remove(); const d = document.createElement('div'); d.id = 'feier'; d.innerHTML = `<img class="b" src="${bild(BILD.zeit[a])}" alt=""><div>${ICON['zeit' + a]}<b class="rom" translate="no">${AGES[a].short}</b><h2>${AGES[a].name}</h2><p>${['', 'Märkte öffnen, die ersten Regimenter treten an.', 'Mauern wachsen, Geschütze rollen aus der Gießerei.', 'Schlote rauchen, die Werkstätten arbeiten Tag und Nacht.', 'Euer Name wird an fernen Höfen mit Achtung genannt.'][a]}</p>${this.stadt.freigabe(a)}</div>`; this.el.dlg.before(d); this.fahrt(); setTimeout(() => d.remove(), 6600); }
@@ -317,7 +321,7 @@ export class Game {
       case 'alert': this.gewarnt = this.sim.tick; this.map.ping(e.x, e.z); this.sound.play('alert'); this.log('Wir werden angegriffen! Zum Ort springen', 1, e); break;
       case 'planfertig': if (e.p === this.me) { this.log('Alle Baupläne sind in Arbeit.'); this.sound.play('done'); } break;
       case 'age': this.sound.play('age'); this.feier(e.age); this.stadt.zeitalter(e.age); this.log(`Willkommen in der ${AGES[e.age].name}!`); break; case 'tech': this.sound.play('seal'); this.sound.play('done'); this.log(`Erforscht: ${TECHS[e.tech].name}`); break;
-      case 'built': if (e.p !== this.me) break; if (!e.wall) { this.sound.play('place', 0.6); this.sound.play('done'); } break; case 'trained': if (e.p === this.me) this.sound.play('sig_ready', 0.7); break; case 'ship': this.sound.play('ship'); this.log(`Eingetroffen: ${CARDS[e.card].name}`); break; case 'shipready': this.sound.play('ship'); this.log('Eine Lieferung aus der Heimat steht bereit (Tabulator).'); break;
+      case 'built': if (e.p !== this.me) break; if (!e.wall) { this.sound.play('place', 0.6); this.sound.play('done'); } break; case 'trained': if (e.p === this.me) this.sound.play('sig_ready', 0.7); break; case 'ship': this.sound.play('ship'); this.log(`Eingetroffen: ${CARDS[e.card].name}`); break; case 'shipready': this.sound.play('ship'); this.log(`Eine Lieferung aus der Heimat steht bereit (${tname('Tab')}).`); break;
       case 'treasure': this.sound.play('coins'); this.log(`Schatz geborgen: ${e.amt} ${RES_NAME[e.res]}`); break; case 'hero': this.log('Der Kundschafter ist zurückgekehrt.'); break;
     }
   }
@@ -393,7 +397,7 @@ export class Game {
     const s = this.sim; if (this.sel.some((i) => !s.get(i))) { this.sel = this.sel.filter((i) => s.get(i)); this.view.sel = new Set(this.sel); }
     this.kopf.takt(); this.drawSel(); this.versorgung.takt(); this.lage.takt(); this.drawMode();
     const c = this.commands(), voll = [0, 1, 2].filter((r) => c.slice(r * 5, r * 5 + 5).some(Boolean)); this.cc = c; // leere Reihen fallen weg, die Tasten behalten ihren Platz
-    this.set('cmd', this.el.cmd, voll.flatMap((r) => c.slice(r * 5, r * 5 + 5).map((x, k) => (x ? `<button class="c ${x.why ? 'no' : ''} ${x.act ? 'act' : ''}" data-i="${r * 5 + k}" aria-label="${x.name}">${x.pic ? `<img src="${x.pic}" alt="">` : ICON[x.icon] || ICON.tech}<kbd>${LABEL[r * 5 + k]}${x.badge ? ` ${x.badge}` : ''}</kbd></button>` : '<div class="c e"></div>'))).join('')); this.map.draw();
+    this.set('cmd', this.el.cmd, voll.flatMap((r) => c.slice(r * 5, r * 5 + 5).map((x, k) => (x ? `<button class="c ${x.why ? 'no' : ''} ${x.act ? 'act' : ''}" data-i="${r * 5 + k}" aria-label="${x.name}">${x.pic ? `<img src="${x.pic}" alt="">` : ICON[x.icon] || ICON.tech}<kbd>${tname(FELD[r * 5 + k])}${x.badge ? ` ${x.badge}` : ''}</kbd></button>` : '<div class="c e"></div>'))).join('')); this.map.draw();
   }
   drawSel() {
     this.stadt.takt(); const l = this.ents(), e = l[0], el = this.el.sel;
@@ -413,7 +417,7 @@ export class Game {
   tipFor(e) {
     let t = e.target.closest?.('[data-tip]'); const c = e.target.closest?.('.c[data-i]'), el = this.el.tip; let h = '';
     if (c && this.cc) { const x = this.cc[+c.dataset.i]; if (x) h = `<h3>${x.name}</h3>${x.cost ? `<div class="cost num">${RES.filter((r) => x.cost[r]).map((r) => `<span class="${this.p[r] < x.cost[r] ? 'miss' : ''}">${ICON[r]}${x.cost[r]}</span>`).join('')}${x.pop ? `<span>${ICON.pop}${x.pop}</span>` : ''}</div>` : ''}${x.waren ? `<div class="cost num">${liste(x.waren)}</div>` : ''}${x.plan ? ausruestung(x.plan) : ''}${x.desc || ''}${x.more ? `<div><b>${x.more}</b></div>` : ''}${x.why ? `<div class="why">${x.why}</div>` : ''}`; }
-    else if (t) { const k = t.dataset.tip; h = { kompass: '<h3>Kompass (Pos1)</h3>Die rote Spitze zeigt nach Norden. Ein Klick stellt die gewohnte Ansicht wieder her.', kamera: '<h3>Kamera</h3>Perspektiven, gemerkte Plätze und die Kinokamera (F10).' }[k] || this.kopf.tip(k); }
+    else if (t) { const k = t.dataset.tip; h = { kompass: `<h3>Kompass (${tname('Home')})</h3>Die rote Spitze zeigt nach Norden. Ein Klick stellt die gewohnte Ansicht wieder her.`, kamera: `<h3>Kamera</h3>Perspektiven, gemerkte Plätze und die Kinokamera (${tname('F10')}).` }[k] || this.kopf.tip(k); }
     else if ((t = e.target.closest?.('[data-gruppe]')) && (this.stadt.bau.hidden || t.dataset.w)) h = t.dataset.w ? this.werkzeuge.tip(t) : `<h3>${t.dataset.gruppe}</h3>`; else t = null;
     el.hidden = !h; if (!h) return; if (this.tipH !== h) { this.tipH = h; el.innerHTML = h; } const z = ein.lupe(), r = (c || t).getBoundingClientRect(), H = el.offsetHeight, o = r.top / z; el.style.left = Math.max(8, Math.min(innerWidth / z - 320, (r.left + r.width / 2) / z - 155)) + 'px'; el.style.top = (o > H + 14 ? o - H - 10 : r.bottom / z + 10) + 'px';
   }

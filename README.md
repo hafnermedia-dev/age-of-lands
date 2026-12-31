@@ -38,7 +38,7 @@ Das Fenster offen lassen. Der Link gilt nur, solange es läuft, und ist bei jede
 **Der Link lässt auf sich warten?** Cloudflare trägt neue Gratis-Adressen seit Dezember 2026 oft erst nach einigen Minuten ein. Der Server wartet das ab und zeigt den Link erst, wenn er wirklich funktioniert. Das Fenster dabei offen lassen: Ein Neustart holt eine neue Adresse, und das Warten beginnt von vorn.
 
 ## Sprachen
-Das Spiel gibt es auf Deutsch, Englisch, Spanisch, Italienisch und Russisch. Die Auswahl mit Flaggen steht auf dem Hauptbildschirm unter dem Spielernamen, auf der Einladungsseite im Mehrspieler und in den Einstellungen. Beim ersten Start gilt die Sprache des Browsers, sonst Englisch. Umschalten geht auch mitten in der Partie, und im Mehrspieler liest jeder in seiner eigenen Sprache.
+Das Spiel gibt es auf Deutsch, Englisch, Spanisch, Italienisch und Russisch. Die Auswahl mit Flaggen steht auf dem Hauptbildschirm unter dem Spielernamen, auf der Einladungsseite im Mehrspieler und unter „Optionen“, Seite „Spiel und Kamera“. Beim ersten Start gilt die Sprache des Browsers, sonst Englisch. Umschalten geht auch mitten in der Partie, und im Mehrspieler liest jeder in seiner eigenen Sprache.
 
 Im Quelltext stehen alle Texte auf Deutsch. Die Übersetzungen liegen in `src/sprache/texte.txt`, eine Zeile pro Text: `Deutsch|English|Español|Italiano|Русский`. `{}` steht für einen Einschub, `{#}` für eine Zahl; `{2}` in der Übersetzung meint den zweiten Einschub. **Neue Texte im Spiel brauchen dort eine neue Zeile**, sonst erscheinen sie überall auf Deutsch.
 
@@ -117,8 +117,10 @@ Leiste rechts: Gelände, Natur, Gebäude, Truppen, Auswahl bearbeiten, Völker (
 | R | Gebäude oder Formation drehen |
 | Entf | Auswahl löschen |
 | F6, Umschalt+F9 | Schnell speichern, schnell laden |
-| F10 | Oberfläche aus- und einblenden |
+| F11 | Oberfläche aus- und einblenden |
 | Esc | Werkzeug oder Kamera verlassen |
+
+Gebäude drehen, Löschen und Ausblenden folgen der Tastenbelegung unter „Optionen“.
 
 Tempo von 0,1× bis 50×. Hohe Stufen laufen so schnell, wie der Rechner es schafft.
 
@@ -138,7 +140,7 @@ Die Musik entsteht im Spiel selbst, ohne Audiodateien, und wiederholt sich nicht
 
 - `src/music/voices.js`: zwölf berechnete akustische Instrumente und der Saalklang, `bake.js` erzeugt sie im Hintergrund
 - `src/music/score.js`: `Mood` liest Blüte (Technik, Bevölkerung, Wohlstand) und Kampfgeschehen, `Composer` schreibt daraus Takt für Takt Noten; `ENTRY` legt fest, wann ein Instrument einsetzt
-- `src/music/player.js`: spielt die Noten; Lautstärke unter „Einstellungen“ im Hauptmenü und im Pausenmenü
+- `src/music/player.js`: spielt die Noten; Lautstärke unter „Optionen“, Seite „Sound“, im Hauptmenü und im Pausenmenü
 
 ## Klangwelt
 

@@ -58,6 +58,9 @@ Grafik-Neubau mit Blender, freie Kamera und Zeitaltersystem. Erledigt: Etappe 1 
 
 
 - **Vorausplanung des Gegners** (`src/sim/bauplan.js`, Werte in `VORAUS`): Er nutzt dieselben Befehle wie der Mensch (`plan`, `planweg`, `planbau`, `versetzen`). `viertel` trägt drei bis vier Häuser mit Feldweg ein, `verloren` merkt sich zerstörte Gebäude (`ai.ruinen`) und plant sie neu, wenn keine Feinde mehr in der Nähe stehen, `vorausplanen` gibt den Bau frei und stellt Leute ab, `umziehen` versetzt Betriebe ab 16 Feldern Lagerweg. Wichtig: Ein geplantes Haus hält das Holz zurück, sonst fehlt Wohnraum und der Gegner wird spürbar schwächer.
+- **Optionen** (`src/ui/einstellungen.js`, `OPTIONEN`): vier Seiten mit Reitern, gleich im Hauptmenü und in der Pause (`game.optionen()`, Esc führt über `zurueck` in die Pause).
+- **Tastenbelegung** (`src/ui/tasten.js`): Der Code fragt immer die gewohnten Tasten ab, `taste(e.code)` übersetzt die gedrückte. Neue Tastenbefehle deshalb in `AKTIONEN` eintragen und im Spiel mit dem übersetzten Wert vergleichen; Hinweise zeigen `name(gewohnte Taste)`. Belegungen tauschen, daher bleibt jede Aktion erreichbar. Fest: Maus, Pfeile, Zahlen, F1 bis F6, F12, Esc, Eingabe, Umschalt, Strg, Alt.
+- **Sichtweite** (`view.sichtweite`, `view.dunst`, `view.fernebene`): 0,7 bis 1,9; skaliert größten Kameraabstand, Dunst, Fernebene, Schattenreichweite und den Dunst auf dem Wasser (`uWeite`). Nebelwetter bleibt davon unberührt.
 
 ## Befehle
 Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, sonst Umgebungsvariable `BLENDER`.
@@ -129,6 +132,7 @@ Blender 5.3 unter `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`,
 - Skelette: `generate_gebeine.py` baut Knochen in Ruhehaltung und legt sie mit den Endhaltungen der Stürze ab (`figur_posen.mjs`, `GEBEINE`). Neuer Sturz oder neue Figur: dort eintragen, sonst fehlt das Netz
 - Truhe: `generate_truhe.py` und `render/truhe.js`. Der alte Deckel war da, seine Flächen zeigten aber nach innen und wurden nicht gezeichnet; `tests/verfall.test.js` prüft das jetzt
 - Feststecken: `sim/platzmachen.js`, jede Figur prüft in jedem Schlag ihr Feld. Vorher hingen in drei Computerpartien bis zu zwölf Figuren je Partie fest, danach keine
+- Optionen: 356 Tests, Startprobe bestanden. Im Browser angesehen: alle vier Seiten in Hauptmenü und Pause, Umbelegen mit echten Tastendrücken, Sichtweite Gering, Normal und Sehr weit von oben, dazu flach bei geringer und schräg bei sehr weiter Sicht, russisch bei 900 x 620; keine Meldungen in der Konsole
 
 ## Bekannte Mängel
 - Seefahrt: Fregatten baut der Gegner erst spät, oft nur eine oder zwei. Seine Kolonien liegen oft ungeschützt und werden überrannt, er baut sie dann neu.

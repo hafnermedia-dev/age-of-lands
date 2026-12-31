@@ -401,7 +401,6 @@ Breitenfeld, Wien, Yorktown|Breitenfeld, Vienna, Yorktown|Breitenfeld, Viena, Yo
 Kurze Aufgaben mit Medaillen|Short tasks with medals|Tareas breves con medallas|Brevi prove con medaglie|Короткие задания с медалями
 Eine Welt nach Euren Gesetzen|A world under your laws|Un mundo bajo tus leyes|Un mondo secondo le tue leggi|Мир по вашим законам
 Gesicherte Partien|Saved games|Partidas guardadas|Partite salvate|Сохранённые партии
-Klang, Bild, Tasten|Sound, graphics, keys|Sonido, imagen, teclas|Audio, grafica, tasti|Звук, графика, клавиши
 Hauptmenü|Main menu|Menú principal|Menu principale|Главное меню
 Fortsetzen|Continue|Continuar|Continua|Продолжить
 Noch keine Partie gesichert|No game saved yet|Aún no hay partidas guardadas|Nessuna partita salvata|Сохранений пока нет
@@ -449,7 +448,7 @@ Kopiert|Copied|Copiado|Copiato|Скопировано
 Pikeniere halten Reiterei auf, Plänkler brechen schwere Infanterie, Reiterei überrennt Geschütze.|Pikemen stop cavalry, skirmishers break heavy infantry, cavalry overruns guns.|Los piqueros detienen a la caballería, los hostigadores quiebran a la infantería pesada, la caballería arrolla a los cañones.|I picchieri fermano la cavalleria, gli schermagliatori spezzano la fanteria pesante, la cavalleria travolge i cannoni.|Пикинёры сдерживают кавалерию, застрельщики ломают тяжёлую пехоту, кавалерия сметает орудия.
 Mit Strg und einer Ziffer merkt Ihr Euch eine Gruppe. Die Ziffer allein ruft sie zurück.|Ctrl and a digit store a group. The digit alone recalls it.|Ctrl y un número guardan un grupo. El número solo lo recupera.|Ctrl e una cifra memorizzano un gruppo. La sola cifra lo richiama.|Ctrl и цифра запоминают отряд. Одна цифра вызывает его снова.
 Ab der Festungszeit läuten {} Handelsposten in Eurer Hand das Handelsmonopol ein.|From the Age of Fortresses, {} trading posts in your hands start the trade monopoly.|Desde la Era de las Fortalezas, {} puestos comerciales en tus manos inician el monopolio comercial.|Dall'Età delle Fortezze, {} stazioni commerciali nelle tue mani avviano il monopolio commerciale.|С эпохи крепостей {} торговых поста в ваших руках начинают торговую монополию.
-Läutet mit N die Alarmglocke, dann suchen alle Siedler Schutz.|Ring the alarm bell with N, and all settlers seek shelter.|Toca la campana de alarma con N y todos los colonos buscarán refugio.|Suona la campana d'allarme con N e tutti i coloni cercheranno riparo.|Ударьте в набат клавишей N, и все поселенцы укроются.
+Läutet mit {} die Alarmglocke, dann suchen alle Siedler Schutz.|Ring the alarm bell with {}, and all settlers seek shelter.|Toca la campana de alarma con {} y todos los colonos buscarán refugio.|Suona la campana d'allarme con {} e tutti i coloni cercheranno riparo.|Ударьте в набат клавишей {}, и все поселенцы укроются.
 Der Kundschafter birgt Schätze, sobald ihre Wächter besiegt sind.|The explorer claims treasures once their guardians are defeated.|El explorador recoge los tesoros una vez vencidos sus guardianes.|L'esploratore recupera i tesori una volta sconfitti i guardiani.|Разведчик забирает сокровища, когда их стражи побеждены.
 Haltet beim Befehl die Umschalttaste gedrückt, um weitere Befehle anzureihen.|Hold Shift while giving an order to queue more orders.|Mantén pulsada Mayús al dar una orden para encadenar más.|Tieni premuto Maiusc mentre dai un ordine per accodarne altri.|Удерживайте Shift, отдавая приказ, чтобы добавить следующие.
 Einquartierte Infanterie verstärkt den Beschuss aus Wachtürmen.|Garrisoned infantry strengthens the fire of watchtowers.|La infantería guarnecida refuerza el fuego de las torres.|La fanteria di guarnigione rafforza il tiro delle torri.|Пехота в гарнизоне усиливает огонь башен.
@@ -457,8 +456,6 @@ Der Markt kauft und verkauft. Mit jedem Handel ändert sich der Kurs.|The market
 Langsam|Slow|Lento|Lento|Медленно
 Schnell|Fast|Rápido|Veloce|Быстро
 Sehr schnell|Very fast|Muy rápido|Molto veloce|Очень быстро
-Klang|Sound|Sonido|Audio|Звук
-Bild und Spiel|Graphics and game|Imagen y juego|Grafica e gioco|Графика и игра
 Musik|Music|Música|Musica|Музыка
 Geräusche|Effects|Efectos|Effetti|Эффекты
 Umgebung|Ambience|Ambiente|Ambiente|Окружение
@@ -478,11 +475,6 @@ Rechte Maustaste|Right mouse button|Botón derecho|Tasto destro del mouse|Пра
 Bewegen, sammeln, angreifen; mit Umschalt anreihen|Move, gather, attack; queue with Shift|Mover, recolectar, atacar; encadenar con Mayús|Muovere, raccogliere, attaccare; accodare con Maiusc|Идти, собирать, атаковать; с Shift — в очередь
 Strg + 1–9, dann 1–9|Ctrl + 1–9, then 1–9|Ctrl + 1–9, luego 1–9|Ctrl + 1–9, poi 1–9|Ctrl + 1–9, затем 1–9
 Gruppe zuweisen, abrufen|Assign group, recall it|Asignar grupo, recuperarlo|Assegnare gruppo, richiamarlo|Назначить отряд, вызвать
-Untätiger Siedler, Stadtzentrum, ganze Armee|Idle settler, town center, whole army|Colono inactivo, centro urbano, todo el ejército|Colono inattivo, centro cittadino, intero esercito|Праздный поселенец, ратуша, вся армия
-Lieferungen, Mitspieler, Alarm|Shipments, players, alarm|Envíos, jugadores, alarma|Spedizioni, giocatori, allarme|Поставки, игроки, набат
-Befehle im Feld rechts unten|Commands in the lower right panel|Órdenes del panel inferior derecho|Comandi nel riquadro in basso a destra|Приказы на панели справа внизу
-Entf, Esc|Del, Esc|Supr, Esc|Canc, Esc|Del, Esc
-Entlassen oder abreißen, zurück|Dismiss or demolish, back|Licenciar o demoler, atrás|Congedare o demolire, indietro|Распустить или снести, назад
 Speichern fehlgeschlagen|Saving failed|No se pudo guardar|Salvataggio non riuscito|Не удалось сохранить
 Sandbox: {}|Sandbox: {}|Sandbox: {}|Sandbox: {}|Песочница: {}
 {}:{} gespielt, Karte {}, {}|{}:{} played, map {}, {}|{}:{} jugados, mapa {}, {}|{}:{} giocati, mappa {}, {}|{}:{} сыграно, карта {}, {}
@@ -577,8 +569,8 @@ Entlassen|Dismiss|Licenciar|Congeda|Распустить
 Entfernt die erste gewählte Einheit.|Removes the first selected unit.|Elimina la primera unidad seleccionada.|Rimuove la prima unità selezionata.|Удаляет первый выбранный отряд.
 Bau abbrechen|Cancel construction|Cancelar construcción|Annulla costruzione|Отменить стройку
 Erstattet 75 % der Kosten.|Refunds 75% of the cost.|Devuelve el 75 % del coste.|Rimborsa il 75% del costo.|Возвращает 75 % стоимости.
-Entwarnung (N)|All clear (N)|Fin de la alarma (N)|Cessato allarme (N)|Отбой (N)
-Alarm läuten (N)|Ring the alarm (N)|Tocar la alarma (N)|Suona l'allarme (N)|Бить в набат (N)
+Entwarnung ({})|All clear ({})|Fin de la alarma ({})|Cessato allarme ({})|Отбой ({})
+Alarm läuten ({})|Ring the alarm ({})|Tocar la alarma ({})|Suona l'allarme ({})|Бить в набат ({})
 Alle Siedler kehren an ihre Arbeit zurück.|All settlers return to their work.|Todos los colonos vuelven a su trabajo.|Tutti i coloni tornano al loro lavoro.|Все поселенцы возвращаются к работе.
 Alle Siedler suchen Schutz in Stadtzentrum und Wachtürmen.|All settlers seek shelter in the town center and watchtowers.|Todos los colonos se refugian en el centro urbano y las torres.|Tutti i coloni si riparano nel centro cittadino e nelle torri.|Все поселенцы укрываются в ратуше и башнях.
 Ertrag: {}|Yield: {}|Producción: {}|Resa: {}|Доход: {}
@@ -621,7 +613,6 @@ Partie fortsetzen|Resume game|Reanudar partida|Riprendi partita|Возобнов
 Partie anhalten|Pause game|Pausar partida|Metti in pausa|Остановить партию
 Speichern|Save|Guardar|Salva|Сохранить
 Laden|Load|Cargar|Carica|Загрузить
-Tastenübersicht|Key overview|Lista de teclas|Elenco dei tasti|Список клавиш
 Aufgeben|Surrender|Rendirse|Arrenditi|Сдаться
 Partie verlassen|Leave game|Abandonar partida|Lascia la partita|Покинуть партию
 Pause|Pause|Pausa|Pausa|Пауза
@@ -752,7 +743,6 @@ Bevölkerung|Population|Población|Popolazione|Население
 Wohnhäuser erhöhen die Grenze um 10, höchstens auf 200.|Houses raise the limit by 10, up to 200 at most.|Las casas suben el límite en 10, hasta un máximo de 200.|Le case alzano il limite di 10, fino a un massimo di 200.|Дома повышают предел на 10, но не более 200.
 Erfahrung durch Bauen, Ausbilden, Schätze und Siege schaltet Lieferungen aus der Heimat frei.|Experience from building, training, treasures and victories unlocks shipments from home.|La experiencia por construir, entrenar, tesoros y victorias desbloquea envíos de la metrópoli.|L'esperienza da costruzioni, addestramento, tesori e vittorie sblocca spedizioni dalla madrepatria.|Опыт за стройку, обучение, сокровища и победы открывает поставки с родины.
 Bündnisse, Tribut und Punktestand.|Alliances, tribute and scores.|Alianzas, tributos y puntuación.|Alleanze, tributi e punteggi.|Союзы, дань и очки.
-Untätige Siedler (Punkt)|Idle settlers (period)|Colonos inactivos (punto)|Coloni inattivi (punto)|Праздные поселенцы (точка)
 Springt zum nächsten Siedler ohne Arbeit.|Jumps to the next settler without work.|Salta al siguiente colono sin trabajo.|Passa al prossimo colono senza lavoro.|Переходит к следующему поселенцу без дела.
 {} {}, {} Holz{}|{} {}, {} wood{}|{} {}, {} de madera{}|{} {}, {} di legno{}|{} {}, {} дерева{}
 Mauerstück|wall piece|tramo de muralla|tratto di muro|участок стены
@@ -866,8 +856,8 @@ Wiederholen|Redo|Rehacer|Ripeti|Повторить
 Oberfläche ausblenden|Hide interface|Ocultar interfaz|Nascondi interfaccia|Скрыть интерфейс
 {#}:{#} Uhr, {#} °C|{}:{}, {} °C|{}:{} h, {} °C|Ore {}:{}, {} °C|{}:{}, {} °C
 Weiter|Continue|Continuar|Continua|Дальше
-Weiter (P)|Continue (P)|Continuar (P)|Continua (P)|Дальше (P)
-Pause (P)|Pause (P)|Pausa (P)|Pausa (P)|Пауза (P)
+Weiter ({})|Continue ({})|Continuar ({})|Continua ({})|Дальше ({})
+Pause ({})|Pause ({})|Pausa ({})|Pausa ({})|Пауза ({})
 Ebene auf Höhe{}|Level at height{}|Nivelar a la altura{}|Livella all'altezza{}|Выровнять на высоте{}
 Boden malen|Paint ground|Pintar suelo|Dipingi il suolo|Раскрасить землю
 Wege und Wasser|Roads and water|Caminos y agua|Strade e acqua|Дороги и вода
@@ -1268,8 +1258,6 @@ Nur Eure Verbündeten lesen mit.|Only your allies can read this.|Solo tus aliado
 Tab wechselt den Kanal.|Tab switches the channel.|Tab cambia de canal.|Tab cambia canale.|Tab переключает канал.
 Der Bündnis-Chat öffnet sich, sobald Ihr ein Bündnis mit einem Mitspieler habt.|Alliance chat opens once you have an alliance with another player.|El chat de alianza se abre cuando tienes una alianza con otro jugador.|La chat dell'alleanza si apre quando hai un'alleanza con un altro giocatore.|Союзный чат откроется, когда вы заключите союз с другим игроком.
 Nachricht an Verbündete, senden mit Enter|Message to allies, press Enter to send|Mensaje a los aliados, Enter para enviar|Messaggio agli alleati, Invio per inviare|Сообщение союзникам, Enter — отправить
-T, Umschalt + T|T, Shift + T|T, Mayús + T|T, Maiusc + T|T, Shift + T
-Mehrspieler: Chat mit allen, Bündnis-Chat|Multiplayer: chat with everyone, alliance chat|Multijugador: chat con todos, chat de alianza|Multigiocatore: chat con tutti, chat dell'alleanza|Сетевая игра: общий чат, союзный чат
 Spiel beenden|Quit game|Salir del juego|Esci dal gioco|Выйти из игры
 Bildschirm und Grafik|Display and graphics|Pantalla y gráficos|Schermo e grafica|Экран и графика
 Anzeige|Display mode|Modo de pantalla|Modalità schermo|Режим экрана
@@ -1295,39 +1283,28 @@ An|On|Activado|Attivo|Вкл.
 Nicht kopiert|Not copied|No copiado|Non copiato|Не скопировано
 Code anzeigen|Show code|Mostrar código|Mostra codice|Показать код
 Code verbergen|Hide code|Ocultar código|Nascondi codice|Скрыть код
-Mit gedrückter Mausradtaste dreht und neigt Ihr die Kamera, F verfolgt die Auswahl.|Hold the middle mouse button to rotate and tilt the camera; F follows the selection.|Con el botón central pulsado giráis e inclináis la cámara; F sigue la selección.|Tenendo premuto il tasto centrale ruotate e inclinate la visuale; F segue la selezione.|Удерживая среднюю кнопку, вращайте и наклоняйте камеру; F следит за выбранными.
-W, A, S, D, Pfeile, Bildrand|W, A, S, D, arrows, screen edge|W, A, S, D, flechas, borde de pantalla|W, A, S, D, frecce, bordo dello schermo|W, A, S, D, стрелки, край экрана
+Mit gedrückter Mausradtaste dreht und neigt Ihr die Kamera, {} verfolgt die Auswahl.|Hold the middle mouse button to rotate and tilt the camera; {} follows the selection.|Con el botón central pulsado giráis e inclináis la cámara; {} sigue la selección.|Tenendo premuto il tasto centrale ruotate e inclinate la visuale; {} segue la selezione.|Удерживая среднюю кнопку, вращайте и наклоняйте камеру; {} следит за выбранными.
 Kamera verschieben|Move camera|Mover la cámara|Spostare la visuale|Двигать камеру
 Umschalt; Strg oder Alt|Shift; Ctrl or Alt|Mayús; Ctrl o Alt|Maiusc; Ctrl o Alt|Shift; Ctrl или Alt
 Dabei schneller; langsamer|Faster; slower|Más rápido; más lento|Più veloce; più lento|Быстрее; медленнее
-Q, E|Q, E|Q, E|Q, E|Q, E
-Kamera nach links oder rechts drehen|Rotate camera left or right|Girar la cámara a izquierda o derecha|Ruotare la visuale a sinistra o a destra|Вращать камеру влево или вправо
 Mausrad|Mouse wheel|Rueda del ratón|Rotella|Колесо мыши
 Zoomen zur Maus hin|Zoom towards the pointer|Acercar hacia el puntero|Zoom verso il puntatore|Приближение к указателю
 Mausradtaste ziehen|Drag middle button|Arrastrar con el botón central|Trascinare col tasto centrale|Тянуть средней кнопкой
 Drehen und neigen; mit Umschalt verschieben|Rotate and tilt; pan with Shift|Girar e inclinar; con Mayús, desplazar|Ruotare e inclinare; con Maiusc spostare|Вращать и наклонять; с Shift — двигать
-Bild auf, Bild ab|Page up, page down|Re Pág, Av Pág|Pag su, Pag giù|Page Up, Page Down
-Kamera neigen|Tilt camera|Inclinar la cámara|Inclinare la visuale|Наклонять камеру
-Auswahl in die Mitte nehmen und verfolgen|Center on the selection and follow it|Centrar la selección y seguirla|Centrare la selezione e seguirla|Показать выбранное и следить за ним
 Leertaste|Space bar|Barra espaciadora|Barra spaziatrice|Пробел
 Zum letzten Ereignis springen|Jump to the latest event|Ir al último suceso|Vai all'ultimo evento|К последнему событию
 Pos1|Home|Inicio|Home|Home
 Gewohnte Ansicht|Default view|Vista habitual|Visuale abituale|Обычный вид
 F1–F4, mit Strg|F1–F4, with Ctrl|F1–F4, con Ctrl|F1–F4, con Ctrl|F1–F4, с Ctrl
 Kameraplatz aufrufen, merken|Recall camera spot, save it|Recuperar posición de cámara, guardarla|Richiamare posizione visuale, salvarla|Вызвать место камеры, запомнить
-F10, F11|F10, F11|F10, F11|F10, F11|F10, F11
-Kinokamera, Oberfläche ausblenden|Cinematic camera, hide interface|Cámara de cine, ocultar interfaz|Visuale cinematografica, nascondi interfaccia|Кинокамера, скрыть интерфейс
-Punkt, Rücktaste, M|Period, Backspace, M|Punto, Retroceso, M|Punto, Backspace, M|Точка, Backspace, M
-Tabulator, Komma, N|Tab, comma, N|Tabulador, coma, N|Tab, virgola, N|Tab, запятая, N
-R bis O, G bis L, Y bis B|R to O, G to L, Z to B|R a O, G a L, Z a B|Da R a O, da G a L, da Z a B|R–O, G–L, Z–B
-Eine Lieferung aus der Heimat steht bereit (Tabulator).|A shipment from home is ready (Tab).|Hay un envío de la metrópoli listo (Tabulador).|Una spedizione dalla madrepatria è pronta (Tab).|Поставка с родины готова (Tab).
-Lieferungen (Tabulator)|Shipments (Tab)|Envíos (Tabulador)|Spedizioni (Tab)|Поставки (Tab)
-Mitspieler (Komma)|Players (comma)|Jugadores (coma)|Giocatori (virgola)|Игроки (запятая)
-Oberfläche ausblenden (F11)|Hide interface (F11)|Ocultar interfaz (F11)|Nascondi interfaccia (F11)|Скрыть интерфейс (F11)
+Eine Lieferung aus der Heimat steht bereit ({}).|A shipment from home is ready ({}).|Hay un envío de la metrópoli listo ({}).|Una spedizione dalla madrepatria è pronta ({}).|Поставка с родины готова ({}).
+Lieferungen ({})|Shipments ({})|Envíos ({})|Spedizioni ({})|Поставки ({})
+Mitspieler ({})|Players ({})|Jugadores ({})|Giocatori ({})|Игроки ({})
+Oberfläche ausblenden ({})|Hide interface ({})|Ocultar interfaz ({})|Nascondi interfaccia ({})|Скрыть интерфейс ({})
 Füllt den ganzen Bildschirm. Alt + Eingabe wechselt jederzeit.|Fills the whole screen. Alt + Enter switches at any time.|Ocupa toda la pantalla. Alt + Intro cambia en cualquier momento.|Riempie tutto lo schermo. Alt + Invio cambia in ogni momento.|Занимает весь экран. Alt + Enter переключает в любой момент.
-Kompass (Pos1)|Compass (Home)|Brújula (Inicio)|Bussola (Home)|Компас (Home)
+Kompass ({})|Compass ({})|Brújula ({})|Bussola ({})|Компас ({})
 Die rote Spitze zeigt nach Norden. Ein Klick stellt die gewohnte Ansicht wieder her.|The red tip points north. A click restores the default view.|La punta roja señala el norte. Un clic restablece la vista habitual.|La punta rossa indica il nord. Un clic ripristina la visuale abituale.|Красная стрелка указывает на север. Щелчок возвращает обычный вид.
-Perspektiven, gemerkte Plätze und die Kinokamera (F10).|Perspectives, saved spots and the cinematic camera (F10).|Perspectivas, posiciones guardadas y la cámara de cine (F10).|Prospettive, posizioni salvate e la visuale cinematografica (F10).|Ракурсы, сохранённые места и кинокамера (F10).
+Perspektiven, gemerkte Plätze und die Kinokamera ({}).|Perspectives, saved spots and the cinematic camera ({}).|Perspectivas, posiciones guardadas y la cámara de cine ({}).|Prospettive, posizioni salvate e la visuale cinematografica ({}).|Ракурсы, сохранённые места и кинокамера ({}).
 Kamera zurücksetzen|Reset camera|Restablecer cámara|Reimposta visuale|Сбросить камеру
 Kameraplätze|Camera spots|Posiciones de cámara|Posizioni visuale|Места камеры
 Kinokamera|Cinematic camera|Cámara de cine|Visuale cinematografica|Кинокамера
@@ -1581,7 +1558,7 @@ Angehaltene Betriebe verbrauchen nichts.|Halted workshops use nothing.|Los talle
 Umbau abbrechen|Cancel rebuilding|Cancelar la obra|Annulla i lavori|Отменить перестройку
 Ausbau: {}|Upgrade: {}|Mejora: {}|Ampliamento: {}|Улучшение: {}
 Das Gebäude behält Platz, Aufgaben und Besatzung. Siedler führen den Umbau aus.|The building keeps its place, tasks and garrison. Settlers carry out the work.|El edificio conserva su lugar, sus tareas y su guarnición. Los colonos hacen la obra.|L’edificio mantiene posto, compiti e guarnigione. I coloni eseguono i lavori.|Постройка сохраняет место, задачи и гарнизон. Работы ведут поселенцы.
-{} platzieren. R: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Place {}. R: rotate. Shift: several. Right-click: cancel.|Colocar {}. R: girar. Mayús: varios. Clic derecho: cancelar.|Posizionare {}. R: ruota. Maiusc: più edifici. Clic destro: annulla.|Разместить: {}. R: повернуть. Shift: несколько. Правый щелчок: отмена.
+{} platzieren. {}: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Place {}. {}: rotate. Shift: several. Right-click: cancel.|Colocar {}. {}: girar. Mayús: varios. Clic derecho: cancelar.|Posizionare {}. {}: ruota. Maiusc: più edifici. Clic destro: annulla.|Разместить: {}. {}: повернуть. Shift: несколько. Правый щелчок: отмена.
 Arbeiter zuweisen|Assign Worker|Asignar trabajador|Assegna un lavoratore|Назначить рабочего
 Schickt den nächsten freien Siedler hierher, sonst einen Sammler aus der Nähe.|Sends the nearest idle settler here, or else a gatherer from nearby.|Envía aquí al colono libre más cercano o, si no hay, a un recolector próximo.|Manda qui il colono libero più vicino, altrimenti un raccoglitore dei dintorni.|Направляет сюда ближайшего свободного поселенца, а если таких нет — сборщика поблизости.
 Umschalt: alle Plätze besetzen|Shift: fill all places|Mayús: cubrir todos los puestos|Maiusc: occupa tutti i posti|Shift: занять все места
@@ -1589,7 +1566,6 @@ Alle Plätze sind besetzt|All places are taken|Todos los puestos están ocupados
 Kein Siedler ist abkömmlich.|No settler is available.|No hay ningún colono disponible.|Nessun colono è disponibile.|Нет свободных поселенцев.
 Kamerafahrt beim Aufstieg|Camera move on advancing|Vuelo de cámara al avanzar|Ripresa all’avanzamento|Облёт камеры при переходе
 {#} neue Gebäude, {#} neue Einheiten, {#} neue Forschungen|{} new buildings, {} new units, {} new technologies|{} edificios nuevos, {} unidades nuevas, {} tecnologías nuevas|{} nuovi edifici, {} nuove unità, {} nuove tecnologie|Новых построек: {}, войск: {}, исследований: {}
-R beim Bauen|R while building|R al construir|R durante la costruzione|R при строительстве
 Gebäude drehen|Rotate building|Girar el edificio|Ruota l’edificio|Повернуть постройку
 Großes Feld für bis zu 10 Siedler, das jedes Jahr neu trägt.|A large field for up to 10 settlers that bears a new crop every year.|Gran campo para hasta 10 colonos que da cosecha cada año.|Un grande campo per un massimo di 10 coloni che dà raccolto ogni anno.|Большое поле для 10 поселенцев, которое каждый год даёт новый урожай.
 Bringt mit bis zu 10 Siedlern Münzen von einem eigenen Feld.|Yields coin from its own field with up to 10 settlers.|Produce monedas con hasta 10 colonos en su propio campo.|Produce monete con un massimo di 10 coloni nel proprio campo.|Приносит монеты со своего поля, до 10 поселенцев.
@@ -1957,9 +1933,9 @@ Für den gelben Teil fehlen Mittel.|Not enough resources for the yellow part.|Fa
 {} Felder|{} tiles|{} casillas|{} caselle|Клеток: {}
 Wohnwert: {} von {} Häusern liegen schön. Esc: beenden.|Living quality: {} of {} houses are in a pleasant spot. Esc: close.|Calidad residencial: {} de {} casas están en buen lugar. Esc: cerrar.|Qualità abitativa: {} case su {} sono in bella posizione. Esc: chiudi.|Качество жилья: в хорошем месте {} из {} домов. Esc: закрыть.
 {}: {} von {} Häusern voll versorgt. Esc: beenden.|{}: {} of {} houses fully served. Esc: close.|{}: {} de {} casas totalmente atendidas. Esc: cerrar.|{}: {} case su {} pienamente servite. Esc: chiudi.|{}: полностью обслужено {} из {} домов. Esc: закрыть.
-{}: erreicht {} von {} Häusern, {} davon neu. {} Plätze. R: drehen. Rechtsklick: abbrechen.|{}: reaches {} of {} houses, {} of them new. {} places. R: rotate. Right-click: cancel.|{}: llega a {} de {} casas, {} de ellas nuevas. {} plazas. R: girar. Clic derecho: cancelar.|{}: raggiunge {} case su {}, di cui {} nuove. {} posti. R: ruota. Clic destro: annulla.|{}: достаёт до {} из {} домов, новых: {}. Мест: {}. R: повернуть. Правый щелчок: отмена.
-Verschönert {} Häuser. R: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Beautifies {} houses. R: rotate. Shift: several. Right-click: cancel.|Embellece {} casas. R: girar. Mayús: varios. Clic derecho: cancelar.|Abbellisce {} case. R: ruota. Maiusc: più edifici. Clic destro: annulla.|Украшает домов: {}. R: повернуть. Shift: несколько. Правый щелчок: отмена.
-Rauch und Lärm stören {} Häuser. R: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Smoke and noise disturb {} houses. R: rotate. Shift: several. Right-click: cancel.|El humo y el ruido molestan a {} casas. R: girar. Mayús: varios. Clic derecho: cancelar.|Fumo e rumore disturbano {} case. R: ruota. Maiusc: più edifici. Clic destro: annulla.|Дым и шум мешают домам: {}. R: повернуть. Shift: несколько. Правый щелчок: отмена.
+{}: erreicht {} von {} Häusern, {} davon neu. {} Plätze. {}: drehen. Rechtsklick: abbrechen.|{}: reaches {} of {} houses, {} of them new. {} places. {}: rotate. Right-click: cancel.|{}: llega a {} de {} casas, {} de ellas nuevas. {} plazas. {}: girar. Clic derecho: cancelar.|{}: raggiunge {} case su {}, di cui {} nuove. {} posti. {}: ruota. Clic destro: annulla.|{}: достаёт до {} из {} домов, новых: {}. Мест: {}. {}: повернуть. Правый щелчок: отмена.
+Verschönert {} Häuser. {}: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Beautifies {} houses. {}: rotate. Shift: several. Right-click: cancel.|Embellece {} casas. {}: girar. Mayús: varios. Clic derecho: cancelar.|Abbellisce {} case. {}: ruota. Maiusc: più edifici. Clic destro: annulla.|Украшает домов: {}. {}: повернуть. Shift: несколько. Правый щелчок: отмена.
+Rauch und Lärm stören {} Häuser. {}: drehen. Umschalt: mehrere. Rechtsklick: abbrechen.|Smoke and noise disturb {} houses. {}: rotate. Shift: several. Right-click: cancel.|El humo y el ruido molestan a {} casas. {}: girar. Mayús: varios. Clic derecho: cancelar.|Fumo e rumore disturbano {} case. {}: ruota. Maiusc: più edifici. Clic destro: annulla.|Дым и шум мешают домам: {}. {}: повернуть. Shift: несколько. Правый щелчок: отмена.
 Zu wenige Dienste erreichen dieses Haus.|Too few services reach this house.|Muy pocos servicios llegan a esta casa.|Troppo pochi servizi raggiungono questa casa.|До этого дома доходит слишком мало услуг.
 Höchste Stufe erreicht|Highest level reached|Nivel máximo alcanzado|Livello massimo raggiunto|Достигнут высший уровень
 Umbau läuft|Upgrade in progress|Mejora en curso|Miglioria in corso|Идёт перестройка
@@ -2168,8 +2144,8 @@ Ein Klick zeigt alle Einflüsse.|Click to see every influence.|Un clic muestra t
 Ein Monat dauert eine Minute. Am Monatsende rechnet die Stadtkasse ab.|A month lasts one minute. The treasury settles its accounts at the end of each month.|Un mes dura un minuto. A fin de mes, la tesorería ajusta cuentas.|Un mese dura un minuto. A fine mese la tesoreria fa i conti.|Месяц длится минуту. В конце месяца казна подводит итог.
 Der Aufstieg läuft.|Advancing to the next age.|El avance está en marcha.|L'avanzamento è in corso.|Идёт переход в новую эпоху.
 Der Aufstieg beginnt im Stadtzentrum.|Advance to the next age at the town centre.|El avance de época comienza en el centro urbano.|L'avanzamento parte dal centro cittadino.|Переход в новую эпоху начинается в городском центре.
-Freie Arbeitskräfte (Punkt)|Free workers (Period)|Trabajadores libres (Punto)|Lavoratori liberi (Punto)|Свободные работники (точка)
-Statistik (F9)|Statistics (F9)|Estadísticas (F9)|Statistiche (F9)|Статистика (F9)
+Freie Arbeitskräfte ({})|Free workers ({})|Trabajadores libres ({})|Lavoratori liberi ({})|Свободные работники ({})
+Statistik ({})|Statistics ({})|Estadísticas ({})|Statistiche ({})|Статистика ({})
 Finanzen, Waren, Arbeitskräfte, Zufriedenheit und mehr.|Finances, goods, workers, contentment and more.|Finanzas, bienes, trabajadores, satisfacción y más.|Finanze, merci, lavoratori, soddisfazione e altro.|Финансы, товары, работники, довольство и другое.
 Menü (Esc)|Menu (Esc)|Menú (Esc)|Menu (Esc)|Меню (Esc)
 Befehle sind weiterhin möglich.|You can still give orders.|Aún puedes dar órdenes.|Puoi ancora dare ordini.|Приказы отдавать по-прежнему можно.
@@ -2290,8 +2266,6 @@ In der letzten Minute wurde nichts verbraucht.|Nothing was used in the last minu
 Einnahmen|Income|Ingresos|Entrate|Доходы
 Ausgaben|Expenses|Gastos|Uscite|Расходы
 Dienste|Services|Servicios|Servizi|Службы
-F7, F8, F9|F7, F8, F9|F7, F8, F9|F7, F8, F9|F7, F8, F9
-Bauwerkzeuge, Baumenü, Statistik|Building tools, build menu, statistics|Herramientas de construcción, menú de construcción, estadísticas|Strumenti di costruzione, menu di costruzione, statistiche|Инструменты, меню строительства, статистика
 Bauwerkzeuge|Building tools|Herramientas de construcción|Strumenti di costruzione|Строительные инструменты
 Ausbauen|Upgrade|Mejorar|Amplia|Улучшить
 Planen|Plan|Planificar|Pianifica|Планировать
@@ -2308,7 +2282,7 @@ Gebäude anklicken, um es abzureißen, oder mehrere mit einem Rahmen markieren. 
 Gebäude anklicken, das an einen anderen Ort soll. Rechtsklick: beenden.|Click the building you want to move. Right-click: finish.|Haced clic en el edificio que queráis mover. Clic derecho: terminar.|Fate clic sull'edificio da spostare. Clic destro: fine.|Щёлкните здание, которое нужно переместить. Правая кнопка: закончить.
 Mit gedrückter Maustaste über Gebäude fahren, um sie auszubauen. Rechtsklick: beenden.|Hold the mouse button and sweep over buildings to upgrade them. Right-click: finish.|Mantened pulsado el botón y pasad sobre los edificios para mejorarlos. Clic derecho: terminar.|Tenete premuto il tasto e passate sugli edifici per ampliarli. Clic destro: fine.|Проведите по зданиям с нажатой кнопкой, чтобы улучшить их. Правая кнопка: закончить.
 Gebäude anklicken, um noch eines davon zu bauen. Rechtsklick: beenden.|Click a building to build another one like it. Right-click: finish.|Haced clic en un edificio para construir otro igual. Clic derecho: terminar.|Fate clic su un edificio per costruirne un altro uguale. Clic destro: fine.|Щёлкните здание, чтобы построить ещё одно такое же. Правая кнопка: закончить.
-Neuen Ort wählen. R: drehen. Rechtsklick: abbrechen.|Choose the new site. R: rotate. Right-click: cancel.|Elegid el nuevo lugar. R: girar. Clic derecho: cancelar.|Scegliete il nuovo posto. R: ruota. Clic destro: annulla.|Выберите новое место. R: повернуть. Правая кнопка: отмена.
+Neuen Ort wählen. {}: drehen. Rechtsklick: abbrechen.|Choose the new site. {}: rotate. Right-click: cancel.|Elegid el nuevo lugar. {}: girar. Clic derecho: cancelar.|Scegliete il nuovo posto. {}: ruota. Clic destro: annulla.|Выберите новое место. {}: повернуть. Правая кнопка: отмена.
 Planungsmodus: Was Ihr jetzt setzt, wird nur gezeichnet.|Planning mode: whatever you place now is only drawn.|Modo de planificación: lo que coloquéis ahora solo se dibuja.|Modalità progetto: ciò che posizionate ora viene solo disegnato.|Режим планирования: всё, что вы ставите, только чертится.
 Es gibt noch keine Baupläne.|There are no blueprints yet.|Aún no hay planos.|Non ci sono ancora progetti.|Планов пока нет.
 Alle Pläne zusammen|All plans together|Todos los planos juntos|Tutti i progetti insieme|Все планы вместе
@@ -2319,7 +2293,7 @@ Alle Pläne zusammen|All plans together|Todos los planos juntos|Tutti i progetti
 {} abreißen. 75 % der Kosten kommen zurück.|Demolish {}. 75 % of the cost is refunded.|Demoler {}. Se devuelve el 75 % del coste.|Demolire {}. Viene restituito il 75 % del costo.|Снести: {}. Возвращается 75 % стоимости.
 {} versetzen: {}|Move {}: {}|Mover {}: {}|Sposta {}: {}|Переместить {}: {}
 Ausbau: {}. {}|Upgrade: {}. {}|Mejora: {}. {}|Ampliamento: {}. {}|Улучшение: {}. {}
-{} einplanen. R: drehen. Rechtsklick: beenden.|Plan {}. R: rotate. Right-click: finish.|Planificar {}. R: girar. Clic derecho: terminar.|Pianificare {}. R: ruota. Clic destro: fine.|Запланировать: {}. R: повернуть. Правая кнопка: закончить.
+{} einplanen. {}: drehen. Rechtsklick: beenden.|Plan {}. {}: rotate. Right-click: finish.|Planificar {}. {}: girar. Clic derecho: terminar.|Pianificare {}. {}: ruota. Clic destro: fine.|Запланировать: {}. {}: повернуть. Правая кнопка: закончить.
 {#} Mauerstücke einplanen|Plan {} wall sections|Planificar {} tramos de muralla|Pianificare {} tratti di muro|Запланировать участков стены: {}
 {#} Felder Straße einplanen|Plan {} road tiles|Planificar {} casillas de camino|Pianificare {} caselle di strada|Запланировать клеток дороги: {}
 Hier ist kein Platz für diesen Plan.|There is no room for this plan here.|Aquí no hay sitio para este plano.|Qui non c'è spazio per questo progetto.|Здесь нет места для этого плана.
@@ -2453,3 +2427,54 @@ Erlegtes Wild verdirbt|Hunted game spoils|La caza abatida se echa a perder|La se
 Aus: Ein erlegtes Tier bleibt liegen, bis alles geborgen ist.|Off: a killed animal stays until everything has been gathered.|Desactivado: un animal abatido permanece hasta recogerlo todo.|Disattivato: un animale abbattuto resta finché non è stato raccolto tutto.|Выкл.: добытый зверь лежит, пока не собрано всё.
 Küstenwache: Fremde Truppen landen an unserer Küste! Zum Ort springen|Coast guard: Foreign troops are landing on our shore! Jump to the location|Guardacostas: ¡Tropas extranjeras desembarcan en nuestra costa! Ir al lugar|Guardia costiera: truppe straniere sbarcano sulla nostra costa! Vai sul posto|Береговая стража: чужие войска высаживаются на нашем берегу! Перейти к месту
 Feindliche Truppen in Sicht! Zum Ort springen|Enemy troops in sight! Jump to the location|¡Tropas enemigas a la vista! Ir al lugar|Truppe nemiche in vista! Vai sul posto|Вражеские войска на виду! Перейти к месту
+Optionen|Options|Opciones|Opzioni|Настройки
+Sound|Sound|Sonido|Audio|Звук
+Tastenbelegung|Key bindings|Teclas|Comandi da tastiera|Клавиши
+Spiel und Kamera|Game and camera|Juego y cámara|Gioco e visuale|Игра и камера
+Spiel|Game|Juego|Gioco|Игра
+Grafik, Sound, Tastenbelegung|Graphics, sound, key bindings|Gráficos, sonido, teclas|Grafica, audio, comandi|Графика, звук, клавиши
+Sichtweite|View distance|Distancia de visión|Distanza visiva|Дальность обзора
+Gering|Short|Corta|Ridotta|Малая
+Wie weit Ihr herauszoomen könnt und wo der Dunst beginnt. Weniger Sicht entlastet die Grafikkarte.|How far you can zoom out and where the haze begins. A shorter view eases the load on the graphics card.|Hasta dónde podéis alejar la cámara y dónde empieza la bruma. Menos distancia alivia la tarjeta gráfica.|Quanto potete allontanare la visuale e dove inizia la foschia. Meno distanza alleggerisce la scheda grafica.|Насколько можно отдалить камеру и где начинается дымка. Меньшая дальность разгружает видеокарту.
+Nach vorn schieben|Move forward|Mover hacia delante|Sposta in avanti|Сдвинуть вперёд
+Nach hinten schieben|Move back|Mover hacia atrás|Sposta indietro|Сдвинуть назад
+Nach links schieben|Move left|Mover a la izquierda|Sposta a sinistra|Сдвинуть влево
+Nach rechts schieben|Move right|Mover a la derecha|Sposta a destra|Сдвинуть вправо
+Nach links drehen|Rotate left|Girar a la izquierda|Ruota a sinistra|Повернуть влево
+Nach rechts drehen|Rotate right|Girar a la derecha|Ruota a destra|Повернуть вправо
+Steiler blicken|Look down more steeply|Mirar más desde arriba|Guarda più dall'alto|Смотреть круче сверху
+Flacher blicken|Look more level|Mirar más en horizontal|Guarda più in orizzontale|Смотреть более полого
+Auswahl verfolgen|Follow selection|Seguir la selección|Segui la selezione|Следить за выбранным
+Baumenü|Build menu|Menú de construcción|Menu di costruzione|Меню строительства
+Untätiger Siedler|Idle settler|Colono inactivo|Colono inattivo|Праздный поселенец
+Ganze Armee|Whole army|Todo el ejército|Intero esercito|Вся армия
+Alarm|Alarm|Alarma|Allarme|Набат
+Entlassen oder abreißen|Dismiss or demolish|Licenciar o demoler|Congeda o demolisci|Распустить или снести
+Chat im Mehrspieler|Multiplayer chat|Chat multijugador|Chat multigiocatore|Чат в сетевой игре
+Befehl {#}|Command {}|Orden {}|Comando {}|Приказ {}
+Befehlsfeld rechts unten|Command panel, lower right|Panel de órdenes, abajo a la derecha|Riquadro comandi in basso a destra|Панель приказов справа внизу
+Die erste Taste dreht beim Bauen das Gebäude.|The first key rotates the building while placing it.|La primera tecla gira el edificio al construir.|Il primo tasto ruota l'edificio durante la costruzione.|Первая клавиша поворачивает здание при строительстве.
+Maus und feste Tasten|Mouse and fixed keys|Ratón y teclas fijas|Mouse e tasti fissi|Мышь и постоянные клавиши
+Pfeile, Bildrand|Arrows, screen edge|Flechas, borde de pantalla|Frecce, bordo dello schermo|Стрелки, край экрана
+Zurück und Menü|Back and menu|Atrás y menú|Indietro e menu|Назад и меню
+Standard wiederherstellen|Restore defaults|Restablecer valores|Ripristina predefiniti|Вернуть стандартные
+Klickt auf eine Taste und drückt dann die neue. Ist sie schon vergeben, tauschen beide den Platz.|Click a key, then press the new one. If it is already taken, the two swap places.|Haced clic en una tecla y pulsad la nueva. Si ya está ocupada, ambas se intercambian.|Fate clic su un tasto e premete quello nuovo. Se è già occupato, i due si scambiano.|Щёлкните по клавише и нажмите новую. Если она занята, они поменяются местами.
+Drückt die neue Taste. Esc bricht ab.|Press the new key. Esc cancels.|Pulsad la nueva tecla. Esc cancela.|Premete il nuovo tasto. Esc annulla.|Нажмите новую клавишу. Esc отменяет.
+Nichts geändert.|Nothing changed.|Sin cambios.|Nessuna modifica.|Ничего не изменено.
+Diese Taste ist fest vergeben. Drückt eine andere.|This key is reserved. Press another one.|Esta tecla está reservada. Pulsad otra.|Questo tasto è riservato. Premetene un altro.|Эта клавиша занята игрой. Нажмите другую.
+Getauscht mit: {}|Swapped with: {}|Intercambiada con: {}|Scambiato con: {}|Обмен с: {}
+Gespeichert.|Saved.|Guardado.|Salvato.|Сохранено.
+Alle Tasten stehen wieder wie am Anfang.|All keys are back to their defaults.|Todas las teclas vuelven a su valor inicial.|Tutti i tasti sono tornati ai valori iniziali.|Все клавиши снова стандартные.
+Punkt|Period|Punto|Punto|Точка
+Komma|Comma|Coma|Virgola|Запятая
+Rücktaste|Backspace|Retroceso|Backspace|Backspace
+Tabulator|Tab|Tabulador|Tab|Tab
+Entf|Del|Supr|Canc|Del
+Einfg|Ins|Ins|Ins|Ins
+Ende|End|Fin|Fine|End
+Bild auf|Page up|Re Pág|Pag su|Page Up
+Bild ab|Page down|Av Pág|Pag giù|Page Down
+Untbr|Pause|Pausa|Pausa|Pause
+Speichern, Optionen, Partie verlassen.|Save, options, leave the match.|Guardar, opciones, abandonar la partida.|Salva, opzioni, abbandona la partita.|Сохранение, настройки, выход из партии.
+Siedlung|Settlement|Asentamiento|Insediamento|Поселение
+Lautstärke|Volume|Volumen|Volume|Громкость
